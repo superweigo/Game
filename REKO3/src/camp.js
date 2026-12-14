@@ -1,0 +1,1773 @@
+import { SCALE, UI_COLORS } from './constants.js';
+import { STAGES } from './engine/stages.js';
+import { UNIT_CLASSES } from './engine/classes.js';
+import { ITEMS, CHENLIU_SHOP_IDS, SHOP_ITEM_IDS, DEFAULT_INVENTORY } from './engine/items.js';
+import { buildStageFromExtracted } from './engine/scenario_loader.js';
+import { saveStore } from './save_store.js';
+
+// Authentic historical chapter intro CGs from PACKGRP.R3
+const CHAPTER_INTROS = {
+  0: {
+    cgKey: 'cg_03',
+    title: '序章　董卓亂政・群雄會盟',
+    lines: [
+      '西元一八九年，董卓專權亂政，曹操發矯詔召集天下群雄討伐董卓。',
+      '劉備率領關羽、張飛趕赴陳留會盟，一場波瀾壯闊的征戰就此揭幕……',
+    ],
+  },
+  1: {
+    cgKey: 'cg_04',
+    title: '第一章　群雄割據・轉戰中原',
+    lines: [
+      '董卓敗退長安，中原進入群雄割據之局。',
+      '劉備奔走公孫瓚、陶謙帳下，常山趙雲（子龍）亦前來相投！',
+    ],
+  },
+  2: {
+    cgKey: 'cg_06',
+    title: '第二章　三顧茅廬・臥龍出世',
+    lines: [
+      '劉備屯兵新野，三顧茅廬請出臥龍諸葛亮與鳳雛龐統。',
+      '面對曹操南下大軍，劉備軍以奇謀迎戰博望坡與長坂坡！',
+    ],
+  },
+  3: {
+    cgKey: 'cg_08',
+    title: '第三章　入主西川・漢室中興',
+    lines: [
+      '赤壁戰後，劉備收服荊南四郡，老將黃忠、猛將魏延相繼歸降。',
+      '大軍西進益州、進取漢中，與曹操分庭抗禮！',
+    ],
+  },
+  4: {
+    cgKey: 'cg_10',
+    title: '第四章　北伐中原・決戰鄴城',
+    lines: [
+      '漢中既定，劉備親率蜀漢精銳北伐許昌、洛陽、鄴城。',
+      '歷經數十載征戰，復興漢室的最終決戰即將展開！',
+    ],
+  },
+};
+
+// Authentic historical story recruitments triggered as you enter each chapter
+const STORY_RECRUITS = {
+  2: [{ gid: 53, level: 6, classKey: 'light_cavalry', msg: '常山趙雲（子龍）加入劉備軍！' }],
+  18: [
+    { gid: 125, level: 12, classKey: 'mystic', msg: '臥龍諸葛亮（孔明）加入劉備軍！' },
+    { gid: 132, level: 11, classKey: 'mystic', msg: '鳳雛龐統（士元）加入劉備軍！' },
+  ],
+  28: [
+    { gid: 169, level: 16, classKey: 'crossbow', msg: '老將黃忠（漢升）加入劉備軍！' },
+    { gid: 126, level: 16, classKey: 'heavy_infantry', msg: '猛將魏延（文長）加入劉備軍！' },
+  ],
+  38: [{ gid: 189, level: 22, classKey: 'heavy_cavalry', msg: '錦馬超（孟起）加入劉備軍！' }],
+};
+
+// Exact 640x400 logical hitboxes measured from frame_camp_hd.png (1280x800)
+export const CAMP_LAYOUT = {
+  MAIN_VIEW: { x: 15, y: 14, w: 514, h: 322 },
+  PORTRAIT_BOX: { x: 546, y: 18, w: 76, h: 92 },
+  BTN_TALK: { x: 546, y: 242, w: 36, h: 42 },   // 左上：劇情情報
+  BTN_ROSTER: { x: 586, y: 242, w: 36, h: 42 }, // 右上：武將
+  BTN_MARCH: { x: 546, y: 288, w: 36, h: 42 },  // 左下：全體圖
+  BTN_SAVE: { x: 586, y: 288, w: 36, h: 42 },   // 右下：功能
+  // Authentic 1995 REKO3 Hidden Command Mode Border Hotspots (measured directly from frame_camp_hd.png!)
+  CHEAT_PEARL: { x: 0, y: 0, w: 18, h: 16 },       // b. 左上邊框大珠：劉備全能力100、Lv.99、金10000
+  CHEAT_HOOK1: { x: 0, y: 16, w: 16, h: 14 },      // c. 左上邊框下第一金勾：除劉備外全角色Lv.1、全能力1
+  CHEAT_HOOK2: { x: 0, y: 30, w: 16, h: 14 },      // d. 左上邊框下第二金勾：開啟隱藏音樂模式
+  CHEAT_SMALL_BEAD: { x: 0, y: 46, w: 16, h: 18 }, // e. 第二金勾下第二個小珠：神兵寶書極限強化（攻12382/防13930無敵）
+};
+
+const SAVE_KEY = 'reko3_web_save_v1';
+
+// Exact SNR0D.R3 Scene 4 Chenliu War Tent NPCs (100% original General IDs, tile*16 coords & 4-way facings!)
+const CHAPTER_CAMP_NPCS = {
+  0: [
+    { id: 'yuanshao', generalId: 9, spriteRow: 13, x: 376, y: 128, facing: 'DL' },   // 袁紹 tile(23,7) dir=2
+    { id: 'caocao', generalId: 8, spriteRow: 5, x: 328, y: 128, facing: 'DL' },      // 曹操 tile(20,7) dir=2
+    { id: 'yuanshu', generalId: 11, spriteRow: 15, x: 248, y: 144, facing: 'DR' },   // 袁術 tile(15,8) dir=1
+    { id: 'gongsun', generalId: 12, spriteRow: 7, x: 184, y: 176, facing: 'DR' },    // 公孫瓚 tile(11,10) dir=1
+    { id: 'taoqian', generalId: 15, spriteRow: 14, x: 344, y: 192, facing: 'UL' },   // 陶謙 (gid=15!) tile(21,11) dir=3
+    { id: 'kongrong', generalId: 7, spriteRow: 15, x: 280, y: 224, facing: 'UL' },   // 孔融 (gid=7!) tile(17,13) dir=3
+    { id: 'guanyu', generalId: 1, spriteRow: 1, x: 120, y: 192, facing: 'DR' },      // 關羽 tile(7,11) dir=1
+    { id: 'liubei', generalId: 0, spriteRow: 0, x: 120, y: 208, facing: 'DR' },      // 劉備 tile(7,12) dir=1
+    { id: 'zhangfei', generalId: 2, spriteRow: 2, x: 88, y: 208, facing: 'DR' },     // 張飛 tile(5,12) dir=1
+    { id: 'shopkeeper', generalId: null, name: '道具屋', spriteRow: 27, x: 152, y: 240, facing: 'UR' }, // 道具屋 tile(9,14) dir=0
+  ],
+  1: [
+    { id: 'liubei', generalId: 0, spriteRow: 0, x: 256, y: 148, facing: 'DR' },
+    { id: 'guanyu', generalId: 1, spriteRow: 1, x: 318, y: 122, facing: 'DL' },
+    { id: 'zhangfei', generalId: 2, spriteRow: 2, x: 196, y: 186, facing: 'UR' },
+    { id: 'zhaoyun', generalId: 53, spriteRow: 5, x: 368, y: 98, facing: 'DL' },
+    { id: 'shopkeeper', generalId: null, name: '道具屋', spriteRow: 27, x: 164, y: 126, facing: 'DR' },
+    { id: 'tavern', generalId: null, name: '酒　館', spriteRow: 12, x: 112, y: 210, facing: 'DR' },
+    { id: 'academy', generalId: null, name: '學　堂', spriteRow: 14, x: 396, y: 188, facing: 'UL' },
+    { id: 'assembly', generalId: null, name: '集會所', spriteRow: 13, x: 432, y: 142, facing: 'DL' },
+    { id: 'garden', generalId: null, name: '庭　園', spriteRow: 15, x: 86, y: 148, facing: 'DR' },
+    { id: 'city_gate', generalId: null, name: '城　門', spriteRow: 10, x: 266, y: 268, facing: 'UL' },
+  ],
+  2: [
+    { id: 'liubei', generalId: 0, spriteRow: 0, x: 256, y: 148, facing: 'DR' },
+    { id: 'guanyu', generalId: 1, spriteRow: 1, x: 318, y: 122, facing: 'DL' },
+    { id: 'zhangfei', generalId: 2, spriteRow: 2, x: 196, y: 186, facing: 'UR' },
+    { id: 'zhugeliang', generalId: 125, spriteRow: 3, x: 368, y: 96, facing: 'DL' },
+    { id: 'shopkeeper', generalId: null, name: '道具屋', spriteRow: 27, x: 164, y: 126, facing: 'DR' },
+    { id: 'tavern', generalId: null, name: '酒　館', spriteRow: 12, x: 112, y: 210, facing: 'DR' },
+    { id: 'academy', generalId: null, name: '學　堂', spriteRow: 14, x: 396, y: 188, facing: 'UL' },
+    { id: 'assembly', generalId: null, name: '集會所', spriteRow: 13, x: 432, y: 142, facing: 'DL' },
+    { id: 'garden', generalId: null, name: '庭　園', spriteRow: 15, x: 86, y: 148, facing: 'DR' },
+    { id: 'city_gate', generalId: null, name: '城　門', spriteRow: 10, x: 266, y: 268, facing: 'UL' },
+  ],
+  3: [
+    { id: 'liubei', generalId: 0, spriteRow: 0, x: 256, y: 148, facing: 'DR' },
+    { id: 'guanyu', generalId: 1, spriteRow: 1, x: 318, y: 122, facing: 'DL' },
+    { id: 'zhangfei', generalId: 2, spriteRow: 2, x: 196, y: 186, facing: 'UR' },
+    { id: 'huangzhong', generalId: 169, spriteRow: 11, x: 368, y: 96, facing: 'DL' },
+    { id: 'shopkeeper', generalId: null, name: '道具屋', spriteRow: 27, x: 164, y: 126, facing: 'DR' },
+    { id: 'tavern', generalId: null, name: '酒　館', spriteRow: 12, x: 112, y: 210, facing: 'DR' },
+    { id: 'academy', generalId: null, name: '學　堂', spriteRow: 14, x: 396, y: 188, facing: 'UL' },
+    { id: 'assembly', generalId: null, name: '集會所', spriteRow: 13, x: 432, y: 142, facing: 'DL' },
+    { id: 'garden', generalId: null, name: '庭　園', spriteRow: 15, x: 86, y: 148, facing: 'DR' },
+    { id: 'city_gate', generalId: null, name: '城　門', spriteRow: 10, x: 266, y: 268, facing: 'UL' },
+  ],
+  4: [
+    { id: 'liubei', generalId: 0, spriteRow: 0, x: 256, y: 148, facing: 'DR' },
+    { id: 'guanyu', generalId: 1, spriteRow: 1, x: 318, y: 122, facing: 'DL' },
+    { id: 'zhugeliang', generalId: 125, spriteRow: 3, x: 196, y: 186, facing: 'UR' },
+    { id: 'machao', generalId: 189, spriteRow: 9, x: 368, y: 96, facing: 'DL' },
+    { id: 'shopkeeper', generalId: null, name: '道具屋', spriteRow: 27, x: 164, y: 126, facing: 'DR' },
+    { id: 'tavern', generalId: null, name: '酒　館', spriteRow: 12, x: 112, y: 210, facing: 'DR' },
+    { id: 'academy', generalId: null, name: '學　堂', spriteRow: 14, x: 396, y: 188, facing: 'UL' },
+    { id: 'assembly', generalId: null, name: '集會所', spriteRow: 13, x: 432, y: 142, facing: 'DL' },
+    { id: 'garden', generalId: null, name: '庭　園', spriteRow: 15, x: 86, y: 148, facing: 'DR' },
+    { id: 'city_gate', generalId: null, name: '城　門', spriteRow: 10, x: 266, y: 268, facing: 'UL' },
+  ],
+};
+
+export class CampController {
+  constructor(generals, maps, allBattles, getFace, onStartStage, audio = null) {
+    this.generals = generals;
+    this.maps = maps;
+    this.allBattles = allBattles || [];
+    this.getFace = getFace;
+    this.onStartStage = onStartStage;
+    this.audio = audio;
+
+    this.stageIndex = 0; // 0..60 across all 5 chapters!
+    this.rosterPage = 0;
+    this.gold = 500; // Authentic 1995 starting gold (金 500 in Chenliu Camp!)
+    this.inventory = { ...DEFAULT_INVENTORY };
+    this.campaignFlags = {
+      pangTongSaved: false,
+      guanYuSaved: false,
+      taoqianJoinedSishui: false,
+      gongsunJoinedSishui: false,
+      superEquipCheat: false,
+      recruitedGenerals: [],
+    };
+    this.roster = {
+      0: { level: 1, exp: 0, classKey: 'light_infantry', equipment: { weapon: null, horse: null, book: null }, bag: ['bean', 'wine'] },
+      1: { level: 1, exp: 0, classKey: 'light_cavalry', equipment: { weapon: null, horse: null, book: null }, bag: ['bean'] },
+      2: { level: 1, exp: 0, classKey: 'light_cavalry', equipment: { weapon: null, horse: null, book: null }, bag: ['fire_scroll'] },
+    };
+
+    this.subView = 'MAP'; // 'MAP' | 'STORY_INFO' | 'WORLD_OVERVIEW' | 'INDOOR_ROOM' | 'GENERAL_SUB' | 'GENERAL_INFO' | 'EXCHANGE' | 'FUNC_MENU' | 'SHOP' | 'SAVE_MENU' | 'MUSIC_ROOM' | 'DEPLOY'
+    this.saveMenuMode = 'SAVE'; // 'SAVE' | 'LOAD'
+    this.indoorRoom = null; // { id, title, mapKey, pmapId, npcs }
+    this.townData = null;
+    this.getPmapImage = null;
+    this.chatterIdx = 0;
+    this.selectedGeneralId = 0;
+    this.exchangePending = null; // { fromGid, slot, itemId }
+    this.shopMode = 'BUY'; // 'BUY' | 'SELL'
+    this.shopSelectedIdx = 0;
+    this.shopPage = 0;
+    this.musicTestIdx = 0;
+    this.musicRoomLabel = '';
+    this.onQuitToTitle = null;
+    this.onCycleVisualMode = null;
+    this.deploySelected = new Set([0, 1, 2]);
+    this.activeDialogue = null;
+    this.activeChapterCg = CHAPTER_INTROS[0]; // Show authentic Prologue CG on new game
+    this.seenChapters = new Set([0]);
+    this.liuBeiPortraitClicks = 0; // Exact 1995 REKO3 hidden cheat: click Liu Bei portrait 100 times!
+    this.cheatModeUnlocked = false; // Unlocked after 100 clicks + confirming [是]
+    this.statusMsg = '點擊城內武將對話、點道具店補給，點關羽出征。';
+    this.hoverLabel = null;
+    this.hoverNpcId = null;
+    this.tick = 0;
+  }
+
+  getTotalStages() {
+    return Math.max(STAGES.length, this.allBattles.length);
+  }
+
+  getNextStageTitle() {
+    if (this.stageIndex < STAGES.length) return STAGES[this.stageIndex].title;
+    const b = this.allBattles[this.stageIndex];
+    if (b) {
+      const chNames = ['序章', '第一章', '第二章', '第三章', '第四章'];
+      return `${chNames[b.chapter] || `第${b.chapter}章`}　${b.boss}之戰`;
+    }
+    return '全章節通關！';
+  }
+
+  getStageConfigForIndex(idx) {
+    if (idx < STAGES.length) return STAGES[idx];
+    const b = this.allBattles[idx];
+    if (b) return buildStageFromExtracted(b, this.maps, this.roster);
+    return STAGES[0];
+  }
+
+  checkStoryRecruits() {
+    const joined = [];
+    for (const [reqStageStr, list] of Object.entries(STORY_RECRUITS)) {
+      if (this.stageIndex >= Number(reqStageStr)) {
+        for (const rec of list) {
+          if (!this.roster[rec.gid]) {
+            this.roster[rec.gid] = { level: rec.level, exp: 0, classKey: rec.classKey };
+            this.getFace(this.generals[rec.gid].faceId);
+            joined.push(rec.msg);
+          }
+        }
+      }
+    }
+    return joined;
+  }
+
+  applyBattleProgress(stageId, progress) {
+    this.gold = progress.gold;
+    if (progress.inventory) this.inventory = { ...progress.inventory };
+    for (const [gidStr, st] of Object.entries(progress.roster)) {
+      const gid = Number(gidStr);
+      if (this.roster[gid]) {
+        this.roster[gid].level = st.level;
+        this.roster[gid].exp = st.exp;
+        if (st.classKey) this.roster[gid].classKey = st.classKey;
+      }
+    }
+    this.stageIndex = Math.min(this.getTotalStages(), stageId + 1);
+    const newCh = this.getCurrentChapter();
+    if (CHAPTER_INTROS[newCh] && !this.seenChapters.has(newCh)) {
+      this.seenChapters.add(newCh);
+      this.activeChapterCg = CHAPTER_INTROS[newCh];
+    }
+    const recruits = this.checkStoryRecruits();
+    this.subView = 'MAP';
+    this.activeDialogue = null;
+    if (recruits.length > 0) {
+      this.audio?.sfxLevelUp();
+      this.statusMsg = recruits[0];
+    } else {
+      this.statusMsg =
+        this.stageIndex < this.getTotalStages()
+          ? `凱旋回營！下一戰：${this.getNextStageTitle()}`
+          : '恭喜通關《三國志英傑傳》全 61 場戰役！';
+    }
+  }
+
+  /**
+   * Classic REKO3 Retreat Leveling Trick (撤退練功法): keep all earned levels/exp/gold/items on retreat or defeat!
+   */
+  applyRetreatProgress(progress) {
+    this.gold = progress.gold;
+    if (progress.inventory) this.inventory = { ...progress.inventory };
+    for (const [gidStr, st] of Object.entries(progress.roster)) {
+      const gid = Number(gidStr);
+      if (this.roster[gid]) {
+        this.roster[gid].level = st.level;
+        this.roster[gid].exp = st.exp;
+        if (st.classKey) this.roster[gid].classKey = st.classKey;
+      }
+    }
+    this.subView = 'MAP';
+    this.activeDialogue = null;
+    this.statusMsg = '已撤回營帳（保留本戰獲得的等級、經驗與道具）！';
+  }
+
+  getCurrentChapter() {
+    if (this.stageIndex < 2) return 0;
+    const b = this.allBattles[this.stageIndex];
+    if (b && typeof b.chapter === 'number') return b.chapter;
+    return 4;
+  }
+
+  getLocationName() {
+    if (this.stageIndex === 0) return '陳留';
+    if (this.stageIndex === 1) return '汜水';
+    const b = this.allBattles[this.stageIndex];
+    if (b) {
+      const names = ['陳留', '界橋', '新野', '益州', '許昌'];
+      return names[b.chapter] || '大營';
+    }
+    return '鄴城';
+  }
+
+  getShopItemIds() {
+    const ch = String(this.getCurrentChapter());
+    const fromData = this.townData?.chapters?.[ch]?.shopItems;
+    if (Array.isArray(fromData) && fromData.length > 0) return fromData;
+    return this.getCurrentChapter() === 0 ? CHENLIU_SHOP_IDS : SHOP_ITEM_IDS;
+  }
+
+  getActiveCampNpcs() {
+    return CHAPTER_CAMP_NPCS[this.getCurrentChapter()] || CHAPTER_CAMP_NPCS[0];
+  }
+
+  getNpcLine(npcId) {
+    if (npcId === 'guanyu' || npcId === 'city_gate') {
+      return { generalId: 1, text: `準備好了嗎？即將從城門出發前往「${this.getNextStageTitle()}」．`, askMarch: true };
+    }
+    if (npcId === 'tavern' || npcId === 'academy' || npcId === 'assembly' || npcId === 'garden') {
+      const ch = this.getCurrentChapter();
+      const chKey = `ch${ch}`;
+      const poolKey = npcId === 'tavern' ? 'tavern' : npcId === 'academy' ? 'academy' : chKey;
+      const pool = this.townData?.chatter?.[poolKey]?.length ? this.townData.chatter[poolKey] : this.townData?.chatter?.general;
+      if (pool && pool.length > 0) {
+        const line = pool[this.chatterIdx % pool.length];
+        this.chatterIdx += 1;
+        const prefix = { tavern: '【酒館】', academy: '【學堂】', assembly: '【集會所】', garden: '【庭園】' }[npcId];
+        return { generalId: 0, text: `${prefix}${line}`, askMarch: false };
+      }
+      const fallback = {
+        tavern: `【酒館情報】聽說下一戰「${this.getNextStageTitle()}」敵軍防守嚴密，善用火計、決口與挑撥降敵士氣可輕鬆破敵！`,
+        academy: '【學堂兵法】步剋弓、弓剋騎、騎剋步！武將 Lv.15 與 Lv.30 可用轉職證進階！',
+        assembly: `【集會所】目前麾下共有 ${Object.keys(this.roster).length} 位武將集結待命！`,
+        garden: '【庭園】微風拂過竹林與花木……在出征前稍作歇息，整理思緒再赴沙場吧。',
+      };
+      return { generalId: 0, text: fallback[npcId], askMarch: false };
+    }
+    if (npcId === 'yuanshao') {
+      return { generalId: 9, text: '好，就讓你們去，快去準備，你們可以充份調用軍需．出征前最好和別人打聲招呼，也可能得到點消息．', askMarch: false };
+    }
+    if (npcId === 'yuanshu') {
+      return { generalId: 11, text: '哼，小兵如何拼命也註定要失敗，想不去還來得及．', askMarch: false };
+    }
+    if (npcId === 'gongsun') {
+      this.campaignFlags.gongsunJoinedSishui = true;
+      return { generalId: 12, text: '我也參加這次作戰，也許能幫上忙．', askMarch: false };
+    }
+    if (npcId === 'taoqian') {
+      this.campaignFlags.taoqianJoinedSishui = true;
+      return { generalId: 15, text: '我的部隊也參加，一起討伐敵軍．', askMarch: false };
+    }
+    if (npcId === 'kongrong') {
+      return { generalId: 7, text: '希望你們勇猛作戰．', askMarch: false };
+    }
+    if (npcId === 'zhaoyun') {
+      return { generalId: 53, text: '子龍願隨玄德公征戰四方，赴湯蹈火在所不辭！', askMarch: false };
+    }
+    if (npcId === 'zhugeliang') {
+      return { generalId: 125, text: '出征前務必備齊策略與道具，善用天時地利，方能百戰百勝。', askMarch: false };
+    }
+    if (npcId === 'huangzhong') {
+      return { generalId: 169, text: '老夫寶刀未老，這張強弓定能助主公攻克西川與漢中！', askMarch: false };
+    }
+    if (npcId === 'machao') {
+      return { generalId: 189, text: '錦馬超誓破曹軍，直搗許昌與鄴城！', askMarch: false };
+    }
+    if (npcId === 'zhangfei') {
+      return {
+        generalId: 2,
+        text: this.stageIndex === 0 ? '大哥，快出征吧，準備好的話，跟關羽說一聲．' : '說什麼呀？現在當然是乘勝追擊虎牢關了！',
+        askMarch: false,
+      };
+    }
+    if (npcId === 'caocao') {
+      return {
+        generalId: 8,
+        text:
+          this.stageIndex === 0
+            ? '華雄乃勇猛之人，要小心．你們是步兵，華雄是騎兵，彼此的兵種不同，所以交戰時要注意這個區別，否則你們要吃虧．'
+            : '汜水關既破，董卓主力與呂布退守虎牢關，務必小心應戰！',
+        askMarch: false,
+      };
+    }
+    return {
+      generalId: 0,
+      text: this.stageIndex === 0 ? '討伐董卓的聯軍陷入困境，我們不能坐視不管．' : '敵人逃到了前面的虎牢關，先整備好再出發吧．',
+      askMarch: false,
+    };
+  }
+
+  buyItem(itemId) {
+    const item = ITEMS[itemId];
+    if (!item) return;
+    const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
+    const gid = this.roster[this.selectedGeneralId] ? this.selectedGeneralId : ids[0];
+    const st = this.roster[gid];
+    if (!st.bag) st.bag = [];
+    if (st.bag.length >= 8) {
+      this.audio?.sfxCancel();
+      this.statusMsg = `${this.generals[gid].name} 攜帶品已經滿了 (8/8)，不能再給了．`;
+      return;
+    }
+    if (this.gold < item.price) {
+      this.statusMsg = `看來黃金不夠了！（需要 ${item.price} 金）`;
+      return;
+    }
+    this.gold -= item.price;
+    this.inventory[itemId] = (this.inventory[itemId] || 0) + 1;
+    st.bag.push(itemId);
+    this.audio?.sfxGold();
+    this.statusMsg = `多謝了！${this.generals[gid].name} 買入「${item.name}」（攜帶品 ${st.bag.length}/8）`;
+  }
+
+  sellItem(itemId) {
+    const item = ITEMS[itemId];
+    if (!item || !this.inventory[itemId] || this.inventory[itemId] <= 0) return;
+    const sellPrice = Math.max(25, Math.floor((item.price || 100) * 0.5));
+    this.inventory[itemId] -= 1;
+    if (this.inventory[itemId] <= 0) delete this.inventory[itemId];
+    this.gold += sellPrice;
+    this.audio?.sfxGold();
+    this.statusMsg = `賣出了「${item.name}」，獲得黃金 ${sellPrice}！`;
+  }
+
+  tryClassChange(gid, itemId) {
+    const item = ITEMS[itemId];
+    if (!item || item.category !== 'class_change') return;
+    if (gid === 0) {
+      this.audio?.sfxCancel();
+      this.statusMsg = '玩家主將劉備不能使用跨系轉職書！';
+      return;
+    }
+    const st = this.roster[gid];
+    if (st.classKey === item.toClass) {
+      this.audio?.sfxCancel();
+      this.statusMsg = '不能變換成相同屬性．';
+      return;
+    }
+    if (!this.inventory[itemId] || this.inventory[itemId] <= 0) return;
+    this.inventory[itemId] -= 1;
+    if (this.inventory[itemId] <= 0) delete this.inventory[itemId];
+    st.classKey = item.toClass;
+    const newCls = UNIT_CLASSES[st.classKey];
+    this.audio?.sfxLevelUp();
+    this.statusMsg = `${this.generals[gid].name} 轉系成為「${newCls.name}」！`;
+  }
+
+  tryEquipTreasure(gid) {
+    const st = this.roster[gid];
+    if (!st.equipment) st.equipment = { weapon: null, horse: null, book: null };
+    const equippableIds = Object.keys(this.inventory).filter(
+      (id) => (this.inventory[id] || 0) > 0 && ITEMS[id]?.category === 'equip'
+    );
+    if (equippableIds.length === 0) {
+      this.audio?.sfxCancel();
+      this.statusMsg = '背包目前沒有可裝備的神兵、名馬或兵書。';
+      return;
+    }
+    const itemId = equippableIds[0];
+    const item = ITEMS[itemId];
+    const prev = st.equipment[item.slot];
+    if (prev) this.inventory[prev] = (this.inventory[prev] || 0) + 1;
+    this.inventory[itemId] -= 1;
+    st.equipment[item.slot] = itemId;
+    this.audio?.sfxGold();
+    this.statusMsg = `${this.generals[gid].name} 已裝備「${item.name}」（${item.desc}）！`;
+  }
+
+  tryPromote(gid) {
+    const st = this.roster[gid];
+    const cls = UNIT_CLASSES[st.classKey];
+    if (!cls.promoteItem || !cls.promoteTo) return;
+    const item = ITEMS[cls.promoteItem];
+    if (st.level < item.minLevel) {
+      this.audio?.sfxCancel();
+      this.statusMsg = `需要等級 Lv.${item.minLevel} 才能使用「${item.name}」轉職！`;
+      return;
+    }
+    if (!this.inventory[item.id] || this.inventory[item.id] <= 0) {
+      this.audio?.sfxCancel();
+      this.statusMsg = `背包沒有「${item.name}」，請至城內道具店購買。`;
+      return;
+    }
+    this.inventory[item.id] -= 1;
+    st.classKey = cls.promoteTo;
+    const newCls = UNIT_CLASSES[st.classKey];
+    this.audio?.sfxLevelUp();
+    this.statusMsg = `${this.generals[gid].name} 成功轉職為「${newCls.name}」！`;
+  }
+
+  getSlotKey(slot = 1) {
+    return slot === 1 ? SAVE_KEY : `${SAVE_KEY}_slot_${slot}`;
+  }
+
+  getSlotSummary(slot = 1) {
+    try {
+      const raw = localStorage.getItem(this.getSlotKey(slot));
+      if (!raw) return '（空白記錄）';
+      const d = JSON.parse(raw);
+      return `第${(d.stageIndex ?? 0) + 1}關・金${d.gold ?? 0}・Lv.${d.roster?.[0]?.level ?? 1}`;
+    } catch {
+      return '（損毀）';
+    }
+  }
+
+  saveGame(slot = 1) {
+    try {
+      const payload = {
+        stageIndex: this.stageIndex,
+        gold: this.gold,
+        inventory: this.inventory,
+        campaignFlags: this.campaignFlags,
+        roster: this.roster,
+      };
+      saveStore.save(this.getSlotKey(slot), payload);
+      const syncTag = saveStore.serverOnline ? '（已同步伺服器）' : '（本機瀏覽器）';
+      this.statusMsg = `進度已保存至記錄檔 ${slot}${syncTag}！`;
+    } catch {
+      this.statusMsg = '存檔失敗（瀏覽器限制）';
+    }
+  }
+
+  loadGame(slot = 1) {
+    try {
+      const data = saveStore.load(this.getSlotKey(slot));
+      if (!data) {
+        this.statusMsg = `記錄檔 ${slot} 為空白。`;
+        return;
+      }
+      this.stageIndex = data.stageIndex ?? 0;
+      this.gold = data.gold ?? 200;
+      if (data.inventory) this.inventory = data.inventory;
+      if (data.campaignFlags) this.campaignFlags = { ...this.campaignFlags, ...data.campaignFlags };
+      if (data.roster) this.roster = data.roster;
+      this.subView = 'MAP';
+      this.activeDialogue = null;
+      this.statusMsg = `已讀取記錄檔 ${slot}（${this.getLocationName()}）！`;
+    } catch {
+      this.statusMsg = '讀取記錄檔失敗。';
+    }
+  }
+
+  recruitGeneral(generalId, level, classKey) {
+    if (!this.roster[generalId]) {
+      this.roster[generalId] = {
+        level,
+        exp: 0,
+        classKey: classKey || 'light_infantry',
+        equipment: { weapon: null, horse: null, book: null },
+      };
+      if (!this.campaignFlags.recruitedGenerals.includes(generalId)) {
+        this.campaignFlags.recruitedGenerals.push(generalId);
+      }
+    }
+  }
+
+  hit(p, r) {
+    return p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h;
+  }
+
+  getNpcRect(npc) {
+    const mv = CAMP_LAYOUT.MAIN_VIEW;
+    return { x: mv.x + npc.x - 16, y: mv.y + npc.y - 36, w: 32, h: 40 };
+  }
+
+  handleMouseMove(p) {
+    this.hoverNpcId = null;
+    if (this.hit(p, CAMP_LAYOUT.BTN_TALK)) this.hoverLabel = '劇情情報';
+    else if (this.hit(p, CAMP_LAYOUT.BTN_ROSTER)) this.hoverLabel = '武將';
+    else if (this.hit(p, CAMP_LAYOUT.BTN_MARCH)) this.hoverLabel = '全體圖';
+    else if (this.hit(p, CAMP_LAYOUT.BTN_SAVE)) this.hoverLabel = '功能';
+    else if (this.subView === 'MAP') {
+      for (const npc of this.getActiveCampNpcs()) {
+        if (this.hit(p, this.getNpcRect(npc))) {
+          this.hoverNpcId = npc.id;
+          this.hoverLabel = npc.name || this.generals[npc.generalId].name;
+          return;
+        }
+      }
+      this.hoverLabel = null;
+    } else {
+      this.hoverLabel = null;
+    }
+  }
+
+  handleClick(p) {
+    if (this.activeChapterCg) {
+      this.activeChapterCg = null;
+      return;
+    }
+
+    // Exact 1995 REKO3 Hidden Cheat a: Click Liu Bei's portrait 100 times to unlock Hidden Command Mode!
+    if (this.hit(p, CAMP_LAYOUT.PORTRAIT_BOX)) {
+      this.liuBeiPortraitClicks += 1;
+      if (this.liuBeiPortraitClicks >= 100) {
+        this.liuBeiPortraitClicks = 0;
+        this.audio?.sfxLevelUp();
+        this.subView = 'MAP';
+        this.activeDialogue = {
+          generalId: 0,
+          text: '禁止的隱含命令模式\n對執行結果不負任何責任．\n而且對此的詢問也不解答．\n可以進入命令鍵入狀態嗎？',
+          askCheat: true,
+        };
+      }
+      return;
+    } else {
+      this.liuBeiPortraitClicks = 0;
+    }
+
+    // Authentic 1995 Hidden Command Mode Border Hotspots (active once cheatModeUnlocked === true!)
+    if (this.cheatModeUnlocked) {
+      // b. 左上邊框大珠：劉備全能力100、等級99、黃金10000
+      if (this.hit(p, CAMP_LAYOUT.CHEAT_PEARL)) {
+        this.generals[0].war = 100;
+        this.generals[0].intel = 100;
+        this.generals[0].lead = 100;
+        this.roster[0].level = 99;
+        this.roster[0].exp = 0;
+        this.gold = 10000;
+        this.audio?.sfxLevelUp();
+        this.statusMsg = '【密技b】劉備全能力100、等級99、黃金10000！';
+        return;
+      }
+      // c. 左上邊框下第一金勾：除了劉備外全角色等級1、全能力1
+      if (this.hit(p, CAMP_LAYOUT.CHEAT_HOOK1)) {
+        for (let i = 1; i < this.generals.length; i++) {
+          if (this.generals[i]) {
+            this.generals[i].war = 1;
+            this.generals[i].intel = 1;
+            this.generals[i].lead = 1;
+          }
+        }
+        for (const gidStr of Object.keys(this.roster)) {
+          const gid = Number(gidStr);
+          if (gid !== 0) {
+            this.roster[gid].level = 1;
+            this.roster[gid].exp = 0;
+          }
+        }
+        this.audio?.sfxConfuse();
+        this.statusMsg = '【密技c】除劉備外，全角色等級1、全能力1！';
+        return;
+      }
+      // d. 左上邊框下第二金勾：開啟隱藏音樂模式
+      if (this.hit(p, CAMP_LAYOUT.CHEAT_HOOK2)) {
+        this.activeDialogue = null;
+        this.subView = 'MUSIC_ROOM';
+        this.musicRoomLabel = this.audio?.playSongByIndex(this.musicTestIdx) || 'MUSIC #01';
+        this.statusMsg = '【密技d】隱藏音樂模式已開啟！';
+        return;
+      }
+      // e. 第二金勾下第二個小珠：全兵法書與武器、馬效果改變（無敵強化！）
+      if (this.hit(p, CAMP_LAYOUT.CHEAT_SMALL_BEAD)) {
+        this.campaignFlags.superEquipCheat = !this.campaignFlags.superEquipCheat;
+        this.audio?.sfxLevelUp();
+        this.statusMsg = this.campaignFlags.superEquipCheat
+          ? '【密技e】全神兵、名馬與兵法書效果極限強化（無敵模式）！'
+          : '【密技e】已恢復一般寶物效果。';
+        return;
+      }
+    }
+
+    // Authentic 1995 REKO3 4 Bottom-Right Camp Icons (exact MAIN.EXE labels: 劇情情報 / 武將 / 全體圖 / 功能)
+    if (this.hit(p, CAMP_LAYOUT.BTN_TALK)) {
+      this.activeDialogue = null;
+      this.exchangePending = null;
+      this.subView = this.subView === 'STORY_INFO' ? 'MAP' : 'STORY_INFO';
+      return;
+    }
+    if (this.hit(p, CAMP_LAYOUT.BTN_ROSTER)) {
+      this.activeDialogue = null;
+      this.exchangePending = null;
+      this.subView = this.subView === 'GENERAL_SUB' ? 'MAP' : 'GENERAL_SUB';
+      return;
+    }
+    if (this.hit(p, CAMP_LAYOUT.BTN_MARCH)) {
+      this.activeDialogue = null;
+      this.exchangePending = null;
+      this.subView = this.subView === 'WORLD_OVERVIEW' ? 'MAP' : 'WORLD_OVERVIEW';
+      return;
+    }
+    if (this.hit(p, CAMP_LAYOUT.BTN_SAVE)) {
+      this.activeDialogue = null;
+      this.exchangePending = null;
+      this.subView = this.subView === 'FUNC_MENU' ? 'MAP' : 'FUNC_MENU';
+      return;
+    }
+
+    if (this.activeDialogue) {
+      if (this.activeDialogue.askCheat) {
+        // Centered 1995 cheat dialog buttons [是] [否]
+        if (this.hit(p, { x: 256, y: 214, w: 56, h: 24 })) {
+          this.cheatModeUnlocked = true;
+          this.audio?.sfxGold();
+          this.activeDialogue = null;
+          this.statusMsg = '已進入隱藏指令模式！請點擊左方金邊框大珠／金勾機關。';
+          return;
+        }
+        if (this.hit(p, { x: 320, y: 214, w: 56, h: 24 })) {
+          this.activeDialogue = null;
+          return;
+        }
+        return;
+      } else if (this.activeDialogue.askMarch) {
+        if (this.hit(p, { x: 356, y: 274, w: 68, h: 24 })) {
+          this.activeDialogue = null;
+          // Sync deploy selection with current roster
+          for (const gidStr of Object.keys(this.roster)) {
+            const gid = Number(gidStr);
+            if (this.deploySelected.size < 8) this.deploySelected.add(gid);
+          }
+          if (Object.keys(this.roster).length > 3) {
+            this.subView = 'DEPLOY';
+            this.statusMsg = '請勾選本次出陣武將（劉備必出），選好後點擊「確定出征」。';
+            return;
+          }
+          this.launchSelectedBattle();
+          return;
+        }
+        if (this.hit(p, { x: 432, y: 274, w: 68, h: 24 })) {
+          this.activeDialogue = null;
+          return;
+        }
+      } else {
+        this.activeDialogue = null;
+        return;
+      }
+    }
+
+    if (this.subView === 'DEPLOY') {
+      const mv = CAMP_LAYOUT.MAIN_VIEW;
+      const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
+      // Confirm deploy button
+      if (this.hit(p, { x: mv.x + mv.w - 196, y: mv.y + 12, w: 96, h: 24 })) {
+        this.launchSelectedBattle();
+        return;
+      }
+      // Cancel button
+      if (this.hit(p, { x: mv.x + mv.w - 92, y: mv.y + 12, w: 76, h: 24 })) {
+        this.subView = 'MAP';
+        return;
+      }
+      ids.forEach((gid, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const bx = mv.x + 18 + col * 242;
+        const by = mv.y + 52 + row * 56;
+        if (this.hit(p, { x: bx, y: by, w: 232, h: 48 })) {
+          if (gid === 0) {
+            this.statusMsg = '主將劉備必須出陣！';
+            return;
+          }
+          if (this.deploySelected.has(gid)) {
+            this.deploySelected.delete(gid);
+          } else if (this.deploySelected.size < 8) {
+            this.deploySelected.add(gid);
+          } else {
+            this.statusMsg = '本戰最多可派出 8 名武將！';
+          }
+        }
+      });
+      return;
+    }
+
+    // === Authentic 1995 "劇情情報" & "全體圖" overlays ===
+    if (this.subView === 'STORY_INFO' || this.subView === 'WORLD_OVERVIEW') {
+      this.subView = 'MAP';
+      return;
+    }
+
+    // === Floating 2-item "武將" submenu (Screenshot #3: 武將情報 / 交換道具) ===
+    if (this.subView === 'GENERAL_SUB') {
+      const mv = CAMP_LAYOUT.MAIN_VIEW;
+      if (this.hit(p, { x: mv.x + 370, y: mv.y + 188, w: 92, h: 24 })) {
+        this.subView = 'GENERAL_INFO';
+        return;
+      }
+      if (this.hit(p, { x: mv.x + 370, y: mv.y + 214, w: 92, h: 24 })) {
+        this.exchangePending = null;
+        this.subView = 'EXCHANGE';
+        this.statusMsg = '點擊寶物可交給右側「武將２」或卸下，點庫存裝備可直接配戴。';
+        return;
+      }
+      this.subView = 'MAP';
+      return;
+    }
+
+    // === Floating 9-item "功能" menu (Screenshot #2) ===
+    if (this.subView === 'FUNC_MENU') {
+      const mv = CAMP_LAYOUT.MAIN_VIEW;
+      const fx = mv.x + 214;
+      const fy = mv.y + 24;
+      const fw = 114;
+      const fh = 236;
+      if (this.hit(p, { x: fx, y: fy, w: fw, h: fh })) {
+        const idx = Math.floor((p.y - (fy + 8)) / 24);
+        if (idx === 0) {
+          this.subView = 'MAP';
+          if (this.onQuitToTitle) this.onQuitToTitle();
+        } else if (idx === 1) {
+          this.statusMsg = '移動單位：已切換。';
+        } else if (idx === 2) {
+          this.statusMsg = '設定速度：已切換。';
+        } else if (idx === 3) {
+          this.saveMenuMode = 'LOAD';
+          this.subView = 'SAVE_MENU';
+        } else if (idx === 4) {
+          this.saveMenuMode = 'SAVE';
+          this.subView = 'SAVE_MENU';
+        } else if (idx === 5) {
+          const modeName = this.onCycleVisualMode ? this.onCycleVisualMode() : 'HD-2D 光影';
+          this.statusMsg = `畫面模式：${modeName}（2560×1600 4K 渲染）`;
+        } else if (idx === 6) {
+          this.audio?.toggleBgm();
+          this.statusMsg = this.audio?.bgmMuted ? '背景音樂：關' : '背景音樂：開';
+        } else if (idx === 7) {
+          if (this.audio) {
+            this.audio.muted = !this.audio.muted;
+            if (this.audio.muted) this.audio.stopBgm();
+            this.statusMsg = this.audio.muted ? '音效：關' : '音效：開';
+          }
+        } else if (idx === 8) {
+          this.musicTestIdx = (this.musicTestIdx + 1) % 3;
+          const track = ['camp', 'battle', 'duel'][this.musicTestIdx];
+          this.audio?.startBgm(track);
+          this.statusMsg = `音樂的時間：正在播放原版曲目 (${track})`;
+        }
+        return;
+      }
+      this.subView = 'MAP';
+      return;
+    }
+
+    // === Classic 1995 "武將情報" (Screenshot #4: left blue box + right name list!) ===
+    if (this.subView === 'GENERAL_INFO') {
+      const mv = CAMP_LAYOUT.MAIN_VIEW;
+      const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
+      // Click right name list to switch general
+      if (this.hit(p, { x: mv.x + 362, y: mv.y + 162, w: 108, h: 140 })) {
+        const idx = Math.floor((p.y - (mv.y + 172)) / 20);
+        if (ids[idx] !== undefined) this.selectedGeneralId = ids[idx];
+        return;
+      }
+      // Click item box inside left panel to equip or promote!
+      if (this.hit(p, { x: mv.x + 216, y: mv.y + 148, w: 122, h: 142 })) {
+        const gid = this.roster[this.selectedGeneralId] ? this.selectedGeneralId : ids[0];
+        this.tryEquipTreasure(gid);
+        return;
+      }
+      // Click anywhere outside closes back to camp
+      this.subView = 'MAP';
+      return;
+    }
+
+    // === Classic 1995 "交換道具" (武將１ ↔ 武將２ real item/equipment exchange + inventory equip/promote!) ===
+    if (this.subView === 'EXCHANGE') {
+      const mv = CAMP_LAYOUT.MAIN_VIEW;
+      const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
+      const gid = this.roster[this.selectedGeneralId] ? this.selectedGeneralId : ids[0];
+      const st = this.roster[gid];
+      if (!st.equipment) st.equipment = { weapon: null, horse: null, book: null };
+
+      // 1. Right panel: General list (select 武將１, OR if exchangePending is active, hand item to 武將２!)
+      const lx = mv.x + 362;
+      const ly = mv.y + 132;
+      if (this.hit(p, { x: lx, y: ly, w: 114, h: 164 })) {
+        const idx = Math.floor((p.y - (ly + 28)) / 20);
+        const targetGid = ids[idx];
+        if (targetGid !== undefined) {
+          if (this.exchangePending) {
+            const { fromGid, slot, itemId } = this.exchangePending;
+            if (targetGid === fromGid) {
+              this.exchangePending = null;
+              this.statusMsg = '已取消交換。';
+            } else {
+              const fromSt = this.roster[fromGid];
+              const toSt = this.roster[targetGid];
+              if (!toSt.equipment) toSt.equipment = { weapon: null, horse: null, book: null };
+              const prevTargetItem = toSt.equipment[slot] || null;
+              toSt.equipment[slot] = itemId;
+              fromSt.equipment[slot] = prevTargetItem;
+              this.exchangePending = null;
+              this.selectedGeneralId = targetGid;
+              this.audio?.sfxGold();
+              const itemName = ITEMS[itemId]?.name || itemId;
+              this.statusMsg = prevTargetItem
+                ? `${this.generals[fromGid].name} 與 ${this.generals[targetGid].name} 交換了「${itemName}」與「${ITEMS[prevTargetItem]?.name || prevTargetItem}」！`
+                : `已將「${itemName}」從 ${this.generals[fromGid].name} 交給 ${this.generals[targetGid].name}！`;
+            }
+          } else {
+            this.selectedGeneralId = targetGid;
+          }
+        }
+        return;
+      }
+
+      // 2. Left panel: Equipped slots (3 rows) + Shared Inventory items + Action buttons
+      const px = mv.x + 96;
+      const py = mv.y + 28;
+      if (this.hit(p, { x: px, y: py, w: 256, h: 270 })) {
+        // Equipped slots: weapon / horse / book (py + 36, 56, 76)
+        const slots = ['weapon', 'horse', 'book'];
+        for (let i = 0; i < slots.length; i++) {
+          const sy = py + 36 + i * 20;
+          if (this.hit(p, { x: px + 10, y: sy, w: 236, h: 19 })) {
+            const slot = slots[i];
+            const eqId = st.equipment[slot];
+            if (!eqId) {
+              this.audio?.sfxCancel();
+              this.statusMsg = '此欄位目前無裝備寶物。';
+            } else if (this.exchangePending && this.exchangePending.fromGid === gid && this.exchangePending.slot === slot) {
+              // Clicking same selected slot again unequips it to shared inventory
+              this.inventory[eqId] = (this.inventory[eqId] || 0) + 1;
+              st.equipment[slot] = null;
+              this.exchangePending = null;
+              this.audio?.sfxGold();
+              this.statusMsg = `已將「${ITEMS[eqId]?.name || eqId}」卸下放回軍需庫。`;
+            } else {
+              this.exchangePending = { fromGid: gid, slot, itemId: eqId };
+              this.audio?.sfxSelect();
+              this.statusMsg = `已選取「${ITEMS[eqId]?.name || eqId}」：請點右側「武將２」轉交，或再點一次卸下。`;
+            }
+            return;
+          }
+        }
+
+        // Inventory items list (py + 114, up to 6 rows of 19px)
+        const owned = Object.entries(this.inventory).filter(([, c]) => c > 0);
+        for (let i = 0; i < Math.min(6, owned.length); i++) {
+          const iy = py + 114 + i * 19;
+          if (this.hit(p, { x: px + 10, y: iy, w: 236, h: 18 })) {
+            const [itemId] = owned[i];
+            const it = ITEMS[itemId];
+            if (!it) return;
+            this.exchangePending = null;
+            if (it.category === 'equip') {
+              const prev = st.equipment[it.slot];
+              if (prev) this.inventory[prev] = (this.inventory[prev] || 0) + 1;
+              this.inventory[itemId] -= 1;
+              st.equipment[it.slot] = itemId;
+              this.audio?.sfxGold();
+              this.statusMsg = `${this.generals[gid].name} 已配戴「${it.name}」（${it.desc}）！`;
+            } else if (it.category === 'promote') {
+              this.tryPromote(gid);
+            } else if (it.category === 'class_change') {
+              this.tryClassChange(gid, itemId);
+            } else {
+              this.statusMsg = `「${it.name}」為戰場消耗品（${it.desc}），可於戰鬥中使用。`;
+            }
+            return;
+          }
+        }
+
+        // Bottom buttons inside left panel (py + 236)
+        if (this.hit(p, { x: px + 12, y: py + 236, w: 112, h: 24 })) {
+          if (this.exchangePending) {
+            const { fromGid, slot, itemId } = this.exchangePending;
+            this.inventory[itemId] = (this.inventory[itemId] || 0) + 1;
+            this.roster[fromGid].equipment[slot] = null;
+            this.exchangePending = null;
+            this.audio?.sfxGold();
+            this.statusMsg = `已將「${ITEMS[itemId]?.name || itemId}」卸下放回軍需庫。`;
+          } else {
+            this.tryPromote(gid);
+          }
+          return;
+        }
+        if (this.hit(p, { x: px + 132, y: py + 236, w: 112, h: 24 })) {
+          this.exchangePending = null;
+          this.subView = 'MAP';
+          return;
+        }
+        return;
+      }
+
+      this.exchangePending = null;
+      this.subView = 'MAP';
+      return;
+    }
+
+    // === Classic 1995 "道具屋" (BUY / SELL tabs + pagination, blue-lattice list, ZERO cards!) ===
+    if (this.subView === 'SHOP') {
+      const mv = CAMP_LAYOUT.MAIN_VIEW;
+      const lx = mv.x + 96;
+      const ly = mv.y + 44;
+      // Top BUY / SELL tabs
+      if (this.hit(p, { x: lx, y: ly - 28, w: 96, h: 24 })) {
+        this.shopMode = 'BUY';
+        this.shopPage = 0;
+        this.shopSelectedIdx = 0;
+        return;
+      }
+      if (this.hit(p, { x: lx + 104, y: ly - 28, w: 96, h: 24 })) {
+        this.shopMode = 'SELL';
+        this.shopPage = 0;
+        this.shopSelectedIdx = 0;
+        return;
+      }
+      // Next page button (bottom-right of item box)
+      if (this.hit(p, { x: lx + 216, y: ly + 144, w: 178, h: 28 })) {
+        const totalList = this.shopMode === 'BUY' ? this.getShopItemIds() : Object.keys(this.inventory).filter((id) => this.inventory[id] > 0 && ITEMS[id]);
+        const maxPage = Math.max(0, Math.ceil(totalList.length / 8) - 1);
+        this.shopPage = this.shopPage >= maxPage ? 0 : this.shopPage + 1;
+        this.shopSelectedIdx = 0;
+        return;
+      }
+      if (this.hit(p, { x: lx, y: ly, w: 208, h: 210 })) {
+        const idx = Math.floor((p.y - (ly + 14)) / 23);
+        const fullList = this.shopMode === 'BUY' ? this.getShopItemIds() : Object.keys(this.inventory).filter((id) => this.inventory[id] > 0 && ITEMS[id]);
+        const pageItems = fullList.slice(this.shopPage * 8, this.shopPage * 8 + 8);
+        const itemId = pageItems[idx];
+        if (itemId) {
+          this.shopSelectedIdx = idx;
+          if (this.shopMode === 'BUY') this.buyItem(itemId);
+          else this.sellItem(itemId);
+        }
+        return;
+      }
+      this.subView = 'MAP';
+      return;
+    }
+
+    // === Hidden Music Room (密技 d: 25 original songs!) ===
+    if (this.subView === 'MUSIC_ROOM') {
+      const mv = CAMP_LAYOUT.MAIN_VIEW;
+      if (this.hit(p, { x: mv.x + 110, y: mv.y + 188, w: 92, h: 28 })) {
+        this.musicTestIdx = (this.musicTestIdx - 1 + 25) % 25;
+        this.musicRoomLabel = this.audio?.playSongByIndex(this.musicTestIdx) || '';
+        return;
+      }
+      if (this.hit(p, { x: mv.x + 212, y: mv.y + 188, w: 92, h: 28 })) {
+        this.musicTestIdx = (this.musicTestIdx + 1) % 25;
+        this.musicRoomLabel = this.audio?.playSongByIndex(this.musicTestIdx) || '';
+        return;
+      }
+      if (this.hit(p, { x: mv.x + 314, y: mv.y + 188, w: 92, h: 28 })) {
+        this.audio?.startBgm('camp');
+        this.subView = 'MAP';
+        return;
+      }
+      return;
+    }
+
+    // === Authentic 1995 6-Slot Save / Load Menu (第 1 號 ~ 第 6 號) ===
+    if (this.subView === 'SAVE_MENU') {
+      const mv = CAMP_LAYOUT.MAIN_VIEW;
+      // Mode toggle tabs (儲存 / 載入)
+      if (this.hit(p, { x: mv.x + 34, y: mv.y + 18, w: 86, h: 24 })) { this.saveMenuMode = 'SAVE'; return; }
+      if (this.hit(p, { x: mv.x + 128, y: mv.y + 18, w: 86, h: 24 })) { this.saveMenuMode = 'LOAD'; return; }
+      for (let slot = 1; slot <= 6; slot++) {
+        const y = mv.y + 48 + (slot - 1) * 35;
+        if (this.hit(p, { x: mv.x + 24, y, w: mv.w - 48, h: 31 })) {
+          if (this.saveMenuMode === 'SAVE') this.saveGame(slot);
+          else this.loadGame(slot);
+          return;
+        }
+      }
+      if (this.hit(p, { x: mv.x + 24, y: mv.y + 268, w: 146, h: 30 })) {
+        const n = saveStore.exportAllToFile();
+        this.statusMsg = n > 0 ? `已匯出 ${n} 筆存檔備份檔 (.json)！` : '目前沒有可匯出的存檔。';
+        return;
+      }
+      if (this.hit(p, { x: mv.x + 182, y: mv.y + 268, w: 146, h: 30 })) {
+        saveStore.importFromFile((ok, msg) => {
+          this.statusMsg = msg;
+        });
+        return;
+      }
+      if (this.hit(p, { x: mv.x + 340, y: mv.y + 268, w: 148, h: 30 })) { this.subView = 'MAP'; return; }
+      return;
+    }
+
+    if (this.subView === 'INDOOR_ROOM') {
+      const mv = CAMP_LAYOUT.MAIN_VIEW;
+      if (this.hit(p, { x: mv.x + mv.w - 92, y: mv.y + 12, w: 78, h: 28 })) {
+        this.indoorRoom = null;
+        this.subView = 'MAP';
+        return;
+      }
+      if (this.indoorRoom) {
+        for (const npc of this.indoorRoom.npcs) {
+          if (this.hit(p, this.getNpcRect(npc))) {
+            this.activeDialogue = this.getNpcLine(npc.id);
+            return;
+          }
+        }
+      }
+      return;
+    }
+
+    if (this.subView === 'MAP') {
+      for (const npc of this.getActiveCampNpcs()) {
+        if (this.hit(p, this.getNpcRect(npc))) {
+          if (npc.id === 'shopkeeper') {
+            this.subView = 'SHOP';
+            this.statusMsg = `歡迎光臨${this.getLocationName()}道具店！點擊項目即可購買。`;
+          } else if (npc.id === 'tavern' || npc.id === 'academy' || npc.id === 'assembly' || npc.id === 'garden') {
+            // Authentic 1995 indoor building entry using REAL unpacked PMAP.R3 indoor maps!
+            const chCfg = this.townData?.chapters?.[String(this.getCurrentChapter())];
+            const bld = chCfg?.buildings?.find((b) => b.id === npc.id);
+            const roomMeta = {
+              tavern: { title: bld?.label || '酒　館', mapKey: 'tavern', pmapId: bld?.pmapId ?? 3, host: '酒館掌櫃' },
+              academy: { title: bld?.label || '學　堂', mapKey: 'academy', pmapId: bld?.pmapId ?? 12, host: '學堂先生' },
+              assembly: { title: bld?.label || '集會所', mapKey: 'assembly', pmapId: bld?.pmapId ?? 13, host: '幕僚長史' },
+              garden: { title: bld?.label || '庭　園', mapKey: 'garden', pmapId: bld?.pmapId ?? 16, host: '庭園隱士' },
+            }[npc.id];
+            if (this.getPmapImage) this.getPmapImage(roomMeta.pmapId);
+            this.indoorRoom = {
+              id: npc.id,
+              title: roomMeta.title,
+              mapKey: roomMeta.mapKey,
+              pmapId: roomMeta.pmapId,
+              npcs: [
+                { id: npc.id, generalId: null, name: roomMeta.host, spriteRow: npc.spriteRow, x: 264, y: 158, facing: 'DL' },
+                { id: 'liubei', generalId: 0, spriteRow: 0, x: 214, y: 204, facing: 'UR' },
+              ],
+            };
+            this.subView = 'INDOOR_ROOM';
+            this.statusMsg = `進入了${this.indoorRoom.title}（點擊人物對話，點右上「出口」離開）。`;
+          } else {
+            this.activeDialogue = this.getNpcLine(npc.id);
+          }
+          return;
+        }
+      }
+    }
+  }
+
+  launchSelectedBattle() {
+    const targetIdx = Math.min(this.stageIndex, this.getTotalStages() - 1);
+    const stageCfg = this.getStageConfigForIndex(targetIdx);
+    const filteredRoster = {};
+    for (const [gidStr, st] of Object.entries(this.roster)) {
+      const gid = Number(gidStr);
+      if (gid === 0 || Object.keys(this.roster).length <= 3 || this.deploySelected.has(gid)) {
+        filteredRoster[gid] = st;
+      }
+    }
+    this.subView = 'MAP';
+    this.onStartStage(stageCfg, {
+      gold: this.gold,
+      inventory: { ...this.inventory },
+      roster: filteredRoster,
+      campaignFlags: { ...this.campaignFlags },
+    });
+  }
+
+  render(renderer, campFrameImg, campMaps, campNpcsImg, storyCgs = {}, unitSpritesImg = null, worldMapImg = null, indoorMaps = {}) {
+    this.tick++;
+    const { ctx } = renderer;
+    renderer.clear();
+
+    const mv = CAMP_LAYOUT.MAIN_VIEW;
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(mv.x, mv.y, mv.w, mv.h);
+
+    const chapter = this.getCurrentChapter();
+    const campMapImg = Array.isArray(campMaps) ? (campMaps[chapter] || campMaps[0]) : campMaps;
+
+    if (this.activeChapterCg) {
+      const cg = this.activeChapterCg;
+      const cgImg = storyCgs[cg.cgKey];
+      ctx.fillStyle = '#0c0907';
+      ctx.fillRect(mv.x + 1, mv.y + 1, 512, 320);
+      if (cgImg) {
+        const dw = 358;
+        const dh = 230;
+        const dx = mv.x + 1 + Math.floor((512 - dw) / 2);
+        const dy = mv.y + 10;
+        ctx.drawImage(cgImg, 0, 0, cgImg.width, cgImg.height, dx, dy, dw, dh);
+        ctx.strokeStyle = '#c8a862';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(dx - 1, dy - 1, dw + 2, dh + 2);
+      }
+      renderer.drawKoeiPopup(mv.x + 14, mv.y + 244, 486, 70);
+      renderer.drawText(cg.title, mv.x + 26, mv.y + 252, UI_COLORS.TEXT_YELLOW, 14);
+      renderer.drawWrappedText((cg.lines || []).join('\n'), mv.x + 26, mv.y + 272, 460, 18, UI_COLORS.TEXT_WHITE, 12, 2);
+      renderer.drawText('▼ 點擊進入營帳', mv.x + 402, mv.y + 254, '#ffd870', 11);
+    } else {
+      // ALWAYS draw live Chenliu Tent / Town + standing coalition lords underneath floating 1995 menus!
+      if (campMapImg) {
+        ctx.drawImage(campMapImg, 0, 0, campMapImg.width, campMapImg.height, mv.x + 1, mv.y + 1, 512, 320);
+      }
+      // HD-2D warm flickering candlelight glow on Chenliu War Tent's 6 candelabras & candlesticks!
+      if (chapter === 0 && this.visualMode !== 'sharp') {
+        const candles = [
+          { x: 272, y: 68, r: 44 },  // top-center 3-candle candelabra
+          { x: 446, y: 158, r: 42 }, // mid-right 3-candle candelabra
+          { x: 32, y: 148, r: 28 },  // far-left candlestick
+          { x: 126, y: 108, r: 28 }, // upper-left candlestick
+          { x: 412, y: 238, r: 28 }, // lower-right candlestick
+          { x: 316, y: 292, r: 28 }, // bottom-center candlestick
+        ];
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        candles.forEach((c, idx) => {
+          const pulse = 0.88 + 0.12 * Math.sin(this.tick * 0.14 + idx * 1.9);
+          const rad = c.r * pulse;
+          const g = ctx.createRadialGradient(mv.x + c.x, mv.y + c.y, 1, mv.x + c.x, mv.y + c.y, rad);
+          g.addColorStop(0, 'rgba(255, 220, 120, 0.34)');
+          g.addColorStop(0.5, 'rgba(255, 150, 45, 0.12)');
+          g.addColorStop(1, 'rgba(255, 100, 0, 0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(mv.x + c.x - rad, mv.y + c.y - rad, rad * 2, rad * 2);
+        });
+        ctx.restore();
+      }
+      const idleFrame = Math.floor(this.tick / 28) % 2;
+      const npcScale = campNpcsImg ? campNpcsImg.width / 128 : 1;
+      // Sort NPCs back-to-front by Y coordinate so foreground characters naturally overlap background ones!
+      const sortedNpcs = [...this.getActiveCampNpcs()].sort((a, b) => a.y - b.y);
+      for (const npc of sortedNpcs) {
+        const r = this.getNpcRect(npc);
+        if (campNpcsImg) {
+          const dir = npc.facing || 'DL';
+          const isBack = dir === 'UL' || dir === 'UR';
+          const flipX = dir === 'DR' || dir === 'UR';
+          const col = (isBack ? 2 : 0) + idleFrame;
+          ctx.save();
+          if (flipX) {
+            ctx.translate(r.x + 32, r.y);
+            ctx.scale(-1, 1);
+            ctx.drawImage(campNpcsImg, col * 32 * npcScale, npc.spriteRow * 40 * npcScale, 32 * npcScale, 40 * npcScale, 0, 0, 32, 40);
+          } else {
+            ctx.drawImage(campNpcsImg, col * 32 * npcScale, npc.spriteRow * 40 * npcScale, 32 * npcScale, 40 * npcScale, r.x, r.y, 32, 40);
+          }
+          ctx.restore();
+        }
+        if (this.subView === 'MAP' && this.hoverNpcId === npc.id) {
+          ctx.strokeStyle = UI_COLORS.CURSOR_YELLOW;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(r.x - 1, r.y - 1, r.w + 2, r.h + 2);
+        }
+      }
+
+      if (this.subView === 'MAP' && this.activeDialogue) {
+        const d = this.activeDialogue;
+        if (d.askCheat) {
+          const bx = mv.x + 128;
+          const by = mv.y + 104;
+          const bw = 258;
+          const bh = 128;
+          renderer.drawKoeiPopup(bx, by, bw, bh);
+          renderer.drawWrappedText(d.text, bx + 16, by + 14, bw - 32, 20, UI_COLORS.TEXT_WHITE, 13, 4);
+          ctx.fillStyle = '#6c8c84';
+          ctx.fillRect(256, 214, 56, 24);
+          ctx.strokeStyle = '#d8e8e0';
+          ctx.strokeRect(256.5, 214.5, 55, 23);
+          renderer.drawText('是', 277, 219, '#ffffff', 13);
+          ctx.fillStyle = '#6c8c84';
+          ctx.fillRect(320, 214, 56, 24);
+          ctx.strokeStyle = '#d8e8e0';
+          ctx.strokeRect(320.5, 214.5, 55, 23);
+          renderer.drawText('否', 341, 219, '#ffffff', 13);
+        } else {
+          const speaker = this.generals[d.generalId];
+          const bx = mv.x + 14;
+          const by = mv.y + 220;
+          const bw = mv.w - 28;
+          const bh = 90;
+          renderer.drawKoeiPopup(bx, by, bw, bh);
+          const face = this.getFace(speaker.faceId);
+          if (face) {
+            ctx.drawImage(face, 0, 0, face.width, face.height, bx + 10, by + 10, 56, 70);
+          }
+          renderer.drawText(speaker.name, bx + 78, by + 10, UI_COLORS.TEXT_YELLOW, 14);
+          renderer.drawWrappedText(d.text, bx + 78, by + 30, bw - 92, 18, UI_COLORS.TEXT_WHITE, 13, 3);
+
+          if (d.askMarch) {
+            renderer.drawKoeiPopup(356, 274, 68, 24);
+            renderer.drawText('出　征！', 366, 280, UI_COLORS.TEXT_YELLOW, 12);
+            renderer.drawKoeiPopup(432, 274, 68, 24);
+            renderer.drawText('再等等', 446, 280, UI_COLORS.TEXT_WHITE, 13);
+          } else {
+            renderer.drawText('▼ 點擊關閉', bx + bw - 82, by + bh - 18, UI_COLORS.TEXT_YELLOW, 11);
+          }
+        }
+      } else if (this.subView === 'STORY_INFO') {
+        this.renderStoryInfo(renderer, mv);
+      } else if (this.subView === 'WORLD_OVERVIEW') {
+        this.renderWorldOverview(renderer, mv, worldMapImg);
+      } else if (this.subView === 'INDOOR_ROOM') {
+        this.renderIndoorRoom(renderer, mv, campNpcsImg, indoorMaps);
+      } else if (this.subView === 'MUSIC_ROOM') {
+        this.renderMusicRoom(renderer, mv);
+      } else if (this.subView === 'FUNC_MENU') {
+        this.renderFuncMenu(renderer, mv);
+      } else if (this.subView === 'GENERAL_SUB') {
+        this.renderGeneralSub(renderer, mv);
+      } else if (this.subView === 'GENERAL_INFO') {
+        this.renderGeneralInfo(renderer, mv, unitSpritesImg);
+      } else if (this.subView === 'EXCHANGE') {
+        this.renderExchange(renderer, mv);
+      } else if (this.subView === 'SHOP') {
+        this.renderShop(renderer, mv);
+      } else if (this.subView === 'DEPLOY') {
+        this.renderDeployPicker(renderer, mv);
+      } else if (this.subView === 'SAVE_MENU') {
+        this.renderSaveMenu(renderer, mv);
+      }
+    }
+
+    const pb = CAMP_LAYOUT.PORTRAIT_BOX;
+    const liuBeiFace = this.getFace(this.generals[0].faceId);
+    if (liuBeiFace) {
+      ctx.drawImage(liuBeiFace, 0, 0, liuBeiFace.width, liuBeiFace.height, pb.x + 2, pb.y + 2, pb.w - 4, pb.h - 4);
+    }
+
+    renderer.drawBattleFrame(campFrameImg);
+
+    ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+    renderer.drawText(String(this.gold), 574, 136, UI_COLORS.TEXT_YELLOW, 12);
+    renderer.drawText(String(this.roster[0].level), 584, 160, UI_COLORS.TEXT_WHITE, 12);
+    renderer.drawText(this.getLocationName(), 568, 200, UI_COLORS.TEXT_CYAN, 11);
+
+    renderer.drawText(this.statusMsg.slice(0, 18), 24, 360, UI_COLORS.TEXT_WHITE, 12);
+    if (this.hoverLabel) {
+      renderer.drawText(this.hoverLabel, 288, 360, UI_COLORS.TEXT_YELLOW, 13);
+    }
+  }
+
+  drawCornerBadge(renderer, mv, label) {
+    const bw = label.length > 2 ? 78 : 54;
+    renderer.drawKoeiPopup(mv.x + 14, mv.y + 12, bw, 36);
+    renderer.drawText(label, mv.x + 14 + Math.floor((bw - label.length * 14) / 2), mv.y + 22, '#ffffff', 14);
+  }
+
+  // Exact 1995 9-item floating Function Menu (Screenshot #2!)
+  renderFuncMenu(renderer, mv) {
+    this.drawCornerBadge(renderer, mv, '功能');
+    const fx = mv.x + 214;
+    const fy = mv.y + 24;
+    const fw = 114;
+    const items = ['結束遊戲', '移動單位', '設定速度', '載　入', '儲　存', '螢幕檢測', '背景音樂', '音　效', '音樂的時間'];
+    renderer.drawKoeiPopup(fx, fy, fw, 16 + items.length * 24);
+    items.forEach((label, idx) => {
+      const iy = fy + 8 + idx * 24;
+      renderer.ctx.fillStyle = '#7c8a5c';
+      renderer.ctx.fillRect(fx + 8, iy, fw - 16, 21);
+      renderer.ctx.strokeStyle = '#d8e0b8';
+      renderer.ctx.strokeRect(fx + 8.5, iy + 0.5, fw - 17, 20);
+      const tx = fx + Math.floor((fw - label.length * 13) / 2);
+      renderer.drawText(label, tx, iy + 4, '#ffffff', 13);
+    });
+  }
+
+  // Exact 1995 2-item "武將" submenu (Screenshot #3: 武將情報 / 交換道具)
+  renderGeneralSub(renderer, mv) {
+    this.drawCornerBadge(renderer, mv, '武將');
+    const gx = mv.x + 362;
+    const gy = mv.y + 180;
+    renderer.drawKoeiPopup(gx, gy, 108, 66);
+    ['武將情報', '交換道具'].forEach((label, idx) => {
+      const iy = gy + 8 + idx * 26;
+      renderer.ctx.fillStyle = '#7c8a5c';
+      renderer.ctx.fillRect(gx + 8, iy, 92, 22);
+      renderer.ctx.strokeStyle = '#d8e0b8';
+      renderer.ctx.strokeRect(gx + 8.5, iy + 0.5, 91, 21);
+      renderer.drawText(label, gx + 24, iy + 4, '#ffffff', 13);
+    });
+  }
+
+  // Exact 1995 "武將情報" blue-lattice overlay + right general list (Screenshot #4, ZERO cards!)
+  renderGeneralInfo(renderer, mv, unitSpritesImg) {
+    const { ctx } = renderer;
+    this.drawCornerBadge(renderer, mv, '武將情報');
+    const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
+    const gid = this.roster[this.selectedGeneralId] ? this.selectedGeneralId : ids[0];
+    const g = this.generals[gid];
+    const st = this.roster[gid];
+    const cls = UNIT_CLASSES[st.classKey] || UNIT_CLASSES.light_infantry;
+    const maxHp = cls.baseHp + (st.level - 1) * cls.hpPerLevel;
+    const eq = st.equipment || {};
+    const effWar = g.war + (eq.weapon && ITEMS[eq.weapon]?.warBonus ? ITEMS[eq.weapon].warBonus : 0);
+    let atk = Math.round((effWar * 2.5 + 88 + (st.level - 1) * 32.1428) * cls.atkMod);
+    let def = Math.round((g.lead * 2.4 + 61 + (st.level - 1) * 35.062) * cls.defMod);
+    if (this.campaignFlags.superEquipCheat) {
+      // Exact 1995 Cheat e: Lv.99 all-100 Liu Bei (3488/3924) + weapon & book -> 12382 ATK / 13930 DEF!
+      const hasW = Boolean(eq.weapon);
+      const hasB = Boolean(eq.book);
+      if (hasW && hasB) {
+        atk = Math.round(atk * 3.55);
+        def = Math.round(def * 3.55);
+      } else if (hasW) {
+        atk = Math.round(atk * 2.4);
+      } else if (hasB) {
+        def = Math.round(def * 2.4);
+      }
+    }
+
+    // Left main blue-lattice status panel
+    const px = mv.x + 100;
+    const py = mv.y + 18;
+    const pw = 246;
+    const ph = 282;
+    renderer.drawKoeiPopup(px, py, pw, ph);
+
+    // Name, mini class sprite, Class & Level
+    renderer.drawText(g.name, px + 18, py + 16, '#ffffff', 16);
+    if (unitSpritesImg) {
+      const uScale = Math.max(1, Math.round(unitSpritesImg.width / 128));
+      const sy = cls.spriteRow.player * 16 * uScale;
+      ctx.fillStyle = '#081230';
+      ctx.fillRect(px + 108, py + 10, 36, 36);
+      ctx.strokeStyle = '#88ccff';
+      ctx.strokeRect(px + 108, py + 10, 36, 36);
+      ctx.drawImage(unitSpritesImg, 0, sy, 32 * uScale, 16 * uScale, px + 110, py + 12, 32, 16);
+      ctx.drawImage(unitSpritesImg, 32 * uScale, sy, 32 * uScale, 16 * uScale, px + 110, py + 28, 32, 16);
+    }
+    renderer.drawText(cls.name, px + 158, py + 12, '#ffffff', 14);
+    renderer.drawText(`等級 ${st.level}`, px + 158, py + 30, '#ffffff', 14);
+
+    // Left: HD Portrait + 3 Stat bars (武力 / 智力 / 統率)
+    const face = this.getFace(g.faceId);
+    if (face) {
+      ctx.drawImage(face, 0, 0, face.width, face.height, px + 18, py + 62, 74, 92);
+      ctx.strokeStyle = '#d4af5a';
+      ctx.strokeRect(px + 18, py + 62, 74, 92);
+    }
+    const stats = [
+      { label: '武', val: g.war, col: '#28cc78' },
+      { label: '智', val: g.intel, col: '#e8d444' },
+      { label: '統', val: g.lead, col: '#28cc78' },
+    ];
+    stats.forEach((s, i) => {
+      const sy = py + 182 + i * 28;
+      renderer.drawText(s.label, px + 16, sy, '#99ddff', 12);
+      ctx.fillStyle = '#102040';
+      ctx.fillRect(px + 34, sy + 3, 52, 8);
+      ctx.fillStyle = s.col;
+      ctx.fillRect(px + 34, sy + 3, Math.round((s.val / 100) * 52), 8);
+      renderer.drawText(String(s.val), px + 88, sy, '#ffffff', 12);
+    });
+
+    // Right: 兵力 / 攻擊力 / 防禦力 + Equipped items box
+    renderer.drawText(`兵　力 ${String(maxHp).padStart(5, ' ')}`, px + 118, py + 62, '#ffffff', 13);
+    renderer.drawText(`攻擊力 ${String(atk).padStart(5, ' ')}`, px + 118, py + 84, '#ffffff', 13);
+    renderer.drawText(`防禦力 ${String(def).padStart(5, ' ')}`, px + 118, py + 106, '#ffffff', 13);
+
+    renderer.drawKoeiPopup(px + 116, py + 130, 120, 140);
+    const eqList = [eq.weapon, eq.horse, eq.book].filter(Boolean).map((id) => ITEMS[id]?.name || id);
+    if (eqList.length === 0) {
+      renderer.drawText('（無裝備寶物）', px + 124, py + 144, '#88aacc', 12);
+    } else {
+      eqList.forEach((name, idx) => {
+        renderer.drawText(name, px + 126, py + 140 + idx * 20, '#ffffff', 12);
+      });
+    }
+    renderer.drawText('點此配戴寶物', px + 132, py + 246, '#ffe866', 11);
+
+    // Right scrollable General Name List (Screenshot #4!)
+    const lx = mv.x + 362;
+    const ly = mv.y + 162;
+    renderer.drawKoeiPopup(lx, ly, 108, 140);
+    ids.slice(0, 6).forEach((id, idx) => {
+      const iy = ly + 10 + idx * 20;
+      if (id === gid) {
+        ctx.fillStyle = 'rgba(120, 180, 255, 0.38)';
+        ctx.fillRect(lx + 8, iy - 1, 92, 18);
+        ctx.strokeStyle = '#ffffff';
+        ctx.strokeRect(lx + 8, iy - 1, 92, 18);
+      }
+      renderer.drawText(this.generals[id].name, lx + 24, iy + 1, '#ffffff', 13);
+    });
+  }
+
+  // Authentic 1995 "劇情情報" blue-lattice overlay (Top-Left icon)
+  renderStoryInfo(renderer, mv) {
+    this.drawCornerBadge(renderer, mv, '劇情情報');
+    const bx = mv.x + 64;
+    const by = mv.y + 62;
+    const bw = 386;
+    const bh = 200;
+    renderer.drawKoeiPopup(bx, by, bw, bh);
+    const chIntro = CHAPTER_INTROS[this.getCurrentChapter()] || CHAPTER_INTROS[0];
+    renderer.drawText(chIntro.title, bx + 18, by + 16, UI_COLORS.TEXT_YELLOW, 15);
+    renderer.drawText(`現在地：${this.getLocationName()}　　下一戰：${this.getNextStageTitle()}`, bx + 18, by + 42, UI_COLORS.TEXT_CYAN, 12);
+    renderer.drawWrappedText((chIntro.lines || []).join('\n'), bx + 18, by + 68, bw - 36, 20, '#ffffff', 13, 4);
+    const partyCount = Object.keys(this.roster).length;
+    renderer.drawText(`我軍武將：${partyCount} 人　　軍資金：${this.gold} 金`, bx + 18, by + 150, '#88ffaa', 12);
+    renderer.drawText('提示：點擊帳內「關羽」即可出征，點擊「道具屋」可補給。', bx + 18, by + 172, '#ffd870', 11);
+  }
+
+  // Authentic 1995 "全體圖" China World Map overview (Bottom-Left icon)
+  renderWorldOverview(renderer, mv, worldMapImg) {
+    const { ctx } = renderer;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(mv.x + 1, mv.y + 1, 512, 320);
+    ctx.clip();
+    const ch = this.getCurrentChapter();
+    const cityPos = [
+      { x: 624, y: 872, name: '陳留' },
+      { x: 976, y: 416, name: '界橋' },
+      { x: 776, y: 1440, name: '新野' },
+      { x: 496, y: 1040, name: '益州' },
+      { x: 584, y: 1216, name: '許昌' },
+    ][ch] || { x: 624, y: 872, name: '陳留' };
+    if (worldMapImg) {
+      // Show full China map scaled cleanly into 512x320
+      ctx.drawImage(worldMapImg, 0, 0, worldMapImg.width, worldMapImg.height, mv.x + 1, mv.y + 1, 512, 320);
+      const px = mv.x + 1 + Math.round((cityPos.x / worldMapImg.width) * 512);
+      const py = mv.y + 1 + Math.round((cityPos.y / worldMapImg.height) * 320);
+      const blink = Math.floor(this.tick / 14) % 2 === 0;
+      ctx.fillStyle = blink ? '#ff3322' : '#ffee44';
+      ctx.beginPath();
+      ctx.arc(px, py, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      renderer.drawText(`★ ${this.getLocationName()}`, Math.min(mv.x + 410, px + 10), Math.max(mv.y + 52, py - 8), '#ffee44', 12);
+    }
+    ctx.restore();
+    this.drawCornerBadge(renderer, mv, '全體圖');
+    renderer.drawKoeiPopup(mv.x + 116, mv.y + 280, 280, 30);
+    renderer.drawText(`現在地：${this.getLocationName()}（點擊任意處返回）`, mv.x + 132, mv.y + 288, '#ffffff', 12);
+  }
+
+  // Classic 1995 "交換道具" (武將１ ↔ 武將２ real interactive exchange, ZERO cards!)
+  renderExchange(renderer, mv) {
+    const { ctx } = renderer;
+    this.drawCornerBadge(renderer, mv, '交換道具');
+    const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
+    const gid = this.roster[this.selectedGeneralId] ? this.selectedGeneralId : ids[0];
+    const g = this.generals[gid];
+    const st = this.roster[gid];
+    if (!st.equipment) st.equipment = { weapon: null, horse: null, book: null };
+    const cls = UNIT_CLASSES[st.classKey] || UNIT_CLASSES.light_infantry;
+
+    const px = mv.x + 96;
+    const py = mv.y + 28;
+    renderer.drawKoeiPopup(px, py, 256, 270);
+    renderer.drawText(`武將１：${g.name}（${cls.name} Lv.${st.level}）`, px + 14, py + 12, UI_COLORS.TEXT_YELLOW, 13);
+
+    // Section 1: Equipped items (clickable to transfer to 武將２ or unequip)
+    const slotLabels = [
+      { key: 'weapon', label: '武器' },
+      { key: 'horse', label: '座騎' },
+      { key: 'book', label: '兵書' },
+    ];
+    slotLabels.forEach((s, i) => {
+      const sy = py + 36 + i * 20;
+      const eqId = st.equipment[s.key];
+      const isSelected = this.exchangePending && this.exchangePending.fromGid === gid && this.exchangePending.slot === s.key;
+      if (isSelected) {
+        ctx.fillStyle = 'rgba(255, 220, 80, 0.35)';
+        ctx.fillRect(px + 10, sy - 1, 236, 18);
+        ctx.strokeStyle = '#ffee55';
+        ctx.strokeRect(px + 10, sy - 1, 236, 18);
+      }
+      const nameStr = eqId ? `${ITEMS[eqId]?.name || eqId}（點選轉交）` : '無攜帶品';
+      renderer.drawText(`${s.label}：${nameStr}`, px + 16, sy + 1, eqId ? (isSelected ? '#ffee55' : '#88eeff') : '#778899', 12);
+    });
+
+    // Divider + Section 2: Shared Inventory (clickable to equip / promote)
+    ctx.fillStyle = '#4477bb';
+    ctx.fillRect(px + 12, py + 98, 232, 1);
+    renderer.drawText('軍需庫道具（點寶物配戴／點轉職書轉職）', px + 14, py + 101, '#ffd870', 10);
+    const owned = Object.entries(this.inventory).filter(([, c]) => c > 0);
+    if (owned.length === 0) {
+      renderer.drawText('（庫存無道具）', px + 18, py + 118, '#778899', 12);
+    } else {
+      owned.slice(0, 6).forEach(([id, cnt], idx) => {
+        const it = ITEMS[id];
+        if (!it) return;
+        const tag = it.category === 'equip' ? '[裝備]' : it.category === 'promote' ? '[轉職]' : it.category === 'class_change' ? '[轉系]' : '[消耗]';
+        const col = it.category === 'equip' ? '#88ffaa' : (it.category === 'promote' || it.category === 'class_change') ? '#ffee66' : '#ffffff';
+        renderer.drawText(`${tag} ${it.name}  x${cnt}`, px + 16, py + 116 + idx * 19, col, 12);
+      });
+    }
+
+    // Bottom buttons
+    renderer.drawKoeiPopup(px + 12, py + 236, 112, 24);
+    renderer.drawText(this.exchangePending ? '卸下放回庫存' : '兵種轉職', px + (this.exchangePending ? 24 : 40), py + 242, UI_COLORS.TEXT_YELLOW, 12);
+    renderer.drawKoeiPopup(px + 132, py + 236, 112, 24);
+    renderer.drawText('返　回', px + 168, py + 242, '#ffffff', 12);
+
+    // Right Panel: 武將２ / General List
+    const lx = mv.x + 362;
+    const ly = mv.y + 132;
+    renderer.drawKoeiPopup(lx, ly, 114, 164);
+    renderer.drawText(this.exchangePending ? '點選「武將２」' : '武將列表', lx + 14, ly + 8, this.exchangePending ? '#ffee55' : UI_COLORS.TEXT_CYAN, 11);
+    ids.slice(0, 6).forEach((id, idx) => {
+      const iy = ly + 28 + idx * 20;
+      if (id === gid) {
+        ctx.fillStyle = 'rgba(120, 180, 255, 0.32)';
+        ctx.fillRect(lx + 8, iy - 1, 98, 18);
+        ctx.strokeStyle = '#ffffff';
+        ctx.strokeRect(lx + 8, iy - 1, 98, 18);
+      } else if (this.exchangePending) {
+        ctx.strokeStyle = '#ffee55';
+        ctx.strokeRect(lx + 8, iy - 1, 98, 18);
+      }
+      renderer.drawText(this.generals[id].name, lx + 24, iy + 1, '#ffffff', 13);
+    });
+  }
+
+  // Classic 1995 "道具屋" blue-lattice list overlay (BUY & SELL tabs, ZERO cards!)
+  renderShop(renderer, mv) {
+    this.drawCornerBadge(renderer, mv, '道具屋');
+    const lx = mv.x + 96;
+    const ly = mv.y + 44;
+
+    // Authentic 買入 / 賣出 tabs
+    renderer.drawKoeiPopup(lx, ly - 28, 96, 24);
+    renderer.drawText('買　入', lx + 26, ly - 22, this.shopMode === 'BUY' ? UI_COLORS.TEXT_YELLOW : '#99aacc', 13);
+    renderer.drawKoeiPopup(lx + 104, ly - 28, 96, 24);
+    renderer.drawText('賣　出', lx + 130, ly - 22, this.shopMode === 'SELL' ? UI_COLORS.TEXT_YELLOW : '#99aacc', 13);
+
+    const fullList =
+      this.shopMode === 'BUY'
+        ? this.getShopItemIds()
+        : Object.keys(this.inventory).filter((id) => this.inventory[id] > 0 && ITEMS[id]);
+    const pageItems = fullList.slice(this.shopPage * 8, this.shopPage * 8 + 8);
+
+    renderer.drawKoeiPopup(lx, ly, 208, 210);
+    if (pageItems.length === 0) {
+      renderer.drawText('您沒有什麼東西可賣．', lx + 22, ly + 24, '#99aacc', 12);
+    } else {
+      pageItems.forEach((itemId, idx) => {
+        const item = ITEMS[itemId];
+        const iy = ly + 14 + idx * 23;
+        const price = this.shopMode === 'BUY' ? item.price : Math.max(25, Math.floor((item.price || 100) * 0.5));
+        const canAct = this.shopMode === 'SELL' || this.gold >= price;
+        if (idx === this.shopSelectedIdx) {
+          renderer.ctx.fillStyle = 'rgba(110, 170, 255, 0.32)';
+          renderer.ctx.fillRect(lx + 8, iy - 2, 192, 20);
+        }
+        renderer.drawText(item.name, lx + 16, iy, canAct ? '#ffffff' : '#778899', 13);
+        renderer.drawText(`${price}金`, lx + 146, iy, canAct ? '#ffee66' : '#aa6655', 12);
+      });
+    }
+
+    // Right info box showing selected item detail + owned count
+    const selId = pageItems[this.shopSelectedIdx] || pageItems[0];
+    const sel = selId ? ITEMS[selId] : null;
+    renderer.drawKoeiPopup(lx + 216, ly, 178, 134);
+    if (sel) {
+      renderer.drawText(sel.name, lx + 230, ly + 14, UI_COLORS.TEXT_YELLOW, 14);
+      renderer.drawText(`持有數：${this.inventory[selId] || 0}`, lx + 230, ly + 38, UI_COLORS.TEXT_CYAN, 12);
+      renderer.drawWrappedText(sel.desc, lx + 230, ly + 62, 152, 18, '#ffffff', 12, 3);
+    } else {
+      renderer.drawText('我是商人．', lx + 230, ly + 22, '#ffffff', 13);
+      renderer.drawText('歡迎光臨道具屋！', lx + 230, ly + 48, '#ffd870', 12);
+    }
+    renderer.drawText(this.shopMode === 'BUY' ? '點左側品名購買／框外離開' : '點左側品名賣出／框外離開', lx + 224, ly + 114, '#ffd870', 10);
+
+    // Page switch button
+    const totalPages = Math.max(1, Math.ceil(fullList.length / 8));
+    renderer.drawKoeiPopup(lx + 216, ly + 144, 178, 28);
+    renderer.drawText(`翻頁 (${this.shopPage + 1}/${totalPages})`, lx + 266, ly + 151, UI_COLORS.TEXT_CYAN, 12);
+  }
+
+  renderDeployPicker(renderer, mv) {
+    const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
+    renderer.drawText(`── 出陣部隊選擇（${this.deploySelected.size}/8 人）──`, mv.x + 18, mv.y + 16, UI_COLORS.TEXT_YELLOW, 14);
+    renderer.drawKoeiPopup(mv.x + mv.w - 196, mv.y + 12, 96, 24);
+    renderer.drawText('確定出征！', mv.x + mv.w - 182, mv.y + 18, UI_COLORS.TEXT_YELLOW, 12);
+    renderer.drawKoeiPopup(mv.x + mv.w - 92, mv.y + 12, 76, 24);
+    renderer.drawText('返　回', mv.x + mv.w - 76, mv.y + 18, UI_COLORS.TEXT_WHITE, 12);
+
+    ids.forEach((gid, idx) => {
+      const g = this.generals[gid];
+      const st = this.roster[gid];
+      const cls = UNIT_CLASSES[st.classKey];
+      const selected = gid === 0 || this.deploySelected.has(gid);
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const bx = mv.x + 18 + col * 242;
+      const by = mv.y + 52 + row * 56;
+      renderer.drawKoeiPopup(bx, by, 232, 48);
+      if (selected) {
+        renderer.ctx.strokeStyle = UI_COLORS.CURSOR_YELLOW;
+        renderer.ctx.lineWidth = 1.5;
+        renderer.ctx.strokeRect(bx + 2, by + 2, 228, 44);
+      }
+      renderer.drawText(
+        `${gid === 0 ? '[主將]' : selected ? '[出陣]' : '[待機]'} ${g.name}`,
+        bx + 10,
+        by + 8,
+        selected ? UI_COLORS.TEXT_YELLOW : '#7a8899',
+        13
+      );
+      renderer.drawText(`${cls.name}  Lv.${st.level}`, bx + 10, by + 28, UI_COLORS.TEXT_WHITE, 11);
+    });
+  }
+
+  // Authentic 1995 Indoor Building Room using REAL unpacked PMAP.R3 maps (酒館 / 學堂 / 集會所 / 庭園)
+  renderIndoorRoom(renderer, mv, campNpcsImg, indoorMaps = {}) {
+    if (!this.indoorRoom) return;
+    const { ctx } = renderer;
+    const roomImg =
+      (this.indoorRoom.pmapId !== undefined && this.getPmapImage ? this.getPmapImage(this.indoorRoom.pmapId) : null) ||
+      indoorMaps[this.indoorRoom.mapKey];
+    if (roomImg) {
+      ctx.drawImage(roomImg, 0, 0, roomImg.width, roomImg.height, mv.x + 1, mv.y + 1, 512, 320);
+    } else {
+      ctx.fillStyle = '#2c2016';
+      ctx.fillRect(mv.x + 1, mv.y + 1, 512, 320);
+    }
+    const idleFrame = Math.floor(this.tick / 28) % 2;
+    const npcScale = campNpcsImg ? campNpcsImg.width / 128 : 1;
+    for (const npc of this.indoorRoom.npcs) {
+      const r = this.getNpcRect(npc);
+      if (campNpcsImg) {
+        const isBack = npc.facing === 'UL' || npc.facing === 'UR';
+        const flipX = npc.facing === 'DR' || npc.facing === 'UR';
+        const col = (isBack ? 2 : 0) + idleFrame;
+        ctx.save();
+        if (flipX) {
+          ctx.translate(r.x + 32, r.y);
+          ctx.scale(-1, 1);
+          ctx.drawImage(campNpcsImg, col * 32 * npcScale, npc.spriteRow * 40 * npcScale, 32 * npcScale, 40 * npcScale, 0, 0, 32, 40);
+        } else {
+          ctx.drawImage(campNpcsImg, col * 32 * npcScale, npc.spriteRow * 40 * npcScale, 32 * npcScale, 40 * npcScale, r.x, r.y, 32, 40);
+        }
+        ctx.restore();
+      }
+    }
+    this.drawCornerBadge(renderer, mv, this.indoorRoom.title);
+    renderer.drawKoeiPopup(mv.x + mv.w - 92, mv.y + 12, 78, 28);
+    renderer.drawText('出　口', mv.x + mv.w - 72, mv.y + 19, UI_COLORS.TEXT_YELLOW, 13);
+  }
+
+  // Authentic 1995 Hidden Music Room (密技 d: 25 original REKO3 tracks!)
+  renderMusicRoom(renderer, mv) {
+    this.drawCornerBadge(renderer, mv, '音樂鑑賞');
+    renderer.drawKoeiPopup(mv.x + 86, mv.y + 72, 342, 162);
+    renderer.drawText('── 隱藏音樂模式（原版 25 首全收錄）──', mv.x + 116, mv.y + 88, UI_COLORS.TEXT_YELLOW, 14);
+    renderer.drawText(`正在播放：${this.musicRoomLabel || 'MUSIC #01'}`, mv.x + 136, mv.y + 128, UI_COLORS.TEXT_CYAN, 15);
+    renderer.drawText('收錄 MUSIC.R3 (1~20) ＋ OPMUSIC ＋ EDMUSIC', mv.x + 114, mv.y + 158, '#cccccc', 11);
+    renderer.drawKoeiPopup(mv.x + 110, mv.y + 188, 92, 28);
+    renderer.drawText('◀ 上一首', mv.x + 126, mv.y + 195, '#ffffff', 12);
+    renderer.drawKoeiPopup(mv.x + 212, mv.y + 188, 92, 28);
+    renderer.drawText('下一首 ▶', mv.x + 228, mv.y + 195, '#ffffff', 12);
+    renderer.drawKoeiPopup(mv.x + 314, mv.y + 188, 92, 28);
+    renderer.drawText('返　回', mv.x + 340, mv.y + 195, UI_COLORS.TEXT_YELLOW, 12);
+  }
+
+  // Authentic 1995 6-Slot Save / Load Screen (將檔案儲存在哪裡？ / 請選擇將載入的檔案)
+  renderSaveMenu(renderer, mv) {
+    const isSave = this.saveMenuMode === 'SAVE';
+    const syncLabel = saveStore.serverOnline ? '伺服器同步' : '本機存檔';
+    renderer.drawKoeiPopup(mv.x + 34, mv.y + 18, 86, 24);
+    renderer.drawText('儲　存', mv.x + 56, mv.y + 24, isSave ? UI_COLORS.TEXT_YELLOW : '#8899bb', 13);
+    renderer.drawKoeiPopup(mv.x + 128, mv.y + 18, 86, 24);
+    renderer.drawText('載　入', mv.x + 150, mv.y + 24, !isSave ? UI_COLORS.TEXT_YELLOW : '#8899bb', 13);
+    renderer.drawText(
+      isSave ? `將檔案儲存在哪裡？（${syncLabel}）` : `請選擇將載入的檔案（${syncLabel}）`,
+      mv.x + 224,
+      mv.y + 23,
+      UI_COLORS.TEXT_CYAN,
+      12
+    );
+
+    for (let slot = 1; slot <= 6; slot++) {
+      const y = mv.y + 48 + (slot - 1) * 35;
+      renderer.drawKoeiPopup(mv.x + 24, y, mv.w - 48, 31);
+      renderer.drawText(`第 ${slot} 號`, mv.x + 38, y + 9, UI_COLORS.TEXT_YELLOW, 13);
+      renderer.drawText(this.getSlotSummary(slot), mv.x + 104, y + 9, '#ffffff', 12);
+      renderer.drawText(isSave ? '[儲存]' : '[載入]', mv.x + mv.w - 78, y + 9, isSave ? UI_COLORS.TEXT_CYAN : UI_COLORS.TEXT_GREEN, 12);
+    }
+    renderer.drawKoeiPopup(mv.x + 24, mv.y + 268, 146, 30);
+    renderer.drawText('匯出備份(.json)', mv.x + 42, mv.y + 276, UI_COLORS.TEXT_GREEN, 12);
+    renderer.drawKoeiPopup(mv.x + 182, mv.y + 268, 146, 30);
+    renderer.drawText('匯入備份(.json)', mv.x + 200, mv.y + 276, UI_COLORS.TEXT_CYAN, 12);
+    renderer.drawKoeiPopup(mv.x + 340, mv.y + 268, 148, 30);
+    renderer.drawText('返 回 城 內', mv.x + 378, mv.y + 276, UI_COLORS.TEXT_WHITE, 13);
+  }
+}

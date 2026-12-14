@@ -1,0 +1,1255 @@
+import { getTerrain } from './terrain.js';
+import { UNIT_CLASSES } from './classes.js';
+import { STRATEGIES } from './strategies.js';
+import { ITEMS, DEFAULT_INVENTORY } from './items.js';
+import { RETREAT_LINES } from './events.js';
+
+const DIRS = [
+  { dx: 1, dy: 0 },
+  { dx: -1, dy: 0 },
+  { dx: 0, dy: 1 },
+  { dx: 0, dy: -1 },
+];
+
+export function manhattan(x1, y1, x2, y2) {
+  return Math.abs(x1 - x2) + Math.abs(y1 - y2);
+}
+
+/**
+ * Pure-logic REKO3 tactical battle engine (completely decoupled from rendering).
+ */
+export class BattleEngine {
+  constructor(map, generals, stageConfig, partyOverrides = null) {
+    this.map = map;
+    this.cols = Math.floor(map.w / 2);
+    this.rows = Math.floor(map.h / 2);
+    this.generals = generals;
+    this.stageConfig = stageConfig;
+    this.title = stageConfig.title;
+    this.maxTurns = stageConfig.maxTurns || 30;
+    this.objectiveTile = stageConfig.objectiveTile || { hx: 6, hy: 7 };
+
+    this.turn = 1;
+    this.phase = 'PLAYER'; // 'PLAYER' | 'ALLY' | 'ENEMY'
+    this.weather = '晴';   // '晴' | '陰' | '雨' | '豪雨'
+    this.result = null;    // null | 'VICTORY' | 'DEFEAT'
+    this.gold = partyOverrides?.gold ?? 200;
+    this.inventory = partyOverrides?.inventory ? { ...partyOverrides.inventory } : { ...DEFAULT_INVENTORY };
+    this.lootedTiles = new Set();
+    this.dynamicTerrains = new Map(); // "hx,hy" -> { attr, turnsLeft }
+    this.triggeredAmbushes = new Set();
+    this.duelTriggered = false;
+    this.triggeredDuels = new Set();
+    this.activeDuelCfg = null;
+    this.messages = [];
+
+    this.superEquipCheat = Boolean(partyOverrides?.campaignFlags?.superEquipCheat);
+    const flags = partyOverrides?.campaignFlags || {};
+    this.units = stageConfig.units
+      .filter((u) => !u.optionalFlag || Boolean(flags[u.optionalFlag]))
+      .map((u, idx) => {
+      const gen = generals[u.generalId];
+      const saved = u.faction === 'player' && partyOverrides?.roster ? partyOverrides.roster[u.generalId] : null;
+      const classKey = saved?.classKey || u.classKey;
+      const cls = UNIT_CLASSES[classKey];
+      const level = saved ? Math.max(u.level, saved.level) : u.level;
+      const exp = saved ? saved.exp : 0;
+      const equipment = saved?.equipment ? { ...saved.equipment } : { weapon: null, horse: null, book: null };
+      const maxHp = cls.baseHp + (level - 1) * cls.hpPerLevel;
+      const effIntel = gen.intel + (equipment.book && ITEMS[equipment.book]?.intelBonus ? ITEMS[equipment.book].intelBonus : 0);
+      const maxMp = Math.max(6, Math.floor(effIntel / 5) + level * 2 + (cls.mpBonus || 0));
+      return {
+        uid: idx,
+        general: gen,
+        faction: u.faction, // 'player' | 'ally' | 'enemy'
+        classKey,
+        classDef: cls,
+        equipment,
+        level,
+        exp,
+        morale: 100,
+        hp: maxHp,
+        maxHp,
+        mp: maxMp,
+        maxMp,
+        hx: u.hx,
+        hy: u.hy,
+        spriteRow: cls.spriteRow[u.faction],
+        acted: false,
+        confused: false,
+        paralyzed: false,
+        ambushStance: false,
+        bag: saved?.bag ? [...saved.bag] : [],
+        alive: true,
+        isLeader: Boolean(u.isLeader),
+        isBoss: Boolean(u.isBoss),
+        aiType: u.aiType || (u.isBoss ? 'hold' : 'charge'),
+      };
+    });
+  }
+
+  inBounds(hx, hy) {
+    return hx >= 0 && hx < this.cols && hy >= 0 && hy < this.rows;
+  }
+
+  getTerrainAttr(hx, hy) {
+    if (!this.inBounds(hx, hy)) return 0x09;
+    const dyn = this.dynamicTerrains.get(`${hx},${hy}`);
+    if (dyn) return dyn.attr;
+    const esc = this.stageConfig?.escapeTiles;
+    if (esc && esc.some((e) => e.hx === hx && e.hy === hy)) return 0x13;
+    return this.map.attrs[hy * this.cols + hx] ?? 0x00;
+  }
+
+  getTerrainInfo(hx, hy) {
+    return getTerrain(this.getTerrainAttr(hx, hy));
+  }
+
+  getUnitAt(hx, hy) {
+    return this.units.find((u) => u.alive && u.hx === hx && u.hy === hy) || null;
+  }
+
+  isHostile(f1, f2) {
+    if (f1 === 'enemy') return f2 !== 'enemy';
+    return f2 === 'enemy';
+  }
+
+  hasAdjacentHostile(unit, hx, hy) {
+    for (const { dx, dy } of DIRS) {
+      const other = this.getUnitAt(hx + dx, hy + dy);
+      if (other && this.isHostile(unit.faction, other.faction)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Compute all reachable cells for `unit` using Dijkstra with REKO3 terrain cost + ZOC.
+   * Returns Map<"hx,hy", { hx, hy, cost, parent }>
+   */
+  getEffectiveWar(unit) {
+    const bonus = unit.equipment?.weapon && ITEMS[unit.equipment.weapon]?.warBonus ? ITEMS[unit.equipment.weapon].warBonus : 0;
+    return unit.general.war + bonus;
+  }
+
+  getEffectiveIntel(unit) {
+    const bonus = unit.equipment?.book && ITEMS[unit.equipment.book]?.intelBonus ? ITEMS[unit.equipment.book].intelBonus : 0;
+    return unit.general.intel + bonus;
+  }
+
+  getEffectiveMove(unit) {
+    const bonus = unit.equipment?.horse && ITEMS[unit.equipment.horse]?.moveBonus ? ITEMS[unit.equipment.horse].moveBonus : 0;
+    const superHorse = this.superEquipCheat && unit.equipment?.horse ? 6 : 0;
+    return unit.classDef.move + bonus + superHorse;
+  }
+
+  getDisplayAtkDef(unit) {
+    const effWar = this.getEffectiveWar(unit);
+    const cls = unit.classDef;
+    let atk = Math.round((effWar * 2.5 + 88 + (unit.level - 1) * 32.1428) * cls.atkMod);
+    let def = Math.round((unit.general.lead * 2.4 + 61 + (unit.level - 1) * 35.062) * cls.defMod);
+    if (this.superEquipCheat) {
+      const hasW = Boolean(unit.equipment?.weapon);
+      const hasB = Boolean(unit.equipment?.book);
+      if (hasW && hasB) {
+        atk = Math.round(atk * 3.55); // Lv.99 all-100 Liu Bei: 3488 -> 12382!
+        def = Math.round(def * 3.55); // Lv.99 all-100 Liu Bei: 3924 -> 13930!
+      } else if (hasW) {
+        atk = Math.round(atk * 2.4);
+      } else if (hasB) {
+        def = Math.round(def * 2.4);
+      }
+    }
+    return { atk, def };
+  }
+
+  computeMoveRange(unit) {
+    const startKey = `${unit.hx},${unit.hy}`;
+    const dist = new Map();
+    const nodes = new Map();
+    const queue = [{ hx: unit.hx, hy: unit.hy, cost: 0 }];
+    dist.set(startKey, 0);
+    nodes.set(startKey, { hx: unit.hx, hy: unit.hy, cost: 0, parent: null });
+
+    const maxMove = this.getEffectiveMove(unit);
+    const moveType = unit.classDef.moveType;
+
+    while (queue.length > 0) {
+      queue.sort((a, b) => a.cost - b.cost);
+      const cur = queue.shift();
+      const curKey = `${cur.hx},${cur.hy}`;
+      if (cur.cost > dist.get(curKey)) continue;
+
+      // ZOC: if we moved onto a tile adjacent to an enemy (not starting tile), we cannot move further
+      if (cur.cost > 0 && this.hasAdjacentHostile(unit, cur.hx, cur.hy)) {
+        continue;
+      }
+
+      for (const { dx, dy } of DIRS) {
+        const nx = cur.hx + dx;
+        const ny = cur.hy + dy;
+        if (!this.inBounds(nx, ny)) continue;
+
+        const occupant = this.getUnitAt(nx, ny);
+        if (occupant && this.isHostile(unit.faction, occupant.faction)) continue;
+
+        const tInfo = this.getTerrainInfo(nx, ny);
+        const stepCost = tInfo.cost[moveType] ?? 99;
+        if (stepCost >= 99) continue;
+
+        const nextCost = cur.cost + stepCost;
+        if (nextCost > maxMove) continue;
+
+        const nKey = `${nx},${ny}`;
+        if (!dist.has(nKey) || nextCost < dist.get(nKey)) {
+          dist.set(nKey, nextCost);
+          nodes.set(nKey, { hx: nx, hy: ny, cost: nextCost, parent: curKey });
+          queue.push({ hx: nx, hy: ny, cost: nextCost });
+        }
+      }
+    }
+
+    // Remove tiles occupied by other friendly units (can pass through, cannot stop on)
+    for (const [key, node] of Array.from(nodes.entries())) {
+      if (key === startKey) continue;
+      const occ = this.getUnitAt(node.hx, node.hy);
+      if (occ && occ.uid !== unit.uid) {
+        nodes.delete(key);
+      }
+    }
+    return nodes;
+  }
+
+  /**
+   * Reconstruct tile-by-tile walking path from start to (destHx, destHy) using Dijkstra parent links.
+   */
+  reconstructPath(nodes, destHx, destHy) {
+    const path = [];
+    let key = `${destHx},${destHy}`;
+    while (key && nodes.has(key)) {
+      const n = nodes.get(key);
+      path.push({ hx: n.hx, hy: n.hy });
+      key = n.parent;
+    }
+    path.reverse();
+    return path;
+  }
+
+  /**
+   * Compute hostile units within attack range of `unit` from position `(fromX, fromY)`.
+   */
+  getAttackTargets(unit, fromX = unit.hx, fromY = unit.hy) {
+    const { minRange, maxRange } = unit.classDef;
+    return this.units.filter((t) => {
+      if (!t.alive || !this.isHostile(unit.faction, t.faction)) return false;
+      const d = manhattan(fromX, fromY, t.hx, t.hy);
+      return d >= minRange && d <= maxRange;
+    });
+  }
+
+  /**
+   * Authentic REKO3 class triangle: Infantry > Archer > Cavalry > Infantry.
+   */
+  getClassAdvantage(atkMoveType, defMoveType) {
+    if (
+      (atkMoveType === 'infantry' && defMoveType === 'archer') ||
+      (atkMoveType === 'archer' && defMoveType === 'cavalry') ||
+      (atkMoveType === 'cavalry' && defMoveType === 'infantry')
+    ) {
+      return 1.2;
+    }
+    if (
+      (defMoveType === 'infantry' && atkMoveType === 'archer') ||
+      (defMoveType === 'archer' && atkMoveType === 'cavalry') ||
+      (defMoveType === 'cavalry' && atkMoveType === 'infantry')
+    ) {
+      return 0.85;
+    }
+    return 1.0;
+  }
+
+  /**
+   * Calculate single-hit damage (REKO3-faithful stat + level + class triangle + troop ratio + terrain defense).
+   */
+  calcDamage(attacker, defender, isCounter = false, rng = Math.random) {
+    const atkRatio = 0.5 + 0.5 * (attacker.hp / attacker.maxHp);
+    const atkMorale = 0.65 + 0.35 * ((attacker.morale ?? 100) / 100);
+    const defMorale = 0.70 + 0.30 * ((defender.morale ?? 100) / 100);
+    const classAdv = this.getClassAdvantage(attacker.classDef.moveType, defender.classDef.moveType);
+    const atkPower =
+      (this.getEffectiveWar(attacker) * 0.6 + attacker.general.lead * 0.4 + attacker.level * 4) *
+      attacker.classDef.atkMod *
+      classAdv *
+      atkRatio *
+      atkMorale;
+
+    const defTerrain = this.getTerrainInfo(defender.hx, defender.hy);
+    const defPower =
+      (defender.general.lead * 0.65 + defender.level * 3) *
+      defender.classDef.defMod *
+      (1 + defTerrain.defBonus) *
+      defMorale;
+
+    // Cheat e invincible super-equipment scaling in real combat!
+    if (this.superEquipCheat) {
+      if (attacker.equipment?.weapon && attacker.equipment?.book) {
+        return Math.max(9999, defender.hp);
+      }
+      if (defender.equipment?.weapon && defender.equipment?.book) {
+        return 1;
+      }
+    }
+    const variance = 0.95 + rng() * 0.1;
+    let dmg = Math.round((atkPower - defPower * 0.55) * 2.2 * variance);
+    if (attacker.ambushStance) {
+      dmg = Math.round(dmg * 1.35);
+      attacker.ambushStance = false;
+    }
+    if (defender.ambushStance) {
+      dmg = Math.round(dmg * 0.75);
+    }
+    if (attacker.classDef.critBonus && rng() < attacker.classDef.critBonus) {
+      dmg = Math.round(dmg * 1.45); // Martial Artist high crit
+    }
+    if (isCounter) dmg = Math.round(dmg * 0.72);
+    return Math.max(15, dmg);
+  }
+
+  /**
+   * Get valid targets for a strategy from `caster`'s current position.
+   */
+  getStrategyTargets(caster, strategy) {
+    if (caster.mp < strategy.mpCost) return [];
+    if (strategy.minLevel && caster.level < strategy.minLevel) return [];
+    // Authentic REKO3 Weather Rule: Fire strategies cannot be used in Rain / Heavy Rain!
+    if (strategy.element === 'fire' && (this.weather === '雨' || this.weather === '豪雨')) {
+      return [];
+    }
+    if (strategy.targetType === 'self_aoe') {
+      const wounded = this.units.some(
+        (u) => u.alive && !this.isHostile(caster.faction, u.faction) && manhattan(caster.hx, caster.hy, u.hx, u.hy) <= 2 && u.hp < u.maxHp
+      );
+      return wounded ? [caster] : [];
+    }
+    if (strategy.targetType === 'self_aoe_any') {
+      return [caster];
+    }
+    return this.units.filter((u) => {
+      if (!u.alive) return false;
+      const d = manhattan(caster.hx, caster.hy, u.hx, u.hy);
+      if (d < strategy.minRange || d > strategy.maxRange) return false;
+      if (strategy.targetType === 'enemy' && !this.isHostile(caster.faction, u.faction)) return false;
+      if (strategy.targetType === 'friendly' && this.isHostile(caster.faction, u.faction)) return false;
+      if (strategy.targetType === 'friendly' && u.hp >= u.maxHp) return false;
+      if (strategy.targetType === 'friendly_any' && this.isHostile(caster.faction, u.faction)) return false;
+      if (strategy.validTerrains && !strategy.validTerrains.has(this.getTerrainAttr(u.hx, u.hy))) return false;
+      return true;
+    });
+  }
+
+  /**
+   * Execute any of the 15 authentic REKO3 strategies.
+   */
+  executeStrategy(caster, strategy, target, rng = Math.random) {
+    caster.mp = Math.max(0, caster.mp - strategy.mpCost);
+    caster.acted = true;
+
+    if (strategy.element === 'heal') {
+      const healAmt = Math.round(target.maxHp * ((strategy.power || 0.28) + caster.general.intel * 0.002));
+      const actual = Math.min(target.maxHp - target.hp, healAmt);
+      target.hp += actual;
+      const leveled = this.grantExp(caster, 16);
+      return { strategy, caster, target, success: true, amount: actual, leveled };
+    }
+
+    if (strategy.element === 'heal_all') {
+      let totalHealed = 0;
+      // Tick down dynamic terrains (火燄 / 濁流) at turn start
+      for (const [k, dt] of Array.from(this.dynamicTerrains.entries())) {
+        if (dt.turnsLeft < 90) {
+          dt.turnsLeft -= 1;
+          if (dt.turnsLeft <= 0) this.dynamicTerrains.delete(k);
+        }
+      }
+      for (const u of this.units) {
+        if (!u.alive || this.isHostile(caster.faction, u.faction)) continue;
+        if (manhattan(caster.hx, caster.hy, u.hx, u.hy) <= 2 && u.hp < u.maxHp) {
+          const amt = Math.min(u.maxHp - u.hp, Math.round(u.maxHp * ((strategy.power || 0.30) + caster.general.intel * 0.002)));
+          u.hp += amt;
+          totalHealed += amt;
+        }
+      }
+      const leveled = this.grantExp(caster, 24);
+      return { strategy, caster, target: caster, success: true, amount: totalHealed, leveled };
+    }
+
+    if (strategy.element === 'heal_morale') {
+      const healAmt = Math.round(target.maxHp * ((strategy.power || 0.25) + caster.general.intel * 0.002));
+      const actual = Math.min(target.maxHp - target.hp, healAmt);
+      target.hp += actual;
+      target.morale = Math.min(100, (target.morale ?? 100) + (strategy.moraleGain || 20));
+      target.confused = false;
+      const leveled = this.grantExp(caster, 18);
+      return { strategy, caster, target, success: true, amount: actual, leveled };
+    }
+
+    if (strategy.element === 'heal_morale_all') {
+      let totalHealed = 0;
+      // Tick down dynamic terrains (火燄 / 濁流) at turn start
+      for (const [k, dt] of Array.from(this.dynamicTerrains.entries())) {
+        if (dt.turnsLeft < 90) {
+          dt.turnsLeft -= 1;
+          if (dt.turnsLeft <= 0) this.dynamicTerrains.delete(k);
+        }
+      }
+      for (const u of this.units) {
+        if (!u.alive || this.isHostile(caster.faction, u.faction)) continue;
+        if (manhattan(caster.hx, caster.hy, u.hx, u.hy) <= 2) {
+          const amt = Math.min(u.maxHp - u.hp, Math.round(u.maxHp * ((strategy.power || 0.25) + caster.general.intel * 0.002)));
+          u.hp += amt;
+          u.morale = Math.min(100, (u.morale ?? 100) + (strategy.moraleGain || 25));
+          u.confused = false;
+          totalHealed += amt;
+        }
+      }
+      const leveled = this.grantExp(caster, 26);
+      return { strategy, caster, target: caster, success: true, amount: totalHealed, leveled };
+    }
+
+    if (strategy.element === 'inspire') {
+      target.confused = false;
+      target.morale = Math.min(100, (target.morale ?? 100) + (strategy.power || 25));
+      target.mp = Math.min(target.maxMp, target.mp + 10);
+      const leveled = this.grantExp(caster, 16);
+      return { strategy, caster, target, success: true, amount: 10, leveled };
+    }
+
+    if (strategy.element === 'inspire_all') {
+      let affected = 0;
+      // Tick down dynamic terrains (火燄 / 濁流) at turn start
+      for (const [k, dt] of Array.from(this.dynamicTerrains.entries())) {
+        if (dt.turnsLeft < 90) {
+          dt.turnsLeft -= 1;
+          if (dt.turnsLeft <= 0) this.dynamicTerrains.delete(k);
+        }
+      }
+      for (const u of this.units) {
+        if (!u.alive || this.isHostile(caster.faction, u.faction)) continue;
+        if (manhattan(caster.hx, caster.hy, u.hx, u.hy) <= 2) {
+          u.confused = false;
+          u.morale = Math.min(100, (u.morale ?? 100) + (strategy.power || 25));
+          u.mp = Math.min(u.maxMp, u.mp + 8);
+          affected += 1;
+        }
+      }
+      const leveled = this.grantExp(caster, 24);
+      return { strategy, caster, target: caster, success: true, amount: affected, leveled };
+    }
+
+    if (strategy.element === 'morale_up') {
+      const before = target.morale ?? 100;
+      target.morale = Math.min(100, before + (strategy.power || 40));
+      target.confused = false;
+      const leveled = this.grantExp(caster, 15);
+      return { strategy, caster, target, success: true, amount: target.morale - before, leveled };
+    }
+
+    if (strategy.element === 'morale_up_all') {
+      let affected = 0;
+      // Tick down dynamic terrains (火燄 / 濁流) at turn start
+      for (const [k, dt] of Array.from(this.dynamicTerrains.entries())) {
+        if (dt.turnsLeft < 90) {
+          dt.turnsLeft -= 1;
+          if (dt.turnsLeft <= 0) this.dynamicTerrains.delete(k);
+        }
+      }
+      for (const u of this.units) {
+        if (!u.alive || this.isHostile(caster.faction, u.faction)) continue;
+        if (manhattan(caster.hx, caster.hy, u.hx, u.hy) <= 2) {
+          u.morale = Math.min(100, (u.morale ?? 100) + (strategy.power || 35));
+          u.confused = false;
+          affected += 1;
+        }
+      }
+      const leveled = this.grantExp(caster, 24);
+      return { strategy, caster, target: caster, success: true, amount: affected, leveled };
+    }
+
+    const hitBonus = strategy.hitBonus || 0;
+    const rate = Math.max(40, Math.min(95, 65 + hitBonus + (this.getEffectiveIntel(caster) - this.getEffectiveIntel(target)) * 0.8));
+    const success = rng() * 100 < rate;
+    if (!success) {
+      this.grantExp(caster, 6);
+      return { strategy, caster, target, success: false, amount: 0, defeated: false, leveled: false };
+    }
+
+    if (strategy.element === 'fire' || strategy.element === 'rock' || strategy.element === 'water') {
+      let pwr = strategy.power || 1.0;
+      if (strategy.element === 'fire' && this.weather === '晴') pwr *= 1.15;
+      if (strategy.element === 'water' && (this.weather === '雨' || this.weather === '豪雨')) pwr *= 1.35;
+
+      const hitList = strategy.aoeRadius
+        ? this.units.filter((u) => u.alive && this.isHostile(caster.faction, u.faction) && manhattan(target.hx, target.hy, u.hx, u.hy) <= strategy.aoeRadius)
+        : [target];
+
+      let primaryDmg = 0;
+      let anyDefeated = false;
+      let retreatLine = null;
+      const aoeHits = [];
+      for (const u of hitList) {
+        const dmg = Math.max(45, Math.round((this.getEffectiveIntel(caster) * 1.6 + caster.level * 12) * pwr * (0.9 + rng() * 0.2)));
+        u.hp = Math.max(0, u.hp - dmg);
+        const def = u.hp === 0;
+        if (def) {
+          u.alive = false;
+          anyDefeated = true;
+          if (!retreatLine && RETREAT_LINES[u.general.id]) retreatLine = RETREAT_LINES[u.general.id];
+        }
+        if (u === target) primaryDmg = dmg;
+        aoeHits.push({ unit: u, dmg, defeated: def });
+      }
+      const leveled = this.grantExp(caster, anyDefeated ? 38 : (aoeHits.length > 1 ? 28 : 20));
+      this.checkVictoryOrDefeat();
+      return {
+        strategy,
+        caster,
+        target,
+        success: true,
+        amount: primaryDmg || (aoeHits[0]?.dmg ?? 0),
+        aoeHits,
+        defeated: !target.alive,
+        leveled,
+        retreatLine,
+      };
+    }
+
+    if (strategy.element === 'morale_down') {
+      const drop = strategy.power || 22;
+      target.morale = Math.max(0, (target.morale ?? 100) - drop);
+      const collapsed = target.morale === 0;
+      if (collapsed) target.confused = true;
+      const leveled = this.grantExp(caster, collapsed ? 22 : 16);
+      return { strategy, caster, target, success: true, amount: drop, collapsed, defeated: false, leveled };
+    }
+
+    if (strategy.element === 'confuse') {
+      target.confused = true;
+      if (strategy.id === 'oppress') target.paralyzed = true;
+      if (strategy.power > 0) {
+        target.morale = Math.max(0, (target.morale ?? 100) - strategy.power);
+      }
+      const leveled = this.grantExp(caster, 18);
+      return { strategy, caster, target, success: true, amount: strategy.power || 0, defeated: false, leveled };
+    }
+    return { strategy, caster, target, success: false, amount: 0, defeated: false, leveled: false };
+  }
+
+  /**
+   * Check if attacking triggers this stage's scripted historical duel (e.g. 關羽斬華雄 or 三英戰呂布).
+   */
+  canTriggerStageDuel(attacker, defender) {
+    const d = this.stageConfig?.duel;
+    const list = this.stageConfig?.duels?.length ? this.stageConfig.duels : this.stageConfig?.duel ? [this.stageConfig.duel] : [];
+    for (const d of list) {
+      const key = `${d.attackerGeneralId}:${d.defenderGeneralId}`;
+      if (this.triggeredDuels?.has(key)) continue;
+      if (
+        (attacker.general.id === d.attackerGeneralId && defender.general.id === d.defenderGeneralId) ||
+        (attacker.general.id === d.defenderGeneralId && defender.general.id === d.attackerGeneralId)
+      ) {
+        this.activeDuelCfg = d;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Complete scripted duel outcome (boss defeated/retreats, challenger +1 Level, Victory).
+   */
+  resolveStageDuel(challenger, boss) {
+    this.duelTriggered = true;
+    if (this.activeDuelCfg) {
+      this.triggeredDuels?.add(`${this.activeDuelCfg.attackerGeneralId}:${this.activeDuelCfg.defenderGeneralId}`);
+    }
+    boss.hp = 0;
+    boss.alive = false;
+    challenger.level += 1;
+    challenger.maxHp += challenger.classDef.hpPerLevel;
+    challenger.hp = Math.min(challenger.maxHp, challenger.hp + challenger.classDef.hpPerLevel);
+    challenger.acted = true;
+    this.checkVictoryOrDefeat();
+  }
+
+  /**
+   * Export surviving player roster levels/exp/class/gold/inventory back to campaign state after battle.
+   */
+  exportPartyProgress() {
+    const roster = {};
+    for (const u of this.units) {
+      if (u.faction === 'player') {
+        roster[u.general.id] = { level: u.level, exp: u.exp, classKey: u.classKey, equipment: { ...u.equipment } };
+      }
+    }
+    return { gold: this.gold, inventory: { ...this.inventory }, roster };
+  }
+
+  /**
+   * List battle-usable items currently in inventory with count > 0.
+   */
+  getUsableBattleItems(unit) {
+    const out = [];
+    for (const [itemId, count] of Object.entries(this.inventory)) {
+      if (!count || count <= 0) continue;
+      const item = ITEMS[itemId];
+      if (!item || !item.battleUsable) continue;
+      if (item.targetType === 'self') {
+        const usable =
+          (item.category === 'heal' && (unit.hp < unit.maxHp || (item.curesConfuse && unit.confused))) ||
+          (item.category === 'morale' && ((unit.morale ?? 100) < 100 || (item.curesConfuse && unit.confused)));
+        out.push({ item, count, disabled: !usable });
+      } else if (item.targetType === 'enemy') {
+        const targets = this.getItemTargets(unit, item);
+        out.push({ item, count, disabled: targets.length === 0 });
+      }
+    }
+    return out;
+  }
+
+  getAdjacentAllies(unit) {
+    return this.units.filter(
+      (u) => u.alive && u.uid !== unit.uid && !this.isHostile(unit.faction, u.faction) && manhattan(unit.hx, unit.hy, u.hx, u.hy) === 1
+    );
+  }
+
+  giveItemToAlly(unit, item, targetAlly) {
+    if (!this.inventory[item.id] || this.inventory[item.id] <= 0) return null;
+    if (!targetAlly.bag) targetAlly.bag = [];
+    if (targetAlly.bag.length >= 8) {
+      return { ok: false, msg: '攜帶品已經滿了，不能再給了．' };
+    }
+    if (unit.bag) {
+      const idx = unit.bag.indexOf(item.id);
+      if (idx !== -1) unit.bag.splice(idx, 1);
+    }
+    targetAlly.bag.push(item.id);
+    unit.acted = true;
+    return { ok: true, msg: `${unit.general.name} 交出了「${item.name}」給 ${targetAlly.general.name}．` };
+  }
+
+  discardItem(unit, item) {
+    if (!this.inventory[item.id] || this.inventory[item.id] <= 0) return null;
+    this.inventory[item.id] -= 1;
+    if (this.inventory[item.id] <= 0) delete this.inventory[item.id];
+    if (unit.bag) {
+      const idx = unit.bag.indexOf(item.id);
+      if (idx !== -1) unit.bag.splice(idx, 1);
+    }
+    return { ok: true, msg: `${unit.general.name} 丟掉了「${item.name}」．` };
+  }
+
+  getItemTargets(unit, item) {
+    if (item.targetType !== 'enemy') return [unit];
+    return this.units.filter((t) => {
+      if (!t.alive || !this.isHostile(unit.faction, t.faction)) return false;
+      const d = manhattan(unit.hx, unit.hy, t.hx, t.hy);
+      return d >= item.minRange && d <= item.maxRange;
+    });
+  }
+
+  /**
+   * Consume an item from inventory and apply its battlefield effect.
+   */
+  executeItem(unit, item, target = unit, rng = Math.random) {
+    if (!this.inventory[item.id] || this.inventory[item.id] <= 0) return null;
+    this.inventory[item.id] -= 1;
+    unit.acted = true;
+
+    if (item.category === 'heal') {
+      const actual = Math.min(unit.maxHp - unit.hp, item.healAmount);
+      unit.hp += actual;
+      if (item.curesConfuse) unit.confused = false;
+      return { item, unit, target: unit, amount: actual, defeated: false };
+    }
+
+    if (item.category === 'morale') {
+      const before = unit.morale ?? 100;
+      unit.morale = Math.min(100, before + (item.moraleAmount || 30));
+      if (item.curesConfuse) unit.confused = false;
+      return { item, unit, target: unit, amount: unit.morale - before, defeated: false };
+    }
+
+    if (item.category === 'bomb') {
+      const hitList = this.units.filter(
+        (u) => u.alive && this.isHostile(unit.faction, u.faction) && manhattan(target.hx, target.hy, u.hx, u.hy) <= (item.aoeRadius || 1)
+      );
+      let primaryDmg = 0;
+      const aoeHits = [];
+      for (const u of hitList) {
+        const dmg = Math.max(70, Math.round((120 + unit.level * 14) * (0.9 + rng() * 0.2)));
+        u.hp = Math.max(0, u.hp - dmg);
+        u.morale = Math.max(0, (u.morale ?? 100) - 20);
+        if (u.morale === 0) u.confused = true;
+        const def = u.hp === 0;
+        if (def) u.alive = false;
+        if (u === target) primaryDmg = dmg;
+        aoeHits.push({ unit: u, dmg, defeated: def });
+      }
+      const leveled = this.grantExp(unit, aoeHits.some((h) => h.defeated) ? 34 : 20);
+      this.checkVictoryOrDefeat();
+      return {
+        item,
+        unit,
+        target,
+        amount: primaryDmg || (aoeHits[0]?.dmg ?? 0),
+        aoeHits,
+        defeated: !target.alive,
+        leveled,
+        retreatLine: !target.alive ? RETREAT_LINES[target.general.id] || null : null,
+      };
+    }
+
+    if (item.id === 'fire_scroll') {
+      const dmg = Math.max(55, Math.round((95 + unit.level * 12) * (0.9 + rng() * 0.2)));
+      target.hp = Math.max(0, target.hp - dmg);
+      const defeated = target.hp === 0;
+      if (defeated) target.alive = false;
+      const leveled = this.grantExp(unit, defeated ? 32 : 16);
+      this.checkVictoryOrDefeat();
+      return {
+        item,
+        unit,
+        target,
+        amount: dmg,
+        defeated,
+        leveled,
+        retreatLine: defeated ? RETREAT_LINES[target.general.id] || null : null,
+      };
+    }
+    return null;
+  }
+
+  /**
+   * Check if a player unit stepped onto a hidden treasure tile, village, or supply depot.
+   */
+  checkTileLoot(unit) {
+    if (unit.faction !== 'player') return null;
+    const key = `${unit.hx},${unit.hy}`;
+    if (this.lootedTiles.has(key)) return null;
+
+    // 1. Check stage-specific hidden treasures (classic REKO3 hidden tile items)
+    const treasures = this.stageConfig?.hiddenTreasures || [];
+    const found = treasures.find((t) => t.hx === unit.hx && t.hy === unit.hy);
+    if (found) {
+      this.lootedTiles.add(key);
+      this.inventory[found.itemId] = (this.inventory[found.itemId] || 0) + 1;
+      const itemObj = ITEMS[found.itemId];
+      return { type: 'item', itemId: found.itemId, itemName: itemObj?.name || found.itemId, msg: found.msg };
+    }
+
+    // 2. Check village / supply depot gold loot
+    const attr = this.getTerrainAttr(unit.hx, unit.hy);
+    if (attr === 0x08 || attr === 0x0d) {
+      this.lootedTiles.add(key);
+      this.gold += 100;
+      return { type: 'gold', terrain: this.getTerrainInfo(unit.hx, unit.hy).name, gold: 100 };
+    }
+    return null;
+  }
+
+  grantExp(unit, amount) {
+    if (!unit.alive) return false;
+    unit.exp += amount;
+    if (unit.exp >= 100) {
+      unit.exp -= 100;
+      unit.level += 1;
+      const hpGain = unit.classDef.hpPerLevel;
+      unit.maxHp += hpGain;
+      unit.hp = Math.min(unit.maxHp, unit.hp + hpGain);
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Execute an attack from `attacker` to `defender` (includes counterattack if in range).
+   * Returns a structured combat log object for UI animation & messages.
+   */
+  executeAttack(attacker, defender, rng = Math.random) {
+    const dmg = this.calcDamage(attacker, defender, false, rng);
+    defender.hp = Math.max(0, defender.hp - dmg);
+    const defenderDefeated = defender.hp === 0;
+    if (defenderDefeated) {
+      defender.alive = false;
+    }
+
+    let counterDmg = 0;
+    let attackerDefeated = false;
+    const dist = manhattan(attacker.hx, attacker.hy, defender.hx, defender.hy);
+    if (!defenderDefeated && !defender.confused && !defender.paralyzed && dist >= defender.classDef.minRange && dist <= defender.classDef.maxRange) {
+      counterDmg = this.calcDamage(defender, attacker, true, rng);
+      attacker.hp = Math.max(0, attacker.hp - counterDmg);
+      if (attacker.hp === 0) {
+        attacker.alive = false;
+        attackerDefeated = true;
+      }
+    }
+
+    const atkLeveled = this.grantExp(attacker, defenderDefeated ? 36 : 16);
+    const defLeveled = !defenderDefeated && counterDmg > 0 ? this.grantExp(defender, attackerDefeated ? 36 : 12) : false;
+
+    attacker.acted = true;
+    this.checkVictoryOrDefeat();
+
+    return {
+      attacker,
+      defender,
+      dmg,
+      counterDmg,
+      defenderDefeated,
+      attackerDefeated,
+      atkLeveled,
+      defLeveled,
+      defenderRetreatLine: defenderDefeated ? RETREAT_LINES[defender.general.id] || null : null,
+      attackerRetreatLine: attackerDefeated ? RETREAT_LINES[attacker.general.id] || null : null,
+    };
+  }
+
+  /**
+   * Authentic MAIN.EXE battlefield special terrain actions (開門 / 決口 / 放火 / 撤離).
+   */
+  getSpecialActions(unit) {
+    const actions = [];
+    const curAttr = this.getTerrainAttr(unit.hx, unit.hy);
+    if (curAttr === 0x13 && unit.faction === 'player') {
+      actions.push({ id: 'escape', label: '撤　離', hx: unit.hx, hy: unit.hy });
+    }
+    // Authentic MAIN.EXE 奇襲 / 解除奇襲 (on forest / woodland / mountain terrain)
+    if (unit.ambushStance) {
+      actions.push({ id: 'cancel_ambush', label: '解除奇襲', hx: unit.hx, hy: unit.hy });
+    } else if (curAttr === 0x01 || curAttr === 0x02 || curAttr === 0x0a) {
+      actions.push({ id: 'ambush', label: '奇　襲', hx: unit.hx, hy: unit.hy });
+    }
+    let canGate = null;
+    let canDam = null;
+    let canFire = null;
+    for (const { dx, dy } of DIRS) {
+      const nx = unit.hx + dx;
+      const ny = unit.hy + dy;
+      if (!this.inBounds(nx, ny)) continue;
+      const a = this.getTerrainAttr(nx, ny);
+      if (a === 0x06 && !canGate) canGate = { hx: nx, hy: ny };
+      if ((a === 0x03 || a === 0x0c) && !canDam) canDam = { hx: nx, hy: ny };
+      if ((a === 0x01 || a === 0x02 || a === 0x07) && this.weather !== '雨' && this.weather !== '豪雨' && !canFire) {
+        canFire = { hx: nx, hy: ny };
+      }
+    }
+    if (canGate) actions.push({ id: 'open_gate', label: '開　門', ...canGate });
+    if (canDam) actions.push({ id: 'breach_dam', label: '決　口', ...canDam });
+    if (canFire) actions.push({ id: 'set_fire', label: '放　火', ...canFire });
+    return actions;
+  }
+
+  executeSpecialAction(unit, action, rng = Math.random) {
+    unit.acted = true;
+    if (action.id === 'ambush') {
+      unit.ambushStance = true;
+      this.grantExp(unit, 8);
+      return { action, hits: [], msg: `${unit.general.name} 進入「奇襲」態勢！（防禦+25%、下次攻擊傷害+35%）` };
+    }
+    if (action.id === 'cancel_ambush') {
+      unit.ambushStance = false;
+      return { action, hits: [], msg: `${unit.general.name} 解除了奇襲態勢．` };
+    }
+    if (action.id === 'escape') {
+      unit.alive = false;
+      if (unit.isLeader) {
+        this.result = 'VICTORY';
+      }
+      return { action, hits: [], msg: `${unit.general.name} 成功從戰場撤離！` };
+    }
+    if (action.id === 'open_gate') {
+      this.dynamicTerrains.set(`${action.hx},${action.hy}`, { attr: 0x00, turnsLeft: 99 });
+      this.grantExp(unit, 15);
+      return { action, hits: [], msg: `${unit.general.name} 打開了城門！大軍可以長驅直入了！` };
+    }
+    if (action.id === 'set_fire') {
+      this.dynamicTerrains.set(`${action.hx},${action.hy}`, { attr: 0x11, turnsLeft: 3 });
+      const hits = [];
+      for (const u of this.units) {
+        if (!u.alive || !this.isHostile(unit.faction, u.faction)) continue;
+        if (manhattan(action.hx, action.hy, u.hx, u.hy) <= 1) {
+          const dmg = Math.max(60, Math.round((85 + unit.level * 10) * (0.9 + rng() * 0.2)));
+          u.hp = Math.max(0, u.hp - dmg);
+          u.morale = Math.max(0, (u.morale ?? 100) - 18);
+          if (u.morale === 0) u.confused = true;
+          if (u.hp === 0) u.alive = false;
+          hits.push({ unit: u, dmg });
+        }
+      }
+      this.grantExp(unit, hits.length > 0 ? 24 : 12);
+      this.checkVictoryOrDefeat();
+      return {
+        action,
+        hits,
+        msg: hits.length > 0 ? `${unit.general.name} 放火焚燒周圍！烈焰吞噬了 ${hits.length} 支敵軍！` : `${unit.general.name} 放火點燃了周圍林地！`,
+      };
+    }
+    if (action.id === 'breach_dam') {
+      this.dynamicTerrains.set(`${action.hx},${action.hy}`, { attr: 0x12, turnsLeft: 3 });
+      const hits = [];
+      for (const u of this.units) {
+        if (!u.alive || !this.isHostile(unit.faction, u.faction)) continue;
+        if (manhattan(action.hx, action.hy, u.hx, u.hy) <= 2) {
+          const dmg = Math.max(70, Math.round((95 + unit.level * 12) * (0.9 + rng() * 0.2)));
+          u.hp = Math.max(0, u.hp - dmg);
+          u.morale = Math.max(0, (u.morale ?? 100) - 25);
+          if (u.morale === 0) u.confused = true;
+          if (u.hp === 0) u.alive = false;
+          hits.push({ unit: u, dmg });
+        }
+      }
+      this.grantExp(unit, hits.length > 0 ? 28 : 14);
+      this.checkVictoryOrDefeat();
+      return {
+        action,
+        hits,
+        msg: hits.length > 0 ? `${unit.general.name} 掘開堤防決口！濁流沖垮了 ${hits.length} 支敵軍！` : `${unit.general.name} 掘開河堤，引發濁流！`,
+      };
+    }
+    return { action, hits: [], msg: '' };
+  }
+
+  /**
+   * Check authentic "不好了，有埋伏！" ambush triggers when a player unit advances into an ambush zone.
+   */
+  checkAmbush(unit) {
+    if (unit.faction !== 'player') return null;
+    const ambushes = this.stageConfig?.ambushes || [];
+    for (let i = 0; i < ambushes.length; i++) {
+      if (this.triggeredAmbushes.has(i)) continue;
+      const amb = ambushes[i];
+      if (manhattan(unit.hx, unit.hy, amb.triggerHx, amb.triggerHy) <= (amb.radius ?? 2)) {
+        this.triggeredAmbushes.add(i);
+        const spawned = [];
+        for (const s of amb.spawns) {
+          if (this.getUnitAt(s.hx, s.hy)) continue;
+          const gen = this.generals[s.generalId] || this.generals[256];
+          const cls = UNIT_CLASSES[s.classKey] || UNIT_CLASSES.bandit;
+          const maxHp = cls.baseHp + ((s.level || 1) - 1) * cls.hpPerLevel;
+          const maxMp = Math.max(6, Math.floor(gen.intel / 5) + (s.level || 1) * 2);
+          const nu = {
+            uid: this.units.length,
+            general: gen,
+            faction: 'enemy',
+            classKey: s.classKey || 'bandit',
+            classDef: cls,
+            equipment: { weapon: null, horse: null, book: null },
+            level: s.level || 1,
+            exp: 0,
+            morale: 100,
+            hp: maxHp,
+            maxHp,
+            mp: maxMp,
+            maxMp,
+            hx: s.hx,
+            hy: s.hy,
+            spriteRow: cls.spriteRow.enemy,
+            acted: false,
+            confused: false,
+            alive: true,
+            isLeader: false,
+            isBoss: false,
+          };
+          this.units.push(nu);
+          spawned.push(nu);
+        }
+        if (spawned.length > 0) {
+          return { msg: amb.msg || '不好了，有埋伏！敵軍伏兵突然現身！', spawned };
+        }
+      }
+    }
+    return null;
+  }
+
+  waitUnit(unit) {
+    unit.acted = true;
+    this.checkVictoryOrDefeat();
+  }
+
+  checkVictoryOrDefeat() {
+    if (this.result) return this.result;
+
+    // Defeat: Liu Bei defeated or turn limit exceeded
+    const leader = this.units.find((u) => u.isLeader);
+    if (!leader || !leader.alive || this.turn > this.maxTurns) {
+      this.result = 'DEFEAT';
+      return this.result;
+    }
+
+    // Victory: Hua Xiong defeated OR player occupies Sishui Pass command camp (6, 7)
+    const boss = this.units.find((u) => u.isBoss);
+    const campOccupant = this.getUnitAt(this.objectiveTile.hx, this.objectiveTile.hy);
+    if ((boss && !boss.alive) || (campOccupant && campOccupant.faction === 'player')) {
+      this.result = 'VICTORY';
+      return this.result;
+    }
+    return null;
+  }
+
+  /**
+   * Advance phase: PLAYER -> ALLY -> ENEMY -> next turn PLAYER.
+   * Returns array of healing events when a new turn begins.
+   */
+  endCurrentPhase() {
+    const heals = [];
+    if (this.phase === 'PLAYER') {
+      const hasAllies = this.units.some((u) => u.alive && u.faction === 'ally');
+      this.phase = hasAllies ? 'ALLY' : 'ENEMY';
+    } else if (this.phase === 'ALLY') {
+      this.phase = 'ENEMY';
+    } else {
+      this.turn += 1;
+      this.phase = 'PLAYER';
+      // Authentic REKO3 weather transition at start of new turn
+      const wr = Math.random();
+      this.weather = wr < 0.55 ? '晴' : wr < 0.80 ? '陰' : wr < 0.95 ? '雨' : '豪雨';
+      // Tick down dynamic terrains (火燄 / 濁流) at turn start
+      for (const [k, dt] of Array.from(this.dynamicTerrains.entries())) {
+        if (dt.turnsLeft < 90) {
+          dt.turnsLeft -= 1;
+          if (dt.turnsLeft <= 0) this.dynamicTerrains.delete(k);
+        }
+      }
+      for (const u of this.units) {
+        if (!u.alive) continue;
+        if (u.confused || u.paralyzed) {
+          u.acted = true;
+          u.confused = false;
+          u.paralyzed = false;
+        } else {
+          u.acted = false;
+        }
+        const t = this.getTerrainInfo(u.hx, u.hy);
+        if (t.healRate > 0 && u.hp < u.maxHp) {
+          const heal = Math.round(u.maxHp * t.healRate);
+          u.hp = Math.min(u.maxHp, u.hp + heal);
+          heals.push({ unit: u, amount: heal, terrain: t.name });
+        }
+        // Drum Corps (軍樂隊「演奏」) MP + Morale aura & Supply Wagon (運輸隊「補給」) HP aura at turn start
+        if (u.classDef.auraMp) {
+          for (const ally of this.units) {
+            if (ally.alive && !this.isHostile(u.faction, ally.faction) && manhattan(u.hx, u.hy, ally.hx, ally.hy) <= 2) {
+              ally.mp = Math.min(ally.maxMp, ally.mp + u.classDef.auraMp);
+              ally.morale = Math.min(100, (ally.morale ?? 100) + 15);
+            }
+          }
+        }
+        if (u.classDef.auraHpRate) {
+          for (const ally of this.units) {
+            if (ally.alive && ally.uid !== u.uid && !this.isHostile(u.faction, ally.faction) && manhattan(u.hx, u.hy, ally.hx, ally.hy) <= 1 && ally.hp < ally.maxHp) {
+              const heal = Math.round(ally.maxHp * u.classDef.auraHpRate);
+              ally.hp = Math.min(ally.maxHp, ally.hp + heal);
+              heals.push({ unit: ally, amount: heal, terrain: '運輸隊' });
+            }
+          }
+        }
+      }
+      this.checkVictoryOrDefeat();
+    }
+    return heals;
+  }
+
+  /**
+   * Compute one AI unit's best action (move + optional attack).
+   */
+  decideAiAction(unit) {
+    const moveNodes = this.computeMoveRange(unit);
+    const hostiles = this.units.filter((u) => u.alive && this.isHostile(unit.faction, u.faction));
+    if (hostiles.length === 0) return { hx: unit.hx, hy: unit.hy, target: null };
+
+    // Authentic SNR0D~4D AI behavior flags:
+    // - 'hold' (原版 0x02 死守關口/鹿砦, 如第一關華雄): NEVER leaves starting tile; only attacks hostiles already in range.
+    // - 'passive' (原版待機敵軍): holds position unless a hostile enters move+attack range.
+    // - 'charge' (原版 0x00 主動出擊): advances toward nearest hostile.
+    const isHold = unit.aiType === 'hold' || (unit.isBoss && unit.aiType !== 'charge');
+    let bestScore = -1e9;
+    let bestAction = { hx: unit.hx, hy: unit.hy, target: null };
+
+    for (const node of moveNodes.values()) {
+      if (isHold && (node.hx !== unit.hx || node.hy !== unit.hy)) {
+        continue;
+      }
+      if (unit.aiType === 'passive' && (node.hx !== unit.hx || node.hy !== unit.hy)) {
+        const targetsHere = this.getAttackTargets(unit, node.hx, node.hy);
+        if (targetsHere.length === 0) continue;
+      }
+
+      const targets = this.getAttackTargets(unit, node.hx, node.hy);
+      if (targets.length > 0) {
+        for (const t of targets) {
+          const estDmg = this.calcDamage(unit, t, false, () => 0.5);
+          const killBonus = estDmg >= t.hp ? 500 : 0;
+          const terrainBonus = this.getTerrainInfo(node.hx, node.hy).defBonus * 60;
+          const score = 1000 + estDmg + killBonus + terrainBonus;
+          if (score > bestScore) {
+            bestScore = score;
+            bestAction = { hx: node.hx, hy: node.hy, target: t };
+          }
+        }
+      } else {
+        // Move closer to nearest hostile
+        let minDist = Infinity;
+        for (const h of hostiles) {
+          const d = manhattan(node.hx, node.hy, h.hx, h.hy);
+          if (d < minDist) minDist = d;
+        }
+        const terrainBonus = this.getTerrainInfo(node.hx, node.hy).defBonus * 10;
+        const score = 200 - minDist * 15 + terrainBonus;
+        if (score > bestScore) {
+          bestScore = score;
+          bestAction = { hx: node.hx, hy: node.hy, target: null };
+        }
+      }
+    }
+    return bestAction;
+  }
+
+  /**
+   * Authentic REKO3 Persuasion (說得 / 勸降): adjacent enemy generals who can be recruited!
+   */
+  getPersuadeTargets(unit) {
+    if (unit.faction !== 'player') return [];
+    const scriptedPairs = new Set([
+      '0:53', '0:169', '0:126', '0:189', '0:125', '0:132',
+      '2:168', '1:130', '1:131', '125:190',
+    ]);
+    return this.units.filter((t) => {
+      if (!t.alive || t.faction !== 'enemy' || t.isBoss) return false;
+      if (manhattan(unit.hx, unit.hy, t.hx, t.hy) !== 1) return false;
+      if (scriptedPairs.has(`${unit.general.id}:${t.general.id}`)) return true;
+      // Tactical persuasion: Liu Bei (0) or Zhuge Liang (125) can persuade weakened non-boss enemies (<=55% HP)
+      return (unit.general.id === 0 || unit.general.id === 125) && t.hp <= t.maxHp * 0.55;
+    });
+  }
+
+  executePersuade(persuader, target) {
+    persuader.acted = true;
+    target.faction = 'player';
+    target.acted = true;
+    target.confused = false;
+    target.hp = Math.min(target.maxHp, target.hp + Math.round(target.maxHp * 0.3));
+    const leveled = this.grantExp(persuader, 30);
+    this.checkVictoryOrDefeat();
+    return {
+      persuader,
+      target,
+      leveled,
+      line: `${target.general.name}：「感念${persuader.general.name}仁義大德，願歸順劉備軍效力！」`,
+    };
+  }
+
+  /**
+   * Serialize full mid-battle state for authentic REKO3 S/L mid-battle Save/Load.
+   */
+  serializeState() {
+    return {
+      stageId: this.stageConfig.id ?? 0,
+      turn: this.turn,
+      phase: this.phase,
+      weather: this.weather,
+      gold: this.gold,
+      inventory: { ...this.inventory },
+      duelTriggered: this.duelTriggered,
+      units: this.units.map((u) => ({
+        uid: u.uid,
+        generalId: u.general.id,
+        faction: u.faction,
+        classKey: u.classKey,
+        level: u.level,
+        exp: u.exp,
+        hp: u.hp,
+        maxHp: u.maxHp,
+        mp: u.mp,
+        maxMp: u.maxMp,
+        hx: u.hx,
+        hy: u.hy,
+        acted: u.acted,
+        alive: u.alive,
+        confused: u.confused,
+        isLeader: u.isLeader,
+        isBoss: u.isBoss,
+        equipment: { ...(u.equipment || {}) },
+      })),
+    };
+  }
+
+  restoreState(snap) {
+    if (!snap || !Array.isArray(snap.units)) return false;
+    this.turn = snap.turn ?? 1;
+    this.phase = snap.phase ?? 'PLAYER';
+    this.weather = snap.weather ?? '晴';
+    this.gold = snap.gold ?? this.gold;
+    if (snap.inventory) this.inventory = { ...snap.inventory };
+    this.duelTriggered = Boolean(snap.duelTriggered);
+    this.result = null;
+    this.units = snap.units.map((su) => {
+      const general = this.generals[su.generalId] || this.generals[0];
+      const classDef = UNIT_CLASSES[su.classKey] || UNIT_CLASSES.light_infantry;
+      return {
+        uid: su.uid,
+        general,
+        faction: su.faction,
+        classKey: su.classKey,
+        classDef,
+        level: su.level,
+        exp: su.exp,
+        hp: su.hp,
+        maxHp: su.maxHp,
+        mp: su.mp,
+        maxMp: su.maxMp,
+        hx: su.hx,
+        hy: su.hy,
+        renderX: su.hx,
+        renderY: su.hy,
+        facing: 'front',
+        isMoving: false,
+        acted: su.acted,
+        alive: su.alive,
+        confused: Boolean(su.confused),
+        isLeader: Boolean(su.isLeader),
+        isBoss: Boolean(su.isBoss),
+        equipment: { ...(su.equipment || {}) },
+      };
+    });
+    return true;
+  }
+}
+
+/**
+ * Authentic Stage 1: Battle of Sishui Pass (序章 氾水關之戰) configuration.
+ */
+export const STAGE_1_SISHUI_PASS = {
+  mapIndex: 0,
+  title: '序章　汜水關之戰',
+  maxTurns: 30,
+  objectiveTile: { hx: 6, hy: 7 },
+  units: [
+    // Player (劉備軍 — 東側渡橋前)
+    { generalId: 0, faction: 'player', classKey: 'light_infantry', level: 1, hx: 20, hy: 10, isLeader: true }, // 劉備
+    { generalId: 1, faction: 'player', classKey: 'light_cavalry', level: 3, hx: 21, hy: 9 },                  // 關羽
+    { generalId: 2, faction: 'player', classKey: 'light_cavalry', level: 3, hx: 21, hy: 11 },                 // 張飛
+    // Allies (孫堅先鋒軍)
+    { generalId: 10, faction: 'ally', classKey: 'light_cavalry', level: 5, hx: 15, hy: 11 },                  // 孫堅
+    { generalId: 14, faction: 'ally', classKey: 'light_infantry', level: 4, hx: 14, hy: 12 },                 // 黃蓋
+    { generalId: 13, faction: 'ally', classKey: 'archer', level: 4, hx: 14, hy: 11 },                         // 程普
+    // Enemies (董卓先鋒 華雄軍)
+    { generalId: 5, faction: 'enemy', classKey: 'heavy_cavalry', level: 7, hx: 6, hy: 7, isBoss: true },      // 華雄 (鹿砦大營)
+    { generalId: 20, faction: 'enemy', classKey: 'archer', level: 4, hx: 12, hy: 6 },                         // 李肅 (北營帳)
+    { generalId: 21, faction: 'enemy', classKey: 'light_infantry', level: 4, hx: 11, hy: 8 },                 // 胡軫 (兵糧庫)
+    { generalId: 27, faction: 'enemy', classKey: 'light_infantry', level: 3, hx: 10, hy: 10 },                // 趙岑
+    { generalId: 46, faction: 'enemy', classKey: 'light_cavalry', level: 3, hx: 13, hy: 9 },                  // 李傕 (前哨)
+    { generalId: 47, faction: 'enemy', classKey: 'light_infantry', level: 3, hx: 14, hy: 10 },                // 郭汜 (前哨)
+  ],
+};

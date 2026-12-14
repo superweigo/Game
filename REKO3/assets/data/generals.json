@@ -1,0 +1,3458 @@
+[
+  {
+    "id": 0,
+    "name": "劉備",
+    "faceId": 0,
+    "unitType": 0,
+    "lead": 91,
+    "war": 75,
+    "intel": 64
+  },
+  {
+    "id": 1,
+    "name": "關羽",
+    "faceId": 1,
+    "unitType": 1,
+    "lead": 100,
+    "war": 98,
+    "intel": 80
+  },
+  {
+    "id": 2,
+    "name": "張飛",
+    "faceId": 2,
+    "unitType": 2,
+    "lead": 83,
+    "war": 99,
+    "intel": 42
+  },
+  {
+    "id": 3,
+    "name": "董卓",
+    "faceId": 136,
+    "unitType": 8,
+    "lead": 78,
+    "war": 89,
+    "intel": 54
+  },
+  {
+    "id": 4,
+    "name": "呂布",
+    "faceId": 148,
+    "unitType": 7,
+    "lead": 80,
+    "war": 100,
+    "intel": 21
+  },
+  {
+    "id": 5,
+    "name": "華雄",
+    "faceId": 138,
+    "unitType": 9,
+    "lead": 88,
+    "war": 90,
+    "intel": 29
+  },
+  {
+    "id": 6,
+    "name": "李儒",
+    "faceId": 137,
+    "unitType": 12,
+    "lead": 77,
+    "war": 25,
+    "intel": 90
+  },
+  {
+    "id": 7,
+    "name": "孔融",
+    "faceId": 195,
+    "unitType": 15,
+    "lead": 67,
+    "war": 58,
+    "intel": 83
+  },
+  {
+    "id": 8,
+    "name": "曹操",
+    "faceId": 27,
+    "unitType": 4,
+    "lead": 98,
+    "war": 75,
+    "intel": 94
+  },
+  {
+    "id": 9,
+    "name": "袁紹",
+    "faceId": 110,
+    "unitType": 5,
+    "lead": 71,
+    "war": 58,
+    "intel": 47
+  },
+  {
+    "id": 10,
+    "name": "孫堅",
+    "faceId": 77,
+    "unitType": 5,
+    "lead": 81,
+    "war": 90,
+    "intel": 62
+  },
+  {
+    "id": 11,
+    "name": "袁術",
+    "faceId": 144,
+    "unitType": 15,
+    "lead": 71,
+    "war": 79,
+    "intel": 43
+  },
+  {
+    "id": 12,
+    "name": "公孫瓚",
+    "faceId": 107,
+    "unitType": 15,
+    "lead": 67,
+    "war": 71,
+    "intel": 55
+  },
+  {
+    "id": 13,
+    "name": "程普",
+    "faceId": 78,
+    "unitType": 10,
+    "lead": 73,
+    "war": 69,
+    "intel": 81
+  },
+  {
+    "id": 14,
+    "name": "黃蓋",
+    "faceId": 170,
+    "unitType": 11,
+    "lead": 74,
+    "war": 86,
+    "intel": 66
+  },
+  {
+    "id": 15,
+    "name": "陶謙",
+    "faceId": 189,
+    "unitType": 15,
+    "lead": 42,
+    "war": 53,
+    "intel": 61
+  },
+  {
+    "id": 16,
+    "name": "夏侯惇",
+    "faceId": 28,
+    "unitType": 10,
+    "lead": 87,
+    "war": 95,
+    "intel": 60
+  },
+  {
+    "id": 17,
+    "name": "夏侯淵",
+    "faceId": 29,
+    "unitType": 10,
+    "lead": 86,
+    "war": 90,
+    "intel": 52
+  },
+  {
+    "id": 18,
+    "name": "曹仁",
+    "faceId": 30,
+    "unitType": 10,
+    "lead": 79,
+    "war": 80,
+    "intel": 62
+  },
+  {
+    "id": 19,
+    "name": "曹洪",
+    "faceId": 31,
+    "unitType": 10,
+    "lead": 74,
+    "war": 74,
+    "intel": 47
+  },
+  {
+    "id": 20,
+    "name": "李肅",
+    "faceId": 139,
+    "unitType": 12,
+    "lead": 50,
+    "war": 54,
+    "intel": 68
+  },
+  {
+    "id": 21,
+    "name": "胡軫",
+    "faceId": 140,
+    "unitType": 10,
+    "lead": 37,
+    "war": 58,
+    "intel": 30
+  },
+  {
+    "id": 22,
+    "name": "楊昂",
+    "faceId": 56,
+    "unitType": 10,
+    "lead": 60,
+    "war": 72,
+    "intel": 46
+  },
+  {
+    "id": 23,
+    "name": "黃權",
+    "faceId": 161,
+    "unitType": 10,
+    "lead": 72,
+    "war": 45,
+    "intel": 84
+  },
+  {
+    "id": 24,
+    "name": "閻圃",
+    "faceId": 200,
+    "unitType": 5,
+    "lead": 27,
+    "war": 36,
+    "intel": 80
+  },
+  {
+    "id": 25,
+    "name": "公孫越",
+    "faceId": 108,
+    "unitType": 10,
+    "lead": 58,
+    "war": 60,
+    "intel": 47
+  },
+  {
+    "id": 26,
+    "name": "曹豹",
+    "faceId": 190,
+    "unitType": 10,
+    "lead": 52,
+    "war": 52,
+    "intel": 24
+  },
+  {
+    "id": 27,
+    "name": "趙岑",
+    "faceId": 200,
+    "unitType": 10,
+    "lead": 57,
+    "war": 63,
+    "intel": 25
+  },
+  {
+    "id": 28,
+    "name": "呂建",
+    "faceId": 184,
+    "unitType": 5,
+    "lead": 47,
+    "war": 51,
+    "intel": 40
+  },
+  {
+    "id": 29,
+    "name": "關興",
+    "faceId": 64,
+    "unitType": 10,
+    "lead": 85,
+    "war": 88,
+    "intel": 70
+  },
+  {
+    "id": 30,
+    "name": "馬謖",
+    "faceId": 26,
+    "unitType": 10,
+    "lead": 54,
+    "war": 65,
+    "intel": 84
+  },
+  {
+    "id": 31,
+    "name": "李豐",
+    "faceId": 183,
+    "unitType": 10,
+    "lead": 62,
+    "war": 68,
+    "intel": 35
+  },
+  {
+    "id": 32,
+    "name": "徐商",
+    "faceId": 182,
+    "unitType": 10,
+    "lead": 75,
+    "war": 82,
+    "intel": 30
+  },
+  {
+    "id": 33,
+    "name": "廖化",
+    "faceId": 16,
+    "unitType": 5,
+    "lead": 41,
+    "war": 78,
+    "intel": 60
+  },
+  {
+    "id": 34,
+    "name": "沙摩可",
+    "faceId": 216,
+    "unitType": 9,
+    "lead": 74,
+    "war": 91,
+    "intel": 18
+  },
+  {
+    "id": 35,
+    "name": "荀爽",
+    "faceId": 181,
+    "unitType": 13,
+    "lead": 39,
+    "war": 45,
+    "intel": 70
+  },
+  {
+    "id": 36,
+    "name": "杜襲",
+    "faceId": 180,
+    "unitType": 5,
+    "lead": 50,
+    "war": 57,
+    "intel": 52
+  },
+  {
+    "id": 37,
+    "name": "王甫",
+    "faceId": 63,
+    "unitType": 5,
+    "lead": 74,
+    "war": 52,
+    "intel": 73
+  },
+  {
+    "id": 38,
+    "name": "趙累",
+    "faceId": 147,
+    "unitType": 5,
+    "lead": 51,
+    "war": 60,
+    "intel": 70
+  },
+  {
+    "id": 39,
+    "name": "劉岱",
+    "faceId": 55,
+    "unitType": 10,
+    "lead": 59,
+    "war": 64,
+    "intel": 43
+  },
+  {
+    "id": 40,
+    "name": "張邈",
+    "faceId": 194,
+    "unitType": 10,
+    "lead": 48,
+    "war": 57,
+    "intel": 26
+  },
+  {
+    "id": 41,
+    "name": "孫桓",
+    "faceId": 121,
+    "unitType": 5,
+    "lead": 70,
+    "war": 65,
+    "intel": 72
+  },
+  {
+    "id": 42,
+    "name": "袁胤",
+    "faceId": 145,
+    "unitType": 10,
+    "lead": 23,
+    "war": 25,
+    "intel": 59
+  },
+  {
+    "id": 43,
+    "name": "張苞",
+    "faceId": 211,
+    "unitType": 10,
+    "lead": 83,
+    "war": 92,
+    "intel": 37
+  },
+  {
+    "id": 44,
+    "name": "韓當",
+    "faceId": 88,
+    "unitType": 10,
+    "lead": 59,
+    "war": 60,
+    "intel": 42
+  },
+  {
+    "id": 45,
+    "name": "朱然",
+    "faceId": 179,
+    "unitType": 10,
+    "lead": 70,
+    "war": 70,
+    "intel": 62
+  },
+  {
+    "id": 46,
+    "name": "李傕",
+    "faceId": 141,
+    "unitType": 10,
+    "lead": 49,
+    "war": 63,
+    "intel": 42
+  },
+  {
+    "id": 47,
+    "name": "郭汜",
+    "faceId": 142,
+    "unitType": 10,
+    "lead": 59,
+    "war": 61,
+    "intel": 33
+  },
+  {
+    "id": 48,
+    "name": "徐榮",
+    "faceId": 143,
+    "unitType": 10,
+    "lead": 38,
+    "war": 54,
+    "intel": 38
+  },
+  {
+    "id": 49,
+    "name": "田豐",
+    "faceId": 113,
+    "unitType": 12,
+    "lead": 88,
+    "war": 45,
+    "intel": 90
+  },
+  {
+    "id": 50,
+    "name": "沮授",
+    "faceId": 114,
+    "unitType": 13,
+    "lead": 71,
+    "war": 60,
+    "intel": 85
+  },
+  {
+    "id": 51,
+    "name": "顏良",
+    "faceId": 111,
+    "unitType": 10,
+    "lead": 84,
+    "war": 87,
+    "intel": 32
+  },
+  {
+    "id": 52,
+    "name": "文醜",
+    "faceId": 112,
+    "unitType": 10,
+    "lead": 86,
+    "war": 91,
+    "intel": 19
+  },
+  {
+    "id": 53,
+    "name": "趙雲",
+    "faceId": 3,
+    "unitType": 10,
+    "lead": 87,
+    "war": 98,
+    "intel": 84
+  },
+  {
+    "id": 54,
+    "name": "逢紀",
+    "faceId": 122,
+    "unitType": 13,
+    "lead": 66,
+    "war": 54,
+    "intel": 82
+  },
+  {
+    "id": 55,
+    "name": "許攸",
+    "faceId": 123,
+    "unitType": 12,
+    "lead": 40,
+    "war": 45,
+    "intel": 61
+  },
+  {
+    "id": 56,
+    "name": "陳震",
+    "faceId": 118,
+    "unitType": 13,
+    "lead": 32,
+    "war": 35,
+    "intel": 65
+  },
+  {
+    "id": 57,
+    "name": "耿武",
+    "faceId": 120,
+    "unitType": 11,
+    "lead": 32,
+    "war": 44,
+    "intel": 53
+  },
+  {
+    "id": 58,
+    "name": "關純",
+    "faceId": 60,
+    "unitType": 11,
+    "lead": 32,
+    "war": 42,
+    "intel": 61
+  },
+  {
+    "id": 59,
+    "name": "嚴綱",
+    "faceId": 109,
+    "unitType": 10,
+    "lead": 60,
+    "war": 66,
+    "intel": 45
+  },
+  {
+    "id": 60,
+    "name": "麴義",
+    "faceId": 128,
+    "unitType": 9,
+    "lead": 65,
+    "war": 73,
+    "intel": 39
+  },
+  {
+    "id": 61,
+    "name": "郭嘉",
+    "faceId": 34,
+    "unitType": 13,
+    "lead": 32,
+    "war": 36,
+    "intel": 97
+  },
+  {
+    "id": 62,
+    "name": "于禁",
+    "faceId": 39,
+    "unitType": 10,
+    "lead": 62,
+    "war": 60,
+    "intel": 52
+  },
+  {
+    "id": 63,
+    "name": "孫乾",
+    "faceId": 12,
+    "unitType": 12,
+    "lead": 34,
+    "war": 38,
+    "intel": 74
+  },
+  {
+    "id": 64,
+    "name": "糜竺",
+    "faceId": 13,
+    "unitType": 12,
+    "lead": 36,
+    "war": 40,
+    "intel": 64
+  },
+  {
+    "id": 65,
+    "name": "陳登",
+    "faceId": 17,
+    "unitType": 12,
+    "lead": 25,
+    "war": 36,
+    "intel": 70
+  },
+  {
+    "id": 66,
+    "name": "樂就",
+    "faceId": 165,
+    "unitType": 10,
+    "lead": 67,
+    "war": 70,
+    "intel": 51
+  },
+  {
+    "id": 67,
+    "name": "許褚",
+    "faceId": 37,
+    "unitType": 9,
+    "lead": 94,
+    "war": 97,
+    "intel": 25
+  },
+  {
+    "id": 68,
+    "name": "荀彧",
+    "faceId": 32,
+    "unitType": 13,
+    "lead": 62,
+    "war": 37,
+    "intel": 96
+  },
+  {
+    "id": 69,
+    "name": "紀靈",
+    "faceId": 146,
+    "unitType": 9,
+    "lead": 70,
+    "war": 70,
+    "intel": 35
+  },
+  {
+    "id": 70,
+    "name": "董昭",
+    "faceId": 157,
+    "unitType": 14,
+    "lead": 48,
+    "war": 52,
+    "intel": 62
+  },
+  {
+    "id": 71,
+    "name": "陳紀",
+    "faceId": 156,
+    "unitType": 12,
+    "lead": 62,
+    "war": 68,
+    "intel": 42
+  },
+  {
+    "id": 72,
+    "name": "高順",
+    "faceId": 150,
+    "unitType": 10,
+    "lead": 63,
+    "war": 56,
+    "intel": 60
+  },
+  {
+    "id": 73,
+    "name": "魏續",
+    "faceId": 151,
+    "unitType": 10,
+    "lead": 68,
+    "war": 72,
+    "intel": 46
+  },
+  {
+    "id": 74,
+    "name": "宋憲",
+    "faceId": 152,
+    "unitType": 10,
+    "lead": 50,
+    "war": 59,
+    "intel": 45
+  },
+  {
+    "id": 75,
+    "name": "陳宮",
+    "faceId": 149,
+    "unitType": 12,
+    "lead": 85,
+    "war": 54,
+    "intel": 80
+  },
+  {
+    "id": 76,
+    "name": "荀攸",
+    "faceId": 33,
+    "unitType": 12,
+    "lead": 60,
+    "war": 40,
+    "intel": 94
+  },
+  {
+    "id": 77,
+    "name": "程昱",
+    "faceId": 35,
+    "unitType": 12,
+    "lead": 85,
+    "war": 25,
+    "intel": 90
+  },
+  {
+    "id": 78,
+    "name": "徐晃",
+    "faceId": 38,
+    "unitType": 9,
+    "lead": 83,
+    "war": 91,
+    "intel": 49
+  },
+  {
+    "id": 79,
+    "name": "張遼",
+    "faceId": 36,
+    "unitType": 9,
+    "lead": 87,
+    "war": 90,
+    "intel": 80
+  },
+  {
+    "id": 80,
+    "name": "侯成",
+    "faceId": 153,
+    "unitType": 9,
+    "lead": 65,
+    "war": 67,
+    "intel": 42
+  },
+  {
+    "id": 81,
+    "name": "糜芳",
+    "faceId": 14,
+    "unitType": 10,
+    "lead": 59,
+    "war": 63,
+    "intel": 25
+  },
+  {
+    "id": 82,
+    "name": "簡雍",
+    "faceId": 15,
+    "unitType": 13,
+    "lead": 36,
+    "war": 42,
+    "intel": 74
+  },
+  {
+    "id": 83,
+    "name": "滿寵",
+    "faceId": 100,
+    "unitType": 12,
+    "lead": 30,
+    "war": 27,
+    "intel": 68
+  },
+  {
+    "id": 84,
+    "name": "許汜",
+    "faceId": 154,
+    "unitType": 13,
+    "lead": 20,
+    "war": 23,
+    "intel": 78
+  },
+  {
+    "id": 85,
+    "name": "王楷",
+    "faceId": 155,
+    "unitType": 12,
+    "lead": 29,
+    "war": 32,
+    "intel": 54
+  },
+  {
+    "id": 86,
+    "name": "郝萌",
+    "faceId": 156,
+    "unitType": 10,
+    "lead": 46,
+    "war": 60,
+    "intel": 51
+  },
+  {
+    "id": 87,
+    "name": "曹性",
+    "faceId": 157,
+    "unitType": 10,
+    "lead": 66,
+    "war": 70,
+    "intel": 57
+  },
+  {
+    "id": 88,
+    "name": "孫觀",
+    "faceId": 158,
+    "unitType": 10,
+    "lead": 62,
+    "war": 67,
+    "intel": 49
+  },
+  {
+    "id": 89,
+    "name": "車冑",
+    "faceId": 54,
+    "unitType": 10,
+    "lead": 70,
+    "war": 72,
+    "intel": 60
+  },
+  {
+    "id": 90,
+    "name": "吳班",
+    "faceId": 89,
+    "unitType": 10,
+    "lead": 64,
+    "war": 65,
+    "intel": 47
+  },
+  {
+    "id": 91,
+    "name": "審配",
+    "faceId": 116,
+    "unitType": 10,
+    "lead": 73,
+    "war": 71,
+    "intel": 67
+  },
+  {
+    "id": 92,
+    "name": "郭圖",
+    "faceId": 115,
+    "unitType": 12,
+    "lead": 31,
+    "war": 34,
+    "intel": 76
+  },
+  {
+    "id": 93,
+    "name": "賈詡",
+    "faceId": 42,
+    "unitType": 13,
+    "lead": 81,
+    "war": 40,
+    "intel": 96
+  },
+  {
+    "id": 94,
+    "name": "劉表",
+    "faceId": 174,
+    "unitType": 5,
+    "lead": 70,
+    "war": 70,
+    "intel": 65
+  },
+  {
+    "id": 95,
+    "name": "朱靈",
+    "faceId": 43,
+    "unitType": 10,
+    "lead": 69,
+    "war": 74,
+    "intel": 35
+  },
+  {
+    "id": 96,
+    "name": "路昭",
+    "faceId": 44,
+    "unitType": 10,
+    "lead": 61,
+    "war": 65,
+    "intel": 42
+  },
+  {
+    "id": 97,
+    "name": "馬騰",
+    "faceId": 185,
+    "unitType": 5,
+    "lead": 89,
+    "war": 94,
+    "intel": 53
+  },
+  {
+    "id": 98,
+    "name": "陳琳",
+    "faceId": 124,
+    "unitType": 13,
+    "lead": 55,
+    "war": 23,
+    "intel": 80
+  },
+  {
+    "id": 99,
+    "name": "王忠",
+    "faceId": 56,
+    "unitType": 10,
+    "lead": 53,
+    "war": 55,
+    "intel": 37
+  },
+  {
+    "id": 100,
+    "name": "劉瞱",
+    "faceId": 57,
+    "unitType": 13,
+    "lead": 73,
+    "war": 35,
+    "intel": 85
+  },
+  {
+    "id": 101,
+    "name": "張繡",
+    "faceId": 155,
+    "unitType": 10,
+    "lead": 68,
+    "war": 74,
+    "intel": 53
+  },
+  {
+    "id": 102,
+    "name": "張郃",
+    "faceId": 117,
+    "unitType": 10,
+    "lead": 88,
+    "war": 90,
+    "intel": 62
+  },
+  {
+    "id": 103,
+    "name": "高覽",
+    "faceId": 125,
+    "unitType": 10,
+    "lead": 72,
+    "war": 75,
+    "intel": 50
+  },
+  {
+    "id": 104,
+    "name": "韓猛",
+    "faceId": 126,
+    "unitType": 10,
+    "lead": 61,
+    "war": 65,
+    "intel": 43
+  },
+  {
+    "id": 105,
+    "name": "淳于瓊",
+    "faceId": 127,
+    "unitType": 10,
+    "lead": 68,
+    "war": 73,
+    "intel": 62
+  },
+  {
+    "id": 106,
+    "name": "蔣奇",
+    "faceId": 128,
+    "unitType": 9,
+    "lead": 60,
+    "war": 72,
+    "intel": 41
+  },
+  {
+    "id": 107,
+    "name": "馬忠",
+    "faceId": 154,
+    "unitType": 15,
+    "lead": 56,
+    "war": 58,
+    "intel": 54
+  },
+  {
+    "id": 108,
+    "name": "李異",
+    "faceId": 139,
+    "unitType": 15,
+    "lead": 57,
+    "war": 79,
+    "intel": 63
+  },
+  {
+    "id": 109,
+    "name": "謝旌",
+    "faceId": 140,
+    "unitType": 15,
+    "lead": 74,
+    "war": 69,
+    "intel": 63
+  },
+  {
+    "id": 110,
+    "name": "辛明",
+    "faceId": 131,
+    "unitType": 10,
+    "lead": 54,
+    "war": 59,
+    "intel": 48
+  },
+  {
+    "id": 111,
+    "name": "徐庶",
+    "faceId": 5,
+    "unitType": 13,
+    "lead": 85,
+    "war": 44,
+    "intel": 97
+  },
+  {
+    "id": 112,
+    "name": "蔡瑁",
+    "faceId": 176,
+    "unitType": 10,
+    "lead": 67,
+    "war": 70,
+    "intel": 68
+  },
+  {
+    "id": 113,
+    "name": "伊籍",
+    "faceId": 11,
+    "unitType": 13,
+    "lead": 72,
+    "war": 21,
+    "intel": 84
+  },
+  {
+    "id": 114,
+    "name": "劉琦",
+    "faceId": 177,
+    "unitType": 5,
+    "lead": 50,
+    "war": 30,
+    "intel": 63
+  },
+  {
+    "id": 115,
+    "name": "李典",
+    "faceId": 41,
+    "unitType": 10,
+    "lead": 73,
+    "war": 72,
+    "intel": 47
+  },
+  {
+    "id": 116,
+    "name": "劉封",
+    "faceId": 18,
+    "unitType": 10,
+    "lead": 59,
+    "war": 63,
+    "intel": 57
+  },
+  {
+    "id": 117,
+    "name": "張武",
+    "faceId": 198,
+    "unitType": 9,
+    "lead": 52,
+    "war": 64,
+    "intel": 18
+  },
+  {
+    "id": 118,
+    "name": "陳孫",
+    "faceId": 199,
+    "unitType": 9,
+    "lead": 51,
+    "war": 65,
+    "intel": 14
+  },
+  {
+    "id": 119,
+    "name": "蒯越",
+    "faceId": 175,
+    "unitType": 12,
+    "lead": 26,
+    "war": 29,
+    "intel": 74
+  },
+  {
+    "id": 120,
+    "name": "劉琮",
+    "faceId": 178,
+    "unitType": 5,
+    "lead": 52,
+    "war": 59,
+    "intel": 52
+  },
+  {
+    "id": 121,
+    "name": "文聘",
+    "faceId": 179,
+    "unitType": 10,
+    "lead": 78,
+    "war": 84,
+    "intel": 24
+  },
+  {
+    "id": 122,
+    "name": "王威",
+    "faceId": 180,
+    "unitType": 10,
+    "lead": 36,
+    "war": 40,
+    "intel": 58
+  },
+  {
+    "id": 123,
+    "name": "呂曠",
+    "faceId": 131,
+    "unitType": 9,
+    "lead": 68,
+    "war": 73,
+    "intel": 25
+  },
+  {
+    "id": 124,
+    "name": "呂翔",
+    "faceId": 132,
+    "unitType": 10,
+    "lead": 70,
+    "war": 57,
+    "intel": 23
+  },
+  {
+    "id": 125,
+    "name": "諸葛亮",
+    "faceId": 4,
+    "unitType": 3,
+    "lead": 94,
+    "war": 44,
+    "intel": 100
+  },
+  {
+    "id": 126,
+    "name": "魏延",
+    "faceId": 7,
+    "unitType": 9,
+    "lead": 80,
+    "war": 92,
+    "intel": 51
+  },
+  {
+    "id": 127,
+    "name": "關平",
+    "faceId": 19,
+    "unitType": 10,
+    "lead": 78,
+    "war": 80,
+    "intel": 74
+  },
+  {
+    "id": 128,
+    "name": "夏侯蘭",
+    "faceId": 62,
+    "unitType": 10,
+    "lead": 70,
+    "war": 72,
+    "intel": 53
+  },
+  {
+    "id": 129,
+    "name": "韓浩",
+    "faceId": 51,
+    "unitType": 9,
+    "lead": 59,
+    "war": 62,
+    "intel": 45
+  },
+  {
+    "id": 130,
+    "name": "張允",
+    "faceId": 181,
+    "unitType": 9,
+    "lead": 50,
+    "war": 59,
+    "intel": 60
+  },
+  {
+    "id": 131,
+    "name": "李珪",
+    "faceId": 184,
+    "unitType": 14,
+    "lead": 24,
+    "war": 28,
+    "intel": 58
+  },
+  {
+    "id": 132,
+    "name": "龐統",
+    "faceId": 8,
+    "unitType": 13,
+    "lead": 88,
+    "war": 51,
+    "intel": 98
+  },
+  {
+    "id": 133,
+    "name": "王粲",
+    "faceId": 182,
+    "unitType": 14,
+    "lead": 28,
+    "war": 30,
+    "intel": 70
+  },
+  {
+    "id": 134,
+    "name": "宋忠",
+    "faceId": 183,
+    "unitType": 14,
+    "lead": 29,
+    "war": 33,
+    "intel": 41
+  },
+  {
+    "id": 135,
+    "name": "夏侯恩",
+    "faceId": 58,
+    "unitType": 10,
+    "lead": 58,
+    "war": 60,
+    "intel": 62
+  },
+  {
+    "id": 136,
+    "name": "晏明",
+    "faceId": 65,
+    "unitType": 11,
+    "lead": 59,
+    "war": 62,
+    "intel": 34
+  },
+  {
+    "id": 137,
+    "name": "馬延",
+    "faceId": 133,
+    "unitType": 10,
+    "lead": 61,
+    "war": 65,
+    "intel": 43
+  },
+  {
+    "id": 138,
+    "name": "焦觸",
+    "faceId": 134,
+    "unitType": 9,
+    "lead": 61,
+    "war": 65,
+    "intel": 34
+  },
+  {
+    "id": 139,
+    "name": "張南",
+    "faceId": 135,
+    "unitType": 9,
+    "lead": 47,
+    "war": 56,
+    "intel": 46
+  },
+  {
+    "id": 140,
+    "name": "夏侯傑",
+    "faceId": 59,
+    "unitType": 10,
+    "lead": 55,
+    "war": 72,
+    "intel": 31
+  },
+  {
+    "id": 141,
+    "name": "孫權",
+    "faceId": 79,
+    "unitType": 5,
+    "lead": 80,
+    "war": 86,
+    "intel": 87
+  },
+  {
+    "id": 142,
+    "name": "周瑜",
+    "faceId": 80,
+    "unitType": 6,
+    "lead": 88,
+    "war": 75,
+    "intel": 95
+  },
+  {
+    "id": 143,
+    "name": "魯肅",
+    "faceId": 86,
+    "unitType": 13,
+    "lead": 78,
+    "war": 61,
+    "intel": 95
+  },
+  {
+    "id": 144,
+    "name": "張昭",
+    "faceId": 81,
+    "unitType": 14,
+    "lead": 29,
+    "war": 32,
+    "intel": 92
+  },
+  {
+    "id": 145,
+    "name": "諸葛瑾",
+    "faceId": 82,
+    "unitType": 12,
+    "lead": 46,
+    "war": 55,
+    "intel": 91
+  },
+  {
+    "id": 146,
+    "name": "闞澤",
+    "faceId": 57,
+    "unitType": 12,
+    "lead": 52,
+    "war": 45,
+    "intel": 78
+  },
+  {
+    "id": 147,
+    "name": "甘寧",
+    "faceId": 84,
+    "unitType": 10,
+    "lead": 84,
+    "war": 91,
+    "intel": 54
+  },
+  {
+    "id": 148,
+    "name": "呂蒙",
+    "faceId": 83,
+    "unitType": 9,
+    "lead": 80,
+    "war": 84,
+    "intel": 91
+  },
+  {
+    "id": 149,
+    "name": "太史慈",
+    "faceId": 85,
+    "unitType": 10,
+    "lead": 81,
+    "war": 94,
+    "intel": 67
+  },
+  {
+    "id": 150,
+    "name": "陸遜",
+    "faceId": 87,
+    "unitType": 13,
+    "lead": 85,
+    "war": 80,
+    "intel": 95
+  },
+  {
+    "id": 151,
+    "name": "鮑龍",
+    "faceId": 65,
+    "unitType": 12,
+    "lead": 30,
+    "war": 34,
+    "intel": 62
+  },
+  {
+    "id": 152,
+    "name": "蔡陽",
+    "faceId": 45,
+    "unitType": 10,
+    "lead": 40,
+    "war": 53,
+    "intel": 39
+  },
+  {
+    "id": 153,
+    "name": "蔡中",
+    "faceId": 46,
+    "unitType": 10,
+    "lead": 30,
+    "war": 51,
+    "intel": 36
+  },
+  {
+    "id": 154,
+    "name": "周倉",
+    "faceId": 20,
+    "unitType": 9,
+    "lead": 82,
+    "war": 85,
+    "intel": 40
+  },
+  {
+    "id": 155,
+    "name": "顧雍",
+    "faceId": 95,
+    "unitType": 12,
+    "lead": 17,
+    "war": 18,
+    "intel": 72
+  },
+  {
+    "id": 156,
+    "name": "虞翻",
+    "faceId": 96,
+    "unitType": 13,
+    "lead": 32,
+    "war": 40,
+    "intel": 78
+  },
+  {
+    "id": 157,
+    "name": "步騭",
+    "faceId": 97,
+    "unitType": 14,
+    "lead": 20,
+    "war": 25,
+    "intel": 65
+  },
+  {
+    "id": 158,
+    "name": "薛綜",
+    "faceId": 98,
+    "unitType": 12,
+    "lead": 31,
+    "war": 35,
+    "intel": 62
+  },
+  {
+    "id": 159,
+    "name": "陸績",
+    "faceId": 99,
+    "unitType": 13,
+    "lead": 27,
+    "war": 32,
+    "intel": 68
+  },
+  {
+    "id": 160,
+    "name": "嚴畯",
+    "faceId": 100,
+    "unitType": 14,
+    "lead": 24,
+    "war": 25,
+    "intel": 71
+  },
+  {
+    "id": 161,
+    "name": "蔣欽",
+    "faceId": 101,
+    "unitType": 9,
+    "lead": 62,
+    "war": 67,
+    "intel": 64
+  },
+  {
+    "id": 162,
+    "name": "周泰",
+    "faceId": 102,
+    "unitType": 10,
+    "lead": 78,
+    "war": 87,
+    "intel": 53
+  },
+  {
+    "id": 163,
+    "name": "蔡勳",
+    "faceId": 237,
+    "unitType": 10,
+    "lead": 63,
+    "war": 65,
+    "intel": 56
+  },
+  {
+    "id": 164,
+    "name": "丁奉",
+    "faceId": 90,
+    "unitType": 10,
+    "lead": 70,
+    "war": 75,
+    "intel": 65
+  },
+  {
+    "id": 165,
+    "name": "徐盛",
+    "faceId": 91,
+    "unitType": 10,
+    "lead": 59,
+    "war": 72,
+    "intel": 70
+  },
+  {
+    "id": 166,
+    "name": "凌統",
+    "faceId": 92,
+    "unitType": 9,
+    "lead": 71,
+    "war": 81,
+    "intel": 65
+  },
+  {
+    "id": 167,
+    "name": "陳武",
+    "faceId": 93,
+    "unitType": 9,
+    "lead": 58,
+    "war": 69,
+    "intel": 55
+  },
+  {
+    "id": 168,
+    "name": "毛玠",
+    "faceId": 47,
+    "unitType": 11,
+    "lead": 48,
+    "war": 57,
+    "intel": 49
+  },
+  {
+    "id": 169,
+    "name": "黃忠",
+    "faceId": 6,
+    "unitType": 11,
+    "lead": 90,
+    "war": 95,
+    "intel": 67
+  },
+  {
+    "id": 170,
+    "name": "牛金",
+    "faceId": 49,
+    "unitType": 9,
+    "lead": 73,
+    "war": 82,
+    "intel": 35
+  },
+  {
+    "id": 171,
+    "name": "陳矯",
+    "faceId": 48,
+    "unitType": 14,
+    "lead": 18,
+    "war": 20,
+    "intel": 74
+  },
+  {
+    "id": 172,
+    "name": "曹純",
+    "faceId": 61,
+    "unitType": 10,
+    "lead": 54,
+    "war": 60,
+    "intel": 51
+  },
+  {
+    "id": 173,
+    "name": "潘璋",
+    "faceId": 94,
+    "unitType": 9,
+    "lead": 72,
+    "war": 75,
+    "intel": 39
+  },
+  {
+    "id": 174,
+    "name": "馬良",
+    "faceId": 25,
+    "unitType": 13,
+    "lead": 73,
+    "war": 45,
+    "intel": 90
+  },
+  {
+    "id": 175,
+    "name": "劉度",
+    "faceId": 68,
+    "unitType": 15,
+    "lead": 48,
+    "war": 53,
+    "intel": 55
+  },
+  {
+    "id": 176,
+    "name": "劉賢",
+    "faceId": 69,
+    "unitType": 10,
+    "lead": 49,
+    "war": 58,
+    "intel": 58
+  },
+  {
+    "id": 177,
+    "name": "邢道榮",
+    "faceId": 70,
+    "unitType": 9,
+    "lead": 70,
+    "war": 78,
+    "intel": 30
+  },
+  {
+    "id": 178,
+    "name": "趙範",
+    "faceId": 71,
+    "unitType": 15,
+    "lead": 49,
+    "war": 52,
+    "intel": 54
+  },
+  {
+    "id": 179,
+    "name": "陳應",
+    "faceId": 72,
+    "unitType": 10,
+    "lead": 53,
+    "war": 63,
+    "intel": 20
+  },
+  {
+    "id": 180,
+    "name": "金旋",
+    "faceId": 73,
+    "unitType": 15,
+    "lead": 40,
+    "war": 52,
+    "intel": 27
+  },
+  {
+    "id": 181,
+    "name": "鞏志",
+    "faceId": 74,
+    "unitType": 12,
+    "lead": 40,
+    "war": 44,
+    "intel": 63
+  },
+  {
+    "id": 182,
+    "name": "韓玄",
+    "faceId": 75,
+    "unitType": 15,
+    "lead": 46,
+    "war": 57,
+    "intel": 35
+  },
+  {
+    "id": 183,
+    "name": "楊齡",
+    "faceId": 76,
+    "unitType": 12,
+    "lead": 47,
+    "war": 48,
+    "intel": 51
+  },
+  {
+    "id": 184,
+    "name": "孫瑜",
+    "faceId": 103,
+    "unitType": 10,
+    "lead": 60,
+    "war": 64,
+    "intel": 52
+  },
+  {
+    "id": 185,
+    "name": "呂範",
+    "faceId": 104,
+    "unitType": 12,
+    "lead": 25,
+    "war": 30,
+    "intel": 72
+  },
+  {
+    "id": 186,
+    "name": "張松",
+    "faceId": 10,
+    "unitType": 13,
+    "lead": 30,
+    "war": 34,
+    "intel": 86
+  },
+  {
+    "id": 187,
+    "name": "法正",
+    "faceId": 9,
+    "unitType": 13,
+    "lead": 66,
+    "war": 52,
+    "intel": 87
+  },
+  {
+    "id": 188,
+    "name": "劉璋",
+    "faceId": 159,
+    "unitType": 5,
+    "lead": 47,
+    "war": 52,
+    "intel": 51
+  },
+  {
+    "id": 189,
+    "name": "馬超",
+    "faceId": 186,
+    "unitType": 10,
+    "lead": 88,
+    "war": 97,
+    "intel": 44
+  },
+  {
+    "id": 190,
+    "name": "孟達",
+    "faceId": 61,
+    "unitType": 10,
+    "lead": 71,
+    "war": 73,
+    "intel": 70
+  },
+  {
+    "id": 191,
+    "name": "王累",
+    "faceId": 162,
+    "unitType": 13,
+    "lead": 21,
+    "war": 23,
+    "intel": 80
+  },
+  {
+    "id": 192,
+    "name": "李恢",
+    "faceId": 163,
+    "unitType": 13,
+    "lead": 72,
+    "war": 70,
+    "intel": 88
+  },
+  {
+    "id": 193,
+    "name": "劉貴",
+    "faceId": 164,
+    "unitType": 10,
+    "lead": 47,
+    "war": 51,
+    "intel": 60
+  },
+  {
+    "id": 194,
+    "name": "冷苞",
+    "faceId": 165,
+    "unitType": 10,
+    "lead": 64,
+    "war": 66,
+    "intel": 23
+  },
+  {
+    "id": 195,
+    "name": "張任",
+    "faceId": 166,
+    "unitType": 10,
+    "lead": 84,
+    "war": 87,
+    "intel": 69
+  },
+  {
+    "id": 196,
+    "name": "鄧賢",
+    "faceId": 167,
+    "unitType": 10,
+    "lead": 66,
+    "war": 69,
+    "intel": 65
+  },
+  {
+    "id": 197,
+    "name": "楊懷",
+    "faceId": 168,
+    "unitType": 10,
+    "lead": 71,
+    "war": 75,
+    "intel": 44
+  },
+  {
+    "id": 198,
+    "name": "高沛",
+    "faceId": 169,
+    "unitType": 10,
+    "lead": 56,
+    "war": 59,
+    "intel": 43
+  },
+  {
+    "id": 199,
+    "name": "吳懿",
+    "faceId": 171,
+    "unitType": 10,
+    "lead": 70,
+    "war": 71,
+    "intel": 69
+  },
+  {
+    "id": 200,
+    "name": "吳蘭",
+    "faceId": 172,
+    "unitType": 10,
+    "lead": 85,
+    "war": 88,
+    "intel": 43
+  },
+  {
+    "id": 201,
+    "name": "雷銅",
+    "faceId": 173,
+    "unitType": 10,
+    "lead": 81,
+    "war": 86,
+    "intel": 43
+  },
+  {
+    "id": 202,
+    "name": "嚴顏",
+    "faceId": 23,
+    "unitType": 10,
+    "lead": 87,
+    "war": 86,
+    "intel": 71
+  },
+  {
+    "id": 203,
+    "name": "馬岱",
+    "faceId": 187,
+    "unitType": 10,
+    "lead": 74,
+    "war": 84,
+    "intel": 47
+  },
+  {
+    "id": 204,
+    "name": "張魯",
+    "faceId": 191,
+    "unitType": 5,
+    "lead": 73,
+    "war": 72,
+    "intel": 80
+  },
+  {
+    "id": 205,
+    "name": "張衛",
+    "faceId": 192,
+    "unitType": 10,
+    "lead": 62,
+    "war": 72,
+    "intel": 35
+  },
+  {
+    "id": 206,
+    "name": "楊任",
+    "faceId": 55,
+    "unitType": 12,
+    "lead": 24,
+    "war": 45,
+    "intel": 57
+  },
+  {
+    "id": 207,
+    "name": "霍峻",
+    "faceId": 22,
+    "unitType": 10,
+    "lead": 62,
+    "war": 67,
+    "intel": 65
+  },
+  {
+    "id": 208,
+    "name": "陳式",
+    "faceId": 24,
+    "unitType": 10,
+    "lead": 60,
+    "war": 67,
+    "intel": 28
+  },
+  {
+    "id": 209,
+    "name": "夏侯尚",
+    "faceId": 50,
+    "unitType": 10,
+    "lead": 68,
+    "war": 70,
+    "intel": 60
+  },
+  {
+    "id": 210,
+    "name": "夏侯德",
+    "faceId": 52,
+    "unitType": 10,
+    "lead": 67,
+    "war": 69,
+    "intel": 59
+  },
+  {
+    "id": 211,
+    "name": "曹彰",
+    "faceId": 53,
+    "unitType": 9,
+    "lead": 93,
+    "war": 81,
+    "intel": 42
+  },
+  {
+    "id": 212,
+    "name": "曹丕",
+    "faceId": 67,
+    "unitType": 5,
+    "lead": 65,
+    "war": 68,
+    "intel": 65
+  },
+  {
+    "id": 213,
+    "name": "司馬懿",
+    "faceId": 66,
+    "unitType": 13,
+    "lead": 95,
+    "war": 48,
+    "intel": 99
+  },
+  {
+    "id": 214,
+    "name": "曹休",
+    "faceId": 205,
+    "unitType": 10,
+    "lead": 72,
+    "war": 72,
+    "intel": 65
+  },
+  {
+    "id": 215,
+    "name": "龐德",
+    "faceId": 188,
+    "unitType": 10,
+    "lead": 81,
+    "war": 94,
+    "intel": 65
+  },
+  {
+    "id": 216,
+    "name": "管亥",
+    "faceId": 197,
+    "unitType": 10,
+    "lead": 52,
+    "war": 68,
+    "intel": 14
+  },
+  {
+    "id": 217,
+    "name": "樂進",
+    "faceId": 40,
+    "unitType": 10,
+    "lead": 74,
+    "war": 74,
+    "intel": 39
+  },
+  {
+    "id": 218,
+    "name": "王鐵",
+    "faceId": 212,
+    "unitType": 9,
+    "lead": 45,
+    "war": 60,
+    "intel": 22
+  },
+  {
+    "id": 219,
+    "name": "蔣然",
+    "faceId": 212,
+    "unitType": 10,
+    "lead": 60,
+    "war": 64,
+    "intel": 40
+  },
+  {
+    "id": 220,
+    "name": "藩宮",
+    "faceId": 46,
+    "unitType": 10,
+    "lead": 71,
+    "war": 62,
+    "intel": 52
+  },
+  {
+    "id": 221,
+    "name": "羽則",
+    "faceId": 77,
+    "unitType": 9,
+    "lead": 30,
+    "war": 23,
+    "intel": 46
+  },
+  {
+    "id": 222,
+    "name": "周比",
+    "faceId": 158,
+    "unitType": 10,
+    "lead": 61,
+    "war": 66,
+    "intel": 53
+  },
+  {
+    "id": 223,
+    "name": "趙何",
+    "faceId": 170,
+    "unitType": 11,
+    "lead": 41,
+    "war": 55,
+    "intel": 47
+  },
+  {
+    "id": 224,
+    "name": "楊彥",
+    "faceId": 156,
+    "unitType": 9,
+    "lead": 76,
+    "war": 67,
+    "intel": 28
+  },
+  {
+    "id": 225,
+    "name": "楊綱",
+    "faceId": 155,
+    "unitType": 10,
+    "lead": 76,
+    "war": 28,
+    "intel": 67
+  },
+  {
+    "id": 226,
+    "name": "侯累",
+    "faceId": 218,
+    "unitType": 11,
+    "lead": 59,
+    "war": 65,
+    "intel": 44
+  },
+  {
+    "id": 227,
+    "name": "陳蔣",
+    "faceId": 143,
+    "unitType": 9,
+    "lead": 53,
+    "war": 58,
+    "intel": 54
+  },
+  {
+    "id": 228,
+    "name": "董梁",
+    "faceId": 133,
+    "unitType": 10,
+    "lead": 60,
+    "war": 69,
+    "intel": 32
+  },
+  {
+    "id": 229,
+    "name": "李雄",
+    "faceId": 208,
+    "unitType": 11,
+    "lead": 38,
+    "war": 73,
+    "intel": 11
+  },
+  {
+    "id": 230,
+    "name": "嚴雙",
+    "faceId": 208,
+    "unitType": 9,
+    "lead": 50,
+    "war": 70,
+    "intel": 48
+  },
+  {
+    "id": 231,
+    "name": "朱康",
+    "faceId": 208,
+    "unitType": 10,
+    "lead": 32,
+    "war": 51,
+    "intel": 68
+  },
+  {
+    "id": 232,
+    "name": "吳祖",
+    "faceId": 155,
+    "unitType": 11,
+    "lead": 45,
+    "war": 42,
+    "intel": 60
+  },
+  {
+    "id": 233,
+    "name": "孟肅",
+    "faceId": 208,
+    "unitType": 9,
+    "lead": 52,
+    "war": 69,
+    "intel": 31
+  },
+  {
+    "id": 234,
+    "name": "程德",
+    "faceId": 162,
+    "unitType": 10,
+    "lead": 51,
+    "war": 70,
+    "intel": 56
+  },
+  {
+    "id": 235,
+    "name": "張獲",
+    "faceId": 194,
+    "unitType": 11,
+    "lead": 63,
+    "war": 78,
+    "intel": 61
+  },
+  {
+    "id": 236,
+    "name": "高蒼",
+    "faceId": 62,
+    "unitType": 9,
+    "lead": 48,
+    "war": 72,
+    "intel": 56
+  },
+  {
+    "id": 237,
+    "name": "宋費",
+    "faceId": 208,
+    "unitType": 10,
+    "lead": 58,
+    "war": 64,
+    "intel": 30
+  },
+  {
+    "id": 238,
+    "name": "曹植",
+    "faceId": 204,
+    "unitType": 13,
+    "lead": 13,
+    "war": 15,
+    "intel": 78
+  },
+  {
+    "id": 239,
+    "name": "司馬師",
+    "faceId": 201,
+    "unitType": 13,
+    "lead": 79,
+    "war": 65,
+    "intel": 87
+  },
+  {
+    "id": 240,
+    "name": "司馬昭",
+    "faceId": 163,
+    "unitType": 13,
+    "lead": 75,
+    "war": 66,
+    "intel": 85
+  },
+  {
+    "id": 241,
+    "name": "曹真",
+    "faceId": 77,
+    "unitType": 10,
+    "lead": 88,
+    "war": 74,
+    "intel": 66
+  },
+  {
+    "id": 242,
+    "name": "郝昭",
+    "faceId": 95,
+    "unitType": 9,
+    "lead": 91,
+    "war": 68,
+    "intel": 88
+  },
+  {
+    "id": 243,
+    "name": "姜維",
+    "faceId": 21,
+    "unitType": 10,
+    "lead": 80,
+    "war": 90,
+    "intel": 94
+  },
+  {
+    "id": 244,
+    "name": "韓英",
+    "faceId": 142,
+    "unitType": 9,
+    "lead": 55,
+    "war": 61,
+    "intel": 44
+  },
+  {
+    "id": 245,
+    "name": "郭適",
+    "faceId": 141,
+    "unitType": 10,
+    "lead": 50,
+    "war": 35,
+    "intel": 63
+  },
+  {
+    "id": 246,
+    "name": "楊玄",
+    "faceId": 130,
+    "unitType": 11,
+    "lead": 55,
+    "war": 58,
+    "intel": 66
+  },
+  {
+    "id": 247,
+    "name": "劉辟",
+    "faceId": 129,
+    "unitType": 9,
+    "lead": 65,
+    "war": 67,
+    "intel": 59
+  },
+  {
+    "id": 248,
+    "name": "劉循",
+    "faceId": 160,
+    "unitType": 10,
+    "lead": 52,
+    "war": 58,
+    "intel": 44
+  },
+  {
+    "id": 249,
+    "name": "楊松",
+    "faceId": 193,
+    "unitType": 12,
+    "lead": 26,
+    "war": 45,
+    "intel": 57
+  },
+  {
+    "id": 250,
+    "name": "楊修",
+    "faceId": 43,
+    "unitType": 13,
+    "lead": 28,
+    "war": 29,
+    "intel": 85
+  },
+  {
+    "id": 251,
+    "name": "王平",
+    "faceId": 119,
+    "unitType": 10,
+    "lead": 72,
+    "war": 72,
+    "intel": 67
+  },
+  {
+    "id": 252,
+    "name": "劉禪",
+    "faceId": 196,
+    "unitType": 15,
+    "lead": 18,
+    "war": 22,
+    "intel": 20
+  },
+  {
+    "id": 253,
+    "name": "李嚴",
+    "faceId": 106,
+    "unitType": 9,
+    "lead": 72,
+    "war": 75,
+    "intel": 74
+  },
+  {
+    "id": 254,
+    "name": "費觀",
+    "faceId": 105,
+    "unitType": 10,
+    "lead": 58,
+    "war": 49,
+    "intel": 45
+  },
+  {
+    "id": 255,
+    "name": "韓暹",
+    "faceId": 179,
+    "unitType": 11,
+    "lead": 45,
+    "war": 56,
+    "intel": 38
+  },
+  {
+    "id": 256,
+    "name": "步兵隊",
+    "faceId": 215,
+    "unitType": 0,
+    "lead": 50,
+    "war": 40,
+    "intel": 30
+  },
+  {
+    "id": 257,
+    "name": "步兵隊",
+    "faceId": 215,
+    "unitType": 0,
+    "lead": 50,
+    "war": 40,
+    "intel": 30
+  },
+  {
+    "id": 258,
+    "name": "步兵隊",
+    "faceId": 215,
+    "unitType": 0,
+    "lead": 50,
+    "war": 40,
+    "intel": 30
+  },
+  {
+    "id": 259,
+    "name": "步兵隊",
+    "faceId": 215,
+    "unitType": 0,
+    "lead": 50,
+    "war": 40,
+    "intel": 30
+  },
+  {
+    "id": 260,
+    "name": "步兵隊",
+    "faceId": 215,
+    "unitType": 0,
+    "lead": 50,
+    "war": 40,
+    "intel": 30
+  },
+  {
+    "id": 261,
+    "name": "步兵隊",
+    "faceId": 215,
+    "unitType": 0,
+    "lead": 50,
+    "war": 40,
+    "intel": 30
+  },
+  {
+    "id": 262,
+    "name": "步兵隊",
+    "faceId": 215,
+    "unitType": 0,
+    "lead": 50,
+    "war": 40,
+    "intel": 30
+  },
+  {
+    "id": 263,
+    "name": "步兵隊",
+    "faceId": 215,
+    "unitType": 0,
+    "lead": 50,
+    "war": 40,
+    "intel": 30
+  },
+  {
+    "id": 264,
+    "name": "步兵隊",
+    "faceId": 215,
+    "unitType": 0,
+    "lead": 50,
+    "war": 40,
+    "intel": 30
+  },
+  {
+    "id": 265,
+    "name": "步兵隊",
+    "faceId": 215,
+    "unitType": 0,
+    "lead": 50,
+    "war": 40,
+    "intel": 30
+  },
+  {
+    "id": 266,
+    "name": "步兵隊",
+    "faceId": 215,
+    "unitType": 0,
+    "lead": 50,
+    "war": 40,
+    "intel": 30
+  },
+  {
+    "id": 267,
+    "name": "步兵隊",
+    "faceId": 215,
+    "unitType": 0,
+    "lead": 50,
+    "war": 40,
+    "intel": 30
+  },
+  {
+    "id": 268,
+    "name": "步兵隊",
+    "faceId": 215,
+    "unitType": 0,
+    "lead": 50,
+    "war": 40,
+    "intel": 30
+  },
+  {
+    "id": 269,
+    "name": "步兵隊",
+    "faceId": 215,
+    "unitType": 0,
+    "lead": 50,
+    "war": 40,
+    "intel": 30
+  },
+  {
+    "id": 270,
+    "name": "步兵隊",
+    "faceId": 215,
+    "unitType": 0,
+    "lead": 50,
+    "war": 40,
+    "intel": 30
+  },
+  {
+    "id": 271,
+    "name": "步兵隊",
+    "faceId": 215,
+    "unitType": 0,
+    "lead": 50,
+    "war": 40,
+    "intel": 30
+  },
+  {
+    "id": 272,
+    "name": "步兵隊",
+    "faceId": 215,
+    "unitType": 0,
+    "lead": 50,
+    "war": 40,
+    "intel": 30
+  },
+  {
+    "id": 273,
+    "name": "步兵隊",
+    "faceId": 215,
+    "unitType": 0,
+    "lead": 50,
+    "war": 40,
+    "intel": 30
+  },
+  {
+    "id": 274,
+    "name": "弓兵隊",
+    "faceId": 210,
+    "unitType": 0,
+    "lead": 30,
+    "war": 40,
+    "intel": 50
+  },
+  {
+    "id": 275,
+    "name": "弓兵隊",
+    "faceId": 210,
+    "unitType": 0,
+    "lead": 30,
+    "war": 40,
+    "intel": 50
+  },
+  {
+    "id": 276,
+    "name": "弓兵隊",
+    "faceId": 210,
+    "unitType": 0,
+    "lead": 30,
+    "war": 40,
+    "intel": 50
+  },
+  {
+    "id": 277,
+    "name": "弓兵隊",
+    "faceId": 210,
+    "unitType": 0,
+    "lead": 30,
+    "war": 40,
+    "intel": 50
+  },
+  {
+    "id": 278,
+    "name": "弓兵隊",
+    "faceId": 210,
+    "unitType": 0,
+    "lead": 30,
+    "war": 40,
+    "intel": 50
+  },
+  {
+    "id": 279,
+    "name": "弓兵隊",
+    "faceId": 210,
+    "unitType": 0,
+    "lead": 30,
+    "war": 40,
+    "intel": 50
+  },
+  {
+    "id": 280,
+    "name": "弓兵隊",
+    "faceId": 210,
+    "unitType": 0,
+    "lead": 30,
+    "war": 40,
+    "intel": 50
+  },
+  {
+    "id": 281,
+    "name": "弓兵隊",
+    "faceId": 210,
+    "unitType": 0,
+    "lead": 30,
+    "war": 40,
+    "intel": 50
+  },
+  {
+    "id": 282,
+    "name": "弓兵隊",
+    "faceId": 210,
+    "unitType": 0,
+    "lead": 30,
+    "war": 40,
+    "intel": 50
+  },
+  {
+    "id": 283,
+    "name": "弓兵隊",
+    "faceId": 210,
+    "unitType": 0,
+    "lead": 30,
+    "war": 40,
+    "intel": 50
+  },
+  {
+    "id": 284,
+    "name": "弓兵隊",
+    "faceId": 210,
+    "unitType": 0,
+    "lead": 30,
+    "war": 40,
+    "intel": 50
+  },
+  {
+    "id": 285,
+    "name": "弓兵隊",
+    "faceId": 210,
+    "unitType": 0,
+    "lead": 30,
+    "war": 40,
+    "intel": 50
+  },
+  {
+    "id": 286,
+    "name": "弓兵隊",
+    "faceId": 210,
+    "unitType": 0,
+    "lead": 30,
+    "war": 40,
+    "intel": 50
+  },
+  {
+    "id": 287,
+    "name": "弓兵隊",
+    "faceId": 210,
+    "unitType": 0,
+    "lead": 30,
+    "war": 40,
+    "intel": 50
+  },
+  {
+    "id": 288,
+    "name": "弓兵隊",
+    "faceId": 210,
+    "unitType": 0,
+    "lead": 30,
+    "war": 40,
+    "intel": 50
+  },
+  {
+    "id": 289,
+    "name": "弓兵隊",
+    "faceId": 210,
+    "unitType": 0,
+    "lead": 30,
+    "war": 40,
+    "intel": 50
+  },
+  {
+    "id": 290,
+    "name": "弓兵隊",
+    "faceId": 210,
+    "unitType": 0,
+    "lead": 30,
+    "war": 40,
+    "intel": 50
+  },
+  {
+    "id": 291,
+    "name": "弓兵隊",
+    "faceId": 210,
+    "unitType": 0,
+    "lead": 30,
+    "war": 40,
+    "intel": 50
+  },
+  {
+    "id": 292,
+    "name": "騎兵隊",
+    "faceId": 212,
+    "unitType": 0,
+    "lead": 40,
+    "war": 50,
+    "intel": 30
+  },
+  {
+    "id": 293,
+    "name": "騎兵隊",
+    "faceId": 212,
+    "unitType": 0,
+    "lead": 40,
+    "war": 50,
+    "intel": 30
+  },
+  {
+    "id": 294,
+    "name": "騎兵隊",
+    "faceId": 212,
+    "unitType": 0,
+    "lead": 40,
+    "war": 50,
+    "intel": 30
+  },
+  {
+    "id": 295,
+    "name": "騎兵隊",
+    "faceId": 212,
+    "unitType": 0,
+    "lead": 40,
+    "war": 50,
+    "intel": 30
+  },
+  {
+    "id": 296,
+    "name": "騎兵隊",
+    "faceId": 212,
+    "unitType": 0,
+    "lead": 40,
+    "war": 50,
+    "intel": 30
+  },
+  {
+    "id": 297,
+    "name": "騎兵隊",
+    "faceId": 212,
+    "unitType": 0,
+    "lead": 40,
+    "war": 50,
+    "intel": 30
+  },
+  {
+    "id": 298,
+    "name": "騎兵隊",
+    "faceId": 212,
+    "unitType": 0,
+    "lead": 40,
+    "war": 50,
+    "intel": 30
+  },
+  {
+    "id": 299,
+    "name": "騎兵隊",
+    "faceId": 212,
+    "unitType": 0,
+    "lead": 40,
+    "war": 50,
+    "intel": 30
+  },
+  {
+    "id": 300,
+    "name": "騎兵隊",
+    "faceId": 212,
+    "unitType": 0,
+    "lead": 40,
+    "war": 50,
+    "intel": 30
+  },
+  {
+    "id": 301,
+    "name": "騎兵隊",
+    "faceId": 212,
+    "unitType": 0,
+    "lead": 40,
+    "war": 50,
+    "intel": 30
+  },
+  {
+    "id": 302,
+    "name": "騎兵隊",
+    "faceId": 212,
+    "unitType": 0,
+    "lead": 40,
+    "war": 50,
+    "intel": 30
+  },
+  {
+    "id": 303,
+    "name": "騎兵隊",
+    "faceId": 212,
+    "unitType": 0,
+    "lead": 40,
+    "war": 50,
+    "intel": 30
+  },
+  {
+    "id": 304,
+    "name": "騎兵隊",
+    "faceId": 212,
+    "unitType": 0,
+    "lead": 40,
+    "war": 50,
+    "intel": 30
+  },
+  {
+    "id": 305,
+    "name": "騎兵隊",
+    "faceId": 212,
+    "unitType": 0,
+    "lead": 40,
+    "war": 50,
+    "intel": 30
+  },
+  {
+    "id": 306,
+    "name": "騎兵隊",
+    "faceId": 212,
+    "unitType": 0,
+    "lead": 40,
+    "war": 50,
+    "intel": 30
+  },
+  {
+    "id": 307,
+    "name": "騎兵隊",
+    "faceId": 212,
+    "unitType": 0,
+    "lead": 40,
+    "war": 50,
+    "intel": 30
+  },
+  {
+    "id": 308,
+    "name": "騎兵隊",
+    "faceId": 212,
+    "unitType": 0,
+    "lead": 40,
+    "war": 50,
+    "intel": 30
+  },
+  {
+    "id": 309,
+    "name": "騎兵隊",
+    "faceId": 212,
+    "unitType": 0,
+    "lead": 40,
+    "war": 50,
+    "intel": 30
+  },
+  {
+    "id": 310,
+    "name": "賊兵",
+    "faceId": 219,
+    "unitType": 0,
+    "lead": 30,
+    "war": 50,
+    "intel": 40
+  },
+  {
+    "id": 311,
+    "name": "賊兵",
+    "faceId": 219,
+    "unitType": 0,
+    "lead": 30,
+    "war": 50,
+    "intel": 40
+  },
+  {
+    "id": 312,
+    "name": "賊兵",
+    "faceId": 219,
+    "unitType": 0,
+    "lead": 30,
+    "war": 50,
+    "intel": 40
+  },
+  {
+    "id": 313,
+    "name": "賊兵",
+    "faceId": 219,
+    "unitType": 0,
+    "lead": 30,
+    "war": 50,
+    "intel": 40
+  },
+  {
+    "id": 314,
+    "name": "賊兵",
+    "faceId": 219,
+    "unitType": 0,
+    "lead": 30,
+    "war": 50,
+    "intel": 40
+  },
+  {
+    "id": 315,
+    "name": "賊兵",
+    "faceId": 219,
+    "unitType": 0,
+    "lead": 30,
+    "war": 50,
+    "intel": 40
+  },
+  {
+    "id": 316,
+    "name": "賊兵",
+    "faceId": 219,
+    "unitType": 0,
+    "lead": 30,
+    "war": 50,
+    "intel": 40
+  },
+  {
+    "id": 317,
+    "name": "賊兵",
+    "faceId": 219,
+    "unitType": 0,
+    "lead": 30,
+    "war": 50,
+    "intel": 40
+  },
+  {
+    "id": 318,
+    "name": "賊兵",
+    "faceId": 219,
+    "unitType": 0,
+    "lead": 30,
+    "war": 50,
+    "intel": 40
+  },
+  {
+    "id": 319,
+    "name": "賊兵",
+    "faceId": 219,
+    "unitType": 0,
+    "lead": 30,
+    "war": 50,
+    "intel": 40
+  },
+  {
+    "id": 320,
+    "name": "賊兵",
+    "faceId": 219,
+    "unitType": 0,
+    "lead": 30,
+    "war": 50,
+    "intel": 40
+  },
+  {
+    "id": 321,
+    "name": "賊兵",
+    "faceId": 219,
+    "unitType": 0,
+    "lead": 30,
+    "war": 50,
+    "intel": 40
+  },
+  {
+    "id": 322,
+    "name": "賊兵",
+    "faceId": 219,
+    "unitType": 0,
+    "lead": 30,
+    "war": 50,
+    "intel": 40
+  },
+  {
+    "id": 323,
+    "name": "賊兵",
+    "faceId": 219,
+    "unitType": 0,
+    "lead": 30,
+    "war": 50,
+    "intel": 40
+  },
+  {
+    "id": 324,
+    "name": "賊兵",
+    "faceId": 219,
+    "unitType": 0,
+    "lead": 30,
+    "war": 50,
+    "intel": 40
+  },
+  {
+    "id": 325,
+    "name": "賊兵",
+    "faceId": 219,
+    "unitType": 0,
+    "lead": 30,
+    "war": 50,
+    "intel": 40
+  },
+  {
+    "id": 326,
+    "name": "賊兵",
+    "faceId": 219,
+    "unitType": 0,
+    "lead": 30,
+    "war": 50,
+    "intel": 40
+  },
+  {
+    "id": 327,
+    "name": "賊兵",
+    "faceId": 219,
+    "unitType": 0,
+    "lead": 30,
+    "war": 50,
+    "intel": 40
+  },
+  {
+    "id": 328,
+    "name": "軍樂隊",
+    "faceId": 202,
+    "unitType": 0,
+    "lead": 10,
+    "war": 10,
+    "intel": 70
+  },
+  {
+    "id": 329,
+    "name": "軍樂隊",
+    "faceId": 202,
+    "unitType": 0,
+    "lead": 10,
+    "war": 10,
+    "intel": 70
+  },
+  {
+    "id": 330,
+    "name": "軍樂隊",
+    "faceId": 202,
+    "unitType": 0,
+    "lead": 10,
+    "war": 10,
+    "intel": 70
+  },
+  {
+    "id": 331,
+    "name": "軍樂隊",
+    "faceId": 202,
+    "unitType": 0,
+    "lead": 10,
+    "war": 10,
+    "intel": 70
+  },
+  {
+    "id": 332,
+    "name": "猛獸師",
+    "faceId": 217,
+    "unitType": 0,
+    "lead": 40,
+    "war": 70,
+    "intel": 10
+  },
+  {
+    "id": 333,
+    "name": "猛獸師",
+    "faceId": 217,
+    "unitType": 0,
+    "lead": 40,
+    "war": 70,
+    "intel": 10
+  },
+  {
+    "id": 334,
+    "name": "妖術師",
+    "faceId": 236,
+    "unitType": 0,
+    "lead": 50,
+    "war": 5,
+    "intel": 80
+  },
+  {
+    "id": 335,
+    "name": "妖術師",
+    "faceId": 236,
+    "unitType": 0,
+    "lead": 50,
+    "war": 5,
+    "intel": 80
+  },
+  {
+    "id": 336,
+    "name": "武術家",
+    "faceId": 209,
+    "unitType": 0,
+    "lead": 60,
+    "war": 50,
+    "intel": 10
+  },
+  {
+    "id": 337,
+    "name": "武術家",
+    "faceId": 209,
+    "unitType": 0,
+    "lead": 60,
+    "war": 50,
+    "intel": 10
+  },
+  {
+    "id": 338,
+    "name": "武術家",
+    "faceId": 209,
+    "unitType": 0,
+    "lead": 60,
+    "war": 50,
+    "intel": 10
+  },
+  {
+    "id": 339,
+    "name": "武術家",
+    "faceId": 209,
+    "unitType": 0,
+    "lead": 60,
+    "war": 50,
+    "intel": 10
+  },
+  {
+    "id": 340,
+    "name": "異民族",
+    "faceId": 218,
+    "unitType": 0,
+    "lead": 50,
+    "war": 60,
+    "intel": 10
+  },
+  {
+    "id": 341,
+    "name": "異民族",
+    "faceId": 218,
+    "unitType": 0,
+    "lead": 50,
+    "war": 60,
+    "intel": 10
+  },
+  {
+    "id": 342,
+    "name": "異民族",
+    "faceId": 218,
+    "unitType": 0,
+    "lead": 50,
+    "war": 60,
+    "intel": 10
+  },
+  {
+    "id": 343,
+    "name": "異民族",
+    "faceId": 218,
+    "unitType": 0,
+    "lead": 50,
+    "war": 60,
+    "intel": 10
+  },
+  {
+    "id": 344,
+    "name": "民眾",
+    "faceId": 225,
+    "unitType": 0,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 345,
+    "name": "民眾",
+    "faceId": 225,
+    "unitType": 0,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 346,
+    "name": "民眾",
+    "faceId": 225,
+    "unitType": 0,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 347,
+    "name": "民眾",
+    "faceId": 225,
+    "unitType": 0,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 348,
+    "name": "運輸隊",
+    "faceId": 202,
+    "unitType": 0,
+    "lead": 10,
+    "war": 10,
+    "intel": 70
+  },
+  {
+    "id": 349,
+    "name": "運輸隊",
+    "faceId": 202,
+    "unitType": 0,
+    "lead": 10,
+    "war": 10,
+    "intel": 70
+  },
+  {
+    "id": 350,
+    "name": "運輸隊",
+    "faceId": 202,
+    "unitType": 0,
+    "lead": 10,
+    "war": 10,
+    "intel": 70
+  },
+  {
+    "id": 351,
+    "name": "運輸隊",
+    "faceId": 202,
+    "unitType": 0,
+    "lead": 10,
+    "war": 10,
+    "intel": 70
+  },
+  {
+    "id": 352,
+    "name": "宮吏",
+    "faceId": 234,
+    "unitType": 18,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 353,
+    "name": "宮吏",
+    "faceId": 233,
+    "unitType": 17,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 354,
+    "name": "農民",
+    "faceId": 226,
+    "unitType": 20,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 355,
+    "name": "農民",
+    "faceId": 226,
+    "unitType": 20,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 356,
+    "name": "商人",
+    "faceId": 232,
+    "unitType": 28,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 357,
+    "name": "商人",
+    "faceId": 232,
+    "unitType": 28,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 358,
+    "name": "旅客",
+    "faceId": 214,
+    "unitType": 20,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 359,
+    "name": "旅客",
+    "faceId": 214,
+    "unitType": 20,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 360,
+    "name": "女子",
+    "faceId": 229,
+    "unitType": 25,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 361,
+    "name": "女子",
+    "faceId": 229,
+    "unitType": 25,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 362,
+    "name": "官差",
+    "faceId": 223,
+    "unitType": 17,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 363,
+    "name": "官差",
+    "faceId": 223,
+    "unitType": 17,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 364,
+    "name": "使者",
+    "faceId": 220,
+    "unitType": 12,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 365,
+    "name": "使者",
+    "faceId": 220,
+    "unitType": 10,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 366,
+    "name": "文官",
+    "faceId": 221,
+    "unitType": 12,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 367,
+    "name": "文官",
+    "faceId": 221,
+    "unitType": 12,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 368,
+    "name": "武官",
+    "faceId": 222,
+    "unitType": 10,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 369,
+    "name": "武官",
+    "faceId": 222,
+    "unitType": 10,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 370,
+    "name": "夫人",
+    "faceId": 230,
+    "unitType": 22,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 371,
+    "name": "少女",
+    "faceId": 231,
+    "unitType": 19,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 372,
+    "name": "？？？",
+    "faceId": 238,
+    "unitType": 0,
+    "lead": 100,
+    "war": 98,
+    "intel": 80
+  },
+  {
+    "id": 373,
+    "name": "？？？",
+    "faceId": 239,
+    "unitType": 0,
+    "lead": 83,
+    "war": 99,
+    "intel": 42
+  },
+  {
+    "id": 374,
+    "name": "道具屋",
+    "faceId": 232,
+    "unitType": 28,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 375,
+    "name": "李明",
+    "faceId": 230,
+    "unitType": 12,
+    "lead": 72,
+    "war": 70,
+    "intel": 48
+  },
+  {
+    "id": 376,
+    "name": "祝融",
+    "faceId": 231,
+    "unitType": 12,
+    "lead": 66,
+    "war": 82,
+    "intel": 32
+  },
+  {
+    "id": 377,
+    "name": "蔣琬",
+    "faceId": 207,
+    "unitType": 27,
+    "lead": 73,
+    "war": 60,
+    "intel": 85
+  },
+  {
+    "id": 378,
+    "name": "費禕",
+    "faceId": 203,
+    "unitType": 27,
+    "lead": 25,
+    "war": 23,
+    "intel": 80
+  },
+  {
+    "id": 379,
+    "name": "諸葛均",
+    "faceId": 206,
+    "unitType": 12,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 380,
+    "name": "童子",
+    "faceId": 228,
+    "unitType": 24,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 381,
+    "name": "司馬徽",
+    "faceId": 235,
+    "unitType": 26,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 382,
+    "name": "獻帝",
+    "faceId": 237,
+    "unitType": 16,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  },
+  {
+    "id": 383,
+    "name": "董承",
+    "faceId": 213,
+    "unitType": 10,
+    "lead": 0,
+    "war": 0,
+    "intel": 0
+  }
+]
