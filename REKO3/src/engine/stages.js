@@ -37,14 +37,14 @@ export const STAGES = [
       { generalId: 0, faction: 'player', classKey: 'light_infantry', level: 1, hx: 22, hy: 9, isLeader: true },
       { generalId: 1, faction: 'player', classKey: 'light_cavalry', level: 1, hx: 20, hy: 10 },
       { generalId: 2, faction: 'player', classKey: 'light_cavalry', level: 1, hx: 20, hy: 9 },
-      // Optional Allies (100% 原版 SNR0D.R3: 陳留營帳與公孫瓚/陶謙對話後參戰!)
-      { generalId: 12, faction: 'ally', classKey: 'light_cavalry', level: 1, hx: 16, hy: 7, optionalFlag: 'gongsunJoinedSishui' }, // 公孫瓚
-      { generalId: 15, faction: 'ally', classKey: 'light_infantry', level: 1, hx: 16, hy: 6, optionalFlag: 'taoqianJoinedSishui' }, // 陶謙
-      // Enemies (100% 原版 SNR0D.R3 第一關 汜水關之戰 精確座標與等級; 華雄 AI=0x02 死守關口!)
+      // Optional Allies (100% 原版 SNR0D.R3 + BAKDATA.R3: 公孫瓚 Lv.4、陶謙 Lv.4!)
+      { generalId: 12, faction: 'ally', classKey: 'light_cavalry', level: 4, hx: 16, hy: 7, optionalFlag: 'gongsunJoinedSishui' }, // 公孫瓚
+      { generalId: 15, faction: 'ally', classKey: 'light_infantry', level: 4, hx: 16, hy: 6, optionalFlag: 'taoqianJoinedSishui' }, // 陶謙
+      // Enemies (100% 原版 SNR0D.R3 第一關 汜水關之戰: 華雄 hold、關內三將 passive、前鋒三步兵 charge!)
       { generalId: 5, faction: 'enemy', classKey: 'light_cavalry', level: 5, hx: 3, hy: 9, isBoss: true, aiType: 'hold' },  // 華雄
-      { generalId: 21, faction: 'enemy', classKey: 'light_infantry', level: 2, hx: 4, hy: 9 },               // 胡軫
-      { generalId: 20, faction: 'enemy', classKey: 'archer', level: 2, hx: 5, hy: 10 },                      // 李肅
-      { generalId: 27, faction: 'enemy', classKey: 'light_infantry', level: 2, hx: 6, hy: 9 },               // 趙岑
+      { generalId: 21, faction: 'enemy', classKey: 'light_infantry', level: 2, hx: 4, hy: 9, aiType: 'passive' },           // 胡軫
+      { generalId: 20, faction: 'enemy', classKey: 'archer', level: 2, hx: 5, hy: 10, aiType: 'passive' },                  // 李肅
+      { generalId: 27, faction: 'enemy', classKey: 'light_infantry', level: 2, hx: 6, hy: 9, aiType: 'passive' },           // 趙岑
       { generalId: 256, faction: 'enemy', classKey: 'light_infantry', level: 1, hx: 11, hy: 8 },             // 步兵隊
       { generalId: 257, faction: 'enemy', classKey: 'light_infantry', level: 1, hx: 11, hy: 10 },            // 步兵隊
       { generalId: 258, faction: 'enemy', classKey: 'light_infantry', level: 1, hx: 11, hy: 12 },            // 步兵隊
@@ -74,13 +74,13 @@ export const STAGES = [
       script: DUEL_ZHANGFEI_LUBU_SCRIPT,
     },
     units: [
-      // Player (100% 原版 SNR0D.R3 Scene 7 精確開局座標!)
-      { generalId: 0, faction: 'player', classKey: 'light_infantry', level: 2, hx: 15, hy: 21, isLeader: true },
-      { generalId: 1, faction: 'player', classKey: 'light_cavalry', level: 2, hx: 13, hy: 21 },
-      { generalId: 2, faction: 'player', classKey: 'light_cavalry', level: 2, hx: 12, hy: 20 },
-      // Optional Allies (公孫瓚 & 陶謙, exact SNR0D.R3 Scene 7 coordinates!)
-      { generalId: 12, faction: 'ally', classKey: 'light_cavalry', level: 2, hx: 14, hy: 18, optionalFlag: 'gongsunJoinedSishui' },
-      { generalId: 15, faction: 'ally', classKey: 'light_infantry', level: 2, hx: 13, hy: 18, optionalFlag: 'taoqianJoinedSishui' },
+      // Player (100% 原版 SNR0D.R3 Scene 7 精確開局座標，等級完全承接玩家進度!)
+      { generalId: 0, faction: 'player', classKey: 'light_infantry', level: 1, hx: 15, hy: 21, isLeader: true },
+      { generalId: 1, faction: 'player', classKey: 'light_cavalry', level: 1, hx: 13, hy: 21 },
+      { generalId: 2, faction: 'player', classKey: 'light_cavalry', level: 1, hx: 12, hy: 20 },
+      // Optional Allies (公孫瓚 & 陶謙: BAKDATA Lv.4)
+      { generalId: 12, faction: 'ally', classKey: 'light_cavalry', level: 4, hx: 14, hy: 18, optionalFlag: 'gongsunJoinedSishui' },
+      { generalId: 15, faction: 'ally', classKey: 'light_infantry', level: 4, hx: 13, hy: 18, optionalFlag: 'taoqianJoinedSishui' },
       // Enemies (100% 原版 SNR0D.R3 第二關 虎牢關之戰 精確座標與等級; 呂布 AI=0x02 死守關口!)
       { generalId: 4, faction: 'enemy', classKey: 'light_cavalry', level: 6, hx: 6, hy: 5, isBoss: true, aiType: 'hold' }, // 呂布
       { generalId: 79, faction: 'enemy', classKey: 'light_infantry', level: 3, hx: 3, hy: 7 },              // 張遼

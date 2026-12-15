@@ -52,7 +52,7 @@ export class BattleEngine {
       const saved = u.faction === 'player' && partyOverrides?.roster ? partyOverrides.roster[u.generalId] : null;
       const classKey = saved?.classKey || u.classKey;
       const cls = UNIT_CLASSES[classKey];
-      const level = saved ? Math.max(u.level, saved.level) : u.level;
+      const level = saved ? saved.level : u.level;
       const exp = saved ? saved.exp : 0;
       const equipment = saved?.equipment ? { ...saved.equipment } : { weapon: null, horse: null, book: null };
       const maxHp = cls.baseHp + (level - 1) * cls.hpPerLevel;
@@ -131,13 +131,17 @@ export class BattleEngine {
    * Returns Map<"hx,hy", { hx, hy, cost, parent }>
    */
   getEffectiveWar(unit) {
-    const bonus = unit.equipment?.weapon && ITEMS[unit.equipment.weapon]?.warBonus ? ITEMS[unit.equipment.weapon].warBonus : 0;
-    return unit.general.war + bonus;
+    // Authentic 1995 REKO3: base war/intel/lead are strictly capped at 100!
+    return Math.min(100, unit.general.war || 0);
   }
 
   getEffectiveIntel(unit) {
-    const bonus = unit.equipment?.book && ITEMS[unit.equipment.book]?.intelBonus ? ITEMS[unit.equipment.book].intelBonus : 0;
-    return unit.general.intel + bonus;
+    return Math.min(100, unit.general.intel || 0);
+  }
+
+  getWeaponAtkBonus(unit) {
+    const bonus = unit.equipment?.weapon && ITEMS[unit.equipment.weapon]?.warBonus ? ITEMS[unit.equipment.weapon].warBonus : 0;
+    return bonus * 2.5;
   }
 
   getEffectiveMove(unit) {
@@ -153,11 +157,13 @@ export class BattleEngine {
   }
 
   getDisplayAtkDef(unit) {
-    const effWar = this.getEffectiveWar(unit);
+    const baseWar = this.getEffectiveWar(unit);
+    const baseLead = Math.min(100, unit.general.lead || 0);
+    const weaponAtk = this.getWeaponAtkBonus(unit);
     const bookDef = this.getEffectiveDefBookBonus(unit);
     const cls = unit.classDef;
-    let atk = Math.round((effWar * 2.5 + 88 + (unit.level - 1) * 32.1428) * cls.atkMod);
-    let def = Math.round(((unit.general.lead + bookDef) * 2.4 + 61 + (unit.level - 1) * 35.062) * cls.defMod);
+    let atk = Math.round((baseWar * 2.5 + weaponAtk + 88 + (unit.level - 1) * 32.1428) * cls.atkMod);
+    let def = Math.round(((baseLead + bookDef) * 2.4 + 61 + (unit.level - 1) * 35.062) * cls.defMod);
     if (this.superEquipCheat) {
       const hasW = Boolean(unit.equipment?.weapon);
       const hasB = Boolean(unit.equipment?.book);
@@ -1054,16 +1060,33 @@ export class BattleEngine {
     const dmg = blocked ? 0 : this.calcDamage(attacker, defender, false, rng, angle, isCrit);
     defender.hp = Math.max(0, defender.hp - dmg);
     const defenderDefeated = defender.hp === 0;
+    let defMoraleLoss = 0;
+    let defMoraleCollapsed = false;
     if (defenderDefeated) {
       defender.alive = false;
       this.applyRetreatMoraleWave(defender, attacker, rng);
-    } else if (!defender.confused && !defender.paralyzed) {
-      // Defender turns to face attacker if surviving & not incapacitated
-      this.updateDir(defender, attacker.hx - defender.hx, attacker.hy - defender.hy);
+    } else {
+      // Authentic 1995 REKO3: physical combat damage ALSO lowers defender's morale!
+      if (dmg > 0) {
+        const beforeM = defender.morale ?? 100;
+        defMoraleLoss = Math.max(2, Math.round((dmg / Math.max(1, defender.maxHp)) * 28) + (isCrit ? 10 : 0) + (angle === 'back' ? 6 : angle === 'side' ? 3 : 0));
+        defender.morale = Math.max(0, beforeM - defMoraleLoss);
+        if (defender.morale === 0 && beforeM > 0) {
+          defender.confused = true;
+          defender.confusedTurns = Math.max(defender.confusedTurns || 0, 2);
+          defMoraleCollapsed = true;
+        }
+      }
+      if (!defender.confused && !defender.paralyzed) {
+        // Defender turns to face attacker if surviving & not incapacitated
+        this.updateDir(defender, attacker.hx - defender.hx, attacker.hy - defender.hy);
+      }
     }
 
     let counterDmg = 0;
     let attackerDefeated = false;
+    let atkMoraleLoss = 0;
+    let atkMoraleCollapsed = false;
     const dist = manhattan(attacker.hx, attacker.hy, defender.hx, defender.hy);
     // Authentic REKO3: Critical Hit (會心一擊) prevents enemy counterattack!
     if (!defenderDefeated && !isCrit && !defender.confused && !defender.paralyzed && dist >= defender.classDef.minRange && dist <= defender.classDef.maxRange) {
@@ -1073,6 +1096,15 @@ export class BattleEngine {
         attacker.alive = false;
         attackerDefeated = true;
         this.applyRetreatMoraleWave(attacker, defender, rng);
+      } else if (counterDmg > 0) {
+        const beforeM = attacker.morale ?? 100;
+        atkMoraleLoss = Math.max(1, Math.round((counterDmg / Math.max(1, attacker.maxHp)) * 20));
+        attacker.morale = Math.max(0, beforeM - atkMoraleLoss);
+        if (attacker.morale === 0 && beforeM > 0) {
+          attacker.confused = true;
+          attacker.confusedTurns = Math.max(attacker.confusedTurns || 0, 2);
+          atkMoraleCollapsed = true;
+        }
       }
     }
 
@@ -1086,10 +1118,14 @@ export class BattleEngine {
       attacker,
       defender,
       dmg,
+      defMoraleLoss,
+      defMoraleCollapsed,
       angle,
       blocked,
       isCrit,
       counterDmg,
+      atkMoraleLoss,
+      atkMoraleCollapsed,
       defenderDefeated,
       attackerDefeated,
       atkLeveled,
@@ -1108,13 +1144,7 @@ export class BattleEngine {
     if (curAttr === 0x13 && unit.faction === 'player') {
       actions.push({ id: 'escape', label: '撤　離', hx: unit.hx, hy: unit.hy });
     }
-    // Authentic MAIN.EXE 奇襲 / 解除奇襲 (on forest / woodland / mountain terrain)
-    if (unit.ambushStance) {
-      actions.push({ id: 'cancel_ambush', label: '解除奇襲', hx: unit.hx, hy: unit.hy });
-    } else if (curAttr === 0x01 || curAttr === 0x02 || curAttr === 0x0a) {
-      actions.push({ id: 'ambush', label: '奇　襲', hx: unit.hx, hy: unit.hy });
-    }
-    // Authentic 1995 REKO3: 決口 / 放火 only appear on scripted event tiles (damTiles / fireTiles), NOT random river tiles!
+    // Authentic 1995 REKO3: NO 奇襲 command! 決口 / 放火 only appear on scripted event tiles (damTiles / fireTiles)!
     const damTiles = this.stageConfig?.damTiles || [];
     const fireTiles = this.stageConfig?.fireTiles || [];
     let canGate = null;

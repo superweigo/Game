@@ -252,6 +252,7 @@ async function main() {
     ui.spellFx = null;
     ui.clashFx = null;
     ui.victorySummary = null;
+    ui.terrainPopup = null;
     ui.floatTexts = [];
     ui.rightPanelMode = 'UNIT';
     ui.mouseDrag = { down: false, dragging: false, inMinimap: false, startX: 0, startY: 0, lastX: 0, lastY: 0, suppressClick: false };
@@ -482,7 +483,7 @@ async function main() {
       items.push({ id: `special_${sp.id}`, label: sp.label, disabled: false, special: sp });
     }
     items.push({ id: 'wait', label: '休　息', disabled: false });
-    items.push({ id: 'cancel', label: '取　消', disabled: false });
+    // Authentic 1995 REKO3: NO "取消" button in Action Menu (right-click or ESC cancels movement!)
     const w = 82;
     const h = 16 + items.length * 22;
     const pos = positionPopupNear(unit, w, h);
@@ -629,6 +630,12 @@ async function main() {
       if (res.attackerDefeated) {
         lines.push(res.attackerRetreatLine ? `${res.attacker.general.name}：「${res.attackerRetreatLine}」` : `${res.attacker.general.name}撤退了！`);
       }
+    }
+    if (res.defMoraleCollapsed) {
+      lines.push(`${res.defender.general.name}的部隊鬥志盡失，陷入混亂了！`);
+    }
+    if (res.atkMoraleCollapsed) {
+      lines.push(`${res.attacker.general.name}的部隊鬥志盡失，陷入混亂了！`);
     }
     if (res.atkLeveled) {
       audio.sfxLevelUp();
@@ -1019,6 +1026,9 @@ async function main() {
       ui.mouseDrag.lastY = p.y;
       return;
     }
+    if (ui.terrainPopup && ui.mode === 'IDLE') {
+      renderer.drawTerrainPopup(engine, ui.terrainPopup, ui.camX, ui.camY);
+    }
     if (ui.popupMenu) {
       const m = ui.popupMenu;
       if (hitRect(p, m)) {
@@ -1233,6 +1243,9 @@ async function main() {
       return;
     }
 
+    if (ui.terrainPopup && ui.mode === 'IDLE') {
+      renderer.drawTerrainPopup(engine, ui.terrainPopup, ui.camX, ui.camY);
+    }
     if (ui.popupMenu) {
       const m = ui.popupMenu;
       if (hitRect(p, m)) {
@@ -1571,6 +1584,7 @@ async function main() {
       const unit = engine.getUnitAt(hx, hy);
       if (unit && unit.faction === 'player') {
         ui.enemyPreview = null;
+        ui.terrainPopup = null;
         if (unit.confused) {
           audio.sfxCancel();
           setDialogue(`${unit.general.name} 混亂中不聽指揮．`, '');
@@ -1596,6 +1610,7 @@ async function main() {
         if (ui.enemyPreview && ui.enemyPreview.unit === unit) {
           ui.enemyPreview = null;
         } else {
+          ui.terrainPopup = null;
           const moveRange = engine.computeMoveRange(unit);
           const minR = unit.classDef.minRange || 1;
           const maxR = unit.classDef.maxRange || 1;
@@ -1619,6 +1634,12 @@ async function main() {
         }
       } else {
         ui.enemyPreview = null;
+        // Authentic 1995 REKO3: clicking an empty terrain tile toggles a translucent floating terrain info box!
+        if (ui.terrainPopup && ui.terrainPopup.hx === hx && ui.terrainPopup.hy === hy) {
+          ui.terrainPopup = null;
+        } else {
+          ui.terrainPopup = { hx, hy };
+        }
       }
       return;
     }
@@ -2046,6 +2067,9 @@ async function main() {
       ui.minimapRect = renderer.drawMinimapOverlay(engine, ui.camX, ui.camY, ui.tick);
     } else if (ui.mode === 'UNIT_LIST') {
       ui.unitListRect = renderer.drawUnitListOverlay(engine, 0);
+    }
+    if (ui.terrainPopup && ui.mode === 'IDLE') {
+      renderer.drawTerrainPopup(engine, ui.terrainPopup, ui.camX, ui.camY);
     }
     if (ui.popupMenu) {
       renderer.drawPopupMenu(ui.popupMenu);

@@ -867,6 +867,45 @@ export class Reko3Renderer {
   }
 
   /**
+   * Authentic 1995 REKO3 Translucent Floating Terrain Info Box (appears when clicking an empty tile!).
+   */
+  drawTerrainPopup(engine, popup, camX, camY) {
+    if (!popup) return;
+    const vp = LAYOUT.MAP_VIEW;
+    const { ctx } = this;
+    const terrain = engine.getTerrainInfo(popup.hx, popup.hy);
+    const attr = engine.getTerrainAttr(popup.hx, popup.hy);
+    const defPct = 100 + Math.round((terrain.defBonus || 0) * 100);
+    const healPct = Math.round((terrain.healRate || 0) * 100);
+    const fireOk = new Set([0x00, 0x01, 0x02, 0x07, 0x08, 0x0b, 0x0d, 0x0f, 0x10]).has(attr);
+    const waterOk = new Set([0x03, 0x04, 0x0c, 0x12]).has(attr);
+    const rockOk = new Set([0x0a, 0x0b, 0x06, 0x0e, 0x10]).has(attr);
+    const c = terrain.cost || {};
+    const fmt = (v) => (v >= 99 ? '×' : String(v));
+
+    const bw = 152;
+    const bh = 88;
+    let bx = vp.x + popup.hx * 32 - camX + 36;
+    let by = vp.y + popup.hy * 32 - camY - 12;
+    if (bx + bw > vp.x + vp.w - 6) bx = vp.x + popup.hx * 32 - camX - bw - 4;
+    if (bx < vp.x + 6) bx = vp.x + 6;
+    if (by + bh > vp.y + vp.h - 6) by = vp.y + vp.h - bh - 6;
+    if (by < vp.y + 6) by = vp.y + 6;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(12, 26, 58, 0.80)';
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeStyle = 'rgba(170, 215, 255, 0.88)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+    this.drawText(`【${terrain.name}】(${popup.hx},${popup.hy})`, bx + 8, by + 7, UI_COLORS.TEXT_YELLOW, 12);
+    this.drawText(`防禦 ${defPct}%  恢復 ${healPct > 0 ? `+${healPct}%` : '無'}`, bx + 8, by + 26, '#ffffff', 11);
+    this.drawText(`計策：${fireOk ? '火○' : '火×'} ${waterOk ? '水○' : '水×'} ${rockOk ? '石○' : '石×'}`, bx + 8, by + 44, '#ffd870', 11);
+    this.drawText(`步${fmt(c.infantry)} 騎${fmt(c.cavalry)} 弓${fmt(c.archer)} 賊${fmt(c.bandit)} 車${fmt(c.vehicle ?? c.infantry)}`, bx + 8, by + 63, '#aaddff', 10);
+    ctx.restore();
+  }
+
+  /**
    * Authentic 1995 REKO3 Post-Battle Victory Survival Bonus EXP & Level-Up Summary Window!
    */
   drawVictorySummaryModal(summary) {
