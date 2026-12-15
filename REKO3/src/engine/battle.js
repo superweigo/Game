@@ -99,7 +99,7 @@ export class BattleEngine {
     const dyn = this.dynamicTerrains.get(`${hx},${hy}`);
     if (dyn) return dyn.attr;
     const esc = this.stageConfig?.escapeTiles;
-    if (esc && esc.some((e) => e.hx === hx && e.hy === hy)) return 0x13;
+    if (esc && esc.some((e) => e.hx === hx && e.hy === hy)) return 0x14;
     return this.map.attrs[hy * this.cols + hx] ?? 0x00;
   }
 
@@ -760,9 +760,9 @@ export class BattleEngine {
     // Authentic MAIN.EXE (0x386fa): Fire scrolls CANNOT be used in Rain / Heavy Rain!
     const el = item.scrollElement || (item.id === 'fire_scroll' ? 'fire' : null);
     if (el === 'fire' && (this.weather === '雨' || this.weather === '豪雨')) return [];
-    const fireT = new Set([0x00, 0x01, 0x02, 0x07, 0x08, 0x0b, 0x0d, 0x0e, 0x0f, 0x10]);
-    const rockT = new Set([0x0a, 0x0b, 0x06, 0x0e, 0x10]);
-    const waterT = new Set([0x00, 0x03, 0x04, 0x07, 0x0c]);
+    const fireT = new Set([0x00, 0x01, 0x06, 0x07, 0x08, 0x0a, 0x0d, 0x0e, 0x0f, 0x10, 0x11]);
+    const rockT = new Set([0x02, 0x06, 0x0a, 0x0b, 0x0d]);
+    const waterT = new Set([0x03, 0x04, 0x13]);
     return this.units.filter((t) => {
       if (!t.alive || !this.isHostile(unit.faction, t.faction)) return false;
       const d = manhattan(unit.hx, unit.hy, t.hx, t.hy);
@@ -1141,7 +1141,7 @@ export class BattleEngine {
   getSpecialActions(unit) {
     const actions = [];
     const curAttr = this.getTerrainAttr(unit.hx, unit.hy);
-    if (curAttr === 0x13 && unit.faction === 'player') {
+    if (curAttr === 0x14 && unit.faction === 'player') {
       actions.push({ id: 'escape', label: '撤　離', hx: unit.hx, hy: unit.hy });
     }
     // Authentic 1995 REKO3: NO 奇襲 command! 決口 / 放火 only appear on scripted event tiles (damTiles / fireTiles)!
@@ -1155,7 +1155,7 @@ export class BattleEngine {
       const ny = unit.hy + dy;
       if (!this.inBounds(nx, ny)) continue;
       const a = this.getTerrainAttr(nx, ny);
-      if (a === 0x06 && !canGate) canGate = { hx: nx, hy: ny };
+      if (a === 0x0a && !canGate) canGate = { hx: nx, hy: ny };
       if (!canDam && damTiles.some((t) => t.hx === nx && t.hy === ny)) {
         canDam = { hx: nx, hy: ny };
       }
@@ -1701,8 +1701,8 @@ export class BattleEngine {
         if (isLowHp && !isHold && tInfo.healRate > 0) {
           score += 650 + tInfo.healRate * 800;
         }
-        // Authentic REKO3: burning units seek water/ford/bridge tiles to extinguish fire!
-        if (isBurning && !isHold && (tAttr === 0x03 || tAttr === 0x04 || tAttr === 0x0c)) {
+        // Authentic REKO3: burning units seek water/bridge tiles to extinguish fire!
+        if (isBurning && !isHold && (tAttr === 0x03 || tAttr === 0x04 || tAttr === 0x13)) {
           score += 320;
         }
         if (score > bestScore) {

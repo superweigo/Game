@@ -10,19 +10,20 @@ function classToSoldierRow(classKey) {
 }
 
 export function terrainToBgIndex(attr) {
-  // Visually verified exact bg_0..4_hd.png mapping for all 61 battles:
-  // 0: 山岳/懸崖, 1: 河川/橋樑/淺灘/濁流, 2: 城池/關卡/城門/兵營/鹿砦/村莊/糧倉/寶物庫/房舍,
-  // 3: 森林/林地, 4: 平原/草原/荒地
-  if (attr === 0x0a || attr === 0x09) return 0;
-  if (attr === 0x03 || attr === 0x04 || attr === 0x0c || attr === 0x12) return 1;
+  // Visually verified exact bg_0..4_hd.png mapping aligned with MAIN.EXE @ 0x3a256:
+  // 0: 山地/懸崖 (0x02,0x09), 1: 河流/橋樑/濁流 (0x03,0x04,0x13),
+  // 2: 城牆/城池/村莊/城門/柵欄/鹿砦/兵營/糧倉/寶物庫/房舍 (0x05,0x06,0x08,0x0a,0x0c..0x11),
+  // 3: 森林 (0x01), 4: 平原/草原/荒地 (0x00,0x07,0x0b,0x12,0x14)
+  if (attr === 0x02 || attr === 0x09) return 0;
+  if (attr === 0x03 || attr === 0x04 || attr === 0x13) return 1;
   if (
-    attr === 0x05 || attr === 0x06 || attr === 0x08 || attr === 0x0d ||
-    attr === 0x0e || attr === 0x0f || attr === 0x10 || attr === 0x14 ||
-    attr === 0x15 || attr === 0x16
+    attr === 0x05 || attr === 0x06 || attr === 0x08 || attr === 0x0a ||
+    attr === 0x0c || attr === 0x0d || attr === 0x0e || attr === 0x0f ||
+    attr === 0x10 || attr === 0x11
   ) {
     return 2;
   }
-  if (attr === 0x01 || attr === 0x02) return 3;
+  if (attr === 0x01) return 3;
   return 4;
 }
 

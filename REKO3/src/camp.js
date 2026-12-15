@@ -2182,10 +2182,11 @@ export class CampController {
     renderer.drawBattleFrame(campFrameImg);
 
     ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
-    // Pixel-exact centered Gold / Level / Location inside right-hand camp frame boxes (centerX = 584)!
-    renderer.drawCenteredText(String(this.gold), 584, 136, UI_COLORS.TEXT_YELLOW, 12);
-    renderer.drawCenteredText(String(this.roster[0].level), 584, 160, UI_COLORS.TEXT_WHITE, 12);
-    renderer.drawCenteredText(this.getLocationName(), 584, 198, '#ffffff', 12);
+    // Pixel-exact measured blue boxes on frame_camp_hd.png (640x400):
+    // 金: x=568..615 (cx=592, y=136..150), 等級: x=584..614 (cx=599, y=160..174), 現在地: x=568..616 (cx=592, y=198..214)
+    renderer.drawCenteredText(String(this.gold), 592, 138, UI_COLORS.TEXT_YELLOW, 11);
+    renderer.drawCenteredText(String(this.roster[0].level), 599, 162, UI_COLORS.TEXT_WHITE, 11);
+    renderer.drawCenteredText(this.getLocationName(), 592, 200, '#ffffff', 12);
 
     // Exact 1995 DOSBox bottom-left box: ALWAYS shows Chapter Title (e.g., 序章　群雄起兵討伐董卓)!
     const chTitles = [

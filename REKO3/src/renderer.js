@@ -621,9 +621,9 @@ export class Reko3Renderer {
     const curAttr = engine.getTerrainAttr(cursorTile.hx, cursorTile.hy);
     const defTotalPct = 100 + Math.round((terrain.defBonus || 0) * 100);
     const healPct = Math.round((terrain.healRate || 0) * 100);
-    const fireOk = new Set([0x00, 0x01, 0x02, 0x06, 0x07, 0x08, 0x0e, 0x0f, 0x10]).has(curAttr);
-    const waterOk = new Set([0x00, 0x03, 0x04, 0x07, 0x0c, 0x12]).has(curAttr);
-    const rockOk = new Set([0x0a, 0x0b]).has(curAttr);
+    const fireOk = new Set([0x00, 0x01, 0x06, 0x07, 0x08, 0x0a, 0x0d, 0x0e, 0x0f, 0x10, 0x11]).has(curAttr);
+    const waterOk = new Set([0x03, 0x04, 0x13]).has(curAttr);
+    const rockOk = new Set([0x02, 0x06, 0x0a, 0x0b, 0x0d]).has(curAttr);
 
     this.drawText(`【地形情報】${terrain.name}`, r.x + 8, r.y + 8, UI_COLORS.TEXT_YELLOW, 13);
     this.drawText(`天候：${engine.weather || '晴'}  回合：${engine.turn}/${engine.maxTurns || 30}`, r.x + 8, r.y + 28, '#aaccff', 11);
@@ -877,9 +877,9 @@ export class Reko3Renderer {
     const attr = engine.getTerrainAttr(popup.hx, popup.hy);
     const defPct = 100 + Math.round((terrain.defBonus || 0) * 100);
     const healPct = Math.round((terrain.healRate || 0) * 100);
-    const fireOk = new Set([0x00, 0x01, 0x02, 0x07, 0x08, 0x0b, 0x0d, 0x0f, 0x10]).has(attr);
-    const waterOk = new Set([0x03, 0x04, 0x0c, 0x12]).has(attr);
-    const rockOk = new Set([0x0a, 0x0b, 0x06, 0x0e, 0x10]).has(attr);
+    const fireOk = new Set([0x00, 0x01, 0x06, 0x07, 0x08, 0x0a, 0x0d, 0x0e, 0x0f, 0x10, 0x11]).has(attr);
+    const waterOk = new Set([0x03, 0x04, 0x13]).has(attr);
+    const rockOk = new Set([0x02, 0x06, 0x0a, 0x0b, 0x0d]).has(attr);
     const c = terrain.cost || {};
     const fmt = (v) => (v >= 99 ? '×' : String(v));
 
