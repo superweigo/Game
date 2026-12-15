@@ -307,9 +307,9 @@ export class WorldMapController {
     }
     renderer.drawBattleFrame(campFrameImg);
 
-    renderer.drawText(String(campGold), 574, 136, UI_COLORS.TEXT_YELLOW, 12);
-    renderer.drawText(String(liuBeiLevel), 584, 160, UI_COLORS.TEXT_WHITE, 12);
-    renderer.drawText(this.route.toName, 574, 200, UI_COLORS.TEXT_CYAN, 11);
+    renderer.drawCenteredText(String(campGold), 584, 136, UI_COLORS.TEXT_YELLOW, 12);
+    renderer.drawCenteredText(String(liuBeiLevel), 584, 160, UI_COLORS.TEXT_WHITE, 12);
+    renderer.drawCenteredText(this.route.toName, 584, 198, UI_COLORS.TEXT_CYAN, 12);
     renderer.drawText(`${this.route.label}（點擊立即開戰）`, 24, 360, UI_COLORS.TEXT_WHITE, 12);
   }
 }

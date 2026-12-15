@@ -298,6 +298,7 @@ export class BattleEngine {
    */
   updateDir(unit, dx, dy) {
     if (dx === 0 && dy === 0) return;
+    if (dx !== 0) unit.lastHorizDir = dx > 0 ? 'E' : 'W';
     if (Math.abs(dx) >= Math.abs(dy)) unit.dir = dx > 0 ? 'E' : 'W';
     else unit.dir = dy > 0 ? 'S' : 'N';
   }
@@ -664,18 +665,29 @@ export class BattleEngine {
     const roster = {};
     for (const u of this.units) {
       if (u.faction === 'player') {
-        roster[u.general.id] = { level: u.level, exp: u.exp, classKey: u.classKey, equipment: { ...u.equipment }, retreated: !u.alive };
+        roster[u.general.id] = {
+          level: u.level,
+          exp: u.exp,
+          classKey: u.classKey,
+          equipment: { ...u.equipment },
+          bag: [...(u.bag || [])],
+          retreated: !u.alive,
+        };
       }
     }
     return { gold: this.gold, inventory: { ...this.inventory }, roster };
   }
 
   /**
-   * List battle-usable items currently in inventory with count > 0.
+   * Authentic 1995 REKO3: List battle-usable items currently held in THIS unit's personal 8-slot bag!
    */
   getUsableBattleItems(unit) {
+    const counts = {};
+    for (const id of unit.bag || []) {
+      if (ITEMS[id]) counts[id] = (counts[id] || 0) + 1;
+    }
     const out = [];
-    for (const [itemId, count] of Object.entries(this.inventory)) {
+    for (const [itemId, count] of Object.entries(counts)) {
       if (!count || count <= 0) continue;
       const item = ITEMS[itemId];
       if (!item) continue;
@@ -710,15 +722,14 @@ export class BattleEngine {
   }
 
   giveItemToAlly(unit, item, targetAlly) {
-    if (!this.inventory[item.id] || this.inventory[item.id] <= 0) return null;
+    if (!unit.bag) unit.bag = [];
+    const idx = unit.bag.indexOf(item.id);
+    if (idx === -1) return null;
     if (!targetAlly.bag) targetAlly.bag = [];
     if (targetAlly.bag.length >= 8) {
       return { ok: false, msg: '攜帶品已經滿了，不能再給了．' };
     }
-    if (unit.bag) {
-      const idx = unit.bag.indexOf(item.id);
-      if (idx !== -1) unit.bag.splice(idx, 1);
-    }
+    unit.bag.splice(idx, 1);
     targetAlly.bag.push(item.id);
     unit.acted = true;
     const expGain = unit.classKey === 'supply_wagon' ? 16 : 10;
@@ -727,12 +738,13 @@ export class BattleEngine {
   }
 
   discardItem(unit, item) {
-    if (!this.inventory[item.id] || this.inventory[item.id] <= 0) return null;
-    this.inventory[item.id] -= 1;
-    if (this.inventory[item.id] <= 0) delete this.inventory[item.id];
-    if (unit.bag) {
-      const idx = unit.bag.indexOf(item.id);
-      if (idx !== -1) unit.bag.splice(idx, 1);
+    if (!unit.bag) unit.bag = [];
+    const idx = unit.bag.indexOf(item.id);
+    if (idx === -1) return null;
+    unit.bag.splice(idx, 1);
+    if (this.inventory[item.id] > 0) {
+      this.inventory[item.id] -= 1;
+      if (this.inventory[item.id] <= 0) delete this.inventory[item.id];
     }
     return { ok: true, msg: `${unit.general.name} 丟掉了「${item.name}」．` };
   }
@@ -761,14 +773,21 @@ export class BattleEngine {
    * Consume an item from inventory and apply its battlefield effect.
    */
   executeItem(unit, item, target = unit, rng = Math.random) {
-    if (!this.inventory[item.id] || this.inventory[item.id] <= 0) return null;
-    this.inventory[item.id] -= 1;
+    if (!unit.bag) unit.bag = [];
+    const bagIdx = unit.bag.indexOf(item.id);
+    if (bagIdx === -1) return null;
+    unit.bag.splice(bagIdx, 1);
+    if (this.inventory[item.id] > 0) {
+      this.inventory[item.id] -= 1;
+      if (this.inventory[item.id] <= 0) delete this.inventory[item.id];
+    }
     unit.acted = true;
 
     if (item.category === 'promote' || item.category === 'class_change') {
       const targetCls = UNIT_CLASSES[item.toClass];
       const curTerrain = this.getTerrainInfo(unit.hx, unit.hy);
       if (!targetCls || (curTerrain.cost[targetCls.moveType] ?? 99) >= 99) {
+        unit.bag.splice(bagIdx, 0, item.id);
         this.inventory[item.id] = (this.inventory[item.id] || 0) + 1;
         unit.acted = false;
         return { item, unit, target: unit, promoted: false, msg: '變換後的屬性在此地形不能移動，所以不能變換．' };

@@ -250,6 +250,8 @@ async function main() {
     ui.popupMenu = null;
     ui.duel = null;
     ui.spellFx = null;
+    ui.clashFx = null;
+    ui.victorySummary = null;
     ui.floatTexts = [];
     ui.rightPanelMode = 'UNIT';
     ui.mouseDrag = { down: false, dragging: false, inMinimap: false, startX: 0, startY: 0, lastX: 0, lastY: 0, suppressClick: false };
@@ -432,13 +434,21 @@ async function main() {
       if (engine.result === 'VICTORY') {
         audio.sfxVictory();
         const bonus = engine.awardVictorySurvivalExp ? engine.awardVictorySurvivalExp(50) : null;
-        const expNote = bonus ? `\n殘存部隊得到 ${bonus.exp} 點經驗值．` : '';
-        const lvNote = bonus?.leveledUnits?.length ? `（${bonus.leveledUnits.map((u) => `${u.general.name}→Lv.${u.level}`).join('、')}）` : '';
-        setDialogue(`我軍大勝！成功攻克「${currentStage.title}」！${expNote}${lvNote}`, '▼ 點擊回營帳');
+        const leveledList = (bonus?.leveledUnits || []).map((u) => {
+          const newS = u.lastLearnedStrategies?.length ? `（習得：${u.lastLearnedStrategies.join('、')}）` : '';
+          return `${u.general.name} 升至 Lv.${u.level}！${newS}`;
+        });
+        ui.victorySummary = {
+          title: currentStage.title,
+          exp: bonus?.exp || 50,
+          leveledList,
+        };
+        setDialogue('', '');
       } else {
         audio.stopBgm();
+        ui.victorySummary = null;
         const isTurnLimit = engine.turn > (engine.maxTurns || 30);
-        setDialogue(isTurnLimit ? MAIN_BATTLE_TEXT.turnLimitRetreat : MAIN_BATTLE_TEXT.defeatText, '▼ 點擊回營帳');
+        setDialogue(isTurnLimit ? MAIN_BATTLE_TEXT.turnLimitRetreat : MAIN_BATTLE_TEXT.defeatText, '▼ 點擊返回標題');
       }
     } else if (engine.phase === 'PLAYER') {
       ui.mode = 'IDLE';
@@ -471,7 +481,7 @@ async function main() {
     for (const sp of specials) {
       items.push({ id: `special_${sp.id}`, label: sp.label, disabled: false, special: sp });
     }
-    items.push({ id: 'wait', label: '待　機', disabled: false });
+    items.push({ id: 'wait', label: '休　息', disabled: false });
     items.push({ id: 'cancel', label: '取　消', disabled: false });
     const w = 82;
     const h = 16 + items.length * 22;
@@ -828,7 +838,11 @@ async function main() {
             const res = engine.executeAttack(u, action.target);
             if (ui.combatAnimEnabled) {
               const tAttr = engine.getTerrainAttr(action.target.hx, action.target.hy);
+              ui.clashFx = { hx: action.target.hx, hy: action.target.hy, tick: 0, maxTick: 22 };
               await new Promise((resolve) => combatCloseup.start(u, action.target, res, resolve, tAttr));
+            } else {
+              ui.clashFx = { hx: action.target.hx, hy: action.target.hy, tick: 0, maxTick: 24 };
+              audio.sfxSlash();
             }
             showCombatLog(res);
             const dwellMs = [960, 820, 680, 520, 360][Math.max(0, Math.min(4, (ui.moveSpeedLevel || 3) - 1))];
@@ -1160,12 +1174,27 @@ async function main() {
     }
 
     if (ui.mode === 'GAME_OVER') {
+      ui.victorySummary = null;
       if (engine.result === 'VICTORY') {
         const wonStageId = currentStage.id;
         camp.applyBattleProgress(wonStageId, engine.exportPartyProgress());
         if (camp.stageIndex >= camp.getTotalStages()) {
           titleEnding.startEnding(camp.campaignFlags);
           scene = 'TITLE';
+          return;
+        }
+        // Authentic 1995 REKO3 consecutive battles (汜水關→虎牢關, 界橋→信都, 徐州→下邳, 博望坡→長坂坡, 長沙→成都, 成都→漢中):
+        // Do NOT return to town — immediately ask "現在儲存嗎？" and proceed to the next battle!
+        const CONSECUTIVE_NEXT_STAGES = new Set([0, 2, 6, 18, 28, 38]);
+        if (CONSECUTIVE_NEXT_STAGES.has(wonStageId)) {
+          scene = 'CAMP';
+          camp.subView = 'MAP';
+          const msg =
+            wonStageId === 0
+              ? '汜水關大捷！敵軍退守虎牢關．\n現在儲存嗎？'
+              : `大獲全勝！準備進軍下一戰「${camp.getNextStageTitle()}」．\n現在儲存嗎？`;
+          camp.promptPreMarchSave(msg);
+          audio.startBgm('camp');
           return;
         }
         // Play authentic post-battle indoor story cutscene (Scene 8+9 after Hulao Pass, or compiled SNR1D~4D cutscenes!)
@@ -1180,8 +1209,13 @@ async function main() {
           return;
         }
       } else {
-        // Classic REKO3 Retreat Leveling Trick: preserve levels/exp/gold/items on defeat!
-        camp.applyRetreatProgress(engine.exportPartyProgress());
+        // Authentic 1995 REKO3: Liu Bei defeated or turns exhausted -> True Game Over back to Title!
+        // (Voluntary "全軍撤退" in Function Menu still preserves levels/EXP via Retreat Leveling Trick!)
+        audio.stopBgm();
+        titleEnding.mode = 'TITLE';
+        titleEnding.refreshSaveStatus();
+        scene = 'TITLE';
+        return;
       }
       scene = 'CAMP';
       audio.startBgm('camp');
@@ -1622,6 +1656,7 @@ async function main() {
         } else {
           const attacker = ui.selectedUnit;
           const res = engine.executeAttack(attacker, target);
+          ui.clashFx = { hx: target.hx, hy: target.hy, tick: 0, maxTick: 24 };
           if (ui.combatAnimEnabled) {
             ui.mode = 'MOVING';
             const tAttr = engine.getTerrainAttr(target.hx, target.hy);
@@ -1631,6 +1666,7 @@ async function main() {
               checkAutoEndPlayerPhase();
             }, tAttr);
           } else {
+            audio.sfxSlash();
             showCombatLog(res);
             clearSelection();
             checkAutoEndPlayerPhase();
@@ -1941,6 +1977,10 @@ async function main() {
         ui.spellFx.tick += 1;
         if (ui.spellFx.tick >= ui.spellFx.maxTick) ui.spellFx = null;
       }
+      if (ui.clashFx) {
+        ui.clashFx.tick += 1;
+        if (ui.clashFx.tick >= ui.clashFx.maxTick) ui.clashFx = null;
+      }
       for (const fx of ui.floatTexts) {
         fx.rise += 0.4;
         fx.life -= 1;
@@ -1989,6 +2029,12 @@ async function main() {
 
     if (ui.spellFx) {
       renderer.drawSpellEffect(ui.spellFx, ui.camX, ui.camY, specialSprites);
+    }
+    if (ui.clashFx) {
+      renderer.drawClashEffect(ui.clashFx, ui.camX, ui.camY);
+    }
+    if (ui.victorySummary) {
+      renderer.drawVictorySummaryModal(ui.victorySummary);
     }
     if (ui.duel) {
       renderer.drawDuelOverlay(ui.duel, getFace(ui.duel.leftFaceId), getFace(ui.duel.rightFaceId), combatAssets, ui.tick);

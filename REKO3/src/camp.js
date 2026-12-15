@@ -367,6 +367,10 @@ export class CampController {
         this.roster[gid].level = st.level;
         this.roster[gid].exp = st.exp;
         if (st.classKey) this.roster[gid].classKey = st.classKey;
+        if (Array.isArray(st.bag)) {
+          this.roster[gid].bag = [...st.bag];
+          this.syncEquipmentFromBag(this.roster[gid]);
+        }
         if (this.roster[gid].loyalty === undefined) this.roster[gid].loyalty = gid <= 2 ? 100 : 85;
         // P2-1: Non-leader battle retreat penalty (-8 loyalty, -15 EXP; non-brother leaves if loyalty < 30)
         if (st.retreated && gid !== 0) {
@@ -429,6 +433,10 @@ export class CampController {
         this.roster[gid].level = st.level;
         this.roster[gid].exp = st.exp;
         if (st.classKey) this.roster[gid].classKey = st.classKey;
+        if (Array.isArray(st.bag)) {
+          this.roster[gid].bag = [...st.bag];
+          this.syncEquipmentFromBag(this.roster[gid]);
+        }
         if (this.roster[gid].loyalty === undefined) this.roster[gid].loyalty = gid <= 2 ? 100 : 85;
         // P2-1: Non-leader battle retreat penalty (-8 loyalty, -15 EXP; non-brother leaves if loyalty < 30)
         if (st.retreated && gid !== 0) {
@@ -831,7 +839,28 @@ export class CampController {
       return { generalId: 0, text: '【兵法學徒】妖術師在 Lv.40 前可習得高達 30 種策略，軍樂隊與運輸隊在戰場輔助也能穩定賺經驗升級！', askMarch: false };
     }
     if (npcId === 'mansion' || npcId === 'mansion_steward') {
-      return { generalId: 0, text: '【官邸】本府願全力支援劉皇叔軍資，請點擊下方「拜訪名士」領取本城贊助！', askMarch: false };
+      const ch = this.getCurrentChapter();
+      const flagKey = `mansionGift_ch${ch}`;
+      if (npcId === 'mansion' && !this.campaignFlags[flagKey]) {
+        this.campaignFlags[flagKey] = true;
+        const grant = 150 + ch * 100;
+        this.gold += grant;
+        this.audio?.sfxGold();
+        return { generalId: 0, text: `【地方名士】劉皇叔愛民如子，寒舍特奉上軍資黃金 ${grant} 兩，願助義軍早日匡扶漢室！`, askMarch: false };
+      }
+      return { generalId: 0, text: `【官邸】城中百姓皆盼望劉皇叔凱旋歸來，出征「${this.getNextStageTitle()}」務必保重。`, askMarch: false };
+    }
+    if (npcId === 'garden') {
+      const ch = this.getCurrentChapter();
+      const flagKey = `gardenGift_ch${ch}`;
+      if (!this.campaignFlags[flagKey]) {
+        this.campaignFlags[flagKey] = true;
+        const giftId = ch >= 3 ? 'rice' : ch === 2 ? 'wheat' : 'herb';
+        this.inventory[giftId] = (this.inventory[giftId] || 0) + 1;
+        if (this.roster[0]?.bag && this.roster[0].bag.length < 8) this.roster[0].bag.push(giftId);
+        this.audio?.sfxLevelUp();
+        return { generalId: 0, text: `【庭園隱士】將軍仁德聞名天下，老朽贈與「${ITEMS[giftId]?.name || giftId}」×1 以助仁義之師！`, askMarch: false };
+      }
     }
     if (npcId === 'tavern' || npcId === 'academy' || npcId === 'assembly' || npcId === 'garden') {
       const ch = this.getCurrentChapter();
@@ -912,6 +941,19 @@ export class CampController {
     };
   }
 
+  syncEquipmentFromBag(st) {
+    if (!st) return;
+    if (!st.bag) st.bag = [];
+    const eq = { weapon: null, horse: null, book: null };
+    for (const id of st.bag) {
+      const it = ITEMS[id];
+      if (it?.category === 'equip' && it.slot && !eq[it.slot]) {
+        eq[it.slot] = id;
+      }
+    }
+    st.equipment = eq;
+  }
+
   buyItem(itemId, targetGid = null) {
     const item = ITEMS[itemId];
     if (!item) return;
@@ -932,6 +974,7 @@ export class CampController {
     this.gold -= item.price;
     this.inventory[itemId] = (this.inventory[itemId] || 0) + 1;
     st.bag.push(itemId);
+    this.syncEquipmentFromBag(st);
     this.audio?.sfxGold();
     this.statusMsg = `多謝了！交給了${this.generals[gid].name}「${item.name}」（${st.bag.length}/8）`;
   }
@@ -944,6 +987,7 @@ export class CampController {
       const idx = bagIdx >= 0 && bag[bagIdx] === itemId ? bagIdx : bag.indexOf(itemId);
       if (idx === -1) return;
       bag.splice(idx, 1);
+      this.syncEquipmentFromBag(this.roster[ownerGid]);
       if (this.inventory[itemId] > 0) {
         this.inventory[itemId] -= 1;
         if (this.inventory[itemId] <= 0) delete this.inventory[itemId];
@@ -1530,128 +1574,125 @@ export class CampController {
       return;
     }
 
-    // === Classic 1995 "交換道具" (武將１ ↔ 武將２ real item/equipment exchange + inventory equip/promote!) ===
+    // === Authentic 1995 "交換道具": Side-by-side 武將１ (8-slot) ↔ 武將２ (8-slot) + scrollable general picker! ===
     if (this.subView === 'EXCHANGE') {
       const mv = CAMP_LAYOUT.MAIN_VIEW;
       const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
-      const gid = this.roster[this.selectedGeneralId] ? this.selectedGeneralId : ids[0];
-      const st = this.roster[gid];
-      if (!st.equipment) st.equipment = { weapon: null, horse: null, book: null };
-
-      // 1. Right panel: General list (select 武將１, OR if exchangePending is active, hand item to 武將２!)
-      const lx = mv.x + 362;
-      const ly = mv.y + 132;
-      if (this.hit(p, { x: lx, y: ly, w: 114, h: 164 })) {
-        const idx = Math.floor((p.y - (ly + 28)) / 20);
-        const targetGid = ids[idx];
-        if (targetGid !== undefined) {
-          if (this.exchangePending) {
-            const { fromGid, slot, itemId } = this.exchangePending;
-            if (targetGid === fromGid) {
-              this.exchangePending = null;
-              this.statusMsg = '已取消交換。';
-            } else {
-              const fromSt = this.roster[fromGid];
-              const toSt = this.roster[targetGid];
-              if (!toSt.equipment) toSt.equipment = { weapon: null, horse: null, book: null };
-              const prevTargetItem = toSt.equipment[slot] || null;
-              toSt.equipment[slot] = itemId;
-              fromSt.equipment[slot] = prevTargetItem;
-              this.exchangePending = null;
-              this.selectedGeneralId = targetGid;
-              this.audio?.sfxGold();
-              const itemName = ITEMS[itemId]?.name || itemId;
-              this.statusMsg = prevTargetItem
-                ? `${this.generals[fromGid].name} 與 ${this.generals[targetGid].name} 交換了「${itemName}」與「${ITEMS[prevTargetItem]?.name || prevTargetItem}」！`
-                : `已將「${itemName}」從 ${this.generals[fromGid].name} 交給 ${this.generals[targetGid].name}！`;
-            }
-          } else {
-            this.selectedGeneralId = targetGid;
-          }
-        }
-        return;
+      const gid1 = this.roster[this.selectedGeneralId] ? this.selectedGeneralId : ids[0];
+      if (this.exchangeSecondGid === undefined || !this.roster[this.exchangeSecondGid] || this.exchangeSecondGid === gid1) {
+        this.exchangeSecondGid = ids.find((x) => x !== gid1) ?? gid1;
       }
+      const gid2 = this.exchangeSecondGid;
+      const st1 = this.roster[gid1];
+      const st2 = this.roster[gid2];
+      if (!st1.bag) st1.bag = [];
+      if (!st2.bag) st2.bag = [];
+      this.syncEquipmentFromBag(st1);
+      this.syncEquipmentFromBag(st2);
 
-      // 2. Left panel: Equipped slots (3 rows) + Shared Inventory items + Action buttons
-      const px = mv.x + 96;
-      const py = mv.y + 28;
-      if (this.hit(p, { x: px, y: py, w: 256, h: 270 })) {
-        // Equipped slots: weapon / horse / book (py + 36, 56, 76)
-        const slots = ['weapon', 'horse', 'book'];
-        for (let i = 0; i < slots.length; i++) {
-          const sy = py + 36 + i * 20;
-          if (this.hit(p, { x: px + 10, y: sy, w: 236, h: 19 })) {
-            const slot = slots[i];
-            const eqId = st.equipment[slot];
-            if (!eqId) {
-              this.audio?.sfxCancel();
-              this.statusMsg = '此欄位目前無裝備寶物。';
-            } else if (this.exchangePending && this.exchangePending.fromGid === gid && this.exchangePending.slot === slot) {
-              // Clicking same selected slot again unequips it to shared inventory
-              this.inventory[eqId] = (this.inventory[eqId] || 0) + 1;
-              st.equipment[slot] = null;
-              this.exchangePending = null;
-              this.audio?.sfxGold();
-              this.statusMsg = `已將「${ITEMS[eqId]?.name || eqId}」卸下放回軍需庫。`;
-            } else {
-              this.exchangePending = { fromGid: gid, slot, itemId: eqId };
-              this.audio?.sfxSelect();
-              this.statusMsg = `已選取「${ITEMS[eqId]?.name || eqId}」：請點右側「武將２」轉交，或再點一次卸下。`;
-            }
-            return;
-          }
-        }
-
-        // Inventory items list (py + 114, up to 6 rows of 19px)
-        const owned = Object.entries(this.inventory).filter(([, c]) => c > 0);
-        for (let i = 0; i < Math.min(6, owned.length); i++) {
-          const iy = py + 114 + i * 19;
-          if (this.hit(p, { x: px + 10, y: iy, w: 236, h: 18 })) {
-            const [itemId] = owned[i];
-            const it = ITEMS[itemId];
-            if (!it) return;
-            this.exchangePending = null;
-            if (it.category === 'equip') {
-              const prev = st.equipment[it.slot];
-              if (prev) this.inventory[prev] = (this.inventory[prev] || 0) + 1;
-              this.inventory[itemId] -= 1;
-              st.equipment[it.slot] = itemId;
-              this.audio?.sfxGold();
-              this.statusMsg = `${this.generals[gid].name} 已配戴「${it.name}」（${it.desc}）！`;
-            } else if (it.category === 'promote') {
-              this.tryPromote(gid);
-            } else if (it.category === 'class_change') {
-              this.tryClassChange(gid, itemId);
-            } else {
-              this.statusMsg = `「${it.name}」為戰場消耗品（${it.desc}），可於戰鬥中使用。`;
-            }
-            return;
-          }
-        }
-
-        // Bottom buttons inside left panel (py + 236)
-        if (this.hit(p, { x: px + 12, y: py + 236, w: 112, h: 24 })) {
-          if (this.exchangePending) {
-            const { fromGid, slot, itemId } = this.exchangePending;
-            this.inventory[itemId] = (this.inventory[itemId] || 0) + 1;
-            this.roster[fromGid].equipment[slot] = null;
-            this.exchangePending = null;
-            this.audio?.sfxGold();
-            this.statusMsg = `已將「${ITEMS[itemId]?.name || itemId}」卸下放回軍需庫。`;
-          } else {
-            this.tryPromote(gid);
-          }
+      // 1. Right panel: Scrollable General list (sets 武將１ or 武將２ depending on active slot!)
+      const lx = mv.x + 382;
+      const ly = mv.y + 44;
+      const maxExScroll = Math.max(0, ids.length - 8);
+      this.exchangeListScroll = Math.max(0, Math.min(maxExScroll, this.exchangeListScroll || 0));
+      if (this.hit(p, { x: lx, y: ly, w: 118, h: 204 })) {
+        if (maxExScroll > 0 && p.x >= lx + 98) {
+          if (p.y < ly + 102) this.exchangeListScroll = Math.max(0, this.exchangeListScroll - 1);
+          else this.exchangeListScroll = Math.min(maxExScroll, this.exchangeListScroll + 1);
           return;
         }
-        if (this.hit(p, { x: px + 132, y: py + 236, w: 112, h: 24 })) {
+        const idx = Math.floor((p.y - (ly + 26)) / 21);
+        const picked = ids[this.exchangeListScroll + idx];
+        if (picked !== undefined) {
+          if (this.exchangePickSlot === 2) {
+            if (picked !== gid1) this.exchangeSecondGid = picked;
+            this.exchangePickSlot = 1;
+          } else {
+            this.selectedGeneralId = picked;
+            if (this.exchangeSecondGid === picked) {
+              this.exchangeSecondGid = ids.find((x) => x !== picked) ?? picked;
+            }
+          }
           this.exchangePending = null;
-          this.subView = 'MAP';
-          return;
         }
         return;
       }
 
+      // 2. Left column: 武將１ 8-slot bag (click promote/class_change item when in USE mode, or hand item to 武將２!)
+      const c1x = mv.x + 14;
+      const c2x = mv.x + 198;
+      const cy = mv.y + 44;
+      if (this.hit(p, { x: c1x, y: cy, w: 176, h: 204 })) {
+        if (p.y < cy + 28) { this.exchangePickSlot = 1; return; }
+        const i = Math.floor((p.y - (cy + 30)) / 21);
+        if (i >= 0 && i < 8 && st1.bag[i]) {
+          const clickedId = st1.bag[i];
+          const clickedIt = ITEMS[clickedId];
+          if (this.exchangeUseMode && (clickedIt?.category === 'promote' || clickedIt?.category === 'class_change')) {
+            if (clickedIt.category === 'promote') this.tryPromote(gid1);
+            else this.tryClassChange(gid1, clickedId);
+            this.exchangeUseMode = false;
+            return;
+          }
+          if (gid1 === gid2) {
+            this.statusMsg = '沒有其他武將可交換道具．';
+          } else if (st2.bag.length >= 8) {
+            this.audio?.sfxCancel();
+            this.statusMsg = `${this.generals[gid2].name}${MAIN_CAMP_STRINGS.exFull}`;
+          } else {
+            const moved = st1.bag.splice(i, 1)[0];
+            st2.bag.push(moved);
+            this.syncEquipmentFromBag(st1);
+            this.syncEquipmentFromBag(st2);
+            this.audio?.sfxGold();
+            this.statusMsg = `已將「${ITEMS[moved]?.name || moved}」交給 ${this.generals[gid2].name}！`;
+          }
+        }
+        return;
+      }
+
+      // 3. Middle column: 武將２ 8-slot bag (click header to change 武將２, click item -> hand back to 武將１!)
+      if (this.hit(p, { x: c2x, y: cy, w: 176, h: 204 })) {
+        if (p.y < cy + 28) { this.exchangePickSlot = 2; this.statusMsg = '請從右側名單點選「武將２」．'; return; }
+        const i = Math.floor((p.y - (cy + 30)) / 21);
+        if (i >= 0 && i < 8 && st2.bag[i]) {
+          if (gid1 === gid2) return;
+          if (st1.bag.length >= 8) {
+            this.audio?.sfxCancel();
+            this.statusMsg = `${this.generals[gid1].name}${MAIN_CAMP_STRINGS.exFull}`;
+          } else {
+            const moved = st2.bag.splice(i, 1)[0];
+            st1.bag.push(moved);
+            this.syncEquipmentFromBag(st1);
+            this.syncEquipmentFromBag(st2);
+            this.audio?.sfxGold();
+            this.statusMsg = `已將「${ITEMS[moved]?.name || moved}」交給 ${this.generals[gid1].name}！`;
+          }
+        }
+        return;
+      }
+
+      // 4. Bottom buttons: 更換武將２ / 使用轉職道具 / 返回
+      if (this.hit(p, { x: mv.x + 14, y: mv.y + 260, w: 148, h: 28 })) {
+        this.exchangePickSlot = this.exchangePickSlot === 2 ? 1 : 2;
+        this.statusMsg = this.exchangePickSlot === 2 ? '請從右側名單點選「武將２」．' : '請從右側名單點選「武將１」．';
+        return;
+      }
+      if (this.hit(p, { x: mv.x + 174, y: mv.y + 260, w: 148, h: 28 })) {
+        this.exchangeUseMode = !this.exchangeUseMode;
+        this.statusMsg = this.exchangeUseMode ? '請點擊武將１背包內的轉職道具以使用．' : '已切換回道具交換模式．';
+        return;
+      }
+      if (this.hit(p, { x: mv.x + 334, y: mv.y + 260, w: 166, h: 28 })) {
+        this.exchangePending = null;
+        this.exchangePickSlot = 1;
+        this.exchangeUseMode = false;
+        this.subView = 'MAP';
+        return;
+      }
       this.exchangePending = null;
+      this.exchangePickSlot = 1;
+      this.exchangeUseMode = false;
       this.subView = 'MAP';
       return;
     }
@@ -1810,30 +1851,43 @@ export class CampController {
     }
 
     if (this.subView === 'INDOOR_ROOM') {
+      if (this.indoorLiubeiWalk) return;
       const mv = CAMP_LAYOUT.MAIN_VIEW;
       if (this.hit(p, { x: mv.x + mv.w - 92, y: mv.y + 12, w: 78, h: 28 })) {
         this.indoorRoom = null;
+        this.indoorLiubeiWalk = null;
         this.subView = 'MAP';
         return;
-      }
-      if (this.indoorRoom?.actions?.length) {
-        const acts = this.indoorRoom.actions;
-        const btnW = 122;
-        const gap = 8;
-        const totalW = acts.length * btnW + (acts.length - 1) * gap;
-        const startX = mv.x + Math.floor((mv.w - totalW) / 2);
-        const btnY = mv.y + mv.h - 38;
-        for (let i = 0; i < acts.length; i++) {
-          const bx = startX + i * (btnW + gap);
-          if (this.hit(p, { x: bx, y: btnY, w: btnW, h: 28 })) {
-            this.handleIndoorAction(acts[i].id);
-            return;
-          }
-        }
       }
       if (this.indoorRoom) {
         for (const npc of this.indoorRoom.npcs) {
           if (this.hit(p, this.getNpcRect(npc))) {
+            const lbNpc = this.indoorRoom.npcs.find((n) => n.id === 'liubei');
+            if (lbNpc && npc.id !== 'liubei') {
+              const dx = npc.x - lbNpc.x;
+              const dy = npc.y - lbNpc.y;
+              const dist = Math.hypot(dx, dy);
+              const faceDir = dy < 0 ? (dx >= 0 ? 'UR' : 'UL') : (dx >= 0 ? 'DR' : 'DL');
+              if (dist > 28) {
+                const toX = Math.round(npc.x - (dx / dist) * 26);
+                const toY = Math.round(npc.y - (dy / dist) * 26);
+                this.indoorLiubeiWalk = {
+                  lbNpc,
+                  fromX: lbNpc.x,
+                  fromY: lbNpc.y,
+                  toX,
+                  toY,
+                  facing: faceDir,
+                  step: 0,
+                  totalSteps: Math.max(8, Math.min(20, Math.round(dist / 7))),
+                  onArrive: () => {
+                    this.activeDialogue = { ...this.getNpcLine(npc.id), anchorY: npc.y };
+                  },
+                };
+                return;
+              }
+              lbNpc.facing = faceDir;
+            }
             this.activeDialogue = { ...this.getNpcLine(npc.id), anchorY: npc.y };
             return;
           }
@@ -2128,12 +2182,10 @@ export class CampController {
     renderer.drawBattleFrame(campFrameImg);
 
     ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
-    renderer.drawText(String(this.gold), 574, 136, UI_COLORS.TEXT_YELLOW, 12);
-    renderer.drawText(String(this.roster[0].level), 584, 160, UI_COLORS.TEXT_WHITE, 12);
-    // Exact 1995 DOSBox "現在地" box: pure town name only (e.g., 陳留), NO extra general count!
-    const locName = this.getLocationName();
-    const locX = locName.length <= 2 ? 566 : 558;
-    renderer.drawText(locName, locX, 198, '#ffffff', 12);
+    // Pixel-exact centered Gold / Level / Location inside right-hand camp frame boxes (centerX = 584)!
+    renderer.drawCenteredText(String(this.gold), 584, 136, UI_COLORS.TEXT_YELLOW, 12);
+    renderer.drawCenteredText(String(this.roster[0].level), 584, 160, UI_COLORS.TEXT_WHITE, 12);
+    renderer.drawCenteredText(this.getLocationName(), 584, 198, '#ffffff', 12);
 
     // Exact 1995 DOSBox bottom-left box: ALWAYS shows Chapter Title (e.g., 序章　群雄起兵討伐董卓)!
     const chTitles = [
@@ -2151,11 +2203,11 @@ export class CampController {
     }
   }
 
-  promptPreMarchSave() {
+  promptPreMarchSave(customText = null) {
     this.dialogueAlpha = 0;
     this.activeDialogue = {
       generalId: null,
-      text: `即將出征「${this.getNextStageTitle()}」．\n${MAIN_CAMP_STRINGS.saveAsk}`,
+      text: customText || `即將出征「${this.getNextStageTitle()}」．\n${MAIN_CAMP_STRINGS.saveAsk}`,
       askPreMarchSave: true,
     };
   }
@@ -2371,10 +2423,13 @@ export class CampController {
     renderer.drawText(`攻擊力 ${String(atk).padStart(5, ' ')}`, px + 118, py + 84, '#ffffff', 13);
     renderer.drawText(`防禦力 ${String(def).padStart(5, ' ')}`, px + 118, py + 106, '#ffffff', 13);
 
-    // Exact 1995 8-slot carried item list (weapon/horse/book + all bag items, NO modern hint text!)
+    // Exact 1995 8-slot personal held item list (ZERO duplicate weapons!)
     renderer.drawKoeiPopup(px + 116, py + 130, 120, 140);
-    const allHeldIds = [eq.weapon, eq.horse, eq.book, ...(st.bag || [])].filter(Boolean).slice(0, 8);
-    allHeldIds.forEach((id, idx) => {
+    const bagList = [...(st.bag || [])];
+    for (const eqId of [eq.weapon, eq.horse, eq.book]) {
+      if (eqId && !bagList.includes(eqId)) bagList.unshift(eqId);
+    }
+    bagList.filter(Boolean).slice(0, 8).forEach((id, idx) => {
       const name = ITEMS[id]?.name || id;
       renderer.drawText(name, px + 124, py + 137 + idx * 16, '#ffffff', 12);
     });
@@ -2403,34 +2458,36 @@ export class CampController {
     }
   }
 
-  // Authentic 1995 "劇情情報" blue-lattice overlay (no hidden stat leaks!)
+  // Authentic 1995 REKO3 "劇情情報": Chronological historical chronicle log (大事記回顧清單!)
   renderStoryInfo(renderer, mv) {
     this.drawCornerBadge(renderer, mv, '劇情情報');
-    const ch = this.getCurrentChapter();
-    const chChoice = CHAPTER_STORY_CHOICES[ch];
-    const alreadyDone = Boolean(chChoice && this.campaignFlags.resolvedChoices?.[chChoice.id]);
     const bx = mv.x + 64;
     const by = mv.y + 42;
     const bw = 386;
-    const bh = chChoice && !alreadyDone ? 228 : 176;
+    const bh = 236;
     renderer.drawKoeiPopup(bx, by, bw, bh);
+    const ch = this.getCurrentChapter();
     const chIntro = CHAPTER_INTROS[ch] || CHAPTER_INTROS[0];
-    renderer.drawText(chIntro.title, bx + 18, by + 14, UI_COLORS.TEXT_YELLOW, 15);
-    renderer.drawText(`現在地：${this.getLocationName()}　　下一戰：${this.getNextStageTitle()}`, bx + 18, by + 38, UI_COLORS.TEXT_CYAN, 12);
-    renderer.drawWrappedText((chIntro.lines || []).join('\n'), bx + 18, by + 64, bw - 36, 19, '#ffffff', 12, 4);
+    renderer.drawText(chIntro.title, bx + 18, by + 14, UI_COLORS.TEXT_YELLOW, 14);
+    renderer.drawText(`現在地：${this.getLocationName()}　目標：${this.getNextStageTitle()}`, bx + 18, by + 36, UI_COLORS.TEXT_CYAN, 11);
 
-    if (chChoice && !alreadyDone) {
-      renderer.drawText(`【劇情抉擇】${chChoice.prompt.slice(0, 22)}`, bx + 18, by + 140, '#ffee66', 11);
-      chChoice.options.forEach((opt, i) => {
-        const oy = by + 160 + i * 28;
-        renderer.drawKoeiPopup(bx + 18, oy, 350, 24);
-        renderer.drawText(`${i + 1}. ${opt.label}`, bx + 28, oy + 5, '#ffffff', 12);
-      });
-    } else {
-      renderer.drawText('提示：點擊帳內「關羽」即可出征，點擊「道具屋」可補給。', bx + 18, by + 158, '#ffd870', 11);
-      if (alreadyDone) {
-        renderer.drawText('（本章劇情抉擇已完成，影響已記錄於存檔）', bx + 18, by + 178, '#88ccff', 11);
-      }
+    const chronicle = [
+      { minStage: 0,  text: '・桃園三結義，劉關張起兵討伐黃巾與董卓' },
+      { minStage: 0,  text: '・十八路諸侯會盟陳留，自請出征汜水關' },
+      { minStage: 1,  text: '・關羽溫酒斬華雄，聯軍追擊董卓至虎牢關' },
+      { minStage: 2,  text: '・董卓遷都長安，劉備就任平原相、簡雍來投' },
+      { minStage: 3,  text: '・馳援公孫瓚界橋之戰，常山趙雲加入麾下' },
+      { minStage: 6,  text: '・救援徐州陶謙，孫乾、糜竺、糜芳前來輔佐' },
+      { minStage: 18, text: '・屯兵新野三顧茅廬，臥龍諸葛亮與龐統出世' },
+      { minStage: 28, text: '・赤壁大捷後平定荊南，黃忠、魏延歸順入蜀' },
+      { minStage: 38, text: '・錦馬超來投，進取漢中與曹操分庭抗禮' },
+      { minStage: 45, text: '・姜維歸順，興師北伐中原直指許昌與鄴城' },
+    ];
+    const unlocked = chronicle.filter((e) => this.stageIndex >= e.minStage).slice(-7);
+    let y = by + 62;
+    for (const entry of unlocked) {
+      renderer.drawText(entry.text, bx + 18, y, '#ffffff', 12);
+      y += 22;
     }
   }
 
@@ -2470,83 +2527,81 @@ export class CampController {
     renderer.drawText(`現在地：${this.getLocationName()}（點擊任意處返回）`, mv.x + 132, mv.y + 288, '#ffffff', 12);
   }
 
-  // Classic 1995 "交換道具" (武將１ ↔ 武將２ real interactive exchange, ZERO cards!)
+  // Authentic 1995 "交換道具": Side-by-side 武將１ (8-slot) ↔ 武將２ (8-slot) + scrollable general selector!
   renderExchange(renderer, mv) {
     const { ctx } = renderer;
     this.drawCornerBadge(renderer, mv, '交換道具');
     const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
-    const gid = this.roster[this.selectedGeneralId] ? this.selectedGeneralId : ids[0];
-    const g = this.generals[gid];
-    const st = this.roster[gid];
-    if (!st.equipment) st.equipment = { weapon: null, horse: null, book: null };
-    const cls = UNIT_CLASSES[st.classKey] || UNIT_CLASSES.light_infantry;
+    const gid1 = this.roster[this.selectedGeneralId] ? this.selectedGeneralId : ids[0];
+    if (this.exchangeSecondGid === undefined || !this.roster[this.exchangeSecondGid] || this.exchangeSecondGid === gid1) {
+      this.exchangeSecondGid = ids.find((x) => x !== gid1) ?? gid1;
+    }
+    const gid2 = this.exchangeSecondGid;
+    const st1 = this.roster[gid1];
+    const st2 = this.roster[gid2];
+    if (!st1.bag) st1.bag = [];
+    if (!st2.bag) st2.bag = [];
+    this.syncEquipmentFromBag(st1);
+    this.syncEquipmentFromBag(st2);
 
-    const px = mv.x + 96;
-    const py = mv.y + 28;
-    renderer.drawKoeiPopup(px, py, 256, 270);
-    renderer.drawText(`武將１：${g.name}（${cls.name} Lv.${st.level}）`, px + 14, py + 12, UI_COLORS.TEXT_YELLOW, 13);
-
-    // Section 1: Equipped items (clickable to transfer to 武將２ or unequip)
-    const slotLabels = [
-      { key: 'weapon', label: '武器' },
-      { key: 'horse', label: '座騎' },
-      { key: 'book', label: '兵書' },
-    ];
-    slotLabels.forEach((s, i) => {
-      const sy = py + 36 + i * 20;
-      const eqId = st.equipment[s.key];
-      const isSelected = this.exchangePending && this.exchangePending.fromGid === gid && this.exchangePending.slot === s.key;
-      if (isSelected) {
-        ctx.fillStyle = 'rgba(255, 220, 80, 0.35)';
-        ctx.fillRect(px + 10, sy - 1, 236, 18);
-        ctx.strokeStyle = '#ffee55';
-        ctx.strokeRect(px + 10, sy - 1, 236, 18);
+    const drawBagCol = (bx, by, titleTag, gid, st, isActivePick) => {
+      renderer.drawKoeiPopup(bx, by, 176, 204);
+      renderer.drawText(
+        `${titleTag} ${this.generals[gid]?.name || ''} (${st.bag.length}/8)`,
+        bx + 10,
+        by + 8,
+        isActivePick ? '#ffee55' : UI_COLORS.TEXT_CYAN,
+        12
+      );
+      for (let i = 0; i < 8; i++) {
+        const sy = by + 30 + i * 21;
+        const itemId = st.bag[i];
+        const it = itemId ? ITEMS[itemId] : null;
+        if (it) {
+          const col = it.category === 'equip' ? '#88eeff' : (it.category === 'promote' || it.category === 'class_change') ? '#ffee66' : '#ffffff';
+          renderer.drawText(`${i + 1}. ${it.name}`, bx + 12, sy + 2, col, 12);
+        } else {
+          renderer.drawText(`${i + 1}. ──────`, bx + 12, sy + 2, '#556680', 11);
+        }
       }
-      const nameStr = eqId ? `${ITEMS[eqId]?.name || eqId}（點選轉交）` : '無攜帶品';
-      renderer.drawText(`${s.label}：${nameStr}`, px + 16, sy + 1, eqId ? (isSelected ? '#ffee55' : '#88eeff') : '#778899', 12);
-    });
+    };
 
-    // Divider + Section 2: Shared Inventory (clickable to equip / promote)
-    ctx.fillStyle = '#4477bb';
-    ctx.fillRect(px + 12, py + 98, 232, 1);
-    renderer.drawText('軍需庫道具（點寶物配戴／點轉職書轉職）', px + 14, py + 101, '#ffd870', 10);
-    const owned = Object.entries(this.inventory).filter(([, c]) => c > 0);
-    if (owned.length === 0) {
-      renderer.drawText('（庫存無道具）', px + 18, py + 118, '#778899', 12);
-    } else {
-      owned.slice(0, 6).forEach(([id, cnt], idx) => {
-        const it = ITEMS[id];
-        if (!it) return;
-        const tag = it.category === 'equip' ? '[裝備]' : it.category === 'promote' ? '[轉職]' : it.category === 'class_change' ? '[轉系]' : '[消耗]';
-        const col = it.category === 'equip' ? '#88ffaa' : (it.category === 'promote' || it.category === 'class_change') ? '#ffee66' : '#ffffff';
-        renderer.drawText(`${tag} ${it.name}  x${cnt}`, px + 16, py + 116 + idx * 19, col, 12);
-      });
+    const cy = mv.y + 44;
+    drawBagCol(mv.x + 14, cy, '武將１', gid1, st1, this.exchangePickSlot !== 2);
+    drawBagCol(mv.x + 198, cy, '武將２', gid2, st2, this.exchangePickSlot === 2);
+
+    // Right Panel: Scrollable General List (▲ / ▼ arrows for >8 generals)
+    const lx = mv.x + 382;
+    const ly = cy;
+    renderer.drawKoeiPopup(lx, ly, 118, 204);
+    renderer.drawText(this.exchangePickSlot === 2 ? '點選武將２' : '點選武將１', lx + 10, ly + 8, '#ffee55', 11);
+    const maxExScroll = Math.max(0, ids.length - 8);
+    const exScroll = Math.max(0, Math.min(maxExScroll, this.exchangeListScroll || 0));
+    ids.slice(exScroll, exScroll + 8).forEach((id, idx) => {
+      const iy = ly + 26 + idx * 21;
+      const rowW = maxExScroll > 0 ? 86 : 102;
+      if (id === gid1 || id === gid2) {
+        ctx.fillStyle = id === gid1 ? 'rgba(100, 180, 255, 0.34)' : 'rgba(255, 210, 90, 0.28)';
+        ctx.fillRect(lx + 8, iy, rowW, 18);
+        ctx.strokeStyle = id === gid1 ? '#88ddff' : '#ffee66';
+        ctx.strokeRect(lx + 8, iy, rowW, 18);
+      }
+      renderer.drawText(this.generals[id].name, lx + 14, iy + 2, '#ffffff', 12);
+    });
+    if (maxExScroll > 0) {
+      ctx.fillStyle = '#305088';
+      ctx.fillRect(lx + 98, ly + 26, 14, 168);
+      renderer.drawText('▲', lx + 100, ly + 28, exScroll > 0 ? '#ffffff' : '#6688aa', 10);
+      renderer.drawText('▼', lx + 100, ly + 178, exScroll < maxExScroll ? '#ffffff' : '#6688aa', 10);
     }
 
     // Bottom buttons
-    renderer.drawKoeiPopup(px + 12, py + 236, 112, 24);
-    renderer.drawText(this.exchangePending ? '卸下放回庫存' : '兵種轉職', px + (this.exchangePending ? 24 : 40), py + 242, UI_COLORS.TEXT_YELLOW, 12);
-    renderer.drawKoeiPopup(px + 132, py + 236, 112, 24);
-    renderer.drawText('返　回', px + 168, py + 242, '#ffffff', 12);
-
-    // Right Panel: 武將２ / General List
-    const lx = mv.x + 362;
-    const ly = mv.y + 132;
-    renderer.drawKoeiPopup(lx, ly, 114, 164);
-    renderer.drawText(this.exchangePending ? '點選「武將２」' : '武將列表', lx + 14, ly + 8, this.exchangePending ? '#ffee55' : UI_COLORS.TEXT_CYAN, 11);
-    ids.slice(0, 6).forEach((id, idx) => {
-      const iy = ly + 28 + idx * 20;
-      if (id === gid) {
-        ctx.fillStyle = 'rgba(120, 180, 255, 0.32)';
-        ctx.fillRect(lx + 8, iy - 1, 98, 18);
-        ctx.strokeStyle = '#ffffff';
-        ctx.strokeRect(lx + 8, iy - 1, 98, 18);
-      } else if (this.exchangePending) {
-        ctx.strokeStyle = '#ffee55';
-        ctx.strokeRect(lx + 8, iy - 1, 98, 18);
-      }
-      renderer.drawText(this.generals[id].name, lx + 24, iy + 1, '#ffffff', 13);
-    });
+    renderer.drawKoeiPopup(mv.x + 14, mv.y + 260, 148, 28);
+    renderer.drawText(this.exchangePickSlot === 2 ? '改選武將１' : '更換武將２', mv.x + 48, mv.y + 267, UI_COLORS.TEXT_YELLOW, 12);
+    renderer.drawKoeiPopup(mv.x + 174, mv.y + 260, 148, 28);
+    renderer.drawText(this.exchangeUseMode ? '點道具使用中' : '使用道具', mv.x + (this.exchangeUseMode ? 202 : 216), mv.y + 267, this.exchangeUseMode ? '#ffee55' : UI_COLORS.TEXT_CYAN, 12);
+    renderer.drawKoeiPopup(mv.x + 334, mv.y + 260, 166, 28);
+    renderer.drawText('返　　回', mv.x + 390, mv.y + 267, '#ffffff', 12);
   }
 
   // Classic 1995 "道具屋" (PMAP #11 / Ch0 PMAP #14) & "藥舖" (PMAP #10) interior + blue-lattice menu!
@@ -2720,14 +2775,30 @@ export class CampController {
       ctx.fillStyle = '#2c2016';
       ctx.fillRect(mv.x + 1, mv.y + 1, 512, 320);
     }
+    if (this.indoorLiubeiWalk) {
+      const w = this.indoorLiubeiWalk;
+      w.step += 1;
+      const t = Math.min(1, w.step / w.totalSteps);
+      w.lbNpc.x = Math.round(w.fromX + (w.toX - w.fromX) * t);
+      w.lbNpc.y = Math.round(w.fromY + (w.toY - w.fromY) * t);
+      w.lbNpc.facing = w.facing;
+      if (t >= 1) {
+        const cb = w.onArrive;
+        this.indoorLiubeiWalk = null;
+        if (cb) cb();
+      }
+    }
     const idleFrame = Math.floor(this.tick / 28) % 2;
+    const walkFrame = Math.floor(this.tick / 6) % 2;
     const npcScale = campNpcsImg ? campNpcsImg.width / 128 : 1;
-    for (const npc of this.indoorRoom.npcs) {
+    const sortedIndoor = [...this.indoorRoom.npcs].sort((a, b) => a.y - b.y);
+    for (const npc of sortedIndoor) {
       const r = this.getNpcRect(npc);
       if (campNpcsImg) {
         const isBack = npc.facing === 'UL' || npc.facing === 'UR';
         const flipX = npc.facing === 'DR' || npc.facing === 'UR';
-        const col = (isBack ? 2 : 0) + idleFrame;
+        const f = npc.id === 'liubei' && this.indoorLiubeiWalk ? walkFrame : idleFrame;
+        const col = (isBack ? 2 : 0) + f;
         ctx.save();
         if (flipX) {
           ctx.translate(r.x + 32, r.y);
@@ -2742,22 +2813,6 @@ export class CampController {
     this.drawCornerBadge(renderer, mv, this.indoorRoom.title);
     renderer.drawKoeiPopup(mv.x + mv.w - 92, mv.y + 12, 78, 28);
     renderer.drawText('出　口', mv.x + mv.w - 72, mv.y + 19, UI_COLORS.TEXT_YELLOW, 13);
-
-    // Authentic Indoor Room Functional Action Buttons
-    if (this.indoorRoom.actions?.length) {
-      const acts = this.indoorRoom.actions;
-      const btnW = 122;
-      const gap = 8;
-      const totalW = acts.length * btnW + (acts.length - 1) * gap;
-      const startX = mv.x + Math.floor((mv.w - totalW) / 2);
-      const btnY = mv.y + mv.h - 38;
-      acts.forEach((act, i) => {
-        const bx = startX + i * (btnW + gap);
-        renderer.drawKoeiPopup(bx, btnY, btnW, 28);
-        const tw = act.label.length * 11;
-        renderer.drawText(act.label, bx + Math.max(8, Math.floor((btnW - tw) / 2)), btnY + 7, UI_COLORS.TEXT_YELLOW, 12);
-      });
-    }
   }
 
   // Authentic 1995 Hidden Music Room (密技 d: 25 original REKO3 tracks!)

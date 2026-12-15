@@ -255,12 +255,15 @@ export class Reko3Renderer {
       }
 
       // Authentic 1995 REKO3 HEXZCHR.R3 #43 (player/ally) & #44 (enemy) Confused dust-cloud tumbling sprite!
-      // Apply horizontal directional facing (u.dir === 'E' flips right, 'W' faces left) during movement & combat!
-      const flipEast = u.dir === 'E';
+      // Base sprites face East/Right -> flip horizontally when facing West ('W'), preserve lastHorizDir during N/S stepping + subtle vertical bob!
+      const horizDir = (u.dir === 'E' || u.dir === 'W') ? u.dir : (u.lastHorizDir || (u.faction === 'enemy' ? 'E' : 'W'));
+      const flipWest = horizDir === 'W';
+      const nsBob = u.isMoving && (u.dir === 'N' || u.dir === 'S') ? (animFrame === 0 ? -1 : 1) : 0;
+      const drawY = dy + nsBob;
       if (u.confused && specialSpritesImg) {
         const cRow = u.faction === 'enemy' ? 6 : 5;
         const cFrame = Math.floor(tick / 10) % 2;
-        ctx.drawImage(specialSpritesImg, cFrame * 32, cRow * 32, 32, 32, dx, dy, 32, 32);
+        ctx.drawImage(specialSpritesImg, cFrame * 32, cRow * 32, 32, 32, dx, drawY, 32, 32);
       } else if (
         u.general.id === 0 &&
         specialSpritesImg &&
@@ -268,24 +271,24 @@ export class Reko3Renderer {
       ) {
         // Authentic 1995 REKO3 Liu Bei exclusive HEXZCHR #38 (短兵) / #39 (長兵) / #40 (戰車)!
         const lbRow = u.classKey === 'light_infantry' ? 0 : u.classKey === 'heavy_infantry' ? 1 : 2;
-        if (flipEast) {
-          ctx.translate(dx + 32, dy);
+        if (flipWest) {
+          ctx.translate(dx + 32, drawY);
           ctx.scale(-1, 1);
           ctx.drawImage(specialSpritesImg, animFrame * 32, lbRow * 32, 32, 32, 0, 0, 32, 32);
         } else {
-          ctx.drawImage(specialSpritesImg, animFrame * 32, lbRow * 32, 32, 32, dx, dy, 32, 32);
+          ctx.drawImage(specialSpritesImg, animFrame * 32, lbRow * 32, 32, 32, dx, drawY, 32, 32);
         }
       } else {
-        if (flipEast) {
-          ctx.translate(dx + 32, dy);
+        if (flipWest) {
+          ctx.translate(dx + 32, drawY);
           ctx.scale(-1, 1);
           ctx.drawImage(unitSpriteImg, frameBase * uScale, sy, 32 * uScale, 16 * uScale, 0, 0, 32, 16);
           ctx.drawImage(unitSpriteImg, (frameBase + 32) * uScale, sy, 32 * uScale, 16 * uScale, 0, 16, 32, 16);
         } else {
           // Top half (head & torso)
-          ctx.drawImage(unitSpriteImg, frameBase * uScale, sy, 32 * uScale, 16 * uScale, dx, dy, 32, 16);
+          ctx.drawImage(unitSpriteImg, frameBase * uScale, sy, 32 * uScale, 16 * uScale, dx, drawY, 32, 16);
           // Bottom half (boots, legs & horse hooves!)
-          ctx.drawImage(unitSpriteImg, (frameBase + 32) * uScale, sy, 32 * uScale, 16 * uScale, dx, dy + 16, 32, 16);
+          ctx.drawImage(unitSpriteImg, (frameBase + 32) * uScale, sy, 32 * uScale, 16 * uScale, dx, drawY + 16, 32, 16);
         }
       }
       ctx.restore();
@@ -676,32 +679,8 @@ export class Reko3Renderer {
     this.ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     const base = LAYOUT.DIALOGUE_BOX;
     const vp = LAYOUT.MAP_VIEW;
-    const ry =
-      boxPos === 'top'
-        ? vp.y + 12
-        : boxPos === 'middle'
-          ? vp.y + Math.floor((vp.h - base.h) / 2)
-          : base.y;
-    const r = { x: base.x, y: ry, w: base.w, h: base.h };
-    this.drawKoeiPopup(r.x, r.y, r.w, r.h);
-
-    let textX = r.x + 12;
-    let maxChars = 27;
-    if (speakerPortrait) {
-      // Classic REKO3 portrait inside dialogue box (56x70)
-      this.ctx.drawImage(speakerPortrait, 0, 0, speakerPortrait.width, speakerPortrait.height, r.x + 8, r.y + 8, 56, 70);
-      this.ctx.strokeStyle = UI_COLORS.FRAME_MID;
-      this.ctx.lineWidth = 1;
-      this.ctx.strokeRect(r.x + 8, r.y + 8, 56, 70);
-      textX = r.x + 74;
-      maxChars = 22;
-    }
-
-    let y = r.y + 8;
-    if (speakerName) {
-      this.drawText(speakerName, textX, y, UI_COLORS.TEXT_YELLOW, 13);
-      y += 18;
-    }
+    const isShortPrompt = !speakerPortrait && !speakerName;
+    const maxChars = speakerPortrait ? 22 : 27;
 
     const lines = [];
     for (const para of text.split('\n')) {
@@ -717,11 +696,48 @@ export class Reko3Renderer {
     }
 
     const maxShow = speakerName ? 3 : 4;
-    const isDense = lines.length >= 4 && !speakerName;
+    const shownLines = lines.slice(0, maxShow);
+    const isDense = shownLines.length >= 4 && !speakerName;
     const fontSize = isDense ? 12 : 13;
     const lineStep = isDense ? 17 : 19;
-    for (const ln of lines.slice(0, maxShow)) {
-      this.drawText(ln, textX, y, UI_COLORS.TEXT_WHITE, fontSize);
+
+    // Authentic 1995 REKO3: short system prompts (敵軍階段 / 結束所有部隊的命令嗎？) use a compact auto-sized box!
+    let bw = base.w;
+    let bh = base.h;
+    if (isShortPrompt && shownLines.length <= 2) {
+      const longest = Math.max(...shownLines.map((l) => l.length), 4);
+      bw = Math.min(base.w, Math.max(136, longest * 14 + 34));
+      bh = Math.min(base.h, shownLines.length * lineStep + (hint ? 30 : 20));
+    }
+    const rx = isShortPrompt ? vp.x + Math.floor((vp.w - bw) / 2) : base.x;
+    const ry =
+      boxPos === 'top'
+        ? vp.y + 12
+        : boxPos === 'middle'
+          ? vp.y + Math.floor((vp.h - bh) / 2)
+          : Math.min(base.y + (base.h - bh), vp.y + vp.h - bh - 10);
+    const r = { x: rx, y: ry, w: bw, h: bh };
+    this.drawKoeiPopup(r.x, r.y, r.w, r.h);
+
+    let textX = r.x + 14;
+    if (speakerPortrait) {
+      // Classic REKO3 portrait inside dialogue box (56x70)
+      this.ctx.drawImage(speakerPortrait, 0, 0, speakerPortrait.width, speakerPortrait.height, r.x + 8, r.y + 8, 56, 70);
+      this.ctx.strokeStyle = UI_COLORS.FRAME_MID;
+      this.ctx.lineWidth = 1;
+      this.ctx.strokeRect(r.x + 8, r.y + 8, 56, 70);
+      textX = r.x + 74;
+    }
+
+    let y = r.y + (isShortPrompt && shownLines.length === 1 ? 10 : 8);
+    if (speakerName) {
+      this.drawText(speakerName, textX, y, UI_COLORS.TEXT_YELLOW, 13);
+      y += 18;
+    }
+
+    for (const ln of shownLines) {
+      const drawX = isShortPrompt && shownLines.length === 1 ? r.x + Math.max(12, Math.floor((r.w - ln.length * 13) / 2)) : textX;
+      this.drawText(ln, drawX, y, UI_COLORS.TEXT_WHITE, fontSize);
       y += lineStep;
     }
     if (hint) {
@@ -837,6 +853,96 @@ export class Reko3Renderer {
       }
     } else {
       this.drawText('VS', bx + bw / 2 - 12, by + 114, '#ff6644', 18);
+    }
+    ctx.restore();
+  }
+
+  drawCenteredText(text, centerX, y, color = UI_COLORS.TEXT_WHITE, size = 12) {
+    const { ctx } = this;
+    ctx.save();
+    ctx.font = `bold ${size}px "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif`;
+    const w = ctx.measureText(String(text)).width;
+    ctx.restore();
+    this.drawText(String(text), Math.round(centerX - w / 2), y, color, size);
+  }
+
+  /**
+   * Authentic 1995 REKO3 Post-Battle Victory Survival Bonus EXP & Level-Up Summary Window!
+   */
+  drawVictorySummaryModal(summary) {
+    if (!summary) return;
+    const vp = LAYOUT.MAP_VIEW;
+    const bw = 356;
+    const rows = Math.max(1, (summary.leveledList || []).length);
+    const bh = Math.min(260, 108 + rows * 20);
+    const bx = vp.x + Math.floor((vp.w - bw) / 2);
+    const by = vp.y + Math.floor((vp.h - bh) / 2);
+    this.drawKoeiPopup(bx, by, bw, bh);
+    this.drawCenteredText(`戰鬥勝利！${summary.title || ''}`, bx + bw / 2, by + 14, UI_COLORS.TEXT_YELLOW, 14);
+    this.drawCenteredText(`全體存活部隊獲得獎勵經驗值 ＋${summary.exp || 50}`, bx + bw / 2, by + 40, UI_COLORS.TEXT_GREEN, 12);
+    if (summary.leveledList && summary.leveledList.length > 0) {
+      let y = by + 66;
+      for (const line of summary.leveledList.slice(0, 6)) {
+        this.drawText(`★ ${line}`, bx + 20, y, '#ffee66', 12);
+        y += 20;
+      }
+    } else {
+      this.drawCenteredText('全軍士氣高昂，整隊迎接下一場戰役！', bx + bw / 2, by + 68, UI_COLORS.TEXT_WHITE, 12);
+    }
+    this.drawCenteredText('▼ 點擊繼續', bx + bw / 2, by + bh - 22, UI_COLORS.TEXT_CYAN, 11);
+  }
+
+  /**
+   * Authentic 1995 REKO3 Battlefield Crossed-Swords Attack Clash Animation (雙劍交叉揮斬動圖!).
+   */
+  drawClashEffect(fx, camX, camY) {
+    if (!fx) return;
+    const vp = LAYOUT.MAP_VIEW;
+    const { ctx } = this;
+    const cx = vp.x + fx.hx * 32 - camX + 16;
+    const cy = vp.y + fx.hy * 32 - camY + 16;
+    const t = fx.tick / Math.max(1, fx.maxTick);
+    const swing = Math.sin(t * Math.PI * 3) * 0.28;
+    const alpha = t > 0.78 ? Math.max(0, (1 - t) / 0.22) : 1;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(vp.x, vp.y, vp.w, vp.h);
+    ctx.clip();
+    ctx.globalAlpha = alpha;
+
+    const drawSword = (angle) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      // Blade outline & steel
+      ctx.fillStyle = '#223344';
+      ctx.fillRect(-3, -15, 6, 20);
+      ctx.fillStyle = '#e8f4ff';
+      ctx.fillRect(-2, -14, 4, 18);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-1, -13, 1.5, 16);
+      // Golden crossguard & hilt
+      ctx.fillStyle = '#f0c040';
+      ctx.fillRect(-6, 4, 12, 3);
+      ctx.fillStyle = '#8b4513';
+      ctx.fillRect(-2, 7, 4, 6);
+      ctx.fillStyle = '#f0c040';
+      ctx.fillRect(-2.5, 12, 5, 2.5);
+      ctx.restore();
+    };
+
+    drawSword(-0.78 + swing);
+    drawSword(0.78 - swing);
+
+    // Impact spark at sword intersection
+    if (fx.tick % 4 < 2) {
+      ctx.strokeStyle = '#ffee55';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 8, cy); ctx.lineTo(cx + 8, cy);
+      ctx.moveTo(cx, cy - 8); ctx.lineTo(cx, cy + 8);
+      ctx.stroke();
     }
     ctx.restore();
   }
