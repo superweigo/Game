@@ -829,7 +829,8 @@ export class Reko3Renderer {
     if (!fx) return;
     const vp = LAYOUT.MAP_VIEW;
     const { ctx } = this;
-    const t = fx.tick / fx.maxTick;
+    const t = fx.tick / Math.max(1, fx.maxTick);
+    const tier = fx.tier || 1; // 1=初階, 2=中階, 3=高階/大招
     const targets = fx.targets && fx.targets.length > 0 ? fx.targets : [{ hx: fx.hx, hy: fx.hy }];
 
     ctx.save();
@@ -837,62 +838,163 @@ export class Reko3Renderer {
     ctx.rect(vp.x, vp.y, vp.w, vp.h);
     ctx.clip();
 
+    // Subtle caster golden flash during initial chant phase (first 10 frames)
+    if (fx.casterHx !== undefined && fx.tick < 10) {
+      const cx0 = vp.x + fx.casterHx * 32 - camX + 16;
+      const cy0 = vp.y + fx.casterHy * 32 - camY + 16;
+      ctx.strokeStyle = `rgba(255, 240, 120, ${1 - fx.tick / 10})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx0, cy0, 10 + fx.tick * 1.4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
     for (const pt of targets) {
       const tx = vp.x + pt.hx * 32 - camX;
       const ty = vp.y + pt.hy * 32 - camY;
       const cx = tx + 16;
       const cy = ty + 16;
+
       if (fx.element === 'fire') {
+        const shakeX = tier >= 2 ? Math.round(Math.sin(fx.tick * 1.8) * tier) : 0;
         if (specialSpritesImg) {
           const fFr = Math.floor(fx.tick / 4) % 2;
-          ctx.drawImage(specialSpritesImg, fFr * 32, 3 * 32, 32, 32, tx, ty, 32, 32);
+          const sc = tier >= 3 ? 1.25 : tier === 2 ? 1.12 : 1.0;
+          const sz = Math.round(32 * sc);
+          const off = Math.round((sz - 32) / 2);
+          ctx.drawImage(specialSpritesImg, fFr * 32, 3 * 32, 32, 32, tx - off + shakeX, ty - off, sz, sz);
+          if (tier >= 2) {
+            for (let i = 0; i < 4 + tier * 2; i++) {
+              const ex = cx + Math.sin(fx.tick * 0.35 + i * 1.7) * (10 + tier * 3);
+              const ey = ty + 28 - ((fx.tick * 2 + i * 7) % 34);
+              ctx.fillStyle = i % 2 === 0 ? '#ffee66' : '#ff6622';
+              ctx.fillRect(ex - 1, ey - 1, 3, 3);
+            }
+          }
         } else {
-          for (let i = 0; i < 10; i++) {
-            const ang = (i / 10) * Math.PI * 2 + fx.tick * 0.25;
-            const rad = 6 + Math.sin(t * Math.PI) * 18;
-            const px = cx + Math.cos(ang) * rad;
-            const py = cy + Math.sin(ang) * rad * 0.6 - t * 18;
+          for (let i = 0; i < 8 + tier * 3; i++) {
+            const ang = (i / (8 + tier * 3)) * Math.PI * 2 + fx.tick * 0.25;
+            const rad = 6 + Math.sin(t * Math.PI) * (14 + tier * 4);
             ctx.fillStyle = i % 2 === 0 ? 'rgba(255,90,20,0.9)' : 'rgba(255,220,60,0.92)';
-            ctx.fillRect(px - 4, py - 6, 8, 12);
+            ctx.fillRect(cx + Math.cos(ang) * rad - 4, cy + Math.sin(ang) * rad * 0.6 - t * 18 - 6, 8, 12);
           }
         }
       } else if (fx.element === 'water') {
+        const sc = tier >= 3 ? 1.22 : tier === 2 ? 1.1 : 1.0;
+        const sz = Math.round(32 * sc);
+        const off = Math.round((sz - 32) / 2);
         if (specialSpritesImg) {
           const wFr = Math.floor(fx.tick / 5) % 2;
-          ctx.drawImage(specialSpritesImg, wFr * 32, 4 * 32, 32, 32, tx, ty, 32, 32);
-        } else {
-          ctx.strokeStyle = 'rgba(70,190,255,0.92)';
-          ctx.lineWidth = 3;
-          for (let r = 0; r < 3; r++) {
-            const rad = ((fx.tick * 2 + r * 12) % 30) + 4;
-            ctx.beginPath();
-            ctx.ellipse(cx, cy + 4, rad, rad * 0.55, 0, 0, Math.PI * 2);
-            ctx.stroke();
-          }
+          ctx.drawImage(specialSpritesImg, wFr * 32, 4 * 32, 32, 32, tx - off, ty - off, sz, sz);
+        }
+        ctx.strokeStyle = 'rgba(90,210,255,0.85)';
+        ctx.lineWidth = tier >= 2 ? 2.5 : 1.8;
+        for (let r = 0; r < tier + 1; r++) {
+          const rad = ((fx.tick * 2 + r * 10) % 26) + 5;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 6, rad, rad * 0.48, 0, 0, Math.PI * 2);
+          ctx.stroke();
         }
       } else if (fx.element === 'rock') {
-        for (let i = 0; i < 6; i++) {
-          const px = cx - 18 + (i % 3) * 16;
-          const py = cy - 42 + t * 52 + (i % 2) * 8;
+        const count = 4 + tier * 2;
+        for (let i = 0; i < count; i++) {
+          const prog = Math.min(1, t * 1.45 - (i % 3) * 0.12);
+          if (prog < 0) continue;
+          const rx = tx + 4 + ((i * 11) % 22);
+          const ry = ty - 34 + prog * 48 + (i % 2) * 5;
+          const bSize = tier >= 2 ? 10 : 8;
+          ctx.fillStyle = '#5a432d';
+          ctx.fillRect(rx - 1, ry - 1, bSize + 2, bSize + 2);
           ctx.fillStyle = '#8b6a48';
-          ctx.fillRect(px, py, 10, 10);
-          ctx.fillStyle = '#c4a67e';
-          ctx.fillRect(px + 2, py + 2, 4, 4);
+          ctx.fillRect(rx, ry, bSize, bSize);
+          ctx.fillStyle = '#c8aa82';
+          ctx.fillRect(rx + 2, ry + 1, Math.max(2, bSize - 5), Math.max(2, bSize - 5));
         }
-      } else if (fx.element === 'heal' || fx.element === 'heal_all' || fx.element === 'heal_morale' || fx.element === 'heal_morale_all' || fx.element === 'inspire' || fx.element === 'inspire_all' || fx.element === 'morale_up' || fx.element === 'morale_up_all') {
-        ctx.strokeStyle = 'rgba(110,255,160,0.92)';
-        ctx.lineWidth = 2.5;
-        const rad = 8 + t * 24;
-        ctx.beginPath();
-        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-        ctx.stroke();
-      } else {
+        if (t > 0.55) {
+          const dustAlpha = Math.max(0, (1 - t) * 2.1);
+          ctx.fillStyle = `rgba(215, 195, 165, ${dustAlpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 10, 14 * t + 6, 6 * t + 3, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (fx.element === 'morale_down') {
+        // Authentic REKO3 牽制/挑撥/欺壓: blue/cyan downward morale-drain arrows & gloom aura!
+        ctx.fillStyle = `rgba(40, 120, 220, ${(0.35 * Math.sin(t * Math.PI)).toFixed(2)})`;
+        ctx.fillRect(tx, ty, 32, 32);
+        for (let i = 0; i < 4; i++) {
+          const ax = tx + 5 + i * 7;
+          const ay = ty + ((fx.tick * 2 + i * 8) % 28);
+          ctx.fillStyle = i % 2 === 0 ? '#66ccff' : '#3388ff';
+          ctx.fillRect(ax + 1, ay - 5, 2, 7);
+          ctx.fillRect(ax - 1, ay + 1, 6, 2);
+          ctx.fillRect(ax + 1, ay + 3, 2, 2);
+        }
+      } else if (fx.element === 'confuse') {
+        // Authentic REKO3 假情報/偽兵/偽裝: purple/gold dizzy swirl + tumbling dust flash!
+        if (specialSpritesImg && fx.tick > fx.maxTick * 0.45) {
+          const cFr = Math.floor(fx.tick / 5) % 2;
+          ctx.globalAlpha = 0.85;
+          ctx.drawImage(specialSpritesImg, cFr * 32, 6 * 32, 32, 32, tx, ty, 32, 32);
+          ctx.globalAlpha = 1;
+        }
         for (let i = 0; i < 6; i++) {
-          const ang = (i / 6) * Math.PI * 2 + fx.tick * 0.3;
-          ctx.fillStyle = '#ffe860';
-          ctx.fillRect(cx + Math.cos(ang) * 14 - 2, cy - 10 + Math.sin(ang) * 6 - 2, 5, 5);
+          const ang = (i / 6) * Math.PI * 2 + fx.tick * 0.32;
+          ctx.fillStyle = i % 2 === 0 ? '#ee77ff' : '#ffe860';
+          ctx.fillRect(cx + Math.cos(ang) * 13 - 2, cy - 8 + Math.sin(ang) * 5 - 2, 4, 4);
+        }
+      } else if (fx.element === 'morale_up' || fx.element === 'morale_up_all' || fx.element === 'inspire' || fx.element === 'inspire_all') {
+        // Authentic REKO3 激勵/支援/鼓舞: expanding golden morale ring + rising gold sparks!
+        ctx.strokeStyle = `rgba(255, 224, 80, ${(1 - t * 0.5).toFixed(2)})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6 + t * 22, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let i = 0; i < 5; i++) {
+          const sx = tx + 5 + i * 6;
+          const sy = ty + 28 - ((fx.tick * 2 + i * 6) % 28);
+          ctx.fillStyle = '#ffee66';
+          ctx.fillRect(sx, sy, 3, 5);
+        }
+      } else if (fx.element === 'heal_morale' || fx.element === 'heal_morale_all') {
+        // Authentic REKO3 看護/治癒/救命: dual emerald HP + golden morale light pillars!
+        ctx.strokeStyle = 'rgba(100,255,150,0.9)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6 + t * 20, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,220,80,0.9)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4 + t * 14, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let i = 0; i < 6; i++) {
+          const sx = tx + 4 + i * 5;
+          const sy = ty + 30 - ((fx.tick * 2 + i * 5) % 30);
+          ctx.fillStyle = i % 2 === 0 ? '#66ff99' : '#ffdd55';
+          ctx.fillRect(sx, sy, 3, 6);
+        }
+      } else {
+        // Authentic REKO3 援助/補給/救濟/大援助/大補給/大救濟: emerald rising light pillars!
+        ctx.strokeStyle = `rgba(90,255,150,${(1 - t * 0.45).toFixed(2)})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 7 + t * 20, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let i = 0; i < 5; i++) {
+          const sx = tx + 5 + i * 6;
+          const sy = ty + 30 - ((fx.tick * 2 + i * 6) % 30);
+          ctx.fillStyle = '#88ffaa';
+          ctx.fillRect(sx, sy, 3, 7);
         }
       }
+    }
+
+    // Authentic MAIN.EXE @ 0x3ada3 chant banner during initial cast frames
+    if (fx.chantText && fx.tick < 20) {
+      const bw = Math.min(260, Math.max(132, fx.chantText.length * 13 + 22));
+      const bx = vp.x + Math.floor((vp.w - bw) / 2);
+      const by = vp.y + 10;
+      this.drawKoeiPopup(bx, by, bw, 24);
+      this.drawText(fx.chantText, bx + 11, by + 5, UI_COLORS.TEXT_YELLOW, 12);
     }
     ctx.restore();
   }

@@ -603,7 +603,7 @@ export class BattleEngine {
       const wasConfused = Boolean(target.confused);
       target.confused = true;
       target.confusedTurns = Math.min(4, (target.confusedTurns || 0) + 2);
-      if (strategy.id === 'oppress') target.paralyzed = true;
+      if (strategy.id === 'disguise') target.paralyzed = true;
       let collapsed = false;
       if (strategy.power > 0) {
         const beforeMorale = target.morale ?? 100;
@@ -1504,7 +1504,7 @@ export class BattleEngine {
       return unit.general.intel >= 75 ? new Set(['water', 'heal']) : new Set();
     }
     if (ck === 'light_cavalry' || ck === 'heavy_cavalry' || ck === 'royal_cavalry') {
-      return unit.general.intel >= 80 ? new Set(['confuse']) : new Set();
+      return unit.general.intel >= 80 ? new Set(['morale_down']) : new Set();
     }
     return new Set();
   }

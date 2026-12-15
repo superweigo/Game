@@ -2,6 +2,7 @@
 import { STAGES } from './engine/stages.js';
 import { UNIT_CLASSES } from './engine/classes.js';
 import { ITEMS, CHENLIU_SHOP_IDS, SHOP_ITEM_IDS, DEFAULT_INVENTORY } from './engine/items.js';
+import { STRATEGIES, CLASS_STRATEGY_LEVELS, getLearnedStrategies } from './engine/strategies.js';
 import { buildStageFromExtracted } from './engine/scenario_loader.js';
 import { saveStore } from './save_store.js';
 
@@ -51,7 +52,8 @@ const CHAPTER_INTROS = {
 
 // Authentic historical story recruitments triggered as you enter each chapter
 const STORY_RECRUITS = {
-  2: [{ gid: 53, level: 6, classKey: 'light_cavalry', msg: '常山趙雲（子龍）加入劉備軍！' }],
+  2: [{ gid: 82, level: 3, classKey: 'light_infantry', msg: '平原同鄉簡雍（憲和）前來投效劉備軍！' }],
+  3: [{ gid: 53, level: 6, classKey: 'light_cavalry', msg: '常山趙雲（子龍）於界橋戰後加入劉備軍！' }],
   18: [
     { gid: 125, level: 12, classKey: 'mystic', msg: '臥龍諸葛亮（孔明）加入劉備軍！' },
     { gid: 132, level: 11, classKey: 'mystic', msg: '鳳雛龐統（士元）加入劉備軍！' },
@@ -189,53 +191,63 @@ const CHAPTER_CAMP_NPCS = {
     { id: 'zhangfei', generalId: 2, spriteRow: 2, x: 232, y: 224, facing: 'UR' },    // 張飛 tile(14,13) dir=UR (劉備正後方!)
     { id: 'shopkeeper', generalId: null, name: '道具屋', spriteRow: 27, x: 152, y: 240, facing: 'UR' }, // 道具屋 tile(9,14) dir=UR
   ],
+  // Chapters 1-4 town SMAP views: authentic 1995 REKO3 has ONLY Liu Bei walking on the streets;
+  // clicking real buildings on the town map walks Liu Bei to the doorway and enters the indoor PMAP!
+  1: [{ id: 'liubei', generalId: 0, spriteRow: 0, x: 316, y: 138, facing: 'DL' }],
+  2: [{ id: 'liubei', generalId: 0, spriteRow: 0, x: 312, y: 162, facing: 'DL' }],
+  3: [{ id: 'liubei', generalId: 0, spriteRow: 0, x: 286, y: 174, facing: 'DL' }],
+  4: [{ id: 'liubei', generalId: 0, spriteRow: 0, x: 330, y: 128, facing: 'DL' }],
+};
+
+// Pixel-exact building & gate clickable hitboxes measured directly from smap2/3/4/5_hd.png (512x320)!
+const CHAPTER_TOWN_BUILDINGS = {
+  // Chapter 1: 平原 (smap2_hd.png)
   1: [
-    { id: 'liubei', generalId: 0, spriteRow: 0, x: 256, y: 148, facing: 'DR' },
-    { id: 'guanyu', generalId: 1, spriteRow: 1, x: 318, y: 122, facing: 'DL' },
-    { id: 'zhangfei', generalId: 2, spriteRow: 2, x: 196, y: 186, facing: 'UR' },
-    { id: 'zhaoyun', generalId: 53, spriteRow: 5, x: 368, y: 98, facing: 'DL' },
-    { id: 'shopkeeper', generalId: null, name: '道具屋', spriteRow: 27, x: 164, y: 126, facing: 'DR' },
-    { id: 'tavern', generalId: null, name: '酒　館', spriteRow: 12, x: 112, y: 210, facing: 'DR' },
-    { id: 'academy', generalId: null, name: '學　堂', spriteRow: 14, x: 396, y: 188, facing: 'UL' },
-    { id: 'assembly', generalId: null, name: '集會所', spriteRow: 13, x: 432, y: 142, facing: 'DL' },
-    { id: 'garden', generalId: null, name: '庭　園', spriteRow: 15, x: 86, y: 148, facing: 'DR' },
-    { id: 'city_gate', generalId: null, name: '城　門', spriteRow: 10, x: 266, y: 268, facing: 'UL' },
+    { id: 'hall',       label: '議事廳', x: 392, y: 2,   w: 116, h: 82, doorX: 440, doorY: 88 },
+    { id: 'tavern',     label: '酒　館', x: 108, y: 80,  w: 50,  h: 44, doorX: 144, doorY: 128 },
+    { id: 'shopkeeper', label: '道具屋', x: 154, y: 98,  w: 46,  h: 44, doorX: 186, doorY: 146 },
+    { id: 'apothecary', label: '藥　舖', x: 192, y: 116, w: 46,  h: 46, doorX: 220, doorY: 164 },
+    { id: 'academy',    label: '學　堂', x: 64,  y: 112, w: 48,  h: 44, doorX: 98,  doorY: 162 },
+    { id: 'assembly',   label: '集會所', x: 104, y: 132, w: 46,  h: 44, doorX: 136, doorY: 180 },
+    { id: 'mansion',    label: '官　邸', x: 140, y: 150, w: 48,  h: 46, doorX: 172, doorY: 198 },
+    { id: 'garden',     label: '庭　園', x: 254, y: 214, w: 118, h: 78, doorX: 292, doorY: 228 },
+    { id: 'city_gate',  label: '城　門', x: 2,   y: 204, w: 90,  h: 110, doorX: 96,  doorY: 248 },
   ],
+  // Chapter 2: 新野 (smap3_hd.png)
   2: [
-    { id: 'liubei', generalId: 0, spriteRow: 0, x: 256, y: 148, facing: 'DR' },
-    { id: 'guanyu', generalId: 1, spriteRow: 1, x: 318, y: 122, facing: 'DL' },
-    { id: 'zhangfei', generalId: 2, spriteRow: 2, x: 196, y: 186, facing: 'UR' },
-    { id: 'zhugeliang', generalId: 125, spriteRow: 3, x: 368, y: 96, facing: 'DL' },
-    { id: 'shopkeeper', generalId: null, name: '道具屋', spriteRow: 27, x: 164, y: 126, facing: 'DR' },
-    { id: 'tavern', generalId: null, name: '酒　館', spriteRow: 12, x: 112, y: 210, facing: 'DR' },
-    { id: 'academy', generalId: null, name: '學　堂', spriteRow: 14, x: 396, y: 188, facing: 'UL' },
-    { id: 'assembly', generalId: null, name: '集會所', spriteRow: 13, x: 432, y: 142, facing: 'DL' },
-    { id: 'garden', generalId: null, name: '庭　園', spriteRow: 15, x: 86, y: 148, facing: 'DR' },
-    { id: 'city_gate', generalId: null, name: '城　門', spriteRow: 10, x: 266, y: 268, facing: 'UL' },
+    { id: 'hall',       label: '議事廳', x: 400, y: 2,   w: 108, h: 106, doorX: 438, doorY: 112 },
+    { id: 'tavern',     label: '酒　館', x: 72,  y: 118, w: 52,  h: 46, doorX: 106, doorY: 170 },
+    { id: 'shopkeeper', label: '道具屋', x: 116, y: 100, w: 48,  h: 46, doorX: 148, doorY: 152 },
+    { id: 'apothecary', label: '藥　舖', x: 152, y: 86,  w: 48,  h: 44, doorX: 184, doorY: 136 },
+    { id: 'academy',    label: '學　堂', x: 134, y: 152, w: 54,  h: 46, doorX: 172, doorY: 204 },
+    { id: 'assembly',   label: '集會所', x: 178, y: 134, w: 48,  h: 46, doorX: 210, doorY: 186 },
+    { id: 'mansion',    label: '官　邸', x: 212, y: 120, w: 48,  h: 44, doorX: 244, doorY: 170 },
+    { id: 'garden',     label: '茅廬庭園', x: 316, y: 256, w: 44, h: 52, doorX: 312, doorY: 274 },
+    { id: 'city_gate',  label: '城　門', x: 2,   y: 204, w: 90,  h: 110, doorX: 96,  doorY: 248 },
   ],
+  // Chapter 3: 成都／益州 (smap4_hd.png)
   3: [
-    { id: 'liubei', generalId: 0, spriteRow: 0, x: 256, y: 148, facing: 'DR' },
-    { id: 'guanyu', generalId: 1, spriteRow: 1, x: 318, y: 122, facing: 'DL' },
-    { id: 'zhangfei', generalId: 2, spriteRow: 2, x: 196, y: 186, facing: 'UR' },
-    { id: 'huangzhong', generalId: 169, spriteRow: 11, x: 368, y: 96, facing: 'DL' },
-    { id: 'shopkeeper', generalId: null, name: '道具屋', spriteRow: 27, x: 164, y: 126, facing: 'DR' },
-    { id: 'tavern', generalId: null, name: '酒　館', spriteRow: 12, x: 112, y: 210, facing: 'DR' },
-    { id: 'academy', generalId: null, name: '學　堂', spriteRow: 14, x: 396, y: 188, facing: 'UL' },
-    { id: 'assembly', generalId: null, name: '集會所', spriteRow: 13, x: 432, y: 142, facing: 'DL' },
-    { id: 'garden', generalId: null, name: '庭　園', spriteRow: 15, x: 86, y: 148, facing: 'DR' },
-    { id: 'city_gate', generalId: null, name: '城　門', spriteRow: 10, x: 266, y: 268, facing: 'UL' },
+    { id: 'hall',       label: '宮　殿', x: 392, y: 2,   w: 116, h: 82, doorX: 438, doorY: 92 },
+    { id: 'academy',    label: '軍師學堂', x: 276, y: 66, w: 58,  h: 52, doorX: 306, doorY: 126 },
+    { id: 'shopkeeper', label: '道具屋', x: 46,  y: 104, w: 50,  h: 46, doorX: 84,  doorY: 156 },
+    { id: 'apothecary', label: '藥　舖', x: 86,  y: 124, w: 50,  h: 46, doorX: 120, doorY: 176 },
+    { id: 'tavern',     label: '酒　館', x: 390, y: 174, w: 52,  h: 46, doorX: 404, doorY: 224 },
+    { id: 'assembly',   label: '集會所', x: 428, y: 154, w: 52,  h: 46, doorX: 442, doorY: 204 },
+    { id: 'mansion',    label: '官　邸', x: 286, y: 238, w: 48,  h: 46, doorX: 304, doorY: 248 },
+    { id: 'garden',     label: '宮廷庭園', x: 324, y: 256, w: 52, h: 48, doorX: 344, doorY: 266 },
+    { id: 'city_gate',  label: '城　門', x: 2,   y: 204, w: 90,  h: 110, doorX: 96,  doorY: 248 },
   ],
+  // Chapter 4: 許昌／北伐本陣 (smap5_hd.png)
   4: [
-    { id: 'liubei', generalId: 0, spriteRow: 0, x: 256, y: 148, facing: 'DR' },
-    { id: 'guanyu', generalId: 1, spriteRow: 1, x: 318, y: 122, facing: 'DL' },
-    { id: 'zhugeliang', generalId: 125, spriteRow: 3, x: 196, y: 186, facing: 'UR' },
-    { id: 'machao', generalId: 189, spriteRow: 9, x: 368, y: 96, facing: 'DL' },
-    { id: 'shopkeeper', generalId: null, name: '道具屋', spriteRow: 27, x: 164, y: 126, facing: 'DR' },
-    { id: 'tavern', generalId: null, name: '酒　館', spriteRow: 12, x: 112, y: 210, facing: 'DR' },
-    { id: 'academy', generalId: null, name: '學　堂', spriteRow: 14, x: 396, y: 188, facing: 'UL' },
-    { id: 'assembly', generalId: null, name: '集會所', spriteRow: 13, x: 432, y: 142, facing: 'DL' },
-    { id: 'garden', generalId: null, name: '庭　園', spriteRow: 15, x: 86, y: 148, facing: 'DR' },
-    { id: 'city_gate', generalId: null, name: '城　門', spriteRow: 10, x: 266, y: 268, facing: 'UL' },
+    { id: 'hall',       label: '宮　殿', x: 400, y: 2,   w: 108, h: 106, doorX: 438, doorY: 112 },
+    { id: 'shopkeeper', label: '道具屋', x: 164, y: 86,  w: 54,  h: 46, doorX: 196, doorY: 138 },
+    { id: 'apothecary', label: '藥　舖', x: 204, y: 70,  w: 48,  h: 46, doorX: 234, doorY: 122 },
+    { id: 'tavern',     label: '軍中酒館', x: 240, y: 52, w: 48,  h: 46, doorX: 270, doorY: 104 },
+    { id: 'garden',     label: '後苑庭園', x: 250, y: 136, w: 76, h: 60, doorX: 286, doorY: 174 },
+    { id: 'academy',    label: '兵法學堂', x: 358, y: 184, w: 52, h: 46, doorX: 378, doorY: 234 },
+    { id: 'assembly',   label: '集會所', x: 396, y: 168, w: 48,  h: 46, doorX: 416, doorY: 218 },
+    { id: 'mansion',    label: '官　邸', x: 428, y: 152, w: 50,  h: 46, doorX: 448, doorY: 202 },
+    { id: 'city_gate',  label: '城　門', x: 2,   y: 204, w: 90,  h: 110, doorX: 96,  doorY: 248 },
   ],
 };
 
@@ -368,8 +380,17 @@ export class CampController {
       this.activeChapterCg = CHAPTER_INTROS[newCh];
     }
     const recruits = this.checkStoryRecruits();
-    this.subView = 'MAP';
+    this.liubeiPos = null;
+    this.liubeiWalk = null;
     this.activeDialogue = null;
+    // Authentic SNR1D.R3 Chapter 1 opening: start inside 平原議事廳 (PMAP #2) with 劉備/關羽/張飛/簡雍!
+    if (this.stageIndex === 2) {
+      this.indoorRoom = this.buildIndoorRoom('hall');
+      this.subView = 'INDOOR_ROOM';
+    } else {
+      this.indoorRoom = null;
+      this.subView = 'MAP';
+    }
     if (leftGenerals.length > 0) {
       this.audio?.sfxCancel();
       this.statusMsg = `【忠誠過低】${leftGenerals.join('、')} 因久戰受挫離隊而去……`;
@@ -447,11 +468,324 @@ export class CampController {
   }
 
   getShopItemIds() {
+    if (this.shopType === 'APOTHECARY') {
+      const ch = this.getCurrentChapter();
+      const medPool =
+        ch <= 1
+          ? ['bean', 'wheat', 'wine', 'fine_wine', 'medicine', 'herb']
+          : ['bean', 'wheat', 'rice', 'wine', 'fine_wine', 'old_wine', 'medicine', 'herb', 'tea'];
+      const valid = medPool.filter((id) => Boolean(ITEMS[id]));
+      if (valid.length > 0) return valid;
+    }
     const stageShop = this.getStageShopConfig();
     if (Array.isArray(stageShop?.shopItems) && stageShop.shopItems.length > 0) {
       return stageShop.shopItems;
     }
     return this.getCurrentChapter() === 0 ? CHENLIU_SHOP_IDS : SHOP_ITEM_IDS;
+  }
+
+  getNextBattleBrief() {
+    const b = this.allBattles[this.stageIndex];
+    const st = STAGES[this.stageIndex];
+    const title = this.getNextStageTitle();
+    if (b) {
+      const enemies = b.enemies || [];
+      const boss = enemies.find((e) => e.isBoss) || enemies[0];
+      const bossName = boss ? (this.generals[boss.generalId]?.name || '敵軍主將') : '敵軍主將';
+      const duel = b.duels && b.duels[0];
+      const duelHint = duel
+        ? `（傳聞可觸發單挑：${this.generals[duel.attackerGeneralId]?.name || ''} vs ${this.generals[duel.defenderGeneralId]?.name || ''}）`
+        : '';
+      return `【敵情簡報】下一戰「${title}」，敵方主將為「${bossName}」，敵軍共 ${enemies.length} 支部隊，限 ${b.maxTurns || 30} 回合內擊破敵軍主將！${duelHint}`;
+    }
+    if (st) {
+      const enemies = (st.units || []).filter((u) => u.faction === 'enemy');
+      const boss = enemies.find((e) => e.isBoss) || enemies[0];
+      const bossName = boss ? (this.generals[boss.generalId]?.name || '敵軍主將') : '敵軍主將';
+      return `【敵情簡報】下一戰「${title}」，敵方主將「${bossName}」，敵軍共 ${enemies.length} 支部隊，限 ${st.maxTurns || 30} 回合！`;
+    }
+    return `【敵情簡報】下一戰「${title}」，請整備軍資、確認編制後再由城門出陣！`;
+  }
+
+  getNextBattleTreasureHint() {
+    const b = this.allBattles[this.stageIndex];
+    const st = STAGES[this.stageIndex];
+    const treasures = b?.hiddenTreasures || st?.hiddenTreasures || [];
+    if (treasures.length > 0) {
+      const tips = treasures.slice(0, 3).map((t) => {
+        const reward = t.itemId ? (ITEMS[t.itemId]?.name || t.itemId) : t.gold ? `黃金 ${t.gold}` : '隱藏軍資';
+        return `(${t.hx},${t.hy})「${reward}」`;
+      });
+      return `【酒館密報】噓……聽說「${this.getNextStageTitle()}」戰場藏有秘寶：${tips.join('、')}，行軍經過時務必派兵搜索！`;
+    }
+    return `【酒館密報】「${this.getNextStageTitle()}」戰場的鹿砦、兵營與村莊皆可回復兵力，善用地形防禦加成可事半功倍！`;
+  }
+
+  buildIndoorRoom(roomId, clickedNpc) {
+    const ch = this.getCurrentChapter();
+    const chCfg = this.townData?.chapters?.[String(ch)];
+    const bld = chCfg?.buildings?.find((b) => b.id === roomId);
+    const metaMap = {
+      hall: {
+        title: bld?.label || (ch >= 3 ? '宮　殿' : ch === 2 ? '議事廳' : '議政廳'),
+        mapKey: 'hall',
+        pmapId: bld?.pmapId ?? (ch >= 3 ? 0 : ch === 2 ? 2 : 1),
+        actions: [
+          { id: 'hall_choice', label: '軍議決策' },
+          { id: 'hall_intel', label: '敵情簡報' },
+          { id: 'hall_deploy', label: '點將出陣' },
+        ],
+      },
+      tavern: {
+        title: bld?.label || '酒　館',
+        mapKey: 'tavern',
+        pmapId: bld?.pmapId ?? (ch % 2 === 0 ? 7 : 6),
+        actions: [
+          { id: 'tavern_rumor', label: '打聽傳聞' },
+          { id: 'tavern_secret', label: '請客探密(50金)' },
+        ],
+      },
+      academy: {
+        title: bld?.label || '學　堂',
+        mapKey: 'academy',
+        pmapId: bld?.pmapId ?? 9,
+        actions: [
+          { id: 'academy_tri', label: '兵種相剋' },
+          { id: 'academy_strat', label: '策略查詢' },
+          { id: 'academy_promo', label: '轉職指南' },
+        ],
+      },
+      assembly: {
+        title: bld?.label || '集會所',
+        mapKey: 'assembly',
+        pmapId: bld?.pmapId ?? 8,
+        actions: [
+          { id: 'asm_info', label: '武將情報' },
+          { id: 'asm_exchange', label: '交換道具' },
+          { id: 'asm_deploy', label: '編制出陣' },
+        ],
+      },
+      garden: {
+        title: bld?.label || '庭　園',
+        mapKey: 'garden',
+        pmapId: bld?.pmapId ?? 12,
+        actions: [
+          { id: 'garden_tea', label: '品茗雅談' },
+        ],
+      },
+      mansion: {
+        title: bld?.label || '官　邸',
+        mapKey: 'mansion',
+        pmapId: bld?.pmapId ?? 13,
+        actions: [
+          { id: 'mansion_visit', label: '拜訪名士' },
+        ],
+      },
+    };
+    const meta = metaMap[roomId] || metaMap.tavern;
+    if (this.getPmapImage) this.getPmapImage(meta.pmapId);
+
+    let npcs = [];
+    if (roomId === 'assembly') {
+      const rosterIds = Object.keys(this.roster).map(Number).filter((g) => g !== 0).sort((a, b) => a - b).slice(0, 4);
+      const spots = [
+        { x: 184, y: 128, facing: 'DR' },
+        { x: 298, y: 128, facing: 'DL' },
+        { x: 164, y: 186, facing: 'DR' },
+        { x: 326, y: 184, facing: 'DL' },
+      ];
+      npcs = rosterIds.map((gid, i) => ({
+        id: `roster_${gid}`,
+        generalId: gid,
+        name: this.generals[gid]?.name || `武將${gid}`,
+        spriteRow: gid === 1 ? 1 : gid === 2 ? 2 : gid === 125 ? 3 : 5 + (gid % 6),
+        x: spots[i].x,
+        y: spots[i].y,
+        facing: spots[i].facing,
+      }));
+      npcs.push({ id: 'liubei', generalId: 0, name: '劉備', spriteRow: 0, x: 244, y: 204, facing: 'UR' });
+    } else if (roomId === 'hall') {
+      if (ch === 1) {
+        // Exact SNR1D.R3 @ 0x0153 平原議事廳 (PMAP #2): 劉備(7,15), 關羽(12,11), 張飛(16,13), 簡雍(10,14)!
+        meta.pmapId = 2;
+        if (this.getPmapImage) this.getPmapImage(2);
+        meta.title = '平原議事廳';
+        npcs = [
+          { id: 'guanyu', generalId: 1, name: '關羽', spriteRow: 1, x: 192, y: 176, facing: 'DL' },
+          { id: 'zhangfei', generalId: 2, name: '張飛', spriteRow: 2, x: 256, y: 208, facing: 'DL' },
+          { id: 'jianyong', generalId: 82, name: '簡雍', spriteRow: 13, x: 160, y: 224, facing: 'DL' },
+          { id: 'liubei', generalId: 0, name: '劉備', spriteRow: 0, x: 112, y: 240, facing: 'UR' },
+        ];
+      } else {
+        const advisorGid = this.roster[125] ? 125 : this.roster[53] ? 53 : 1;
+        const advisorName = this.generals[advisorGid]?.name || '關羽';
+        npcs = [
+          { id: 'hall_advisor', generalId: advisorGid, name: advisorName, spriteRow: advisorGid === 125 ? 3 : advisorGid === 53 ? 5 : 1, x: 286, y: 132, facing: 'DL' },
+          { id: 'hall_clerk', generalId: null, name: '軍政長史', spriteRow: 13, x: 188, y: 146, facing: 'DR' },
+          { id: 'liubei', generalId: 0, name: '劉備', spriteRow: 0, x: 238, y: 204, facing: 'UR' },
+        ];
+      }
+    } else if (roomId === 'tavern') {
+      npcs = [
+        { id: 'tavern', generalId: null, name: '酒館掌櫃', spriteRow: 12, x: 266, y: 138, facing: 'DL' },
+        { id: 'tavern_guest', generalId: null, name: '江湖豪傑', spriteRow: 10, x: 168, y: 176, facing: 'DR' },
+        { id: 'tavern_traveler', generalId: null, name: '四方旅人', spriteRow: 15, x: 332, y: 176, facing: 'DL' },
+        { id: 'liubei', generalId: 0, name: '劉備', spriteRow: 0, x: 236, y: 212, facing: 'UR' },
+      ];
+    } else if (roomId === 'academy') {
+      npcs = [
+        { id: 'academy', generalId: null, name: '學堂先生', spriteRow: 14, x: 268, y: 142, facing: 'DL' },
+        { id: 'academy_student', generalId: null, name: '兵法學徒', spriteRow: 13, x: 184, y: 178, facing: 'DR' },
+        { id: 'liubei', generalId: 0, name: '劉備', spriteRow: 0, x: 238, y: 210, facing: 'UR' },
+      ];
+    } else if (roomId === 'garden') {
+      npcs = [
+        { id: 'garden', generalId: null, name: '庭園隱士', spriteRow: 15, x: 274, y: 148, facing: 'DL' },
+        { id: 'liubei', generalId: 0, name: '劉備', spriteRow: 0, x: 214, y: 204, facing: 'UR' },
+      ];
+    } else {
+      npcs = [
+        { id: 'mansion', generalId: null, name: '地方名士', spriteRow: 15, x: 272, y: 144, facing: 'DL' },
+        { id: 'mansion_steward', generalId: null, name: '府中管家', spriteRow: 13, x: 188, y: 168, facing: 'DR' },
+        { id: 'liubei', generalId: 0, name: '劉備', spriteRow: 0, x: 236, y: 206, facing: 'UR' },
+      ];
+    }
+
+    return {
+      id: roomId,
+      title: meta.title,
+      mapKey: meta.mapKey,
+      pmapId: meta.pmapId,
+      actions: meta.actions,
+      npcs,
+    };
+  }
+
+  handleIndoorAction(actionId) {
+    const ch = this.getCurrentChapter();
+    if (actionId === 'hall_choice') {
+      this.indoorRoom = null;
+      this.subView = 'STORY_INFO';
+      return;
+    }
+    if (actionId === 'hall_intel') {
+      this.activeDialogue = { generalId: this.roster[125] ? 125 : 1, text: this.getNextBattleBrief(), askMarch: false };
+      return;
+    }
+    if (actionId === 'hall_deploy' || actionId === 'asm_deploy') {
+      this.indoorRoom = null;
+      this.openDeployPicker();
+      return;
+    }
+    if (actionId === 'asm_info') {
+      this.indoorRoom = null;
+      this.subView = 'GENERAL_INFO';
+      return;
+    }
+    if (actionId === 'asm_exchange') {
+      this.indoorRoom = null;
+      this.exchangePending = null;
+      this.subView = 'EXCHANGE';
+      return;
+    }
+    if (actionId === 'tavern_rumor') {
+      this.activeDialogue = { ...this.getNpcLine('tavern'), anchorY: 140 };
+      return;
+    }
+    if (actionId === 'tavern_secret') {
+      if (this.gold < 50) {
+        this.audio?.sfxCancel();
+        this.activeDialogue = { generalId: 0, text: '【酒館掌櫃】客官，黃金不足 50 兩，改日備足酒錢再來打聽吧！', askMarch: false };
+        return;
+      }
+      this.gold -= 50;
+      this.audio?.sfxGold();
+      this.activeDialogue = { generalId: 0, text: this.getNextBattleTreasureHint(), askMarch: false };
+      return;
+    }
+    if (actionId === 'academy_tri') {
+      this.activeDialogue = {
+        generalId: 0,
+        text: '【學堂兵法】原版三系相剋：步兵（含戰車）剋弓兵（含發石車）→ 弓兵剋騎兵 → 騎兵剋步兵（增傷25%/減傷20%）。晴天助火計、雨天禁火計但水計威力+35%！',
+        askMarch: false,
+      };
+      return;
+    }
+    if (actionId === 'academy_strat') {
+      const lb = this.roster[0];
+      const cls = UNIT_CLASSES[lb.classKey];
+      const learned = getLearnedStrategies(lb.classKey, lb.level).map((s) => s.name.replace(/\u3000/g, ''));
+      const tbl = CLASS_STRATEGY_LEVELS[lb.classKey] || {};
+      const nextEntries = Object.entries(tbl)
+        .filter(([, reqLv]) => reqLv > lb.level)
+        .sort((a, b) => a[1] - b[1]);
+      const nextHint =
+        nextEntries.length > 0
+          ? `下一招：Lv.${nextEntries[0][1]} 習得「${(STRATEGIES.find((s) => s.id === nextEntries[0][0])?.name || nextEntries[0][0]).replace(/\u3000/g, '')}」`
+          : '本兵種所有策略皆已習得（轉職或使用兵種書可學更多策略）';
+      this.activeDialogue = {
+        generalId: 0,
+        text: `【策略查詢】劉備（${cls.name} Lv.${lb.level}）已習得：${learned.length ? learned.join('、') : '尚無'}。${nextHint}。`,
+        askMarch: false,
+      };
+      return;
+    }
+    if (actionId === 'academy_promo') {
+      const ready = Object.entries(this.roster)
+        .filter(([, st]) => {
+          const c = UNIT_CLASSES[st.classKey];
+          const it = c?.promoteItem ? ITEMS[c.promoteItem] : null;
+          return it && st.level >= it.minLevel;
+        })
+        .map(([gid, st]) => `${this.generals[Number(gid)]?.name}(需${ITEMS[UNIT_CLASSES[st.classKey].promoteItem].name})`);
+      this.activeDialogue = {
+        generalId: 0,
+        text:
+          ready.length > 0
+            ? `【轉職指南】目前可立即進階轉職的武將：${ready.join('、')}！請至「武將→交換道具」使用對應轉職證。`
+            : '【轉職指南】武將達 Lv.15 與 Lv.30 時，裝備對應轉職證（長槍、馬鎧、連弩、戰車等）即可進階轉職並大幅提升能力！',
+        askMarch: false,
+      };
+      return;
+    }
+    if (actionId === 'garden_tea') {
+      const flagKey = `gardenGift_ch${ch}`;
+      if (!this.campaignFlags[flagKey]) {
+        this.campaignFlags[flagKey] = true;
+        this.campaignFlags.reputation = Math.min(100, (this.campaignFlags.reputation ?? 50) + 5);
+        const giftId = ch >= 3 ? 'rice' : ch === 2 ? 'wheat' : 'herb';
+        this.inventory[giftId] = (this.inventory[giftId] || 0) + 1;
+        this.audio?.sfxLevelUp();
+        this.activeDialogue = {
+          generalId: 0,
+          text: `【庭園隱士】將軍仁德聞名天下，老朽贈與「${ITEMS[giftId]?.name || giftId}」×1 以助仁義之師！（人望+5）`,
+          askMarch: false,
+        };
+      } else {
+        this.activeDialogue = { ...this.getNpcLine('garden'), anchorY: 148 };
+      }
+      return;
+    }
+    if (actionId === 'mansion_visit') {
+      const flagKey = `mansionGift_ch${ch}`;
+      if (!this.campaignFlags[flagKey]) {
+        this.campaignFlags[flagKey] = true;
+        const grant = 150 + ch * 100;
+        this.gold += grant;
+        this.audio?.sfxGold();
+        this.activeDialogue = {
+          generalId: 0,
+          text: `【地方名士】劉皇叔愛民如子，寒舍特奉上軍資黃金 ${grant} 兩，願助義軍早日匡扶漢室！`,
+          askMarch: false,
+        };
+      } else {
+        this.activeDialogue = {
+          generalId: 0,
+          text: `【地方名士】城中百姓皆盼望劉皇叔凱旋歸來，出征「${this.getNextStageTitle()}」務必保重龍體。`,
+          askMarch: false,
+        };
+      }
+    }
   }
 
   getActiveCampNpcs() {
@@ -461,6 +795,32 @@ export class CampController {
   getNpcLine(npcId) {
     if (npcId === 'guanyu' || npcId === 'city_gate') {
       return { generalId: 1, text: `準備好了嗎？即將從城門出發前往「${this.getNextStageTitle()}」．`, askMarch: true };
+    }
+    if (npcId.startsWith('roster_')) {
+      const gid = Number(npcId.slice(7));
+      const g = this.generals[gid];
+      const st = this.roster[gid];
+      const cls = st ? UNIT_CLASSES[st.classKey] : null;
+      return {
+        generalId: gid,
+        text: `${g?.name || '我軍武將'}：「末將目前為${cls?.name || '步兵'} Lv.${st?.level || 1}（武${g?.war ?? 70}/智${g?.intel ?? 70}/統${g?.lead ?? 70}），隨時聽候主公調遣！」`,
+        askMarch: false,
+      };
+    }
+    if (npcId === 'hall_advisor' || npcId === 'hall_clerk') {
+      return { generalId: npcId === 'hall_advisor' ? (this.roster[125] ? 125 : 1) : 0, text: this.getNextBattleBrief(), askMarch: false };
+    }
+    if (npcId === 'tavern_guest') {
+      return { generalId: 0, text: '【江湖豪傑】聽說若能壓低敵軍士氣至 0，敵部隊便會鬥志盡失陷入混亂，甚至無法反擊！', askMarch: false };
+    }
+    if (npcId === 'tavern_traveler') {
+      return { generalId: 0, text: this.getNextBattleTreasureHint(), askMarch: false };
+    }
+    if (npcId === 'academy_student') {
+      return { generalId: 0, text: '【兵法學徒】妖術師在 Lv.40 前可習得高達 30 種策略，軍樂隊與運輸隊在戰場輔助也能穩定賺經驗升級！', askMarch: false };
+    }
+    if (npcId === 'mansion' || npcId === 'mansion_steward') {
+      return { generalId: 0, text: '【官邸】本府願全力支援劉皇叔軍資，請點擊下方「拜訪名士」領取本城贊助！', askMarch: false };
     }
     if (npcId === 'tavern' || npcId === 'academy' || npcId === 'assembly' || npcId === 'garden') {
       const ch = this.getCurrentChapter();
@@ -497,6 +857,13 @@ export class CampController {
     }
     if (npcId === 'kongrong') {
       return { generalId: 7, text: '希望你們勇猛作戰．', askMarch: false };
+    }
+    if (npcId === 'jianyong') {
+      return {
+        generalId: 82,
+        text: '兄長，公孫瓚軍和袁紹軍在界橋對峙已久！平原城裡有酒館、道具屋、藥舖與學堂，整備完畢後請由城門出發！',
+        askMarch: false,
+      };
     }
     if (npcId === 'zhaoyun') {
       return { generalId: 53, text: '子龍願隨玄德公征戰四方，赴湯蹈火在所不辭！', askMarch: false };
@@ -736,13 +1103,30 @@ export class CampController {
     return { x: mv.x + npc.x - 16, y: mv.y + npc.y - 36, w: 32, h: 40 };
   }
 
+  getActiveTownBuildings() {
+    return CHAPTER_TOWN_BUILDINGS[this.getCurrentChapter()] || [];
+  }
+
+  getBuildingRect(b) {
+    const mv = CAMP_LAYOUT.MAIN_VIEW;
+    return { x: mv.x + b.x, y: mv.y + b.y, w: b.w, h: b.h };
+  }
+
   handleMouseMove(p) {
     this.hoverNpcId = null;
+    this.hoverBuildingId = null;
     if (this.hit(p, CAMP_LAYOUT.BTN_TALK)) this.hoverLabel = '劇情情報';
     else if (this.hit(p, CAMP_LAYOUT.BTN_ROSTER)) this.hoverLabel = '武將';
     else if (this.hit(p, CAMP_LAYOUT.BTN_MARCH)) this.hoverLabel = '全體圖';
     else if (this.hit(p, CAMP_LAYOUT.BTN_SAVE)) this.hoverLabel = '功能';
     else if (this.subView === 'MAP') {
+      for (const b of this.getActiveTownBuildings()) {
+        if (this.hit(p, this.getBuildingRect(b))) {
+          this.hoverBuildingId = b.id;
+          this.hoverLabel = b.label;
+          return;
+        }
+      }
       for (const npc of this.getActiveCampNpcs()) {
         if (this.hit(p, this.getNpcRect(npc))) {
           this.hoverNpcId = npc.id;
@@ -1388,6 +1772,21 @@ export class CampController {
         this.subView = 'MAP';
         return;
       }
+      if (this.indoorRoom?.actions?.length) {
+        const acts = this.indoorRoom.actions;
+        const btnW = 122;
+        const gap = 8;
+        const totalW = acts.length * btnW + (acts.length - 1) * gap;
+        const startX = mv.x + Math.floor((mv.w - totalW) / 2);
+        const btnY = mv.y + mv.h - 38;
+        for (let i = 0; i < acts.length; i++) {
+          const bx = startX + i * (btnW + gap);
+          if (this.hit(p, { x: bx, y: btnY, w: btnW, h: 28 })) {
+            this.handleIndoorAction(acts[i].id);
+            return;
+          }
+        }
+      }
       if (this.indoorRoom) {
         for (const npc of this.indoorRoom.npcs) {
           if (this.hit(p, this.getNpcRect(npc))) {
@@ -1401,44 +1800,68 @@ export class CampController {
 
     if (this.subView === 'MAP') {
       if (this.liubeiWalk) return;
+      const triggerLocation = (locId, anchorY = 160) => {
+        if (locId === 'shopkeeper' || locId === 'apothecary') {
+          this.shopType = locId === 'apothecary' ? 'APOTHECARY' : 'SHOP';
+          const shopCfg = this.getStageShopConfig();
+          const shopPmapId =
+            this.shopType === 'APOTHECARY'
+              ? 10
+              : shopCfg?.shopPmapId ?? (this.getCurrentChapter() === 0 ? 14 : 11);
+          if (this.getPmapImage && shopPmapId !== 14) this.getPmapImage(shopPmapId);
+          this.subView = 'SHOP';
+          this.shopMode = 'BUY';
+          this.shopPage = 0;
+          this.shopSelectedIdx = 0;
+          this.shopPendingItemId = null;
+          this.statusMsg = MAIN_CAMP_STRINGS.shopBuyAsk;
+        } else if (
+          locId === 'hall' ||
+          locId === 'tavern' ||
+          locId === 'academy' ||
+          locId === 'assembly' ||
+          locId === 'garden' ||
+          locId === 'mansion'
+        ) {
+          this.indoorRoom = this.buildIndoorRoom(locId, null);
+          this.subView = 'INDOOR_ROOM';
+        } else {
+          this.activeDialogue = { ...this.getNpcLine(locId), anchorY };
+        }
+      };
+
+      // 1) Authentic Chapters 1-4: clicking real buildings/doors on SMAP walks Liu Bei to the doorway and enters!
+      for (const b of this.getActiveTownBuildings()) {
+        if (this.hit(p, this.getBuildingRect(b))) {
+          const lbNpc = this.getActiveCampNpcs().find((n) => n.id === 'liubei');
+          const fromX = this.liubeiPos ? this.liubeiPos.x : (lbNpc?.x ?? 256);
+          const fromY = this.liubeiPos ? this.liubeiPos.y : (lbNpc?.y ?? 160);
+          const dx = b.doorX - fromX;
+          const dy = b.doorY - fromY;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 14) {
+            const faceDir = dy < 0 ? (dx >= 0 ? 'UR' : 'UL') : (dx >= 0 ? 'DR' : 'DL');
+            this.liubeiWalk = {
+              fromX,
+              fromY,
+              toX: b.doorX,
+              toY: b.doorY,
+              facing: faceDir,
+              step: 0,
+              totalSteps: Math.max(10, Math.min(24, Math.round(dist / 7))),
+              onArrive: () => triggerLocation(b.id, b.doorY),
+            };
+          } else {
+            triggerLocation(b.id, b.doorY);
+          }
+          return;
+        }
+      }
+
+      // 2) Chapter 0 Chenliu War Tent NPCs (or Liu Bei self-click)
       for (const npc of this.getActiveCampNpcs()) {
         if (this.hit(p, this.getNpcRect(npc))) {
-          const openNpcAction = () => {
-            if (npc.id === 'shopkeeper') {
-              const shopCfg = this.getStageShopConfig();
-              const shopPmapId = shopCfg?.shopPmapId ?? (this.getCurrentChapter() === 0 ? 14 : 11);
-              if (this.getPmapImage && shopPmapId !== 14) this.getPmapImage(shopPmapId);
-              this.subView = 'SHOP';
-              this.shopMode = 'BUY';
-              this.shopPage = 0;
-              this.shopSelectedIdx = 0;
-              this.shopPendingItemId = null;
-              this.statusMsg = MAIN_CAMP_STRINGS.shopBuyAsk;
-            } else if (npc.id === 'tavern' || npc.id === 'academy' || npc.id === 'assembly' || npc.id === 'garden') {
-              const chCfg = this.townData?.chapters?.[String(this.getCurrentChapter())];
-              const bld = chCfg?.buildings?.find((b) => b.id === npc.id);
-              const roomMeta = {
-                tavern: { title: bld?.label || '酒　館', mapKey: 'tavern', pmapId: bld?.pmapId ?? 6, host: '酒館掌櫃' },
-                academy: { title: bld?.label || '學　堂', mapKey: 'academy', pmapId: bld?.pmapId ?? 9, host: '學堂先生' },
-                assembly: { title: bld?.label || '集會所', mapKey: 'assembly', pmapId: bld?.pmapId ?? 8, host: '幕僚長史' },
-                garden: { title: bld?.label || '庭　園', mapKey: 'garden', pmapId: bld?.pmapId ?? 12, host: '庭園隱士' },
-              }[npc.id];
-              if (this.getPmapImage) this.getPmapImage(roomMeta.pmapId);
-              this.indoorRoom = {
-                id: npc.id,
-                title: roomMeta.title,
-                mapKey: roomMeta.mapKey,
-                pmapId: roomMeta.pmapId,
-                npcs: [
-                  { id: npc.id, generalId: null, name: roomMeta.host, spriteRow: npc.spriteRow, x: 264, y: 158, facing: 'DL' },
-                  { id: 'liubei', generalId: 0, spriteRow: 0, x: 214, y: 204, facing: 'UR' },
-                ],
-              };
-              this.subView = 'INDOOR_ROOM';
-            } else {
-              this.activeDialogue = { ...this.getNpcLine(npc.id), anchorY: npc.y };
-            }
-          };
+          const openNpcAction = () => triggerLocation(npc.id, npc.y);
 
           // Authentic 1995 REKO3: Liu Bei walks smoothly over to the clicked NPC and faces them before talking!
           const lbNpc = this.getActiveCampNpcs().find((n) => n.id === 'liubei');
@@ -1599,6 +2022,26 @@ export class CampController {
           ctx.strokeStyle = UI_COLORS.CURSOR_YELLOW;
           ctx.lineWidth = 1.5;
           ctx.strokeRect(r.x - 1, r.y - 1, r.w + 2, r.h + 2);
+        }
+      }
+
+      // Authentic 1995 Town Building Hover Highlight & Nameplate (Chapters 1-4 real SMAP doorways!)
+      if (this.subView === 'MAP' && this.hoverBuildingId) {
+        const hb = this.getActiveTownBuildings().find((b) => b.id === this.hoverBuildingId);
+        if (hb) {
+          const br = this.getBuildingRect(hb);
+          ctx.save();
+          ctx.strokeStyle = UI_COLORS.CURSOR_YELLOW;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(br.x + 1, br.y + 1, br.w - 2, br.h - 2);
+          ctx.fillStyle = 'rgba(255, 232, 96, 0.14)';
+          ctx.fillRect(br.x + 1, br.y + 1, br.w - 2, br.h - 2);
+          const tagW = Math.max(54, hb.label.length * 13 + 12);
+          const tagX = Math.max(mv.x + 4, Math.min(mv.x + mv.w - tagW - 4, br.x + Math.floor((br.w - tagW) / 2)));
+          const tagY = Math.max(mv.y + 4, br.y - 22);
+          renderer.drawKoeiPopup(tagX, tagY, tagW, 20);
+          renderer.drawText(hb.label, tagX + 6, tagY + 4, UI_COLORS.TEXT_YELLOW, 11);
+          ctx.restore();
         }
       }
 
@@ -2044,11 +2487,12 @@ export class CampController {
     });
   }
 
-  // Classic 1995 "道具屋" interior (PMAP #11 for Ch1-4 towns, PMAP #14 Chenliu Tent for Prologue) + blue-lattice menu!
+  // Classic 1995 "道具屋" (PMAP #11 / Ch0 PMAP #14) & "藥舖" (PMAP #10) interior + blue-lattice menu!
   renderShop(renderer, mv, campNpcsImg = null) {
     const { ctx } = renderer;
+    const isApothecary = this.shopType === 'APOTHECARY';
     const shopCfg = this.getStageShopConfig();
-    const shopPmapId = shopCfg?.shopPmapId ?? (this.getCurrentChapter() === 0 ? 14 : 11);
+    const shopPmapId = isApothecary ? 10 : (shopCfg?.shopPmapId ?? (this.getCurrentChapter() === 0 ? 14 : 11));
     if (shopPmapId !== 14 && this.getPmapImage) {
       const shopBg = this.getPmapImage(shopPmapId);
       if (shopBg) {
@@ -2082,7 +2526,7 @@ export class CampController {
         }
       }
     }
-    this.drawCornerBadge(renderer, mv, `${this.getLocationName()}道具屋`);
+    this.drawCornerBadge(renderer, mv, `${this.getLocationName()}${isApothecary ? '藥舖' : '道具屋'}`);
     const lx = mv.x + 96;
     const ly = mv.y + 44;
 
@@ -2236,6 +2680,22 @@ export class CampController {
     this.drawCornerBadge(renderer, mv, this.indoorRoom.title);
     renderer.drawKoeiPopup(mv.x + mv.w - 92, mv.y + 12, 78, 28);
     renderer.drawText('出　口', mv.x + mv.w - 72, mv.y + 19, UI_COLORS.TEXT_YELLOW, 13);
+
+    // Authentic Indoor Room Functional Action Buttons
+    if (this.indoorRoom.actions?.length) {
+      const acts = this.indoorRoom.actions;
+      const btnW = 122;
+      const gap = 8;
+      const totalW = acts.length * btnW + (acts.length - 1) * gap;
+      const startX = mv.x + Math.floor((mv.w - totalW) / 2);
+      const btnY = mv.y + mv.h - 38;
+      acts.forEach((act, i) => {
+        const bx = startX + i * (btnW + gap);
+        renderer.drawKoeiPopup(bx, btnY, btnW, 28);
+        const tw = act.label.length * 11;
+        renderer.drawText(act.label, bx + Math.max(8, Math.floor((btnW - tw) / 2)), btnY + 7, UI_COLORS.TEXT_YELLOW, 12);
+      });
+    }
   }
 
   // Authentic 1995 Hidden Music Room (密技 d: 25 original REKO3 tracks!)

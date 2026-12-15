@@ -28,15 +28,15 @@ export const STRATEGIES = [
   { id: 'great_rock',      name: '大落石', element: 'rock', mpCost: 20, minRange: 1, maxRange: 3, power: 1.50, targetType: 'enemy', validTerrains: ROCK_TERRAINS, aoeRadius: 1, desc: '範圍落石（周圍敵軍）' },
   { id: 'great_slide',     name: '大山崩', element: 'rock', mpCost: 24, minRange: 1, maxRange: 4, power: 2.15, targetType: 'enemy', validTerrains: ROCK_TERRAINS, aoeRadius: 1, desc: '終極範圍山崩' },
 
-  // === 15..17 妨礙・降士氣系 (MAIN.EXE MP: 8, 16, 24) ===
-  { id: 'false_info',      name: '假情報', element: 'morale_down', mpCost: 8,  minRange: 1, maxRange: 2, power: 22, hitBonus: 5,  targetType: 'enemy', validTerrains: null, desc: '降低敵軍士氣（削弱攻防）' },
-  { id: 'decoy',           name: '偽　兵', element: 'morale_down', mpCost: 16, minRange: 1, maxRange: 3, power: 36, hitBonus: 12, targetType: 'enemy', validTerrains: null, desc: '大幅降低敵軍士氣' },
-  { id: 'disguise',        name: '偽　裝', element: 'morale_down', mpCost: 24, minRange: 1, maxRange: 4, power: 52, hitBonus: 18, targetType: 'enemy', validTerrains: null, desc: '重挫敵軍士氣至谷底' },
+  // === 15..17 妨礙・混亂系 (MAIN.EXE 0x3add9 使敵人混亂, MP: 8, 16, 24) ===
+  { id: 'false_info',      name: '假情報', element: 'confuse',     mpCost: 8,  minRange: 1, maxRange: 2, power: 0,  hitBonus: 0,  targetType: 'enemy', validTerrains: null, desc: '使敵軍陷入混亂、無法行動' },
+  { id: 'decoy',           name: '偽　兵', element: 'confuse',     mpCost: 16, minRange: 1, maxRange: 3, power: 10, hitBonus: 12, targetType: 'enemy', validTerrains: null, desc: '中階混亂計（高命中、遠射程）' },
+  { id: 'disguise',        name: '偽　裝', element: 'confuse',     mpCost: 24, minRange: 1, maxRange: 4, power: 20, hitBonus: 22, targetType: 'enemy', validTerrains: null, desc: '高階遠程混亂計（極高命中）' },
 
-  // === 18..20 妨礙・混亂／挑撥系 (MAIN.EXE MP: 4, 8, 16) ===
-  { id: 'confuse',         name: '牽　制', element: 'confuse', mpCost: 4,  minRange: 1, maxRange: 2, power: 0,  hitBonus: 0,  targetType: 'enemy', validTerrains: null, desc: '使敵軍陷入混亂' },
-  { id: 'taunt',           name: '挑　撥', element: 'confuse', mpCost: 8,  minRange: 1, maxRange: 3, power: 15, hitBonus: 12, targetType: 'enemy', validTerrains: null, desc: '挑撥敵軍使其混亂並降士氣' },
-  { id: 'oppress',         name: '欺　壓', element: 'confuse', mpCost: 16, minRange: 1, maxRange: 4, power: 25, hitBonus: 22, targetType: 'enemy', validTerrains: null, desc: '高命中遠程混亂並重挫士氣' },
+  // === 18..20 妨礙・降士氣系 (MAIN.EXE 0x3ade6 重挫敵人士氣, MP: 4, 8, 16) ===
+  { id: 'confuse',         name: '牽　制', element: 'morale_down', mpCost: 4,  minRange: 1, maxRange: 2, power: 24, hitBonus: 5,  targetType: 'enemy', validTerrains: null, desc: '降低敵軍士氣（歸0則鬥志盡失混亂）' },
+  { id: 'taunt',           name: '挑　撥', element: 'morale_down', mpCost: 8,  minRange: 1, maxRange: 3, power: 40, hitBonus: 12, targetType: 'enemy', validTerrains: null, desc: '大幅重挫敵軍士氣' },
+  { id: 'oppress',         name: '欺　壓', element: 'morale_down', mpCost: 16, minRange: 1, maxRange: 4, power: 60, hitBonus: 20, targetType: 'enemy', validTerrains: null, desc: '重挫敵軍士氣至谷底' },
 
   // === 21..23 輔助・單體士氣恢復系 (MAIN.EXE MP: 4, 8, 12) ===
   { id: 'inspire',         name: '激　勵', element: 'morale_up', mpCost: 4,  minRange: 0, maxRange: 2, power: 25, targetType: 'friendly_any', validTerrains: null, desc: '少量恢復單體士氣並解除混亂' },

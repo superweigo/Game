@@ -771,14 +771,21 @@ async function main() {
           centerCameraOn(u.hx, u.hy);
           await sleep(140);
           if (action.strategy && action.target && action.target.alive) {
+            engine.updateDir(u, action.target.hx - u.hx, action.target.hy - u.hy);
             const res = engine.executeStrategy(u, action.strategy, action.target);
+            const sNm = action.strategy.name.replace(/\s/g, '');
+            const tier = action.strategy.mpCost >= 16 ? 3 : action.strategy.mpCost >= 8 ? 2 : 1;
             ui.spellFx = {
               element: action.strategy.element,
+              tier,
+              casterHx: u.hx,
+              casterHy: u.hy,
+              chantText: `${u.general.name}使用${sNm}計`,
               hx: action.target.hx,
               hy: action.target.hy,
               targets: res.aoeHits?.length ? res.aoeHits.map((h) => ({ hx: h.unit.hx, hy: h.unit.hy })) : [{ hx: action.target.hx, hy: action.target.hy }],
               tick: 0,
-              maxTick: 28,
+              maxTick: 32,
             };
             showStrategyLog(res);
             const dwellMs = [960, 820, 680, 520, 360][Math.max(0, Math.min(4, (ui.moveSpeedLevel || 3) - 1))];
@@ -1629,13 +1636,27 @@ async function main() {
           startStageDuel(ui.selectedUnit, target);
           return;
         }
+        engine.updateDir(ui.selectedUnit, target.hx - ui.selectedUnit.hx, target.hy - ui.selectedUnit.hy);
         const res = engine.executeStrategy(ui.selectedUnit, ui.activeStrategy, target);
+        const sNm = ui.activeStrategy.name.replace(/\s/g, '');
+        const tier = ui.activeStrategy.mpCost >= 16 ? 3 : ui.activeStrategy.mpCost >= 8 ? 2 : 1;
         const fxTargets = res.aoeHits && res.aoeHits.length > 0
           ? res.aoeHits.map((h) => ({ hx: h.unit.hx, hy: h.unit.hy }))
           : ui.activeStrategy.targetType === 'self_aoe' || ui.activeStrategy.targetType === 'self_aoe_any'
             ? engine.units.filter((u) => u.alive && !engine.isHostile(ui.selectedUnit.faction, u.faction) && Math.abs(u.hx - ui.selectedUnit.hx) + Math.abs(u.hy - ui.selectedUnit.hy) <= 2).map((u) => ({ hx: u.hx, hy: u.hy }))
             : [{ hx: target.hx, hy: target.hy }];
-        ui.spellFx = { hx: target.hx, hy: target.hy, targets: fxTargets, element: ui.activeStrategy.element, tick: 0, maxTick: 34 };
+        ui.spellFx = {
+          hx: target.hx,
+          hy: target.hy,
+          casterHx: ui.selectedUnit.hx,
+          casterHy: ui.selectedUnit.hy,
+          chantText: `${ui.selectedUnit.general.name}使用${sNm}計`,
+          tier,
+          targets: fxTargets,
+          element: ui.activeStrategy.element,
+          tick: 0,
+          maxTick: 36,
+        };
         showStrategyLog(res);
         clearSelection();
         checkAutoEndPlayerPhase();
