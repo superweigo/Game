@@ -1,6 +1,6 @@
 import { getTerrain } from './terrain.js';
 import { UNIT_CLASSES } from './classes.js';
-import { STRATEGIES, canClassLearnStrategy, getLearnedStrategies } from './strategies.js';
+import { STRATEGIES, CLASS_STRATEGY_LEVELS, canClassLearnStrategy, getLearnedStrategies } from './strategies.js';
 import { ITEMS, DEFAULT_INVENTORY } from './items.js';
 import { RETREAT_LINES } from './events.js';
 
@@ -646,9 +646,13 @@ export class BattleEngine {
     }
     boss.hp = 0;
     boss.alive = false;
-    challenger.level += 1;
-    challenger.maxHp += challenger.classDef.hpPerLevel;
-    challenger.hp = Math.min(challenger.maxHp, challenger.hp + challenger.classDef.hpPerLevel);
+    if (challenger.level < 99) {
+      challenger.level = Math.min(99, challenger.level + 1);
+      challenger.maxHp += challenger.classDef.hpPerLevel;
+      challenger.hp = Math.min(challenger.maxHp, challenger.hp + challenger.classDef.hpPerLevel);
+      challenger.maxMp += 2;
+      challenger.mp = Math.min(challenger.maxMp, challenger.mp + 2);
+    }
     challenger.acted = true;
     this.checkVictoryOrDefeat();
   }
@@ -930,19 +934,28 @@ export class BattleEngine {
 
   grantExp(unit, amount) {
     if (!unit.alive) return false;
-    unit.exp += amount;
     unit.lastLearnedStrategies = [];
+    // Authentic 1995 REKO3 max level cap: Lv.99!
+    if (unit.level >= 99) {
+      unit.level = 99;
+      unit.exp = 0;
+      return false;
+    }
+    unit.exp += amount;
     if (unit.exp >= 100) {
       const prevLv = unit.level;
       unit.exp -= 100;
-      unit.level += 1;
+      unit.level = Math.min(99, unit.level + 1);
+      if (unit.level >= 99) unit.exp = 0;
       const hpGain = unit.classDef.hpPerLevel;
       unit.maxHp += hpGain;
       unit.hp = Math.min(unit.maxHp, unit.hp + hpGain);
       unit.maxMp += 2;
       unit.mp = Math.min(unit.maxMp, unit.mp + 2);
+      const clsTable = CLASS_STRATEGY_LEVELS[unit.classKey] || {};
       for (const s of STRATEGIES) {
-        if (s.minLevel && s.minLevel > prevLv && s.minLevel <= unit.level) {
+        const reqLv = clsTable[s.id];
+        if (typeof reqLv === 'number' && reqLv > prevLv && reqLv <= unit.level) {
           unit.lastLearnedStrategies.push(s.name.replace(/\s/g, ''));
         }
       }
@@ -1082,6 +1095,9 @@ export class BattleEngine {
     } else if (curAttr === 0x01 || curAttr === 0x02 || curAttr === 0x0a) {
       actions.push({ id: 'ambush', label: '奇　襲', hx: unit.hx, hy: unit.hy });
     }
+    // Authentic 1995 REKO3: 決口 / 放火 only appear on scripted event tiles (damTiles / fireTiles), NOT random river tiles!
+    const damTiles = this.stageConfig?.damTiles || [];
+    const fireTiles = this.stageConfig?.fireTiles || [];
     let canGate = null;
     let canDam = null;
     let canFire = null;
@@ -1091,8 +1107,10 @@ export class BattleEngine {
       if (!this.inBounds(nx, ny)) continue;
       const a = this.getTerrainAttr(nx, ny);
       if (a === 0x06 && !canGate) canGate = { hx: nx, hy: ny };
-      if ((a === 0x03 || a === 0x0c) && !canDam) canDam = { hx: nx, hy: ny };
-      if ((a === 0x01 || a === 0x02 || a === 0x07) && this.weather !== '雨' && this.weather !== '豪雨' && !canFire) {
+      if (!canDam && damTiles.some((t) => t.hx === nx && t.hy === ny)) {
+        canDam = { hx: nx, hy: ny };
+      }
+      if (!canFire && this.weather !== '雨' && this.weather !== '豪雨' && fireTiles.some((t) => t.hx === nx && t.hy === ny)) {
         canFire = { hx: nx, hy: ny };
       }
     }

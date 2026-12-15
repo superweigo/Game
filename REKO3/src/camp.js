@@ -50,19 +50,29 @@ const CHAPTER_INTROS = {
   },
 };
 
-// Authentic historical story recruitments triggered as you enter each chapter
+// Authentic historical story recruitments aligned with BAKDATA.R3 @ 0x3080 (exact classes & levels!)
 const STORY_RECRUITS = {
-  2: [{ gid: 82, level: 3, classKey: 'light_infantry', msg: '平原同鄉簡雍（憲和）前來投效劉備軍！' }],
-  3: [{ gid: 53, level: 6, classKey: 'light_cavalry', msg: '常山趙雲（子龍）於界橋戰後加入劉備軍！' }],
+  2:  [{ gid: 82,  level: 3,  classKey: 'archer',        msg: '平原同鄉簡雍（憲和，弓兵 Lv.3）前來投效劉備軍！' }],
+  3:  [{ gid: 53,  level: 11, classKey: 'light_cavalry', msg: '常山趙雲（子龍，輕騎兵 Lv.11）於界橋戰後加入劉備軍！' }],
+  6:  [
+    { gid: 63, level: 9,  classKey: 'supply_wagon',   msg: '孫乾（公祐，運輸隊 Lv.9）加入劉備軍！' },
+    { gid: 64, level: 10, classKey: 'drum_corps',     msg: '糜竺（子仲，軍樂隊 Lv.10）加入劉備軍！' },
+    { gid: 81, level: 9,  classKey: 'light_infantry', msg: '糜芳（子方，短兵 Lv.9）加入劉備軍！' },
+  ],
+  12: [
+    { gid: 127, level: 22, classKey: 'heavy_cavalry', msg: '關平（重騎兵 Lv.22）隨關羽前來效力！' },
+    { gid: 154, level: 22, classKey: 'evil_bandit',   msg: '周倉（惡賊 Lv.22）慕名加入劉備軍！' },
+  ],
   18: [
-    { gid: 125, level: 12, classKey: 'mystic', msg: '臥龍諸葛亮（孔明）加入劉備軍！' },
-    { gid: 132, level: 11, classKey: 'mystic', msg: '鳳雛龐統（士元）加入劉備軍！' },
+    { gid: 125, level: 30, classKey: 'mystic', msg: '臥龍諸葛亮（孔明，妖術師 Lv.30）加入劉備軍！' },
+    { gid: 132, level: 34, classKey: 'mystic', msg: '鳳雛龐統（士元，妖術師 Lv.34）加入劉備軍！' },
   ],
   28: [
-    { gid: 169, level: 16, classKey: 'crossbow', msg: '老將黃忠（漢升）加入劉備軍！' },
-    { gid: 126, level: 16, classKey: 'heavy_infantry', msg: '猛將魏延（文長）加入劉備軍！' },
+    { gid: 169, level: 35, classKey: 'crossbow',      msg: '老將黃忠（漢升，連弩兵 Lv.35）加入劉備軍！' },
+    { gid: 126, level: 34, classKey: 'heavy_cavalry', msg: '猛將魏延（文長，重騎兵 Lv.34）加入劉備軍！' },
   ],
-  38: [{ gid: 189, level: 22, classKey: 'heavy_cavalry', msg: '錦馬超（孟起）加入劉備軍！' }],
+  38: [{ gid: 189, level: 38, classKey: 'heavy_cavalry', msg: '錦馬超（孟起，重騎兵 Lv.38）加入劉備軍！' }],
+  45: [{ gid: 243, level: 40, classKey: 'royal_cavalry', msg: '天水麒麟兒姜維（伯約，近衛隊 Lv.40）歸順劉備軍！' }],
 };
 
 // Exact 640x400 logical hitboxes measured from frame_camp_hd.png (1280x800)
@@ -275,10 +285,11 @@ export class CampController {
       ambition: 50,
       resolvedChoices: {},
     };
+    // Authentic BAKDATA.R3 @ 0x3080 starting roster & initial weapons (關羽: 青龍偃月刀 0x0c, 張飛: 蛇矛 0x0f)!
     this.roster = {
       0: { level: 1, exp: 0, loyalty: 100, classKey: 'light_infantry', equipment: { weapon: null, horse: null, book: null }, bag: ['bean', 'wine'] },
-      1: { level: 1, exp: 0, loyalty: 100, classKey: 'light_cavalry', equipment: { weapon: null, horse: null, book: null }, bag: ['bean'] },
-      2: { level: 1, exp: 0, loyalty: 100, classKey: 'light_cavalry', equipment: { weapon: null, horse: null, book: null }, bag: ['fire_scroll'] },
+      1: { level: 1, exp: 0, loyalty: 100, classKey: 'light_cavalry', equipment: { weapon: 'qinglong_blade', horse: null, book: null }, bag: ['qinglong_blade', 'bean'] },
+      2: { level: 1, exp: 0, loyalty: 100, classKey: 'light_cavalry', equipment: { weapon: 'serpent_spear', horse: null, book: null }, bag: ['serpent_spear', 'fire_scroll'] },
     };
     this.deployOrder = [0, 1, 2]; // Preserves player-chosen deployment slot order (1號位..8號位)
 
@@ -1251,6 +1262,22 @@ export class CampController {
           return;
         }
         return;
+      } else if (this.activeDialogue.askPreMarchSave) {
+        if (this.hit(p, { x: 256, y: 214, w: 56, h: 24 })) {
+          this.activeDialogue = null;
+          this.pendingLaunchAfterSave = true;
+          this.saveMenuMode = 'SAVE';
+          this.subView = 'SAVE_MENU';
+          this.statusMsg = '請選擇存檔欄位（存檔後自動出征）';
+          return;
+        }
+        if (this.hit(p, { x: 320, y: 214, w: 56, h: 24 })) {
+          this.activeDialogue = null;
+          this.pendingLaunchAfterSave = false;
+          this.launchSelectedBattle();
+          return;
+        }
+        return;
       } else if (this.activeDialogue.askMarch) {
         const btnY = (this.lastDialogueBoxY ?? 220) + 54;
         if (this.hit(p, { x: 356, y: btnY, w: 68, h: 24 })) {
@@ -1263,9 +1290,9 @@ export class CampController {
               if (this.deployOrder && !this.deployOrder.includes(gid)) this.deployOrder.push(gid);
             }
           }
-          // Authentic 1995 REKO3: Prologue (only Liu/Guan/Zhang) marches straight to battle; Ch1-4 with larger roster opens Deployment Picker!
+          // Authentic 1995 REKO3: Prologue marches after pre-battle save prompt; Ch1-4 opens Deployment Picker first!
           if (this.getCurrentChapter() === 0 && Object.keys(this.roster).length <= 8) {
-            this.launchSelectedBattle();
+            this.promptPreMarchSave();
           } else {
             this.subView = 'DEPLOY';
             this.statusMsg = '讓哪名武將參加戰鬥？';
@@ -1285,9 +1312,10 @@ export class CampController {
     if (this.subView === 'DEPLOY') {
       const mv = CAMP_LAYOUT.MAIN_VIEW;
       const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
-      // Confirm deploy button
+      // Confirm deploy button -> Authentic 1995 REKO3 pre-battle save prompt ("現在儲存嗎？")
       if (this.hit(p, { x: mv.x + mv.w - 196, y: mv.y + 12, w: 96, h: 24 })) {
-        this.launchSelectedBattle();
+        this.subView = 'MAP';
+        this.promptPreMarchSave();
         return;
       }
       // Cancel button
@@ -1745,8 +1773,17 @@ export class CampController {
       for (let slot = 1; slot <= 6; slot++) {
         const y = mv.y + 48 + (slot - 1) * 35;
         if (this.hit(p, { x: mv.x + 24, y, w: mv.w - 48, h: 31 })) {
-          if (this.saveMenuMode === 'SAVE') this.saveGame(slot);
-          else this.loadGame(slot);
+          if (this.saveMenuMode === 'SAVE') {
+            this.saveGame(slot);
+            if (this.pendingLaunchAfterSave) {
+              this.pendingLaunchAfterSave = false;
+              this.subView = 'MAP';
+              this.launchSelectedBattle();
+            }
+          } else {
+            this.pendingLaunchAfterSave = false;
+            this.loadGame(slot);
+          }
           return;
         }
       }
@@ -1761,7 +1798,14 @@ export class CampController {
         });
         return;
       }
-      if (this.hit(p, { x: mv.x + 340, y: mv.y + 268, w: 148, h: 30 })) { this.subView = 'MAP'; return; }
+      if (this.hit(p, { x: mv.x + 340, y: mv.y + 268, w: 148, h: 30 })) {
+        this.subView = 'MAP';
+        if (this.pendingLaunchAfterSave) {
+          this.pendingLaunchAfterSave = false;
+          this.launchSelectedBattle();
+        }
+        return;
+      }
       return;
     }
 
@@ -2107,10 +2151,26 @@ export class CampController {
     }
   }
 
-  // Authentic 1995 REKO3 dynamic TOP / MIDDLE / BOTTOM dialogue box (never covers speaking NPC!)
+  promptPreMarchSave() {
+    this.dialogueAlpha = 0;
+    this.activeDialogue = {
+      generalId: null,
+      text: `即將出征「${this.getNextStageTitle()}」．\n${MAIN_CAMP_STRINGS.saveAsk}`,
+      askPreMarchSave: true,
+    };
+  }
+
+  // Authentic 1995 REKO3 dynamic TOP / MIDDLE / BOTTOM dialogue box with smooth fade-in!
   renderCampDialogue(renderer, mv, d) {
     const { ctx } = renderer;
-    if (d.askCheat) {
+    if (this._lastDialogueObj !== d) {
+      this._lastDialogueObj = d;
+      this.dialogueAlpha = 0;
+    }
+    this.dialogueAlpha = Math.min(1, (this.dialogueAlpha ?? 0) + 0.14);
+    ctx.save();
+    ctx.globalAlpha = this.dialogueAlpha;
+    if (d.askCheat || d.askPreMarchSave) {
       const bx = mv.x + 128;
       const by = mv.y + 104;
       const bw = 258;
@@ -2127,6 +2187,7 @@ export class CampController {
       ctx.strokeStyle = '#d8e8e0';
       ctx.strokeRect(320.5, 214.5, 55, 23);
       renderer.drawText('否', 341, 219, '#ffffff', 13);
+      ctx.restore();
       return;
     }
 
@@ -2175,6 +2236,7 @@ export class CampController {
     } else {
       renderer.drawText('▼ 點擊關閉', bx + bw - 82, by + bh - 18, UI_COLORS.TEXT_YELLOW, 11);
     }
+    ctx.restore();
   }
 
   drawCornerBadge(renderer, mv, label) {
@@ -2650,8 +2712,8 @@ export class CampController {
     if (!this.indoorRoom) return;
     const { ctx } = renderer;
     const roomImg =
-      (this.indoorRoom.pmapId !== undefined && this.getPmapImage ? this.getPmapImage(this.indoorRoom.pmapId) : null) ||
-      indoorMaps[this.indoorRoom.mapKey];
+      indoorMaps[this.indoorRoom.mapKey] ||
+      (this.indoorRoom.pmapId !== undefined && this.getPmapImage ? this.getPmapImage(this.indoorRoom.pmapId) : null);
     if (roomImg) {
       ctx.drawImage(roomImg, 0, 0, roomImg.width, roomImg.height, mv.x + 1, mv.y + 1, 512, 320);
     } else {

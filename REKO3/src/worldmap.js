@@ -110,18 +110,33 @@ function getMarchRoute(stageIndex, stageTitle) {
   let base;
   if (stageIndex === 0) base = ROAD_ROUTES[0];
   else if (stageIndex === 1) base = ROAD_ROUTES[1];
-  else if (stageIndex <= 5) base = ROAD_ROUTES.ch1_early;
-  else if (stageIndex <= 10) base = ROAD_ROUTES.ch1_mid;
-  else if (stageIndex <= 17) base = ROAD_ROUTES.ch1_late;
-  else if (stageIndex <= 27) base = ROAD_ROUTES.ch2;
-  else if (stageIndex <= 44) base = ROAD_ROUTES.ch3;
-  else base = ROAD_ROUTES.ch4;
+  else if (stageIndex <= 3) base = ROAD_ROUTES.ch1_pingyuan || ROAD_ROUTES.ch1_early;
+  else if (stageIndex <= 5) base = ROAD_ROUTES.ch1_xindu || ROAD_ROUTES.ch1_early;
+  else if (stageIndex <= 10) base = ROAD_ROUTES.ch1_xuzhou || ROAD_ROUTES.ch1_mid;
+  else if (stageIndex <= 17) base = ROAD_ROUTES.ch1_xiapi || ROAD_ROUTES.ch1_late;
+  else if (stageIndex <= 21) base = ROAD_ROUTES.ch2_bowang || ROAD_ROUTES.ch2;
+  else if (stageIndex <= 24) base = ROAD_ROUTES.ch2_changban || ROAD_ROUTES.ch2;
+  else if (stageIndex <= 27) base = ROAD_ROUTES.ch2_jiangling || ROAD_ROUTES.ch2;
+  else if (stageIndex <= 32) base = ROAD_ROUTES.ch3_changsha || ROAD_ROUTES.ch3;
+  else if (stageIndex <= 38) base = ROAD_ROUTES.ch3_chengdu || ROAD_ROUTES.ch3;
+  else if (stageIndex <= 44) base = ROAD_ROUTES.ch3_hanzhong || ROAD_ROUTES.ch3;
+  else if (stageIndex <= 52) base = ROAD_ROUTES.ch4_xuchang || ROAD_ROUTES.ch4;
+  else base = ROAD_ROUTES.ch4_yecheng || ROAD_ROUTES.ch4;
   return { ...base, label: stageTitle };
 }
 
+function polylineLength(pts) {
+  if (!pts || pts.length < 2) return 0;
+  let total = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    total += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+  }
+  return total;
+}
+
 function samplePolyline(pts, t) {
-  if (!pts || pts.length === 0) return { x: 624, y: 872 };
-  if (pts.length === 1) return pts[0];
+  if (!pts || pts.length === 0) return { x: 624, y: 872, dx: 1, dy: 0 };
+  if (pts.length === 1) return { x: pts[0].x, y: pts[0].y, dx: 1, dy: 0 };
   let total = 0;
   const lens = [];
   for (let i = 0; i < pts.length - 1; i++) {
@@ -133,14 +148,22 @@ function samplePolyline(pts, t) {
   for (let i = 0; i < lens.length; i++) {
     if (target <= lens[i] || i === lens.length - 1) {
       const segT = lens[i] > 0 ? target / lens[i] : 0;
+      const ddx = pts[i + 1].x - pts[i].x;
+      const ddy = pts[i + 1].y - pts[i].y;
+      const len = lens[i] || 1;
       return {
-        x: pts[i].x + (pts[i + 1].x - pts[i].x) * segT,
-        y: pts[i].y + (pts[i + 1].y - pts[i].y) * segT,
+        x: pts[i].x + ddx * segT,
+        y: pts[i].y + ddy * segT,
+        dx: ddx / len,
+        dy: ddy / len,
       };
     }
     target -= lens[i];
   }
-  return pts[pts.length - 1];
+  const last = pts[pts.length - 1];
+  const prev = pts[pts.length - 2];
+  const len = Math.hypot(last.x - prev.x, last.y - prev.y) || 1;
+  return { x: last.x, y: last.y, dx: (last.x - prev.x) / len, dy: (last.y - prev.y) / len };
 }
 
 export class WorldMapController {
@@ -163,7 +186,9 @@ export class WorldMapController {
     this.tick = 0;
     this.active = true;
     this.onComplete = onComplete;
-    this.durationFrames = stageIndex === 1 ? 220 : 140;
+    // Authentic constant marching speed (~2.0 px/frame) scaled cleanly by actual road distance!
+    const distPx = polylineLength(this.route.waypoints);
+    this.durationFrames = stageIndex === 1 ? 220 : Math.max(110, Math.min(260, Math.round(distPx / 2.0)));
   }
 
   skip() {
@@ -212,15 +237,27 @@ export class WorldMapController {
       ctx.fillRect(mv.x + 1, mv.y + 1, 512, 320);
     }
 
-    // Draw authentic 4-soldier marching formation along the winding road
-    const drawSquadAt = (px, py, rowIdx) => {
+    // Draw authentic 4-soldier marching formation oriented along the actual travel direction!
+    const drawSquadAt = (px, py, rowIdx, dx = 1) => {
       if (!unitSpritesImg) return;
       const uScale = Math.max(1, Math.round(unitSpritesImg.width / 128));
       const frameBase = Math.floor(this.tick / 7) % 2 === 0 ? 0 : 64;
       const sy = rowIdx * 16 * uScale;
+      const flipLeft = dx < -0.15;
       for (const f of [{ dx: -10, dy: -8 }, { dx: 6, dy: -8 }, { dx: -10, dy: 4 }, { dx: 6, dy: 4 }]) {
-        ctx.drawImage(unitSpritesImg, frameBase * uScale, sy, 32 * uScale, 16 * uScale, px + f.dx - 12, py + f.dy - 20, 24, 12);
-        ctx.drawImage(unitSpritesImg, (frameBase + 32) * uScale, sy, 32 * uScale, 16 * uScale, px + f.dx - 12, py + f.dy - 8, 24, 12);
+        const sx = px + f.dx - 12;
+        const topY = py + f.dy - 20;
+        ctx.save();
+        if (flipLeft) {
+          ctx.translate(sx + 24, topY);
+          ctx.scale(-1, 1);
+          ctx.drawImage(unitSpritesImg, frameBase * uScale, sy, 32 * uScale, 16 * uScale, 0, 0, 24, 12);
+          ctx.drawImage(unitSpritesImg, (frameBase + 32) * uScale, sy, 32 * uScale, 16 * uScale, 0, 12, 24, 12);
+        } else {
+          ctx.drawImage(unitSpritesImg, frameBase * uScale, sy, 32 * uScale, 16 * uScale, sx, topY, 24, 12);
+          ctx.drawImage(unitSpritesImg, (frameBase + 32) * uScale, sy, 32 * uScale, 16 * uScale, sx, topY + 12, 24, 12);
+        }
+        ctx.restore();
       }
     };
 
@@ -228,13 +265,13 @@ export class WorldMapController {
     if (this.stageIndex === 1) {
       const enemyPos = samplePolyline(this.route.waypoints, Math.min(1, this.progress * 1.25 + 0.18));
       const zhangPos = samplePolyline(this.route.waypoints, Math.min(1, this.progress * 1.15 + 0.08));
-      drawSquadAt(Math.round(mv.x + 1 + enemyPos.x - camX), Math.round(mv.y + 1 + enemyPos.y - camY), 1);
-      drawSquadAt(Math.round(mv.x + 1 + zhangPos.x - camX), Math.round(mv.y + 1 + zhangPos.y - camY), 0);
+      drawSquadAt(Math.round(mv.x + 1 + enemyPos.x - camX), Math.round(mv.y + 1 + enemyPos.y - camY), 1, enemyPos.dx);
+      drawSquadAt(Math.round(mv.x + 1 + zhangPos.x - camX), Math.round(mv.y + 1 + zhangPos.y - camY), 0, zhangPos.dx);
     }
 
     const ux = Math.round(mv.x + 1 + pos.x - camX);
     const uy = Math.round(mv.y + 1 + pos.y - camY);
-    drawSquadAt(ux, uy, 0);
+    drawSquadAt(ux, uy, 0, pos.dx);
 
     ctx.restore();
 

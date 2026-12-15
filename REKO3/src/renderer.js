@@ -255,6 +255,8 @@ export class Reko3Renderer {
       }
 
       // Authentic 1995 REKO3 HEXZCHR.R3 #43 (player/ally) & #44 (enemy) Confused dust-cloud tumbling sprite!
+      // Apply horizontal directional facing (u.dir === 'E' flips right, 'W' faces left) during movement & combat!
+      const flipEast = u.dir === 'E';
       if (u.confused && specialSpritesImg) {
         const cRow = u.faction === 'enemy' ? 6 : 5;
         const cFrame = Math.floor(tick / 10) % 2;
@@ -266,12 +268,25 @@ export class Reko3Renderer {
       ) {
         // Authentic 1995 REKO3 Liu Bei exclusive HEXZCHR #38 (短兵) / #39 (長兵) / #40 (戰車)!
         const lbRow = u.classKey === 'light_infantry' ? 0 : u.classKey === 'heavy_infantry' ? 1 : 2;
-        ctx.drawImage(specialSpritesImg, animFrame * 32, lbRow * 32, 32, 32, dx, dy, 32, 32);
+        if (flipEast) {
+          ctx.translate(dx + 32, dy);
+          ctx.scale(-1, 1);
+          ctx.drawImage(specialSpritesImg, animFrame * 32, lbRow * 32, 32, 32, 0, 0, 32, 32);
+        } else {
+          ctx.drawImage(specialSpritesImg, animFrame * 32, lbRow * 32, 32, 32, dx, dy, 32, 32);
+        }
       } else {
-        // Top half (head & torso)
-        ctx.drawImage(unitSpriteImg, frameBase * uScale, sy, 32 * uScale, 16 * uScale, dx, dy, 32, 16);
-        // Bottom half (boots, legs & horse hooves!)
-        ctx.drawImage(unitSpriteImg, (frameBase + 32) * uScale, sy, 32 * uScale, 16 * uScale, dx, dy + 16, 32, 16);
+        if (flipEast) {
+          ctx.translate(dx + 32, dy);
+          ctx.scale(-1, 1);
+          ctx.drawImage(unitSpriteImg, frameBase * uScale, sy, 32 * uScale, 16 * uScale, 0, 0, 32, 16);
+          ctx.drawImage(unitSpriteImg, (frameBase + 32) * uScale, sy, 32 * uScale, 16 * uScale, 0, 16, 32, 16);
+        } else {
+          // Top half (head & torso)
+          ctx.drawImage(unitSpriteImg, frameBase * uScale, sy, 32 * uScale, 16 * uScale, dx, dy, 32, 16);
+          // Bottom half (boots, legs & horse hooves!)
+          ctx.drawImage(unitSpriteImg, (frameBase + 32) * uScale, sy, 32 * uScale, 16 * uScale, dx, dy + 16, 32, 16);
+        }
       }
       ctx.restore();
 
@@ -655,8 +670,10 @@ export class Reko3Renderer {
     });
   }
 
-  drawMessageOverlay(text, hint, speakerName = null, speakerPortrait = null, boxPos = 'bottom') {
-    if (!text) return;
+  drawMessageOverlay(text, hint, speakerName = null, speakerPortrait = null, boxPos = 'bottom', alpha = 1) {
+    if (!text || alpha <= 0.01) return;
+    this.ctx.save();
+    this.ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     const base = LAYOUT.DIALOGUE_BOX;
     const vp = LAYOUT.MAP_VIEW;
     const ry =
@@ -710,6 +727,7 @@ export class Reko3Renderer {
     if (hint) {
       this.drawText(hint, r.x + r.w - 94, r.y + r.h - 17, UI_COLORS.TEXT_YELLOW, 11);
     }
+    this.ctx.restore();
   }
 
   /**
@@ -729,11 +747,11 @@ export class Reko3Renderer {
     ctx.save();
     ctx.translate(shakeX, shakeY);
 
-    // Wide authentic duel frame (392x196) so mounted heroes have genuine galloping runway!
-    const bw = 392;
-    const bh = 196;
+    // Wide authentic 1995 REKO3 duel frame (468x212) so mounted heroes have full-screen galloping runway!
+    const bw = 468;
+    const bh = 212;
     const bx = vp.x + Math.floor((vp.w - bw) / 2);
-    const by = vp.y + 30;
+    const by = vp.y + 22;
     this.drawKoeiPopup(bx, by, bw, bh);
 
     // Top bar: Left Portrait + Name/HP bar | "一騎討" | Right Portrait + Name/HP bar
@@ -763,13 +781,14 @@ export class Reko3Renderer {
     this.drawText(duelState.rightName || '華雄', bx + bw - 150, by + 10, '#ff8877', 13);
     this._drawStatBar(bx + bw - 150, by + 28, 96, 8, rightHpRatio, '#e85a18', `${Math.round(rightHpRatio * 100)}%`);
 
-    // Wide horseback duel arena (368x122) with authentic 60x60 mounted heroes!
+    // Wide horseback duel arena (444x136) with exact battlefield terrain backdrop & 60x60 mounted heroes!
     const ax = bx + 12;
-    const ay = by + 62;
+    const ay = by + 64;
     const aw = bw - 24;
-    const ah = 122;
-    if (combatAssets?.bgs?.[0]) {
-      ctx.drawImage(combatAssets.bgs[0], 0, 0, combatAssets.bgs[0].width, combatAssets.bgs[0].height, ax, ay, aw, ah);
+    const ah = 136;
+    const duelBg = combatAssets?.bgs?.[duelState.bgIndex ?? 4] || combatAssets?.bgs?.[4] || combatAssets?.bgs?.[0];
+    if (duelBg) {
+      ctx.drawImage(duelBg, 0, 0, duelBg.width, duelBg.height, ax, ay, aw, ah);
     } else {
       ctx.fillStyle = '#243a20';
       ctx.fillRect(ax, ay, aw, ah);
@@ -790,13 +809,13 @@ export class Reko3Renderer {
         : clashing
           ? (8 + (Math.floor(tick / 3) % 3))
           : (5 + (Math.floor(tick / 8) % 3));
-      const clashShift = duelState.rightDefeated ? 32 : clashing ? 78 : Math.round(24 + Math.sin(tick * 0.1) * 18);
+      const clashShift = duelState.rightDefeated ? 36 : clashing ? 138 : Math.round(18 + Math.sin(tick * 0.09) * 18);
 
       const dCell = ds.width / 11;
-      ctx.drawImage(ds, leftFr * dCell, leftRow * dCell, dCell, dCell, ax + 24 + clashShift, ay + 44, 60, 60);
+      ctx.drawImage(ds, leftFr * dCell, leftRow * dCell, dCell, dCell, ax + 16 + clashShift, ay + 56, 60, 60);
 
       ctx.save();
-      ctx.translate(ax + aw - 24 - clashShift, ay + 44);
+      ctx.translate(ax + aw - 16 - clashShift, ay + 56);
       ctx.scale(-1, 1);
       ctx.drawImage(ds, rightFr * dCell, rightRow * dCell, dCell, dCell, 0, 0, 60, 60);
       ctx.restore();

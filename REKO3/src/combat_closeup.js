@@ -9,13 +9,21 @@ function classToSoldierRow(classKey) {
   return 0;
 }
 
-function terrainToBgIndex(attr) {
-  // 0: 山岳/荒地, 1: 平原/草地, 2: 森林, 3: 城內/關隘/營寨, 4: 橋樑/淺灘/河川
-  if (attr === 0x03 || attr === 0x04 || attr === 0x0c) return 4;
-  if (attr === 0x06 || attr === 0x07 || attr === 0x08 || attr === 0x0e || attr === 0x10) return 3;
-  if (attr === 0x02) return 2;
-  if (attr === 0x00 || attr === 0x01 || attr === 0x0b || attr === 0x0d) return 1;
-  return 0;
+export function terrainToBgIndex(attr) {
+  // Visually verified exact bg_0..4_hd.png mapping for all 61 battles:
+  // 0: 山岳/懸崖, 1: 河川/橋樑/淺灘/濁流, 2: 城池/關卡/城門/兵營/鹿砦/村莊/糧倉/寶物庫/房舍,
+  // 3: 森林/林地, 4: 平原/草原/荒地
+  if (attr === 0x0a || attr === 0x09) return 0;
+  if (attr === 0x03 || attr === 0x04 || attr === 0x0c || attr === 0x12) return 1;
+  if (
+    attr === 0x05 || attr === 0x06 || attr === 0x08 || attr === 0x0d ||
+    attr === 0x0e || attr === 0x0f || attr === 0x10 || attr === 0x14 ||
+    attr === 0x15 || attr === 0x16
+  ) {
+    return 2;
+  }
+  if (attr === 0x01 || attr === 0x02) return 3;
+  return 4;
 }
 
 export class CombatCloseupController {
@@ -75,21 +83,22 @@ export class CombatCloseupController {
     const a = this.active;
     const vp = LAYOUT.MAP_VIEW;
 
-    const w = 384;
-    const h = 196;
+    // Wide authentic 1995 REKO3 close-up frame (468x216) for full-width charge runway!
+    const w = 468;
+    const h = 216;
     const x = vp.x + Math.floor((vp.w - w) / 2);
     const y = vp.y + Math.floor((vp.h - h) / 2);
 
     // Classic KOEI close-up frame
     renderer.drawKoeiPopup(x, y, w, h);
 
-    // Authentic HEXBMAP terrain backdrop (auto-switched across all 5 terrain backgrounds!)
-    const bgImg = combatAssets?.bgs?.[a.bgIndex] || combatAssets?.bgs?.[0];
+    // Authentic HEXBMAP terrain backdrop (exact verified terrain mapping across all 61 battles!)
+    const bgImg = combatAssets?.bgs?.[a.bgIndex] || combatAssets?.bgs?.[4] || combatAssets?.bgs?.[0];
     if (bgImg) {
-      ctx.drawImage(bgImg, 0, 0, bgImg.width, bgImg.height, x + 8, y + 8, 368, 144);
+      ctx.drawImage(bgImg, 0, 0, bgImg.width, bgImg.height, x + 8, y + 8, w - 16, 160);
     } else {
       ctx.fillStyle = '#2d4c2b';
-      ctx.fillRect(x + 8, y + 8, 368, 144);
+      ctx.fillRect(x + 8, y + 8, w - 16, 160);
     }
 
     const soldiersImg = combatAssets?.soldiers;
@@ -109,32 +118,32 @@ export class CombatCloseupController {
 
     if (a.tick < 12) {
       atkFrame = Math.floor(a.tick / 3) % 4;
-      atkOffsetX = atkRanged ? 4 : Math.round((a.tick / 12) * 32);
+      atkOffsetX = atkRanged ? 6 : Math.round((a.tick / 12) * 96);
     } else if (a.tick < 26) {
       atkFrame = a.tick < 16 ? 4 : 5;
-      atkOffsetX = atkRanged ? 4 : 32;
+      atkOffsetX = atkRanged ? 6 : 96;
       if (atkRanged && a.tick >= 12 && a.tick <= 18) {
         const pt = (a.tick - 12) / 6;
-        projectile = { x: x + 128 + pt * 116, y: y + 76 - Math.sin(pt * Math.PI) * 26, isRock: a.attacker.classKey === 'catapult', dir: 1 };
+        projectile = { x: x + 96 + pt * 268, y: y + 88 - Math.sin(pt * Math.PI) * 34, isRock: a.attacker.classKey === 'catapult', dir: 1 };
       }
       if (a.tick >= 16) {
         defFrame = a.tick < 21 ? 6 : 7;
-        defOffsetX = 6;
+        defOffsetX = 8;
         flashTarget = 'def';
       }
     } else if (a.hasCounter && a.tick < 40) {
       defFrame = Math.floor((a.tick - 26) / 3) % 4;
-      defOffsetX = defRanged ? -4 : -Math.round(((a.tick - 26) / 14) * 32);
+      defOffsetX = defRanged ? -6 : -Math.round(((a.tick - 26) / 14) * 96);
     } else if (a.hasCounter && a.tick < 54) {
       defFrame = a.tick < 44 ? 4 : 5;
-      defOffsetX = defRanged ? -4 : -32;
+      defOffsetX = defRanged ? -6 : -96;
       if (defRanged && a.tick >= 40 && a.tick <= 46) {
         const pt = (a.tick - 40) / 6;
-        projectile = { x: x + 244 - pt * 116, y: y + 76 - Math.sin(pt * Math.PI) * 26, isRock: a.defender.classKey === 'catapult', dir: -1 };
+        projectile = { x: x + 364 - pt * 268, y: y + 88 - Math.sin(pt * Math.PI) * 34, isRock: a.defender.classKey === 'catapult', dir: -1 };
       }
       if (a.tick >= 44) {
         atkFrame = a.tick < 49 ? 6 : 7;
-        atkOffsetX = -6;
+        atkOffsetX = -8;
         flashTarget = 'atk';
       }
     }
@@ -171,21 +180,21 @@ export class CombatCloseupController {
           atkRow * sCell,
           sCell,
           sCell,
-          x + 86 + off.dx + atkOffsetX,
-          y + 68 + off.dy,
+          x + 56 + off.dx + atkOffsetX,
+          y + 82 + off.dy,
           36,
           36
         );
       }
       ctx.restore();
 
-      // Defender squad (right, mirrored facing left)
+      // Defender squad (right, mirrored facing left, wide battlefield spacing!)
       ctx.save();
       ctx.filter = factionFilter(a.defender.faction);
       for (let i = 0; i < defCount; i++) {
         const off = squad6[i];
-        const dx = x + 264 - off.dx + defOffsetX;
-        const dy = y + 68 + off.dy;
+        const dx = x + 372 - off.dx + defOffsetX;
+        const dy = y + 82 + off.dy;
         ctx.save();
         ctx.translate(dx + 36, dy);
         ctx.scale(-1, 1);
@@ -239,13 +248,13 @@ export class CombatCloseupController {
     if (flashTarget === 'def' && a.tick >= 16 && a.tick <= 28) {
       if (!a.res.blocked && a.tick % 4 < 2) {
         ctx.fillStyle = 'rgba(255,255,255,0.42)';
-        ctx.fillRect(x + 215, y + 42, 130, 96);
+        ctx.fillRect(x + 310, y + 52, 136, 102);
       }
     }
     if (flashTarget === 'atk' && a.tick >= 44 && a.tick <= 56) {
       if (a.tick % 4 < 2) {
         ctx.fillStyle = 'rgba(255,255,255,0.42)';
-        ctx.fillRect(x + 48, y + 42, 130, 96);
+        ctx.fillRect(x + 22, y + 52, 136, 102);
       }
     }
 
@@ -253,20 +262,20 @@ export class CombatCloseupController {
     const atkFace = this.getFace ? this.getFace(a.attacker.general.faceId) : null;
     const defFace = this.getFace ? this.getFace(a.defender.general.faceId) : null;
     if (atkFace) {
-      ctx.drawImage(atkFace, 0, 0, atkFace.width, atkFace.height, x + 10, y + 155, 28, 34);
+      ctx.drawImage(atkFace, 0, 0, atkFace.width, atkFace.height, x + 10, y + 174, 28, 34);
       ctx.strokeStyle = '#c8a862';
-      ctx.strokeRect(x + 10, y + 155, 28, 34);
+      ctx.strokeRect(x + 10, y + 174, 28, 34);
     }
     if (defFace) {
-      ctx.drawImage(defFace, 0, 0, defFace.width, defFace.height, x + w - 38, y + 155, 28, 34);
+      ctx.drawImage(defFace, 0, 0, defFace.width, defFace.height, x + w - 38, y + 174, 28, 34);
       ctx.strokeStyle = '#c8a862';
-      ctx.strokeRect(x + w - 38, y + 155, 28, 34);
+      ctx.strokeRect(x + w - 38, y + 174, 28, 34);
     }
     const atkCol = a.attacker.faction === 'player' ? '#66ccff' : a.attacker.faction === 'ally' ? '#ffee66' : '#ff8877';
     const defCol = a.defender.faction === 'player' ? '#66ccff' : a.defender.faction === 'ally' ? '#ffee66' : '#ff8877';
-    renderer.drawText(`${a.attacker.general.name}`, x + 44, y + 156, atkCol, 12);
-    renderer._drawStatBar(x + 44, y + 172, 126, 8, atkHpShown / Math.max(1, a.attacker.maxHp), '#28cc78', `${atkHpShown}/${a.attacker.maxHp}`);
-    renderer.drawText(`${a.defender.general.name}`, x + w - 170, y + 156, defCol, 12);
-    renderer._drawStatBar(x + w - 170, y + 172, 126, 8, defHpShown / Math.max(1, a.defender.maxHp), '#e85a18', `${defHpShown}/${a.defender.maxHp}`);
+    renderer.drawText(`${a.attacker.general.name}`, x + 44, y + 175, atkCol, 12);
+    renderer._drawStatBar(x + 44, y + 192, 154, 8, atkHpShown / Math.max(1, a.attacker.maxHp), '#28cc78', `${atkHpShown}/${a.attacker.maxHp}`);
+    renderer.drawText(`${a.defender.general.name}`, x + w - 198, y + 175, defCol, 12);
+    renderer._drawStatBar(x + w - 198, y + 192, 154, 8, defHpShown / Math.max(1, a.defender.maxHp), '#e85a18', `${defHpShown}/${a.defender.maxHp}`);
   }
 }

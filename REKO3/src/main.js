@@ -7,7 +7,7 @@ import { STAGES } from './engine/stages.js';
 import { CampController } from './camp.js';
 import { WorldMapController } from './worldmap.js';
 import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js';
-import { CombatCloseupController } from './combat_closeup.js';
+import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js';
 import { Reko3Audio } from './audio.js';
 import { saveStore } from './save_store.js';
 
@@ -156,14 +156,12 @@ async function main() {
 
   const pmapCache = new Map([
     [14, campMap0],
-    [13, pmapAssembly],
-    [16, pmapGarden],
   ]);
   function getPmapImage(pmapId) {
     if (pmapId === null || pmapId === undefined) return null;
     if (pmapCache.has(pmapId)) return pmapCache.get(pmapId);
     pmapCache.set(pmapId, null);
-    loadImage(`./assets/camp/pmap_all/pmap_${pmapId}.png`)
+    loadImage(`./assets/camp/pmap_all/pmap_${pmapId}.png?v=3`)
       .then((img) => pmapCache.set(pmapId, img))
       .catch(() => {});
     return null;
@@ -358,6 +356,15 @@ async function main() {
   }
 
   function setDialogue(text, hint = '', generalId = null) {
+    if (text) {
+      if (text !== ui.messageText) ui.msgAlpha = 0;
+      ui.fadeMsg = {
+        text,
+        hint,
+        speakerName: generalId !== null && generals[generalId] ? generals[generalId].name : null,
+        speakerFaceId: generalId !== null && generals[generalId] ? generals[generalId].faceId : null,
+      };
+    }
     ui.messageText = text;
     ui.messageHint = hint;
     ui.speakerGeneralId = generalId;
@@ -388,9 +395,17 @@ async function main() {
   function showIntroStep() {
     const script = currentStage.introScript || [];
     if (ui.introIndex >= script.length) {
-      setDialogue('', '');
-      ui.mode = 'IDLE';
+      // Authentic 1995 REKO3: show Victory / Defeat Conditions confirmation before Turn 1 starts!
       centerCameraOn(engine.units[0].hx, engine.units[0].hy);
+      ui.pendingConfirmAction = 'start_battle';
+      const obj = currentStage.objectiveText || '擊破敵軍主將';
+      const turns = currentStage.maxTurns || 30;
+      setDialogue(`【勝利條件】${obj}\n【敗北條件】劉備部隊撤退或超過 ${turns} 回合`, '');
+      ui.popupMenu = {
+        x: 204, y: 122, w: 108, h: 38, hoverIdx: 0, oliveStyle: true,
+        items: [{ id: 'yes', label: '開始戰鬥', disabled: false }],
+      };
+      ui.mode = 'CONFIRM_MENU';
       return;
     }
     const step = script[ui.introIndex];
@@ -690,9 +705,11 @@ async function main() {
     ui.attackTargets = [];
     ui.mode = 'DUEL';
     audio.startBgm('duel');
+    const duelAttr = engine.getTerrainAttr(boss.hx, boss.hy);
     ui.duel = {
       challenger,
       boss,
+      bgIndex: terrainToBgIndex(duelAttr),
       leftName: dCfg.leftName,
       rightName: dCfg.rightName,
       leftFaceId: challenger.general.faceId,
@@ -727,7 +744,16 @@ async function main() {
   function checkAutoEndPlayerPhase() {
     if (engine.result || engine.phase !== 'PLAYER') return;
     const remaining = engine.units.some((u) => u.alive && u.faction === 'player' && !u.acted);
-    if (!remaining) startAiPhases();
+    if (!remaining) {
+      // Authentic 1995 REKO3: ask confirmation before ending the player's turn!
+      ui.pendingConfirmAction = 'end_turn';
+      setDialogue(MAIN_BATTLE_TEXT.endTurnConfirm, '');
+      ui.popupMenu = {
+        x: 196, y: 120, w: 96, h: 60, hoverIdx: 0, oliveStyle: true,
+        items: [{ id: 'yes', label: '　是　', disabled: false }, { id: 'no', label: '　否　', disabled: false }],
+      };
+      ui.mode = 'CONFIRM_MENU';
+    }
   }
 
   async function startAiPhases() {
@@ -1184,8 +1210,13 @@ async function main() {
           const pending = ui.pendingConfirmAction;
           ui.pendingConfirmAction = null;
           if (item.id === 'yes') {
-            if (pending === 'end_turn') startAiPhases();
-            else if (pending === 'retreat') {
+            if (pending === 'start_battle') {
+              setDialogue('', '');
+              clearSelection();
+            } else if (pending === 'end_turn') {
+              setDialogue('', '');
+              startAiPhases();
+            } else if (pending === 'retreat') {
               camp.applyRetreatProgress(engine.exportPartyProgress());
               scene = 'CAMP';
               audio.startBgm('camp');
@@ -1973,13 +2004,26 @@ async function main() {
     if (ui.popupMenu) {
       renderer.drawPopupMenu(ui.popupMenu);
     }
+    // Smooth fade-in / fade-out for battle dialogue boxes (authentic 1995 REKO3!)
     if (ui.messageText) {
+      ui.msgAlpha = Math.min(1, (ui.msgAlpha ?? 0) + 0.16);
       renderer.drawMessageOverlay(
         ui.messageText,
         ui.messageHint,
         ui.speakerName,
         getFace(ui.speakerFaceId),
-        getBattleDialoguePos()
+        getBattleDialoguePos(),
+        ui.msgAlpha
+      );
+    } else if ((ui.msgAlpha || 0) > 0.04 && ui.fadeMsg) {
+      ui.msgAlpha = Math.max(0, ui.msgAlpha - 0.16);
+      renderer.drawMessageOverlay(
+        ui.fadeMsg.text,
+        ui.fadeMsg.hint,
+        ui.fadeMsg.speakerName,
+        getFace(ui.fadeMsg.speakerFaceId),
+        getBattleDialoguePos(),
+        ui.msgAlpha
       );
     }
     renderer.applyPostFilter(ui.visualMode);
