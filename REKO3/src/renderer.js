@@ -490,68 +490,59 @@ export class Reko3Renderer {
       const dispAtk = statsDisp.atk;
       const dispDef = statsDisp.def;
 
-      // Top block: Mini HD Portrait (30x38) + Name (faction color) + Class + Lv + Status + Move
-      if (portraitImg) {
-        ctx.drawImage(portraitImg, 0, 0, portraitImg.width, portraitImg.height, r.x + 5, r.y + 4, 30, 38);
-        ctx.strokeStyle = '#c8a862';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(r.x + 5, r.y + 4, 30, 38);
+      // Exact 1995 DOSBox Right Sidebar Unit Panel (100% match to DOSBox screenshot: Name/Class/Lv + 武智統 + 6 stat bars!)
+      const lx = r.x + 8;
+      this.drawText(`${g.name}　${cls.name}　等級 ${inspectedUnit.level}`, lx, r.y + 8, '#ffffff', 13);
+      if (inspectedUnit.confused || inspectedUnit.paralyzed || (inspectedUnit.burning || 0) > 0) {
+        const statusTag = inspectedUnit.confused ? '混亂' : inspectedUnit.paralyzed ? '麻痺' : '著火';
+        const statusCol = inspectedUnit.confused ? '#ff77ff' : inspectedUnit.paralyzed ? '#66eeff' : '#ff7733';
+        this.drawText(statusTag, r.x + r.w - 30, r.y + 28, statusCol, 11);
       }
-      const tx = portraitImg ? r.x + 40 : r.x + 6;
-      const nameCol = inspectedUnit.faction === 'player' ? '#66ccff' : inspectedUnit.faction === 'ally' ? '#ffee66' : '#ff7766';
-      this.drawText(g.name, tx, r.y + 4, nameCol, 13);
-      const statusTag = inspectedUnit.confused ? '混亂' : inspectedUnit.paralyzed ? '麻痺' : (inspectedUnit.burning || 0) > 0 ? '著火' : inspectedUnit.ambushStance ? '奇襲' : '正常';
-      const statusCol = inspectedUnit.confused ? '#ff77ff' : inspectedUnit.paralyzed ? '#66eeff' : (inspectedUnit.burning || 0) > 0 ? '#ff7733' : inspectedUnit.ambushStance ? '#88ff88' : '#aaddbb';
-      this.drawText(statusTag, r.x + r.w - 30, r.y + 5, statusCol, 11);
-      this.drawText(`${cls.name} Lv.${inspectedUnit.level}`, tx, r.y + 19, '#ffffff', 11);
-      this.drawText(`武${effWar} 智${effIntel} 統${g.lead} 移${effMove}`, tx, r.y + 32, '#e8e8cc', 10);
 
-      // Middle block: 6 crisp horizontal stat bars (兵力 / 士氣 / 攻擊 / 防禦 / 策略 / 經驗)
-      const lx = r.x + 6;
-      const bx = r.x + 56;
-      const bw = 108;
-      const bh = 8;
-      let y = r.y + 47;
+      // 2nd row: 武 / 智 / 統 with classic mini icons
+      const drawStatIcon = (ix, iy, col, ch) => {
+        ctx.fillStyle = '#183468';
+        ctx.fillRect(ix, iy, 16, 16);
+        ctx.strokeStyle = '#99ccff';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(ix + 0.5, iy + 0.5, 15, 15);
+        this.drawText(ch, ix + 2, iy + 2, col, 11);
+      };
+      drawStatIcon(lx, r.y + 28, '#88ddff', '武');
+      this.drawText(String(effWar), lx + 20, r.y + 30, '#ffffff', 13);
+      drawStatIcon(lx + 52, r.y + 28, '#ffee88', '智');
+      this.drawText(String(effIntel), lx + 72, r.y + 30, '#ffffff', 13);
+      drawStatIcon(lx + 104, r.y + 28, '#88ffaa', '統');
+      this.drawText(String(g.lead), lx + 124, r.y + 30, '#ffffff', 13);
 
-      this.drawText('兵力', lx, y, '#ffffff', 11);
-      this._drawStatBar(bx, y - 1, bw, bh, inspectedUnit.hp / Math.max(1, inspectedUnit.maxHp), '#28cc78', `${inspectedUnit.hp}/${inspectedUnit.maxHp}`);
-      y += 18;
+      // 6 classic horizontal stat bars (兵力 / 士氣值 / 攻擊力 / 防禦力 / 策略值 / 經驗值)
+      const bx = r.x + 62;
+      const bw = 104;
+      const bh = 9;
+      let y = r.y + 54;
 
-      this.drawText('士氣', lx, y, '#ffffff', 11);
-      this._drawStatBar(bx, y - 1, bw, bh, morale / 100, '#28cc78', String(morale));
-      y += 18;
+      this.drawText('兵　力', lx, y, '#ffffff', 13);
+      this._drawStatBar(bx, y, bw, bh, inspectedUnit.hp / Math.max(1, inspectedUnit.maxHp), '#28cc78', `${inspectedUnit.hp}/${inspectedUnit.maxHp}`);
+      y += 23;
 
-      this.drawText('攻擊', lx, y, '#ffffff', 11);
-      this._drawStatBar(bx, y - 1, bw, bh, Math.min(1, dispAtk / 1600), '#e85a18', String(dispAtk));
-      y += 18;
+      this.drawText('士氣值', lx, y, '#ffffff', 13);
+      this._drawStatBar(bx, y, bw, bh, morale / 100, '#28cc78', String(morale));
+      y += 23;
 
-      this.drawText('防禦', lx, y, '#ffffff', 11);
-      this._drawStatBar(bx, y - 1, bw, bh, Math.min(1, dispDef / 1600), '#e85a18', String(dispDef));
-      y += 18;
+      this.drawText('攻擊力', lx, y, '#ffffff', 13);
+      this._drawStatBar(bx, y, bw, bh, Math.min(1, dispAtk / 1600), '#e85a18', String(dispAtk));
+      y += 23;
 
-      this.drawText('策略', lx, y, '#ffffff', 11);
-      this._drawStatBar(bx, y - 1, bw, bh, inspectedUnit.mp / Math.max(1, inspectedUnit.maxMp), '#38a8ff', `${inspectedUnit.mp}/${inspectedUnit.maxMp}`);
-      y += 18;
+      this.drawText('防禦力', lx, y, '#ffffff', 13);
+      this._drawStatBar(bx, y, bw, bh, Math.min(1, dispDef / 1600), '#e85a18', String(dispDef));
+      y += 23;
 
-      this.drawText('經驗', lx, y, '#ffffff', 11);
-      this._drawStatBar(bx, y - 1, bw, bh, (inspectedUnit.exp % 100) / 100, '#e8c440', String(inspectedUnit.exp));
-      y += 19;
+      this.drawText('策略值', lx, y, '#ffffff', 13);
+      this._drawStatBar(bx, y, bw, bh, inspectedUnit.mp / Math.max(1, inspectedUnit.maxMp), '#28cc78', `${inspectedUnit.mp}/${inspectedUnit.maxMp}`);
+      y += 23;
 
-      // Held Equipment / Bag Items strip (up to 4 item names)
-      const eq = inspectedUnit.equipment || {};
-      const heldIds = [eq.weapon, eq.horse, eq.book, ...(inspectedUnit.bag || [])].filter(Boolean);
-      const heldNames = heldIds.slice(0, 4).map((id) => ITEMS[id]?.name || id);
-      const heldStr = heldNames.length > 0 ? `裝:${heldNames.join(' ')}` : '裝:無攜帶品';
-      this.drawText(heldStr.slice(0, 15), lx, y, heldNames.length > 0 ? '#ffd870' : '#778899', 10);
-
-      // Fixed Terrain Info Strip at bottom of RIGHT_PANEL
-      ctx.fillStyle = 'rgba(18, 36, 78, 0.92)';
-      ctx.fillRect(r.x + 3, r.y + r.h - 20, r.w - 6, 17);
-      ctx.strokeStyle = '#5588cc';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(r.x + 3.5, r.y + r.h - 19.5, r.w - 7, 16);
-      const tLabel = `${isSpecialTile ? '★' : ''}${terrain.name} 防禦${defTotalPct}%`;
-      this.drawText(tLabel, r.x + 8, r.y + r.h - 17, isSpecialTile ? '#ffee66' : '#99ddff', 10);
+      this.drawText('經驗值', lx, y, '#ffffff', 13);
+      this._drawStatBar(bx, y, bw, bh, (inspectedUnit.exp % 100) / 100, '#e8c440', String(inspectedUnit.exp));
     } else {
       const defPct = Math.round(terrain.defBonus * 100);
       this.drawText(`現在回數 ${engine.turn}／${engine.maxTurns || 30}`, r.x + 12, r.y + 12, UI_COLORS.TEXT_CYAN, 13);
@@ -566,6 +557,39 @@ export class Reko3Renderer {
       this.drawText(`勝利：${engine.stageConfig?.objectiveText || '擊破敵主將'}`, r.x + 12, r.y + 150, UI_COLORS.TEXT_CYAN, 11);
       this.drawText('敗北：劉備撤退或超過限制回數', r.x + 12, r.y + 170, '#ff9988', 11);
     }
+  }
+
+  /**
+   * Authentic 1995 REKO3 Terrain Detail Page (toggled by clicking top-right landscape/weather box).
+   */
+  drawTerrainDetailPanel(engine, cursorTile) {
+    const r = LAYOUT.RIGHT_PANEL;
+    const terrain = engine.getTerrainInfo(cursorTile.hx, cursorTile.hy);
+    const curAttr = engine.getTerrainAttr(cursorTile.hx, cursorTile.hy);
+    const defTotalPct = 100 + Math.round((terrain.defBonus || 0) * 100);
+    const healPct = Math.round((terrain.healRate || 0) * 100);
+    const fireOk = new Set([0x00, 0x01, 0x02, 0x06, 0x07, 0x08, 0x0e, 0x0f, 0x10]).has(curAttr);
+    const waterOk = new Set([0x00, 0x03, 0x04, 0x07, 0x0c, 0x12]).has(curAttr);
+    const rockOk = new Set([0x0a, 0x0b]).has(curAttr);
+
+    this.drawText(`【地形情報】${terrain.name}`, r.x + 8, r.y + 8, UI_COLORS.TEXT_YELLOW, 13);
+    this.drawText(`天候：${engine.weather || '晴'}  回合：${engine.turn}/${engine.maxTurns || 30}`, r.x + 8, r.y + 28, '#aaccff', 11);
+    this.drawText(`防禦補正：${defTotalPct}%`, r.x + 8, r.y + 46, '#ffffff', 12);
+    this.drawText(`兵力恢復：${healPct > 0 ? `+${healPct}%/回` : '無'}`, r.x + 8, r.y + 64, healPct > 0 ? UI_COLORS.TEXT_GREEN : '#99aabb', 12);
+    this.drawText(
+      `計策：${fireOk ? '火○' : '火×'} ${waterOk ? '水○' : '水×'} ${rockOk ? '石○' : '石×'}`,
+      r.x + 8,
+      r.y + 82,
+      '#ffd870',
+      11
+    );
+    this.drawText('── 各兵種移動消耗 ──', r.x + 12, r.y + 104, UI_COLORS.TEXT_CYAN, 11);
+    const c = terrain.cost || {};
+    const fmt = (v) => (v >= 99 ? '不可' : String(v));
+    this.drawText(`步兵：${fmt(c.infantry)}　　騎兵：${fmt(c.cavalry)}`, r.x + 10, r.y + 124, '#ffffff', 11);
+    this.drawText(`弓兵：${fmt(c.archer)}　　賊兵：${fmt(c.bandit)}`, r.x + 10, r.y + 142, '#ffffff', 11);
+    this.drawText(`車兵：${fmt(c.vehicle ?? c.infantry)}　　水軍：${fmt(c.navy ?? c.infantry)}`, r.x + 10, r.y + 160, '#ffffff', 11);
+    this.drawText('（點擊戰場或風景鈕返回）', r.x + 12, r.y + 186, '#99ccff', 10);
   }
 
   /**
@@ -640,9 +664,13 @@ export class Reko3Renderer {
       if (line) lines.push(line);
     }
 
-    for (const ln of lines.slice(0, speakerName ? 3 : 3)) {
-      this.drawText(ln, textX, y, UI_COLORS.TEXT_WHITE, 13);
-      y += 19;
+    const maxShow = speakerName ? 3 : 4;
+    const isDense = lines.length >= 4 && !speakerName;
+    const fontSize = isDense ? 12 : 13;
+    const lineStep = isDense ? 17 : 19;
+    for (const ln of lines.slice(0, maxShow)) {
+      this.drawText(ln, textX, y, UI_COLORS.TEXT_WHITE, fontSize);
+      y += lineStep;
     }
     if (hint) {
       this.drawText(hint, r.x + r.w - 94, r.y + r.h - 17, UI_COLORS.TEXT_YELLOW, 11);

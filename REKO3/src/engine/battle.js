@@ -57,7 +57,7 @@ export class BattleEngine {
       const equipment = saved?.equipment ? { ...saved.equipment } : { weapon: null, horse: null, book: null };
       const maxHp = cls.baseHp + (level - 1) * cls.hpPerLevel;
       const effIntel = gen.intel + (equipment.book && ITEMS[equipment.book]?.intelBonus ? ITEMS[equipment.book].intelBonus : 0);
-      const maxMp = Math.max(6, Math.floor(effIntel / 5) + level * 2 + (cls.mpBonus || 0));
+      const maxMp = Math.max(6, Math.floor(effIntel / 4) + level * 2 + (cls.mpBonus || 0));
       return {
         uid: idx,
         general: gen,
@@ -181,7 +181,9 @@ export class BattleEngine {
     dist.set(startKey, 0);
     nodes.set(startKey, { hx: unit.hx, hy: unit.hy, cost: 0, parent: null });
 
-    const maxMove = this.getEffectiveMove(unit);
+    // Authentic REKO3 Heavy Rain (豪雨) mud penalty: -1 movement (min 2)
+    const rainPenalty = this.weather === '豪雨' ? 1 : 0;
+    const maxMove = Math.max(2, this.getEffectiveMove(unit) - rainPenalty);
     const moveType = unit.classDef.moveType;
 
     while (queue.length > 0) {
@@ -258,22 +260,32 @@ export class BattleEngine {
   }
 
   /**
-   * Authentic REKO3 class triangle: Infantry > Archer > Cavalry > Infantry.
+   * Authentic REKO3 class triangle: Infantry (incl. 戰車隊) > Archer (incl. 發石車) > Cavalry > Infantry.
    */
-  getClassAdvantage(atkMoveType, defMoveType) {
+  getTriangleGroup(unitOrMoveType) {
+    if (typeof unitOrMoveType === 'string') return unitOrMoveType;
+    if (!unitOrMoveType) return 'infantry';
+    if (unitOrMoveType.classKey === 'chariot') return 'infantry';
+    if (unitOrMoveType.classKey === 'catapult') return 'archer';
+    return unitOrMoveType.classDef?.moveType || 'infantry';
+  }
+
+  getClassAdvantage(atkUnitOrType, defUnitOrType) {
+    const atkMoveType = this.getTriangleGroup(atkUnitOrType);
+    const defMoveType = this.getTriangleGroup(defUnitOrType);
     if (
       (atkMoveType === 'infantry' && defMoveType === 'archer') ||
       (atkMoveType === 'archer' && defMoveType === 'cavalry') ||
       (atkMoveType === 'cavalry' && defMoveType === 'infantry')
     ) {
-      return 1.2;
+      return 1.25;
     }
     if (
       (defMoveType === 'infantry' && atkMoveType === 'archer') ||
       (defMoveType === 'archer' && atkMoveType === 'cavalry') ||
       (defMoveType === 'cavalry' && atkMoveType === 'infantry')
     ) {
-      return 0.85;
+      return 0.80;
     }
     return 1.0;
   }
@@ -300,37 +312,10 @@ export class BattleEngine {
   }
 
   /**
-   * Calculate single-hit damage (REKO3-faithful stat + level + class triangle + troop ratio + terrain defense + angle).
+   * Authentic 1995 REKO3 damage calculation directly driven by displayed ATK / DEF,
+   * class triangle, terrain aptitude & defense bonus, troop ratio, morale, and attack angle!
    */
   calcDamage(attacker, defender, isCounter = false, rng = Math.random, angle = 'front', isCrit = false) {
-    const atkRatio = 0.5 + 0.5 * (attacker.hp / attacker.maxHp);
-    const atkMorale = 0.65 + 0.35 * ((attacker.morale ?? 100) / 100);
-    const defMorale = 0.70 + 0.30 * ((defender.morale ?? 100) / 100);
-    const classAdv = this.getClassAdvantage(attacker.classDef.moveType, defender.classDef.moveType);
-    const angleMod = angle === 'back' ? 1.25 : angle === 'side' ? 1.12 : 1.0;
-    const atkTerrain = this.getTerrainInfo(attacker.hx, attacker.hy);
-    const atkApt = atkTerrain.apt?.[attacker.classDef.moveType] ?? 1.0;
-    const atkPower =
-      (this.getEffectiveWar(attacker) * 0.6 + attacker.general.lead * 0.4 + attacker.level * 4) *
-      attacker.classDef.atkMod *
-      classAdv *
-      angleMod *
-      atkApt *
-      atkRatio *
-      atkMorale;
-
-    const defTerrain = this.getTerrainInfo(defender.hx, defender.hy);
-    const defApt = defTerrain.apt?.[defender.classDef.moveType] ?? 1.0;
-    const burnDefMod = (defender.burning || 0) > 0 ? 0.80 : 1.0; // Burning lowers defense by 20%!
-    const bookDef = this.getEffectiveDefBookBonus(defender);
-    const defPower =
-      ((defender.general.lead + bookDef) * 0.65 + defender.level * 3) *
-      defender.classDef.defMod *
-      defApt *
-      (1 + defTerrain.defBonus) *
-      burnDefMod *
-      defMorale;
-
     // Cheat e invincible super-equipment scaling in real combat!
     if (this.superEquipCheat) {
       if (attacker.equipment?.weapon && attacker.equipment?.book) {
@@ -340,8 +325,24 @@ export class BattleEngine {
         return 1;
       }
     }
+    const atkRatio = 0.5 + 0.5 * (attacker.hp / Math.max(1, attacker.maxHp));
+    const atkMorale = 0.65 + 0.35 * ((attacker.morale ?? 100) / 100);
+    const defMorale = 0.70 + 0.30 * ((defender.morale ?? 100) / 100);
+    const classAdv = this.getClassAdvantage(attacker, defender);
+    const angleMod = angle === 'back' ? 1.25 : angle === 'side' ? 1.12 : 1.0;
+    const atkTerrain = this.getTerrainInfo(attacker.hx, attacker.hy);
+    const atkApt = atkTerrain.apt?.[attacker.classDef.moveType] ?? 1.0;
+    const defTerrain = this.getTerrainInfo(defender.hx, defender.hy);
+    const defApt = defTerrain.apt?.[defender.classDef.moveType] ?? 1.0;
+    const burnDefMod = (defender.burning || 0) > 0 ? 0.80 : 1.0;
+
+    const atkDisp = this.getDisplayAtkDef(attacker).atk;
+    const defDisp = this.getDisplayAtkDef(defender).def;
+    const effAtk = atkDisp * classAdv * angleMod * atkApt * atkRatio * atkMorale;
+    const effDef = defDisp * defApt * (1 + defTerrain.defBonus) * burnDefMod * defMorale;
+
     const variance = 0.95 + rng() * 0.1;
-    let dmg = Math.round((atkPower - defPower * 0.55) * 2.2 * variance);
+    let dmg = Math.round(Math.max(18, (effAtk - effDef * 0.5) * 0.42) * variance);
     if (attacker.ambushStance) {
       dmg = Math.round(dmg * 1.35);
       attacker.ambushStance = false;
@@ -356,7 +357,19 @@ export class BattleEngine {
       dmg = Math.round(dmg * 1.45);
     }
     if (isCounter) dmg = Math.round(dmg * 0.72);
-    return Math.max(15, dmg);
+    return Math.max(12, dmg);
+  }
+
+  /**
+   * Authentic 1995 REKO3 level-difference EXP scaling:
+   * Fighting higher-level foes yields up to 48+32=80 EXP; bullying lower-level foes drops down to 4 EXP.
+   */
+  calcCombatExp(actor, target, killed = false, blocked = false) {
+    const lvDiff = (target?.level || 1) - (actor?.level || 1);
+    if (blocked) return Math.max(2, Math.min(16, 8 + lvDiff * 2));
+    const base = Math.max(4, Math.min(48, 16 + lvDiff * 4));
+    const killBonus = killed ? Math.max(8, Math.min(32, 16 + lvDiff * 3)) : 0;
+    return Math.min(80, base + killBonus);
   }
 
   /**
@@ -558,7 +571,8 @@ export class BattleEngine {
         if (u === target) primaryDmg = dmg;
         aoeHits.push({ unit: u, dmg, defeated: def });
       }
-      const leveled = this.grantExp(caster, anyDefeated ? 38 : (aoeHits.length > 1 ? 28 : 20));
+      const expGain = this.calcCombatExp(caster, target, anyDefeated, false) + (aoeHits.length > 1 ? 8 : 0);
+      const leveled = this.grantExp(caster, Math.min(80, expGain));
       this.checkVictoryOrDefeat();
       return {
         strategy,
@@ -944,6 +958,32 @@ export class BattleEngine {
   }
 
   /**
+   * Authentic REKO3 retreat morale wave:
+   * When a unit falls, nearby allies lose morale (and may fall into confusion if morale <= 25),
+   * while nearby enemies gain morale!
+   */
+  applyRetreatMoraleWave(fallen, victor, rng = Math.random) {
+    if (!fallen) return;
+    const drop = fallen.isBoss || fallen.isLeader ? 20 : 12;
+    for (const u of this.units) {
+      if (!u.alive || u === fallen) continue;
+      const dist = manhattan(fallen.hx, fallen.hy, u.hx, u.hy);
+      const sameSide = !this.isHostile(fallen.faction, u.faction);
+      if (sameSide) {
+        if (fallen.isBoss || dist <= 4) {
+          u.morale = Math.max(0, (u.morale ?? 100) - drop);
+          if (u.morale <= 25 && !u.confused && rng() < 0.35) {
+            u.confused = true;
+            u.confusedTurns = 2;
+          }
+        }
+      } else if (victor && dist <= 4) {
+        u.morale = Math.min(100, (u.morale ?? 100) + 10);
+      }
+    }
+  }
+
+  /**
    * Execute an attack from `attacker` to `defender` (includes counterattack if in range).
    * Returns a structured combat log object for UI animation & messages.
    */
@@ -971,6 +1011,7 @@ export class BattleEngine {
     const defenderDefeated = defender.hp === 0;
     if (defenderDefeated) {
       defender.alive = false;
+      this.applyRetreatMoraleWave(defender, attacker, rng);
     } else if (!defender.confused && !defender.paralyzed) {
       // Defender turns to face attacker if surviving & not incapacitated
       this.updateDir(defender, attacker.hx - defender.hx, attacker.hy - defender.hy);
@@ -986,11 +1027,12 @@ export class BattleEngine {
       if (attacker.hp === 0) {
         attacker.alive = false;
         attackerDefeated = true;
+        this.applyRetreatMoraleWave(attacker, defender, rng);
       }
     }
 
-    const atkLeveled = this.grantExp(attacker, defenderDefeated ? 36 : blocked ? 8 : 16);
-    const defLeveled = !defenderDefeated && counterDmg > 0 ? this.grantExp(defender, attackerDefeated ? 36 : 12) : false;
+    const atkLeveled = this.grantExp(attacker, this.calcCombatExp(attacker, defender, defenderDefeated, blocked));
+    const defLeveled = !defenderDefeated && counterDmg > 0 ? this.grantExp(defender, Math.max(4, Math.round(this.calcCombatExp(defender, attacker, attackerDefeated, false) * 0.75))) : false;
 
     attacker.acted = true;
     this.checkVictoryOrDefeat();
@@ -1255,8 +1297,13 @@ export class BattleEngine {
     } else {
       this.turn += 1;
       this.phase = 'PLAYER';
+      // Authentic REKO3 Markov weather progression (晴 ↔ 陰 ↔ 雨 ↔ 豪雨 — gradual transitions, never 晴 -> 豪雨!)
       const wr = Math.random();
-      this.weather = wr < 0.55 ? '晴' : wr < 0.80 ? '陰' : wr < 0.95 ? '雨' : '豪雨';
+      const prevW = this.weather || '晴';
+      if (prevW === '晴') this.weather = wr < 0.80 ? '晴' : wr < 0.95 ? '陰' : '雨';
+      else if (prevW === '陰') this.weather = wr < 0.45 ? '陰' : wr < 0.75 ? '晴' : '雨';
+      else if (prevW === '雨') this.weather = wr < 0.45 ? '雨' : wr < 0.75 ? '陰' : wr < 0.90 ? '豪雨' : '晴';
+      else this.weather = wr < 0.40 ? '豪雨' : wr < 0.85 ? '雨' : '陰';
       for (const [k, dt] of Array.from(this.dynamicTerrains.entries())) {
         if (dt.turnsLeft < 90) {
           dt.turnsLeft -= 1;

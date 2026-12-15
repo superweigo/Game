@@ -534,19 +534,20 @@ export class CampController {
     };
   }
 
-  buyItem(itemId) {
+  buyItem(itemId, targetGid = null) {
     const item = ITEMS[itemId];
     if (!item) return;
     const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
-    const gid = this.roster[this.selectedGeneralId] ? this.selectedGeneralId : ids[0];
+    const gid = targetGid !== null && this.roster[targetGid] ? targetGid : (this.roster[this.selectedGeneralId] ? this.selectedGeneralId : ids[0]);
     const st = this.roster[gid];
     if (!st.bag) st.bag = [];
     if (st.bag.length >= 8) {
       this.audio?.sfxCancel();
-      this.statusMsg = `${this.generals[gid].name} 攜帶品已經滿了 (8/8)，不能再給了．`;
+      this.statusMsg = MAIN_CAMP_STRINGS.shopBagFull;
       return;
     }
     if (this.gold < item.price) {
+      this.audio?.sfxCancel();
       this.statusMsg = `看來黃金不夠了！（需要 ${item.price} 金）`;
       return;
     }
@@ -554,18 +555,44 @@ export class CampController {
     this.inventory[itemId] = (this.inventory[itemId] || 0) + 1;
     st.bag.push(itemId);
     this.audio?.sfxGold();
-    this.statusMsg = `多謝了！${this.generals[gid].name} 買入「${item.name}」（攜帶品 ${st.bag.length}/8）`;
+    this.statusMsg = `多謝了！交給了${this.generals[gid].name}「${item.name}」（${st.bag.length}/8）`;
   }
 
-  sellItem(itemId) {
+  sellItem(itemId, ownerGid = null, bagIdx = -1) {
     const item = ITEMS[itemId];
-    if (!item || !this.inventory[itemId] || this.inventory[itemId] <= 0) return;
+    if (!item) return;
+    if (ownerGid !== null && this.roster[ownerGid]?.bag) {
+      const bag = this.roster[ownerGid].bag;
+      const idx = bagIdx >= 0 && bag[bagIdx] === itemId ? bagIdx : bag.indexOf(itemId);
+      if (idx === -1) return;
+      bag.splice(idx, 1);
+      if (this.inventory[itemId] > 0) {
+        this.inventory[itemId] -= 1;
+        if (this.inventory[itemId] <= 0) delete this.inventory[itemId];
+      }
+    } else {
+      if (!this.inventory[itemId] || this.inventory[itemId] <= 0) return;
+      this.inventory[itemId] -= 1;
+      if (this.inventory[itemId] <= 0) delete this.inventory[itemId];
+    }
     const sellPrice = Math.max(25, Math.floor((item.price || 100) * 0.5));
-    this.inventory[itemId] -= 1;
-    if (this.inventory[itemId] <= 0) delete this.inventory[itemId];
     this.gold += sellPrice;
     this.audio?.sfxGold();
     this.statusMsg = `賣出了「${item.name}」，獲得黃金 ${sellPrice}！`;
+  }
+
+  getShopSellEntries() {
+    const entries = [];
+    const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
+    for (const gid of ids) {
+      const bag = this.roster[gid]?.bag || [];
+      bag.forEach((itemId, bIdx) => {
+        if (ITEMS[itemId]) {
+          entries.push({ itemId, gid, bagIdx: bIdx, ownerName: this.generals[gid]?.name || '' });
+        }
+      });
+    }
+    return entries;
   }
 
   tryClassChange(gid, itemId) {
@@ -859,9 +886,13 @@ export class CampController {
               if (this.deployOrder && !this.deployOrder.includes(gid)) this.deployOrder.push(gid);
             }
           }
-          // Always show the authentic pre-battle Deployment Picker (allows inspecting portraits, HP/MP, loyalty & slot order!)
-          this.subView = 'DEPLOY';
-          this.statusMsg = '讓哪名武將參加戰鬥？（劉備必出，選好點擊「確定出征」）';
+          // Authentic 1995 REKO3: Prologue (only Liu/Guan/Zhang) marches straight to battle; Ch1-4 with larger roster opens Deployment Picker!
+          if (this.getCurrentChapter() === 0 && Object.keys(this.roster).length <= 8) {
+            this.launchSelectedBattle();
+          } else {
+            this.subView = 'DEPLOY';
+            this.statusMsg = '讓哪名武將參加戰鬥？';
+          }
           return;
         }
         if (this.hit(p, { x: 432, y: btnY, w: 68, h: 24 })) {
@@ -1166,27 +1197,49 @@ export class CampController {
       return;
     }
 
-    // === Classic 1995 "道具屋" (BUY / SELL tabs + pagination, blue-lattice list, ZERO cards!) ===
+    // === Classic 1995 "道具屋" (BUY -> 哪位要？ recipient picker / SELL per-general bag!) ===
     if (this.subView === 'SHOP') {
       const mv = CAMP_LAYOUT.MAIN_VIEW;
       const lx = mv.x + 96;
       const ly = mv.y + 44;
+
+      // Authentic 1995 "哪位要？" general recipient picker after selecting an item to buy!
+      if (this.shopPendingItemId) {
+        const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b).slice(0, 8);
+        const rx = lx + 216;
+        const ry = ly;
+        if (this.hit(p, { x: rx, y: ry, w: 178, h: 210 })) {
+          const idx = Math.floor((p.y - (ry + 30)) / 21);
+          const targetGid = ids[idx];
+          if (targetGid !== undefined) {
+            this.buyItem(this.shopPendingItemId, targetGid);
+            this.shopPendingItemId = null;
+          }
+          return;
+        }
+        // Clicking outside cancels recipient picker
+        this.shopPendingItemId = null;
+        return;
+      }
+
       // Top BUY / SELL tabs
       if (this.hit(p, { x: lx, y: ly - 28, w: 96, h: 24 })) {
         this.shopMode = 'BUY';
         this.shopPage = 0;
         this.shopSelectedIdx = 0;
+        this.shopPendingItemId = null;
         return;
       }
       if (this.hit(p, { x: lx + 104, y: ly - 28, w: 96, h: 24 })) {
         this.shopMode = 'SELL';
         this.shopPage = 0;
         this.shopSelectedIdx = 0;
+        this.shopPendingItemId = null;
         return;
       }
       // Next page button (bottom-right of item box)
       if (this.hit(p, { x: lx + 216, y: ly + 144, w: 178, h: 28 })) {
-        const totalList = this.shopMode === 'BUY' ? this.getShopItemIds() : Object.keys(this.inventory).filter((id) => this.inventory[id] > 0 && ITEMS[id]);
+        const totalList = this.shopMode === 'BUY' ? this.getShopItemIds() : this.getShopSellEntries();
         const maxPage = Math.max(0, Math.ceil(totalList.length / 8) - 1);
         this.shopPage = this.shopPage >= maxPage ? 0 : this.shopPage + 1;
         this.shopSelectedIdx = 0;
@@ -1194,16 +1247,31 @@ export class CampController {
       }
       if (this.hit(p, { x: lx, y: ly, w: 208, h: 210 })) {
         const idx = Math.floor((p.y - (ly + 14)) / 23);
-        const fullList = this.shopMode === 'BUY' ? this.getShopItemIds() : Object.keys(this.inventory).filter((id) => this.inventory[id] > 0 && ITEMS[id]);
-        const pageItems = fullList.slice(this.shopPage * 8, this.shopPage * 8 + 8);
-        const itemId = pageItems[idx];
-        if (itemId) {
-          this.shopSelectedIdx = idx;
-          if (this.shopMode === 'BUY') this.buyItem(itemId);
-          else this.sellItem(itemId);
+        if (this.shopMode === 'BUY') {
+          const fullList = this.getShopItemIds();
+          const itemId = fullList.slice(this.shopPage * 8, this.shopPage * 8 + 8)[idx];
+          if (itemId) {
+            this.shopSelectedIdx = idx;
+            const item = ITEMS[itemId];
+            if (this.gold < (item?.price || 0)) {
+              this.audio?.sfxCancel();
+              this.statusMsg = `看來黃金不夠了！（需要 ${item.price} 金）`;
+            } else {
+              this.shopPendingItemId = itemId;
+              this.statusMsg = MAIN_CAMP_STRINGS.shopWho;
+            }
+          }
+        } else {
+          const sellList = this.getShopSellEntries();
+          const entry = sellList.slice(this.shopPage * 8, this.shopPage * 8 + 8)[idx];
+          if (entry) {
+            this.shopSelectedIdx = idx;
+            this.sellItem(entry.itemId, entry.gid, entry.bagIdx);
+          }
         }
         return;
       }
+      this.shopPendingItemId = null;
       this.subView = 'MAP';
       return;
     }
@@ -1285,43 +1353,73 @@ export class CampController {
     }
 
     if (this.subView === 'MAP') {
+      if (this.liubeiWalk) return;
       for (const npc of this.getActiveCampNpcs()) {
         if (this.hit(p, this.getNpcRect(npc))) {
-          if (npc.id === 'shopkeeper') {
-            const shopCfg = this.getStageShopConfig();
-            const shopPmapId = shopCfg?.shopPmapId ?? (this.getCurrentChapter() === 0 ? 14 : 11);
-            if (this.getPmapImage && shopPmapId !== 14) this.getPmapImage(shopPmapId);
-            this.subView = 'SHOP';
-            this.shopMode = 'BUY';
-            this.shopPage = 0;
-            this.shopSelectedIdx = 0;
-            this.statusMsg = `歡迎光臨${this.getLocationName()}道具屋！點擊項目即可購買。`;
-          } else if (npc.id === 'tavern' || npc.id === 'academy' || npc.id === 'assembly' || npc.id === 'garden') {
-            // Authentic 1995 indoor building entry using REAL unpacked PMAP.R3 indoor maps!
-            const chCfg = this.townData?.chapters?.[String(this.getCurrentChapter())];
-            const bld = chCfg?.buildings?.find((b) => b.id === npc.id);
-            const roomMeta = {
-              tavern: { title: bld?.label || '酒　館', mapKey: 'tavern', pmapId: bld?.pmapId ?? 6, host: '酒館掌櫃' },
-              academy: { title: bld?.label || '學　堂', mapKey: 'academy', pmapId: bld?.pmapId ?? 9, host: '學堂先生' },
-              assembly: { title: bld?.label || '集會所', mapKey: 'assembly', pmapId: bld?.pmapId ?? 8, host: '幕僚長史' },
-              garden: { title: bld?.label || '庭　園', mapKey: 'garden', pmapId: bld?.pmapId ?? 12, host: '庭園隱士' },
-            }[npc.id];
-            if (this.getPmapImage) this.getPmapImage(roomMeta.pmapId);
-            this.indoorRoom = {
-              id: npc.id,
-              title: roomMeta.title,
-              mapKey: roomMeta.mapKey,
-              pmapId: roomMeta.pmapId,
-              npcs: [
-                { id: npc.id, generalId: null, name: roomMeta.host, spriteRow: npc.spriteRow, x: 264, y: 158, facing: 'DL' },
-                { id: 'liubei', generalId: 0, spriteRow: 0, x: 214, y: 204, facing: 'UR' },
-              ],
-            };
-            this.subView = 'INDOOR_ROOM';
-            this.statusMsg = `進入了${this.indoorRoom.title}（點擊人物對話，點右上「出口」離開）。`;
-          } else {
-            this.activeDialogue = { ...this.getNpcLine(npc.id), anchorY: npc.y };
+          const openNpcAction = () => {
+            if (npc.id === 'shopkeeper') {
+              const shopCfg = this.getStageShopConfig();
+              const shopPmapId = shopCfg?.shopPmapId ?? (this.getCurrentChapter() === 0 ? 14 : 11);
+              if (this.getPmapImage && shopPmapId !== 14) this.getPmapImage(shopPmapId);
+              this.subView = 'SHOP';
+              this.shopMode = 'BUY';
+              this.shopPage = 0;
+              this.shopSelectedIdx = 0;
+              this.shopPendingItemId = null;
+              this.statusMsg = MAIN_CAMP_STRINGS.shopBuyAsk;
+            } else if (npc.id === 'tavern' || npc.id === 'academy' || npc.id === 'assembly' || npc.id === 'garden') {
+              const chCfg = this.townData?.chapters?.[String(this.getCurrentChapter())];
+              const bld = chCfg?.buildings?.find((b) => b.id === npc.id);
+              const roomMeta = {
+                tavern: { title: bld?.label || '酒　館', mapKey: 'tavern', pmapId: bld?.pmapId ?? 6, host: '酒館掌櫃' },
+                academy: { title: bld?.label || '學　堂', mapKey: 'academy', pmapId: bld?.pmapId ?? 9, host: '學堂先生' },
+                assembly: { title: bld?.label || '集會所', mapKey: 'assembly', pmapId: bld?.pmapId ?? 8, host: '幕僚長史' },
+                garden: { title: bld?.label || '庭　園', mapKey: 'garden', pmapId: bld?.pmapId ?? 12, host: '庭園隱士' },
+              }[npc.id];
+              if (this.getPmapImage) this.getPmapImage(roomMeta.pmapId);
+              this.indoorRoom = {
+                id: npc.id,
+                title: roomMeta.title,
+                mapKey: roomMeta.mapKey,
+                pmapId: roomMeta.pmapId,
+                npcs: [
+                  { id: npc.id, generalId: null, name: roomMeta.host, spriteRow: npc.spriteRow, x: 264, y: 158, facing: 'DL' },
+                  { id: 'liubei', generalId: 0, spriteRow: 0, x: 214, y: 204, facing: 'UR' },
+                ],
+              };
+              this.subView = 'INDOOR_ROOM';
+            } else {
+              this.activeDialogue = { ...this.getNpcLine(npc.id), anchorY: npc.y };
+            }
+          };
+
+          // Authentic 1995 REKO3: Liu Bei walks smoothly over to the clicked NPC and faces them before talking!
+          const lbNpc = this.getActiveCampNpcs().find((n) => n.id === 'liubei');
+          if (lbNpc && npc.id !== 'liubei') {
+            const fromX = this.liubeiPos ? this.liubeiPos.x : lbNpc.x;
+            const fromY = this.liubeiPos ? this.liubeiPos.y : lbNpc.y;
+            const dx = npc.x - fromX;
+            const dy = npc.y - fromY;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 28) {
+              const stopDist = 26;
+              const toX = Math.round(npc.x - (dx / dist) * stopDist);
+              const toY = Math.round(npc.y - (dy / dist) * stopDist);
+              const faceDir = dy < 0 ? (dx >= 0 ? 'UR' : 'UL') : (dx >= 0 ? 'DR' : 'DL');
+              this.liubeiWalk = {
+                fromX,
+                fromY,
+                toX,
+                toY,
+                facing: faceDir,
+                step: 0,
+                totalSteps: Math.max(10, Math.min(24, Math.round(dist / 7))),
+                onArrive: openNpcAction,
+              };
+              return;
+            }
           }
+          openNpcAction();
           return;
         }
       }
@@ -1407,17 +1505,39 @@ export class CampController {
         });
         ctx.restore();
       }
+      // Advance Liu Bei smooth walking animation in camp/town!
+      if (this.liubeiWalk) {
+        this.liubeiWalk.step += 1;
+        const t = Math.min(1, this.liubeiWalk.step / this.liubeiWalk.totalSteps);
+        this.liubeiPos = {
+          x: Math.round(this.liubeiWalk.fromX + (this.liubeiWalk.toX - this.liubeiWalk.fromX) * t),
+          y: Math.round(this.liubeiWalk.fromY + (this.liubeiWalk.toY - this.liubeiWalk.fromY) * t),
+          facing: this.liubeiWalk.facing,
+        };
+        if (t >= 1) {
+          const cb = this.liubeiWalk.onArrive;
+          this.liubeiWalk = null;
+          if (cb) cb();
+        }
+      }
       const idleFrame = Math.floor(this.tick / 28) % 2;
+      const walkFrame = Math.floor(this.tick / 6) % 2;
       const npcScale = campNpcsImg ? campNpcsImg.width / 128 : 1;
-      // Sort NPCs back-to-front by Y coordinate so foreground characters naturally overlap background ones!
-      const sortedNpcs = [...this.getActiveCampNpcs()].sort((a, b) => a.y - b.y);
+      // Apply live walked Liu Bei position when rendering & Y-sorting NPCs!
+      const liveNpcs = this.getActiveCampNpcs().map((n) =>
+        n.id === 'liubei' && this.liubeiPos
+          ? { ...n, x: this.liubeiPos.x, y: this.liubeiPos.y, facing: this.liubeiPos.facing }
+          : n
+      );
+      const sortedNpcs = liveNpcs.sort((a, b) => a.y - b.y);
       for (const npc of sortedNpcs) {
         const r = this.getNpcRect(npc);
         if (campNpcsImg) {
           const dir = npc.facing || 'DL';
           const isBack = dir === 'UL' || dir === 'UR';
           const flipX = dir === 'DR' || dir === 'UR';
-          const col = (isBack ? 2 : 0) + idleFrame;
+          const animF = npc.id === 'liubei' && this.liubeiWalk ? walkFrame : idleFrame;
+          const col = (isBack ? 2 : 0) + animF;
           ctx.save();
           if (flipX) {
             ctx.translate(r.x + 32, r.y);
@@ -1476,12 +1596,24 @@ export class CampController {
     ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
     renderer.drawText(String(this.gold), 574, 136, UI_COLORS.TEXT_YELLOW, 12);
     renderer.drawText(String(this.roster[0].level), 584, 160, UI_COLORS.TEXT_WHITE, 12);
-    const totalGens = Object.keys(this.roster).length;
-    renderer.drawText(`${this.getLocationName()} ${totalGens}將`, 558, 200, UI_COLORS.TEXT_CYAN, 10);
+    // Exact 1995 DOSBox "現在地" box: pure town name only (e.g., 陳留), NO extra general count!
+    const locName = this.getLocationName();
+    const locX = locName.length <= 2 ? 566 : 558;
+    renderer.drawText(locName, locX, 198, '#ffffff', 12);
 
-    renderer.drawText(this.statusMsg.slice(0, 18), 24, 360, UI_COLORS.TEXT_WHITE, 12);
-    if (this.hoverLabel) {
-      renderer.drawText(this.hoverLabel, 288, 360, UI_COLORS.TEXT_YELLOW, 13);
+    // Exact 1995 DOSBox bottom-left box: ALWAYS shows Chapter Title (e.g., 序章　群雄起兵討伐董卓)!
+    const chTitles = [
+      '序章　群雄起兵討伐董卓',
+      '第一章　群雄割據',
+      '第二章　臥龍出世',
+      '第三章　赤壁入蜀',
+      '第四章　漢室中興',
+    ];
+    const chTitle = chTitles[this.getCurrentChapter()] || chTitles[0];
+    renderer.drawText(chTitle, 24, 360, UI_COLORS.TEXT_WHITE, 12);
+    const midHint = this.hoverLabel || (this.subView !== 'MAP' ? this.statusMsg.slice(0, 8) : '');
+    if (midHint) {
+      renderer.drawText(midHint, 286, 360, UI_COLORS.TEXT_YELLOW, 12);
     }
   }
 
@@ -1547,9 +1679,9 @@ export class CampController {
     if (d.askMarch) {
       const btnY = by + 54;
       renderer.drawKoeiPopup(356, btnY, 68, 24);
-      renderer.drawText('出　征！', 366, btnY + 6, UI_COLORS.TEXT_YELLOW, 12);
+      renderer.drawText('　是　', 370, btnY + 5, UI_COLORS.TEXT_YELLOW, 13);
       renderer.drawKoeiPopup(432, btnY, 68, 24);
-      renderer.drawText('再等等', 446, btnY + 6, UI_COLORS.TEXT_WHITE, 13);
+      renderer.drawText('　否　', 446, btnY + 5, UI_COLORS.TEXT_WHITE, 13);
     } else {
       renderer.drawText('▼ 點擊關閉', bx + bw - 82, by + bh - 18, UI_COLORS.TEXT_YELLOW, 11);
     }
@@ -1608,8 +1740,9 @@ export class CampController {
     const maxHp = cls.baseHp + (st.level - 1) * cls.hpPerLevel;
     const eq = st.equipment || {};
     const effWar = g.war + (eq.weapon && ITEMS[eq.weapon]?.warBonus ? ITEMS[eq.weapon].warBonus : 0);
+    const bookDef = eq.book && ITEMS[eq.book]?.intelBonus ? ITEMS[eq.book].intelBonus : 0;
     let atk = Math.round((effWar * 2.5 + 88 + (st.level - 1) * 32.1428) * cls.atkMod);
-    let def = Math.round((g.lead * 2.4 + 61 + (st.level - 1) * 35.062) * cls.defMod);
+    let def = Math.round(((g.lead + bookDef) * 2.4 + 61 + (st.level - 1) * 35.062) * cls.defMod);
     if (this.campaignFlags.superEquipCheat) {
       // Exact 1995 Cheat e: Lv.99 all-100 Liu Bei (3488/3924) + weapon & book -> 12382 ATK / 13930 DEF!
       const hasW = Boolean(eq.weapon);
@@ -1645,7 +1778,6 @@ export class CampController {
     }
     renderer.drawText(cls.name, px + 158, py + 12, '#ffffff', 14);
     renderer.drawText(`等級 ${st.level}`, px + 158, py + 30, '#ffffff', 14);
-    renderer.drawText(`忠誠 ${st.loyalty ?? (gid <= 2 ? 100 : 85)}`, px + 18, py + 40, '#88ffcc', 11);
 
     // Left: HD Portrait + 3 Stat bars (武力 / 智力 / 統率)
     const face = this.getFace(g.faceId);
@@ -1899,48 +2031,63 @@ export class CampController {
     renderer.drawKoeiPopup(lx + 104, ly - 28, 96, 24);
     renderer.drawText('賣　出', lx + 130, ly - 22, this.shopMode === 'SELL' ? UI_COLORS.TEXT_YELLOW : '#99aacc', 13);
 
-    const fullList =
-      this.shopMode === 'BUY'
-        ? this.getShopItemIds()
-        : Object.keys(this.inventory).filter((id) => this.inventory[id] > 0 && ITEMS[id]);
+    const isBuy = this.shopMode === 'BUY';
+    const fullList = isBuy ? this.getShopItemIds() : this.getShopSellEntries();
     const pageItems = fullList.slice(this.shopPage * 8, this.shopPage * 8 + 8);
 
     renderer.drawKoeiPopup(lx, ly, 208, 210);
     if (pageItems.length === 0) {
       renderer.drawText('您沒有什麼東西可賣．', lx + 22, ly + 24, '#99aacc', 12);
     } else {
-      pageItems.forEach((itemId, idx) => {
+      pageItems.forEach((entry, idx) => {
+        const itemId = isBuy ? entry : entry.itemId;
         const item = ITEMS[itemId];
         const iy = ly + 14 + idx * 23;
-        const price = this.shopMode === 'BUY' ? item.price : Math.max(25, Math.floor((item.price || 100) * 0.5));
-        const canAct = this.shopMode === 'SELL' || this.gold >= price;
+        const price = isBuy ? item.price : Math.max(25, Math.floor((item.price || 100) * 0.5));
+        const canAct = !isBuy || this.gold >= price;
         if (idx === this.shopSelectedIdx) {
           renderer.ctx.fillStyle = 'rgba(110, 170, 255, 0.32)';
           renderer.ctx.fillRect(lx + 8, iy - 2, 192, 20);
         }
-        renderer.drawText(item.name, lx + 16, iy, canAct ? '#ffffff' : '#778899', 13);
-        renderer.drawText(`${price}金`, lx + 146, iy, canAct ? '#ffee66' : '#aa6655', 12);
+        const label = isBuy ? item.name : `${entry.ownerName.slice(0, 2)}·${item.name}`;
+        renderer.drawText(label, lx + 14, iy, canAct ? '#ffffff' : '#778899', 12);
+        renderer.drawText(`${price}金`, lx + 148, iy, canAct ? '#ffee66' : '#aa6655', 12);
       });
     }
 
-    // Right info box showing selected item detail + owned count
-    const selId = pageItems[this.shopSelectedIdx] || pageItems[0];
-    const sel = selId ? ITEMS[selId] : null;
-    renderer.drawKoeiPopup(lx + 216, ly, 178, 134);
-    if (sel) {
-      renderer.drawText(sel.name, lx + 230, ly + 14, UI_COLORS.TEXT_YELLOW, 14);
-      renderer.drawText(`持有數：${this.inventory[selId] || 0}`, lx + 230, ly + 38, UI_COLORS.TEXT_CYAN, 12);
-      renderer.drawWrappedText(sel.desc, lx + 230, ly + 62, 152, 18, '#ffffff', 12, 3);
+    // Right box: either authentic 1995 "哪位要？" general recipient picker OR item detail!
+    if (this.shopPendingItemId) {
+      const pendingItem = ITEMS[this.shopPendingItemId];
+      const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b).slice(0, 8);
+      renderer.drawKoeiPopup(lx + 216, ly, 178, 210);
+      renderer.drawText(`哪位要「${pendingItem?.name || ''}」？`, lx + 226, ly + 10, UI_COLORS.TEXT_YELLOW, 12);
+      ids.forEach((gid, idx) => {
+        const g = this.generals[gid];
+        const bagLen = (this.roster[gid]?.bag || []).length;
+        const ry = ly + 32 + idx * 21;
+        renderer.drawText(g.name, lx + 230, ry, bagLen >= 8 ? '#778899' : '#ffffff', 12);
+        renderer.drawText(`${bagLen}/8`, lx + 344, ry, bagLen >= 8 ? '#ff7766' : UI_COLORS.TEXT_CYAN, 11);
+      });
     } else {
-      renderer.drawText('我是商人．', lx + 230, ly + 22, '#ffffff', 13);
-      renderer.drawText(this.shopMode === 'BUY' ? MAIN_CAMP_STRINGS.shopBuyAsk : MAIN_CAMP_STRINGS.shopSellWhat, lx + 230, ly + 48, '#ffd870', 12);
-    }
-    renderer.drawText(this.shopMode === 'BUY' ? '買什麼？／框外：歡迎再來．' : '賣什麼？／框外：歡迎再來．', lx + 224, ly + 114, '#ffd870', 10);
+      const selEntry = pageItems[this.shopSelectedIdx] || pageItems[0];
+      const selId = selEntry ? (isBuy ? selEntry : selEntry.itemId) : null;
+      const sel = selId ? ITEMS[selId] : null;
+      renderer.drawKoeiPopup(lx + 216, ly, 178, 134);
+      if (sel) {
+        renderer.drawText(sel.name, lx + 230, ly + 14, UI_COLORS.TEXT_YELLOW, 14);
+        renderer.drawText(`持有數：${this.inventory[selId] || 0}`, lx + 230, ly + 38, UI_COLORS.TEXT_CYAN, 12);
+        renderer.drawWrappedText(sel.desc, lx + 230, ly + 62, 152, 18, '#ffffff', 12, 3);
+      } else {
+        renderer.drawText('我是商人．', lx + 230, ly + 22, '#ffffff', 13);
+        renderer.drawText(isBuy ? MAIN_CAMP_STRINGS.shopBuyAsk : MAIN_CAMP_STRINGS.shopSellWhat, lx + 230, ly + 48, '#ffd870', 12);
+      }
+      renderer.drawText(isBuy ? '買什麼？／框外：歡迎再來．' : '賣什麼？／框外：歡迎再來．', lx + 224, ly + 114, '#ffd870', 10);
 
-    // Page switch button
-    const totalPages = Math.max(1, Math.ceil(fullList.length / 8));
-    renderer.drawKoeiPopup(lx + 216, ly + 144, 178, 28);
-    renderer.drawText(`翻頁 (${this.shopPage + 1}/${totalPages})`, lx + 266, ly + 151, UI_COLORS.TEXT_CYAN, 12);
+      // Page switch button
+      const totalPages = Math.max(1, Math.ceil(fullList.length / 8));
+      renderer.drawKoeiPopup(lx + 216, ly + 144, 178, 28);
+      renderer.drawText(`翻頁 (${this.shopPage + 1}/${totalPages})`, lx + 266, ly + 151, UI_COLORS.TEXT_CYAN, 12);
+    }
   }
 
   renderDeployPicker(renderer, mv) {
@@ -1958,7 +2105,7 @@ export class CampController {
       const st = this.roster[gid];
       const cls = UNIT_CLASSES[st.classKey] || UNIT_CLASSES.light_infantry;
       const maxHp = cls.baseHp + (st.level - 1) * cls.hpPerLevel;
-      const maxMp = Math.max(6, Math.floor(g.intel / 5) + st.level * 2 + (cls.mpBonus || 0));
+      const maxMp = Math.max(6, Math.floor(g.intel / 4) + st.level * 2 + (cls.mpBonus || 0));
       const selected = gid === 0 || this.deploySelected.has(gid);
       const col = idx % 2;
       const row = Math.floor(idx / 2);

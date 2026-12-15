@@ -4,7 +4,7 @@
 export const CAMP_DIALOGUES = {
   0: [
     { generalId: 1, text: '大哥，董卓部下華雄守在汜水關，我軍隨時可以出征．' },
-    { generalId: 2, text: '大哥，快出征吧，準備好的話，按右下角地圖圖示出發！' },
+    { generalId: 2, text: '大哥，快出征吧，準備好的話，跟關羽說一聲．' },
     { generalId: 0, text: '華雄乃勇猛之人，交戰時要注意步、弓、騎三兵種相剋．' },
   ],
   1: [

@@ -308,8 +308,8 @@ async function main() {
     clampCamera();
   }
 
-  function addFloatText(hx, hy, text, color) {
-    ui.floatTexts.push({ hx, hy, text, color, rise: 0, life: 48 });
+  function addFloatText() {
+    // Pure 1995 REKO3 fidelity: no modern floating damage numbers on the tactical map!
   }
 
   /**
@@ -317,6 +317,7 @@ async function main() {
    */
   async function animateUnitMove(unit, path) {
     if (!path || path.length <= 1) return;
+    setDialogue('', '');
     if (unit.faction === 'enemy' && !ui.showEnemyMove) {
       const last = path[path.length - 1];
       unit.hx = last.hx;
@@ -564,12 +565,11 @@ async function main() {
 
   function showCombatLog(res) {
     audio.sfxHit();
-    const angleTag = res.angle === 'back' ? '【背面奇襲】' : res.angle === 'side' ? '【側面夾擊】' : '';
     const critTag = res.isCrit ? '會心一擊！' : '';
     const atkLine = res.blocked
       ? `格擋！${res.defender.general.name} 沒有損失兵力．`
       : res.dmg > 0
-        ? `${angleTag}${critTag}${res.defender.general.name} 損失了 ${res.dmg} 的兵力．`
+        ? `${critTag}${res.defender.general.name} 損失了 ${res.dmg} 的兵力．`
         : `${res.defender.general.name} 沒有損失兵力．`;
     const lines = [atkLine];
     if (res.blocked) {
@@ -723,12 +723,18 @@ async function main() {
     engine.endCurrentPhase();
     while (scene === 'BATTLE' && engine.phase !== 'PLAYER' && !engine.result) {
       const faction = engine.phase === 'ALLY' ? 'ally' : 'enemy';
+      ui.aiActiveUnit = null;
       setDialogue(faction === 'ally' ? '友軍階段' : '敵軍階段', '');
-      await sleep(420);
+      await sleep(360);
+      // Immediately clear phase banner before any unit moves so enemy movement is 100% unobstructed!
+      setDialogue('', '');
 
       const activeUnits = engine.units.filter((u) => u.alive && u.faction === faction && !u.acted);
       for (const u of activeUnits) {
         if (scene !== 'BATTLE' || engine.result || !u.alive) break;
+        ui.aiActiveUnit = u;
+        // Clear any prior combat log before the next AI unit moves!
+        setDialogue('', '');
         // Authentic MAIN.EXE: Confused or Paralyzed AI units CANNOT move or attack!
         if (u.confused || u.paralyzed) {
           addFloatText(u.hx, u.hy, u.confused ? '混亂中' : '麻痺中', '#dd88ff');
@@ -744,11 +750,12 @@ async function main() {
           await animateUnitMove(u, path);
           ui.cursor = { hx: u.hx, hy: u.hy };
           centerCameraOn(u.hx, u.hy);
-          await sleep(160);
+          await sleep(140);
           if (action.target && action.target.alive) {
             if (engine.canTriggerStageDuel(u, action.target)) {
               const challenger = u.faction === 'player' ? u : action.target;
               const boss = u.faction === 'player' ? action.target : u;
+              ui.aiActiveUnit = null;
               startStageDuel(challenger, boss);
               return;
             }
@@ -760,6 +767,7 @@ async function main() {
             showCombatLog(res);
             const dwellMs = [960, 820, 680, 520, 360][Math.max(0, Math.min(4, (ui.moveSpeedLevel || 3) - 1))];
             await sleep(dwellMs);
+            setDialogue('', '');
           } else {
             engine.waitUnit(u);
           }
@@ -767,6 +775,7 @@ async function main() {
           engine.waitUnit(u);
         }
       }
+      ui.aiActiveUnit = null;
 
       if (scene !== 'BATTLE' || engine.result) break;
       const heals = engine.endCurrentPhase();
@@ -820,7 +829,13 @@ async function main() {
         }
         setDialogue(ev.text, '▼ 繼續戰鬥', ev.generalId);
       } else {
-        setDialogue(`第 ${engine.turn} 回合　我軍行動階段`, '');
+        const turnMsg = `第 ${engine.turn} 回合　我軍行動階段`;
+        setDialogue(turnMsg, '');
+        setTimeout(() => {
+          if (scene === 'BATTLE' && ui.mode === 'IDLE' && ui.messageText === turnMsg) {
+            setDialogue('', '');
+          }
+        }, 850);
       }
       ui.mode = 'IDLE';
     }
@@ -1150,30 +1165,7 @@ async function main() {
             ui.mode = 'CONFIRM_MENU';
             return;
           } else if (item.id === 'objective') {
-            setDialogue(`【勝利條件】${currentStage.objectiveText || '擊破敵軍主將'}\n【敗北條件】劉備部隊撤退或超過 ${currentStage.maxTurns || 30} 回合`, '');
-            clearSelection();
-          } else if (item.id === 'battle_save') {
-            try {
-              saveStore.save('reko3_web_battle_quick', engine.serializeState());
-              const tag = saveStore.serverOnline ? '（已同步伺服器）' : '';
-              setDialogue(`已保存戰場即時記錄（第 ${engine.turn} 回合）${tag}！`, '');
-            } catch {
-              setDialogue('戰場記錄失敗。', '');
-            }
-            clearSelection();
-          } else if (item.id === 'battle_load') {
-            try {
-              const snap = saveStore.load('reko3_web_battle_quick');
-              if (snap) {
-                if (snap.stageId === (currentStage.id ?? 0) && engine.restoreState(snap)) {
-                  setDialogue(`已讀取戰場記錄（第 ${engine.turn} 回合）！`, '');
-                } else {
-                  setDialogue('此戰場記錄屬於不同關卡，請先至該關卡讀取。', '');
-                }
-              }
-            } catch {
-              setDialogue('戰場讀取失敗。', '');
-            }
+            setDialogue(`【關卡勝利條件】${currentStage.objectiveText || '擊破敵軍主將'}\n【敗北條件】劉備部隊撤退或超過 ${currentStage.maxTurns || 30} 回合`, '');
             clearSelection();
           } else if (item.id === 'toggle_anim') {
             ui.combatAnimEnabled = !ui.combatAnimEnabled;
@@ -1373,6 +1365,12 @@ async function main() {
     if (ui.mode === 'IDLE' && hitRect(p, LAYOUT.ENEMY_BTN)) {
       ui.rightListPage = 0;
       ui.rightPanelMode = ui.rightPanelMode === 'ENEMY_LIST' ? 'UNIT' : 'ENEMY_LIST';
+      return;
+    }
+
+    // Authentic 1995 top-right landscape/weather button toggles Terrain Detail Page in right sidebar!
+    if (ui.mode === 'IDLE' && hitRect(p, LAYOUT.WEATHER_BOX || { x: 593, y: 34, w: 30, h: 28 })) {
+      ui.rightPanelMode = ui.rightPanelMode === 'TERRAIN_INFO' ? 'UNIT' : 'TERRAIN_INFO';
       return;
     }
 
@@ -1826,6 +1824,8 @@ async function main() {
 
     if (ui.rightPanelMode === 'ALLY_LIST' || ui.rightPanelMode === 'ENEMY_LIST') {
       ui.rightListBox = renderer.drawRightPanelList(engine, ui.rightPanelMode, ui.rightListPage || 0);
+    } else if (ui.rightPanelMode === 'TERRAIN_INFO') {
+      renderer.drawTerrainDetailPanel(engine, ui.cursor);
     } else {
       const portraitImg = inspectedUnit ? getFace(inspectedUnit.general.faceId) : null;
       renderer.drawRightPanel(engine, inspectedUnit, ui.cursor, portraitImg);
