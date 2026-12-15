@@ -1470,24 +1470,53 @@ export class BattleEngine {
   }
 
   /**
-   * Compute one AI unit's best action (move + optional melee attack OR authentic strategy/heal cast!).
+   * Authentic 1995 REKO3 per-class AI allowed strategy elements:
+   * Cavalry & Archers NEVER cast magic/heals; Infantry uses fire/confuse (high intel);
+   * Bandits use rock/fire; Supply/Drum focus on heals; Mystics use full spellbook.
+   */
+  getAiAllowedElements(unit) {
+    const ck = unit.classKey;
+    if (ck === 'mystic') return new Set(['fire', 'water', 'rock', 'confuse', 'heal', 'heal_all', 'heal_morale']);
+    if (ck === 'supply_wagon' || ck === 'drum_corps') return new Set(['heal', 'heal_all', 'heal_morale']);
+    if (ck === 'bandit' || ck === 'evil_bandit' || ck === 'righteous_bandit' || ck === 'beast_tamer' || ck === 'beast_corps') {
+      return unit.general.intel >= 65 ? new Set(['rock', 'fire']) : new Set();
+    }
+    if (ck === 'light_infantry' || ck === 'heavy_infantry' || ck === 'guard_infantry' || ck === 'chariot') {
+      if (unit.general.intel >= 80) return new Set(['fire', 'confuse']);
+      if (unit.general.intel >= 75) return new Set(['fire']);
+      return new Set();
+    }
+    // Cavalry, Archers, Crossbow, Catapult, Martial Artist, Foreign Tribe, Civilian -> weapon combat only!
+    return new Set();
+  }
+
+  /**
+   * Compute one AI unit's best action (100% authentic 1995 REKO3 AI:
+   * per-class strategy restrictions, counter-damage awareness, flank/back angle, leader priority,
+   * low-HP retreat to healing forts/camps, and fire-extinguishing water pathing).
    */
   decideAiAction(unit) {
     const moveNodes = this.computeMoveRange(unit);
     const hostiles = this.units.filter((u) => u.alive && this.isHostile(unit.faction, u.faction));
     if (hostiles.length === 0) return { hx: unit.hx, hy: unit.hy, target: null, strategy: null };
 
-    // Authentic SNR0D~4D AI behavior flags:
     const isHold = unit.aiType === 'hold' || (unit.isBoss && unit.aiType !== 'charge');
-    const usableStrategies = STRATEGIES.filter(
-      (s) =>
-        unit.mp >= s.mpCost &&
-        (!s.minLevel || unit.level >= s.minLevel) &&
-        !(s.element === 'fire' && (this.weather === '雨' || this.weather === '豪雨')) &&
-        ['heal', 'heal_all', 'heal_morale', 'fire', 'water', 'rock', 'confuse'].includes(s.element)
-    );
+    const allowedEls = this.getAiAllowedElements(unit);
+    const usableStrategies =
+      allowedEls.size === 0
+        ? []
+        : STRATEGIES.filter(
+            (s) =>
+              allowedEls.has(s.element) &&
+              unit.mp >= s.mpCost &&
+              (!s.minLevel || unit.level >= s.minLevel) &&
+              !(s.element === 'fire' && (this.weather === '雨' || this.weather === '豪雨'))
+          );
+
     const origHx = unit.hx;
     const origHy = unit.hy;
+    const isLowHp = unit.hp < unit.maxHp * 0.30;
+    const isBurning = (unit.burning || 0) > 0;
     let bestScore = -1e9;
     let bestAction = { hx: unit.hx, hy: unit.hy, target: null, strategy: null };
 
@@ -1495,47 +1524,36 @@ export class BattleEngine {
       if (isHold && (node.hx !== origHx || node.hy !== origHy)) {
         continue;
       }
+
       const targetsHere = unit.aiType === 'noAttackMove' ? [] : this.getAttackTargets(unit, node.hx, node.hy);
-      if (unit.aiType === 'passive' && (node.hx !== origHx || node.hy !== origHy) && targetsHere.length === 0) {
-        continue;
-      }
+      const tInfo = this.getTerrainInfo(node.hx, node.hy);
+      const tAttr = this.getTerrainAttr(node.hx, node.hy);
 
-      // 1) Evaluate physical melee/ranged attacks
-      if (targetsHere.length > 0) {
-        for (const t of targetsHere) {
-          const estDmg = this.calcDamage(unit, t, false, () => 0.5);
-          const killBonus = estDmg >= t.hp ? 500 : 0;
-          const terrainBonus = this.getTerrainInfo(node.hx, node.hy).defBonus * 60;
-          const score = 1000 + estDmg + killBonus + terrainBonus;
-          if (score > bestScore) {
-            bestScore = score;
-            bestAction = { hx: node.hx, hy: node.hy, target: t, strategy: null };
-          }
-        }
-      }
-
-      // 2) Evaluate authentic AI strategy casting (Heal wounded allies, or Fire/Water/Rock/Confuse by strategists!)
+      // Evaluate strategies first so passive strategists can also react if a target enters spell range
+      let hasSpellHere = false;
       if (usableStrategies.length > 0 && unit.aiType !== 'noAttackMove') {
         unit.hx = node.hx;
         unit.hy = node.hy;
         for (const s of usableStrategies) {
           const sTargets = this.getStrategyTargets(unit, s);
           if (sTargets.length === 0) continue;
+          hasSpellHere = true;
           if (s.element === 'heal' || s.element === 'heal_all' || s.element === 'heal_morale') {
             for (const ally of sTargets) {
               if (ally.hp < ally.maxHp * 0.55) {
-                const score = 1220 + (ally.maxHp - ally.hp) * 0.8;
+                const score = 1220 + (ally.maxHp - ally.hp) * 0.8 + tInfo.defBonus * 40;
                 if (score > bestScore) {
                   bestScore = score;
                   bestAction = { hx: node.hx, hy: node.hy, target: ally, strategy: s };
                 }
               }
             }
-          } else if (unit.general.intel >= 65 || unit.classKey === 'mystic' || unit.isBoss) {
+          } else {
             for (const enemy of sTargets) {
               if (s.element === 'confuse' && enemy.confused) continue;
-              const estPower = s.element === 'confuse' ? 140 : Math.round((unit.general.intel * 1.4 + unit.level * 12) * (s.power || 1.2));
-              const score = 980 + estPower + (estPower >= enemy.hp ? 450 : 0);
+              const estPower = s.element === 'confuse' ? 85 : Math.round((unit.general.intel * 1.4 + unit.level * 12) * (s.power || 1.2));
+              const leaderBonus = (enemy.isLeader && unit.faction === 'enemy') || (enemy.isBoss && unit.faction !== 'enemy') ? 90 : 0;
+              const score = (s.element === 'confuse' ? 880 : 980) + estPower + (estPower >= enemy.hp ? 450 : 0) + leaderBonus + tInfo.defBonus * 40;
               if (score > bestScore) {
                 bestScore = score;
                 bestAction = { hx: node.hx, hy: node.hy, target: enemy, strategy: s };
@@ -1547,15 +1565,51 @@ export class BattleEngine {
         unit.hy = origHy;
       }
 
-      // 3) Advance toward nearest hostile if no attack/strategy in range
+      if (unit.aiType === 'passive' && (node.hx !== origHx || node.hy !== origHy) && targetsHere.length === 0 && !hasSpellHere) {
+        continue;
+      }
+
+      // 1) Evaluate physical melee/ranged attacks with authentic flank/back angle, counter-damage deduction & leader priority!
+      if (targetsHere.length > 0) {
+        unit.hx = node.hx;
+        unit.hy = node.hy;
+        for (const t of targetsHere) {
+          const angle = this.getAttackAngle(unit, t);
+          const estDmg = this.calcDamage(unit, t, false, () => 0.5, angle, false);
+          const kills = estDmg >= t.hp;
+          const dist = manhattan(node.hx, node.hy, t.hx, t.hy);
+          const canCounter = !kills && !t.confused && !t.paralyzed && dist >= t.classDef.minRange && dist <= t.classDef.maxRange;
+          const estCounter = canCounter ? this.calcDamage(t, unit, true, () => 0.5, 'front', false) : 0;
+          const killBonus = kills ? 500 : 0;
+          const leaderBonus = (t.isLeader && unit.faction === 'enemy') || (t.isBoss && unit.faction !== 'enemy') ? 120 : 0;
+          const terrainBonus = tInfo.defBonus * 60;
+          const healTileBonus = isLowHp && tInfo.healRate > 0 ? 180 : 0;
+          const score = 1000 + estDmg - estCounter * 0.65 + killBonus + leaderBonus + terrainBonus + healTileBonus;
+          if (score > bestScore) {
+            bestScore = score;
+            bestAction = { hx: node.hx, hy: node.hy, target: t, strategy: null };
+          }
+        }
+        unit.hx = origHx;
+        unit.hy = origHy;
+      }
+
+      // 2) Non-attack movement: low-HP retreat to healing fort/camp, fire extinguishing, or advance toward nearest hostile!
       if (targetsHere.length === 0) {
         let minDist = Infinity;
         for (const h of hostiles) {
           const d = manhattan(node.hx, node.hy, h.hx, h.hy);
           if (d < minDist) minDist = d;
         }
-        const terrainBonus = this.getTerrainInfo(node.hx, node.hy).defBonus * 10;
-        const score = 200 - minDist * 15 + terrainBonus;
+        let score = 200 - minDist * 15 + tInfo.defBonus * 15;
+        // Authentic REKO3: wounded non-hold units retreat onto forts/camps/villages to heal!
+        if (isLowHp && !isHold && tInfo.healRate > 0) {
+          score += 650 + tInfo.healRate * 800;
+        }
+        // Authentic REKO3: burning units seek water/ford/bridge tiles to extinguish fire!
+        if (isBurning && !isHold && (tAttr === 0x03 || tAttr === 0x04 || tAttr === 0x0c)) {
+          score += 320;
+        }
         if (score > bestScore) {
           bestScore = score;
           bestAction = { hx: node.hx, hy: node.hy, target: null, strategy: null };
