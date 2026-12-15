@@ -1,3 +1,5 @@
+import { ITEMS } from './items.js';
+
 /**
  * Universal data-driven loader converting any of the 61 battles in all_battles.json
  * directly into a playable BattleEngine stageConfig with full 14-class support & verbatim dialogues.
@@ -76,15 +78,49 @@ export function buildStageFromExtracted(entry, maps, playerRoster) {
     });
   });
 
-  // 2. Place player's full recruited army on passable tiles opposite the boss
+  // 2. Place player's recruited army on 100% authentic SNR*D.R3 deployment coordinates!
   const boss = units[0] || { hx: 4, hy: 4 };
-  const startX = boss.hx < cols / 2 ? Math.max(1, cols - 4) : 3;
-  const startY = boss.hy < rows / 2 ? Math.max(1, rows - 4) : 3;
+  const fallbackX = boss.hx < cols / 2 ? Math.max(1, cols - 4) : 3;
+  const fallbackY = boss.hy < rows / 2 ? Math.max(1, rows - 4) : 3;
 
+  const rawSpawns = Array.isArray(entry.playerSpawns) ? entry.playerSpawns : [];
+  const fixedSpawnByGid = new Map();
+  const flexSpawns = [];
+  const allySpawns = [];
+  for (const sp of rawSpawns) {
+    if (sp.generalId === null || sp.generalId === undefined) {
+      flexSpawns.push(sp);
+    } else if (sp.isAlly) {
+      allySpawns.push(sp);
+    } else if (!fixedSpawnByGid.has(sp.generalId)) {
+      fixedSpawnByGid.set(sp.generalId, sp);
+    }
+  }
+
+  const claimSpawn = (hx, hy) => {
+    const cx = Math.max(0, Math.min(cols - 1, hx));
+    const cy = Math.max(0, Math.min(rows - 1, hy));
+    const a = attrs[cy * cols + cx] ?? 0x00;
+    if (!impassable.has(a) && !occupied.has(`${cx},${cy}`)) {
+      occupied.add(`${cx},${cy}`);
+      return { hx: cx, hy: cy };
+    }
+    return findNearestPassable(cx, cy);
+  };
+
+  let flexIdx = 0;
+  let leaderPos = null;
   const playerIds = Object.keys(playerRoster).map(Number).sort((a, b) => a - b);
+  const placedPlayerIds = new Set();
   for (const gid of playerIds) {
     const st = playerRoster[gid];
-    const pos = findNearestPassable(startX, startY);
+    let sp = fixedSpawnByGid.get(gid) || null;
+    if (!sp && flexIdx < flexSpawns.length) {
+      sp = flexSpawns[flexIdx++];
+    }
+    const pos = sp ? claimSpawn(sp.hx, sp.hy) : findNearestPassable(fallbackX, fallbackY);
+    if (gid === 0) leaderPos = pos;
+    placedPlayerIds.add(gid);
     units.unshift({
       generalId: gid,
       faction: 'player',
@@ -95,6 +131,24 @@ export function buildStageFromExtracted(entry, maps, playerRoster) {
       isLeader: gid === 0,
     });
   }
+
+  // Also deploy any authentic fixed ally NPCs defined in SNR*D.R3 (e.g. 公孫瓚, 陶謙, 嚴綱)
+  for (const sp of allySpawns) {
+    if (placedPlayerIds.has(sp.generalId)) continue;
+    const pos = claimSpawn(sp.hx, sp.hy);
+    units.push({
+      generalId: sp.generalId,
+      faction: 'ally',
+      classKey: 'light_cavalry',
+      level: Math.max(1, (entry.units[0]?.level || 2) - 1),
+      hx: pos.hx,
+      hy: pos.hy,
+      isBoss: false,
+      aiType: 'charge',
+    });
+  }
+
+  const camAnchor = leaderPos || { hx: fallbackX, hy: fallbackY };
 
   // 3. Build verbatim opening dialogue from SNR*M.R3
   const introScript = [];
@@ -126,12 +180,31 @@ export function buildStageFromExtracted(entry, maps, playerRoster) {
           ],
   }));
   const firstDuel = duelList[0] || null;
-  const hiddenTreasures = (entry.hiddenTreasures || []).map((t) => ({
-    hx: t.hx,
-    hy: t.hy,
-    itemId: t.itemId,
-    msg: `在戰場角落發現隱藏寶物！`,
-  }));
+  const hiddenTreasures = (entry.hiddenTreasures || []).map((t) => {
+    if (t.gold) {
+      return {
+        hx: t.hx,
+        hy: t.hy,
+        gold: t.gold,
+        msg: `發現隱藏軍資黃金 ${t.gold}！`,
+      };
+    }
+    if (t.exp) {
+      return {
+        hx: t.hx,
+        hy: t.hy,
+        exp: t.exp,
+        msg: `觸發戰場事件！獲得經驗值 ${t.exp}！`,
+      };
+    }
+    const itemName = ITEMS[t.itemId]?.name || t.itemId;
+    return {
+      hx: t.hx,
+      hy: t.hy,
+      itemId: t.itemId,
+      msg: `在戰場發現隱藏寶物「${itemName}」！`,
+    };
+  });
   const chNames = ['序章', '第一章', '第二章', '第三章', '第四章'];
   return {
     id: entry.battleIndex,
@@ -140,8 +213,8 @@ export function buildStageFromExtracted(entry, maps, playerRoster) {
     title: `${chNames[entry.chapter] || `第${entry.chapter}章`}　${entry.boss}之戰`,
     campName: `${chNames[entry.chapter] || `第${entry.chapter}章`}營帳`,
     maxTurns: entry.maxTurns || 30,
-    startCam: { x: Math.max(0, startX * 32 - 200), y: Math.max(0, startY * 32 - 160) },
-    objectiveTile: { hx: boss.hx, hy: boss.hy },
+    startCam: { x: Math.max(0, camAnchor.hx * 32 - 200), y: Math.max(0, camAnchor.hy * 32 - 160) },
+    objectiveTile: null,
     objectiveText: entry.objective || `擊破${entry.boss}`,
     hiddenTreasures,
     introScript,

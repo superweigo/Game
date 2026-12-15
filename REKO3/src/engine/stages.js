@@ -17,11 +17,12 @@ export const STAGES = [
     campName: '陳留',
     maxTurns: 30,
     startCam: { x: 340, y: 140 },
-    objectiveTile: { hx: 6, hy: 7 },
-    objectiveText: '擊破華雄或佔領鹿砦大營',
+    objectiveTile: null,
+    objectiveText: '一、擊破華雄．',
     hiddenTreasures: [
-      { hx: 10, hy: 6, itemId: 'fire_scroll', msg: '在荒地發現隱藏寶物「焦熱書」！' },
-      { hx: 25, hy: 13, itemId: 'medicine', msg: '在密林深處發現隱藏寶物「傷藥」！' },
+      // 100% 原版 SNR0D.R3 Scene 5 0x0306 精確隱藏寶物座標與獎勵!
+      { hx: 6, hy: 7, gold: 100, msg: '在鹿砦發現隱藏軍資黃金 100！' },
+      { hx: 12, hy: 6, itemId: 'bean', msg: '在兵營發現隱藏寶物「豆」！' },
     ],
     introScript: STAGE_1_INTRO_SCRIPT,
     duel: {
@@ -57,11 +58,12 @@ export const STAGES = [
     campName: '汜水關',
     maxTurns: 30,
     startCam: { x: 80, y: 400 },
-    objectiveTile: { hx: 6, hy: 5 },
-    objectiveText: '擊退呂布或攻入虎牢關',
+    objectiveTile: null,
+    objectiveText: '一、擊破呂布．',
     hiddenTreasures: [
-      { hx: 14, hy: 11, itemId: 'rice', msg: '在東側營帳發現隱藏寶物「米」！' },
-      { hx: 2, hy: 14, itemId: 'spear', msg: '在西側森林發現隱藏寶物「長槍」！' },
+      // 100% 原版 SNR0D.R3 Scene 7 0x0306 精確隱藏寶物座標與獎勵!
+      { hx: 13, hy: 10, itemId: 'fire_scroll', msg: '在鹿砦發現隱藏寶物「焦熱書」！' },
+      { hx: 14, hy: 11, gold: 100, msg: '在兵營發現隱藏軍資黃金 100！' },
     ],
     introScript: STAGE_2_INTRO_SCRIPT,
     duel: {

@@ -20,7 +20,7 @@ export const CAMP_DIALOGUES = {
 
 export const STAGE_1_INTRO_SCRIPT = [
   { generalId: 0, text: '敵人在汜水關，火速進軍．' },
-  { generalId: null, text: '勝利條件：\n一、殲滅華雄（或佔領鹿砦大營）．' },
+  { generalId: null, text: '勝利條件：\n一、擊破華雄．' },
   { generalId: 5, text: '吃一次虧也不長一智，聯軍還來自找麻煩，是誰的部隊？' },
   { generalId: 20, text: '主將好像是個叫劉備的人．' },
   { generalId: 5, text: '劉備？這個名字沒聽說過，為何叫這種無名鼠輩來．看不起我嗎？' },
@@ -32,7 +32,7 @@ export const STAGE_1_INTRO_SCRIPT = [
 
 export const STAGE_2_INTRO_SCRIPT = [
   { generalId: 0, text: '跟上張飛！進軍虎牢關！' },
-  { generalId: null, text: '勝利條件：\n一、呂布敗退（或佔領虎牢關關門）．' },
+  { generalId: null, text: '勝利條件：\n一、擊破呂布．' },
   { generalId: 4, text: '什麼？聯軍攻來了，還殺了華雄？好厲害，不過，他們的好運也就到此為止了．' },
   { generalId: 6, text: '呂布將軍，現在讓他們知道一下我軍的厲害．' },
   { generalId: 4, text: '好，全軍出擊！聯軍，好好看看我的厲害．' },

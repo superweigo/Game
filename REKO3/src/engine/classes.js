@@ -2,9 +2,9 @@
  * Full authentic REKO3 unit class definitions (early, promoted, and late-game special classes).
  */
 export const UNIT_CLASSES = {
-  // === 步兵系 ===
+  // === 步兵系 (Exact MAIN.EXE 0x37bee..0x37c02: 短兵 / 長兵 / 戰車) ===
   light_infantry: {
-    name: '輕步兵',
+    name: '短兵',
     moveType: 'infantry',
     move: 4,
     minRange: 1,
@@ -18,7 +18,7 @@ export const UNIT_CLASSES = {
     spriteRow: { player: 0, ally: 0, enemy: 1 },
   },
   heavy_infantry: {
-    name: '重步兵',
+    name: '長兵',
     moveType: 'infantry',
     move: 4,
     minRange: 1,
@@ -246,5 +246,42 @@ export const UNIT_CLASSES = {
     baseHp: 520,
     hpPerLevel: 95,
     spriteRow: { player: 4, ally: 4, enemy: 5 },
+  },
+  // === Authentic MAIN.EXE (0x37c45..0x37c65) Special & Story Classes ===
+  beast_corps: {
+    name: '猛獸兵團',
+    moveType: 'bandit',
+    move: 5,
+    minRange: 1,
+    maxRange: 1,
+    atkMod: 1.32,
+    defMod: 1.15,
+    baseHp: 640,
+    hpPerLevel: 115,
+    spriteRow: { player: 14, ally: 14, enemy: 15 },
+  },
+  foreign_tribe: {
+    name: '異民族',
+    moveType: 'cavalry',
+    move: 6,
+    minRange: 1,
+    maxRange: 1,
+    atkMod: 1.24,
+    defMod: 1.05,
+    baseHp: 580,
+    hpPerLevel: 105,
+    spriteRow: { player: 12, ally: 12, enemy: 13 },
+  },
+  civilian: {
+    name: '民眾',
+    moveType: 'infantry',
+    move: 3,
+    minRange: 1,
+    maxRange: 1,
+    atkMod: 0.55,
+    defMod: 0.65,
+    baseHp: 320,
+    hpPerLevel: 50,
+    spriteRow: { player: 0, ally: 0, enemy: 1 },
   },
 };

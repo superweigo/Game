@@ -10,7 +10,7 @@ export const ITEMS = {
     healAmount: 150,
     battleUsable: true,
     targetType: 'self',
-    desc: '恢復兵力 150',
+    desc: '使用過的部隊的兵力可少量恢復．',
   },
   wheat: {
     id: 'wheat',
@@ -20,7 +20,7 @@ export const ITEMS = {
     healAmount: 350,
     battleUsable: true,
     targetType: 'self',
-    desc: '恢復兵力 350',
+    desc: '使用過的部隊的兵力可恢復．',
   },
   rice: {
     id: 'rice',
@@ -30,7 +30,7 @@ export const ITEMS = {
     healAmount: 9999,
     battleUsable: true,
     targetType: 'self',
-    desc: '兵力完全恢復',
+    desc: '使用過的部隊的兵力可大量恢復．',
   },
   medicine: {
     id: 'medicine',
@@ -41,7 +41,7 @@ export const ITEMS = {
     curesConfuse: true,
     battleUsable: true,
     targetType: 'self',
-    desc: '恢復兵力 200 並解除混亂',
+    desc: '使用過的部隊的兵力和士氣值可少量恢復．',
   },
   herb: {
     id: 'herb',
@@ -52,7 +52,7 @@ export const ITEMS = {
     curesConfuse: true,
     battleUsable: true,
     targetType: 'self',
-    desc: '恢復兵力 450 並解除混亂',
+    desc: '使用過的部隊的兵力和士氣值可恢復．',
   },
   tea: {
     id: 'tea',
@@ -63,7 +63,7 @@ export const ITEMS = {
     curesConfuse: true,
     battleUsable: true,
     targetType: 'self',
-    desc: '兵力完全恢復並解除混亂',
+    desc: '使用過的部隊的兵力和士氣值可大量恢復．',
   },
   fire_scroll: {
     id: 'fire_scroll',
@@ -74,7 +74,7 @@ export const ITEMS = {
     maxRange: 2,
     battleUsable: true,
     targetType: 'enemy',
-    desc: '不耗策略值發動火計',
+    desc: '削弱位於平地、草原、林間或城中的對方部隊的兵力，雨天不能使用．',
   },
   wine: {
     id: 'wine',
@@ -84,7 +84,7 @@ export const ITEMS = {
     moraleAmount: 30,
     battleUsable: true,
     targetType: 'self',
-    desc: '少量恢復士氣值 (30點)',
+    desc: '使用過的部隊的士氣值可少量恢復．',
   },
   fine_wine: {
     id: 'fine_wine',
@@ -95,7 +95,7 @@ export const ITEMS = {
     curesConfuse: true,
     battleUsable: true,
     targetType: 'self',
-    desc: '恢復士氣值 (60點) 並解混亂',
+    desc: '使用過的部隊的士氣值可恢復．',
   },
   old_wine: {
     id: 'old_wine',
@@ -106,7 +106,7 @@ export const ITEMS = {
     curesConfuse: true,
     battleUsable: true,
     targetType: 'self',
-    desc: '大量恢復士氣值並解除混亂',
+    desc: '使用過的部隊的士氣值可大量恢復．',
   },
   nectar: {
     id: 'nectar',
@@ -129,7 +129,7 @@ export const ITEMS = {
     aoeRadius: 1,
     battleUsable: true,
     targetType: 'enemy',
-    desc: '投擲炸彈削弱敵軍兵力與士氣',
+    desc: '削弱對方部隊的兵力和士氣值．',
   },
   spear: {
     id: 'spear',
@@ -140,7 +140,7 @@ export const ITEMS = {
     toClass: 'heavy_infantry',
     minLevel: 15,
     battleUsable: false,
-    desc: '輕步兵 Lv.15 轉職重步兵',
+    desc: '如果使用，等級１５以上的“短兵”，部隊屬性可上升至“長兵”．',
   },
   chariot_cert: {
     id: 'chariot_cert',
@@ -151,7 +151,7 @@ export const ITEMS = {
     toClass: 'chariot',
     minLevel: 30,
     battleUsable: false,
-    desc: '重步兵 Lv.30 轉職戰車隊',
+    desc: '如果使用，等級３０以上的“長兵”，部隊屬性可上升至“戰車”．',
   },
   barding: {
     id: 'barding',
@@ -162,7 +162,7 @@ export const ITEMS = {
     toClass: 'heavy_cavalry',
     minLevel: 15,
     battleUsable: false,
-    desc: '輕騎兵 Lv.15 轉職重騎兵',
+    desc: '如果使用，等級１５以上的“輕騎兵”，部隊屬性可上升至“重騎兵”．',
   },
   guard_cert: {
     id: 'guard_cert',
@@ -173,7 +173,7 @@ export const ITEMS = {
     toClass: 'royal_cavalry',
     minLevel: 30,
     battleUsable: false,
-    desc: '重騎兵 Lv.30 轉職近衛隊',
+    desc: '如果使用，等級３０以上的“重騎兵”，部隊屬性可上升至“近衛隊”．',
   },
   crossbow_item: {
     id: 'crossbow_item',
@@ -184,7 +184,7 @@ export const ITEMS = {
     toClass: 'crossbow',
     minLevel: 15,
     battleUsable: false,
-    desc: '弓兵 Lv.15 轉職連弩兵',
+    desc: '如果使用，等級１５以上的“弓兵”，部隊屬性可上升至“連弩兵”．',
   },
   catapult_cert: {
     id: 'catapult_cert',
@@ -195,7 +195,7 @@ export const ITEMS = {
     toClass: 'catapult',
     minLevel: 30,
     battleUsable: false,
-    desc: '連弩兵 Lv.30 轉職發石車',
+    desc: '如果使用，等級３０以上的“連弩兵”，部隊屬性可上升至“發石車”．',
   },
   bandit_cert1: {
     id: 'bandit_cert1',
@@ -206,7 +206,7 @@ export const ITEMS = {
     toClass: 'evil_bandit',
     minLevel: 15,
     battleUsable: false,
-    desc: '山賊 Lv.15 轉職惡賊',
+    desc: '如果使用，等級１５以上的“山賊”，部隊屬性可上升至“惡賊”．',
   },
   bandit_cert2: {
     id: 'bandit_cert2',
@@ -217,7 +217,7 @@ export const ITEMS = {
     toClass: 'righteous_bandit',
     minLevel: 30,
     battleUsable: false,
-    desc: '惡賊 Lv.30 轉職義賊',
+    desc: '如果使用，等級３０以上的“惡賊”，部隊屬性可上升至“義賊”．',
   },
   // === Authentic MAIN.EXE Cross-Class Conversion Books (劉備不能使用!) ===
   to_infantry: {
@@ -227,7 +227,7 @@ export const ITEMS = {
     category: 'class_change',
     toClass: 'light_infantry',
     battleUsable: false,
-    desc: '轉系為輕步兵（劉備禁用）',
+    desc: '如果使用，可將部隊屬性變為“短兵”，但是，劉備不能使用．',
   },
   to_archer: {
     id: 'to_archer',
@@ -236,7 +236,7 @@ export const ITEMS = {
     category: 'class_change',
     toClass: 'archer',
     battleUsable: false,
-    desc: '轉系為弓兵（劉備禁用）',
+    desc: '如果使用，可將部隊屬性變為“弓兵”，但是，劉備不能使用．',
   },
   to_cavalry: {
     id: 'to_cavalry',
@@ -245,7 +245,7 @@ export const ITEMS = {
     category: 'class_change',
     toClass: 'light_cavalry',
     battleUsable: false,
-    desc: '轉系為輕騎兵（劉備禁用）',
+    desc: '如果使用，可將部隊屬性變為“輕騎兵”，但是，劉備不能使用．',
   },
   to_drum: {
     id: 'to_drum',
@@ -254,7 +254,7 @@ export const ITEMS = {
     category: 'class_change',
     toClass: 'drum_corps',
     battleUsable: false,
-    desc: '轉系為軍樂隊（劉備禁用）',
+    desc: '如果使用，可將部隊屬性變為“軍樂隊”，但是，劉備不能使用．',
   },
   to_supply: {
     id: 'to_supply',
@@ -263,7 +263,7 @@ export const ITEMS = {
     category: 'class_change',
     toClass: 'supply_wagon',
     battleUsable: false,
-    desc: '轉系為運輸隊（劉備禁用）',
+    desc: '如果使用，可將部隊屬性變為“運輸隊”，但是，劉備不能使用．',
   },
   // === Authentic BAKDATA.R3 Treasures: Weapons, Steeds, War Manuals ===
   qinglong_blade: {
@@ -274,7 +274,7 @@ export const ITEMS = {
     slot: 'weapon',
     warBonus: 12,
     battleUsable: false,
-    desc: '武力 +12（關羽神兵）',
+    desc: '所持部隊的攻擊力上升．',
   },
   serpent_spear: {
     id: 'serpent_spear',
@@ -284,7 +284,7 @@ export const ITEMS = {
     slot: 'weapon',
     warBonus: 10,
     battleUsable: false,
-    desc: '武力 +10（張飛神兵）',
+    desc: '所帶部隊的攻擊力上升．',
   },
   yitian_sword: {
     id: 'yitian_sword',
@@ -294,7 +294,7 @@ export const ITEMS = {
     slot: 'weapon',
     warBonus: 14,
     battleUsable: false,
-    desc: '武力 +14（名劍）',
+    desc: '所持部隊的攻擊力上升．',
   },
   qinggang_sword: {
     id: 'qinggang_sword',
@@ -304,7 +304,7 @@ export const ITEMS = {
     slot: 'weapon',
     warBonus: 20,
     battleUsable: false,
-    desc: '武力 +20（絕世神劍）',
+    desc: '所持部隊的攻擊力上升．',
   },
   dilu_horse: {
     id: 'dilu_horse',
@@ -314,7 +314,7 @@ export const ITEMS = {
     slot: 'horse',
     moveBonus: 2,
     battleUsable: false,
-    desc: '移動力 +2（名馬）',
+    desc: '所持部隊的移動力上升．',
   },
   red_hare: {
     id: 'red_hare',
@@ -324,7 +324,7 @@ export const ITEMS = {
     slot: 'horse',
     moveBonus: 3,
     battleUsable: false,
-    desc: '移動力 +3（日行千里）',
+    desc: '所持部隊的移動力上升．',
   },
   sunzi_book: {
     id: 'sunzi_book',
@@ -334,7 +334,7 @@ export const ITEMS = {
     slot: 'book',
     intelBonus: 22,
     battleUsable: false,
-    desc: '智力 +22（兵書極品）',
+    desc: '所持部隊的防禦力上升．',
   },
   mengde_book: {
     id: 'mengde_book',
@@ -344,13 +344,84 @@ export const ITEMS = {
     slot: 'book',
     intelBonus: 15,
     battleUsable: false,
-    desc: '智力 +15（兵書）',
+    desc: '所帶部隊的防禦力上升．',
   },
+  // === Authentic MAIN.EXE Passive Turn-Start Regen Relics (0x3819c / 0x38927 / 0x3894e) ===
+  imperial_seal: {
+    id: 'imperial_seal',
+    name: '玉璽',
+    price: 0,
+    category: 'equip',
+    slot: 'book',
+    intelBonus: 18,
+    turnStartFullMorale: true,
+    battleUsable: false,
+    desc: '將所帶部隊的士氣值恢復至本回合起始值．所持部隊的兵力和士氣值恢復到本回合起始值．',
+  },
+  qingnang_book: {
+    id: 'qingnang_book',
+    name: '青囊書',
+    price: 0,
+    category: 'equip',
+    slot: 'book',
+    intelBonus: 14,
+    turnStartFullHp: true,
+    battleUsable: false,
+    desc: '將所帶部隊的兵力恢復至本回合起始值．',
+  },
+  // === Full 17 Remaining Authentic BAKDATA.R3 / MAIN.EXE Strategy Scrolls (0x385e0..0x38895) ===
+  fire_dragon_scroll: { id: 'fire_dragon_scroll', name: '火龍書', price: 100, category: 'scroll', scrollElement: 'fire', power: 1.45, minRange: 1, maxRange: 3, battleUsable: true, targetType: 'enemy', desc: '削弱位於平地、草原、林間或城中的對方部隊的兵力，雨天不能使用．' },
+  fierce_fire_scroll: { id: 'fierce_fire_scroll', name: '猛火書', price: 200, category: 'scroll', scrollElement: 'fire', power: 1.95, minRange: 1, maxRange: 3, battleUsable: true, targetType: 'enemy', desc: '削弱位於平地、草原、林間或城中的對方部隊的兵力，雨天不能使用．' },
+  rock_scroll:        { id: 'rock_scroll',        name: '落石書', price: 100, category: 'scroll', scrollElement: 'rock', power: 1.25, minRange: 1, maxRange: 2, battleUsable: true, targetType: 'enemy', desc: '削弱位於山地或荒地的對方部隊的兵力．' },
+  landslide_scroll:   { id: 'landslide_scroll',   name: '山崩書', price: 200, category: 'scroll', scrollElement: 'rock', power: 1.80, minRange: 1, maxRange: 3, battleUsable: true, targetType: 'enemy', desc: '削弱位於山地或荒地的對方部隊的兵力．' },
+  flash_flood_scroll: { id: 'flash_flood_scroll', name: '山洪書', price: 400, category: 'scroll', scrollElement: 'rock', power: 2.35, minRange: 1, maxRange: 4, battleUsable: true, targetType: 'enemy', desc: '削弱位於山地或荒地的對方部隊的兵力．' },
+  whirlpool_scroll:   { id: 'whirlpool_scroll',   name: '漩渦書', price: 80,  category: 'scroll', scrollElement: 'water', power: 1.20, minRange: 1, maxRange: 2, battleUsable: true, targetType: 'enemy', desc: '削弱位於平地、草原或橋樑的對方部隊的兵力，雨天效果更大．' },
+  torrent_scroll:     { id: 'torrent_scroll',     name: '濁流書', price: 160, category: 'scroll', scrollElement: 'water', power: 1.70, minRange: 1, maxRange: 3, battleUsable: true, targetType: 'enemy', desc: '削弱位於平地、草原或橋樑的對方部隊的兵力，雨天效果更大．' },
+  tsunami_scroll:     { id: 'tsunami_scroll',     name: '海嘯書', price: 320, category: 'scroll', scrollElement: 'water', power: 2.25, minRange: 1, maxRange: 4, battleUsable: true, targetType: 'enemy', desc: '削弱位於平地、草原或橋樑的對方部隊的兵力，雨天效果更大．' },
+  fog_scroll:         { id: 'fog_scroll',         name: '濃霧書', price: 50,  category: 'scroll', scrollElement: 'confuse', power: 10, minRange: 1, maxRange: 2, battleUsable: true, targetType: 'enemy', desc: '使對方部隊混亂、無法行動．' },
+  shower_scroll:      { id: 'shower_scroll',      name: '雷陣雨書', price: 100, category: 'scroll', scrollElement: 'confuse', power: 20, minRange: 1, maxRange: 3, battleUsable: true, targetType: 'enemy', desc: '使對方部隊混亂、無法行動．' },
+  storm_scroll:       { id: 'storm_scroll',       name: '豪雨書', price: 200, category: 'scroll', scrollElement: 'confuse', power: 35, minRange: 1, maxRange: 4, battleUsable: true, targetType: 'enemy', desc: '使對方部隊混亂、無法行動．' },
+  aid_squad_scroll:   { id: 'aid_squad_scroll',   name: '援隊書', price: 500, category: 'scroll', scrollElement: 'heal_all', power: 0.25, battleUsable: true, targetType: 'self', desc: '少量恢復我軍多數部隊的兵力．' },
+  aid_unit_scroll:    { id: 'aid_unit_scroll',    name: '援部書', price: 1000, category: 'scroll', scrollElement: 'heal_all', power: 0.50, battleUsable: true, targetType: 'self', desc: '恢復我軍多數部隊的兵力．' },
+  aid_army_scroll:    { id: 'aid_army_scroll',    name: '援軍書', price: 2000, category: 'scroll', scrollElement: 'heal_all', power: 0.85, battleUsable: true, targetType: 'self', desc: '大量恢復我軍多數部隊的兵力．' },
+  calm_scroll:        { id: 'calm_scroll',        name: '平氣書', price: 250, category: 'scroll', scrollElement: 'morale_up_all', power: 30, battleUsable: true, targetType: 'self', desc: '少量恢復我軍多數部隊的士氣值．' },
+  vital_scroll:       { id: 'vital_scroll',       name: '活氣書', price: 500, category: 'scroll', scrollElement: 'morale_up_all', power: 60, battleUsable: true, targetType: 'self', desc: '恢復我軍多數部隊的士氣值．' },
+  courage_scroll:     { id: 'courage_scroll',     name: '勇氣書', price: 1000, category: 'scroll', scrollElement: 'morale_up_all', power: 100, battleUsable: true, targetType: 'self', desc: '大量恢復我軍多數部隊的士氣值．' },
+  // === Remaining Authentic BAKDATA.R3 Rare Weapons, Steeds, War Manuals & Relics ===
+  dunjia_book:        { id: 'dunjia_book',        name: '遁甲天書', price: 0, category: 'equip', slot: 'book', intelBonus: 20, battleUsable: false, desc: '記載奇門遁甲之秘術，所持部隊的策略與防禦力大幅上升．' },
+  guchui_instrument:  { id: 'guchui_instrument',  name: '鼓吹具',   price: 0, category: 'equip', slot: 'book', intelBonus: 12, turnStartFullMorale: true, battleUsable: false, desc: '所持部隊的士氣值與策略防禦力上升．' },
+  huangzhua_horse:    { id: 'huangzhua_horse',    name: '黃爪飛龍', price: 0, category: 'equip', slot: 'horse', moveBonus: 1, battleUsable: false, desc: '所持部隊的移動力上升．' },
+  qixing_sword:       { id: 'qixing_sword',       name: '七星劍',   price: 0, category: 'equip', slot: 'weapon', warBonus: 10, battleUsable: false, desc: '所持部隊的攻擊力上升．' },
+  sanjian_blade:      { id: 'sanjian_blade',      name: '三尖刀',   price: 0, category: 'equip', slot: 'weapon', warBonus: 10, battleUsable: false, desc: '所持部隊的攻擊力上升．' },
+  fangtian_halberd:   { id: 'fangtian_halberd',   name: '方天畫戟', price: 0, category: 'equip', slot: 'weapon', warBonus: 18, battleUsable: false, desc: '所持部隊的攻擊力大幅上升．' },
+  bow_manual:         { id: 'bow_manual',         name: '弓術指南書', price: 0, category: 'class_change', toClass: 'archer', battleUsable: false, desc: '如果使用，可將部隊屬性變為“弓兵”，但是，劉備不能使用．' },
+  ride_manual:        { id: 'ride_manual',        name: '馬術指南書', price: 0, category: 'class_change', toClass: 'light_cavalry', battleUsable: false, desc: '如果使用，可將部隊屬性變為“輕騎兵”，但是，劉備不能使用．' },
+  sword_manual:       { id: 'sword_manual',       name: '劍術指南書', price: 0, category: 'class_change', toClass: 'light_infantry', battleUsable: false, desc: '如果使用，可將部隊屬性變為“短兵”，但是，劉備不能使用．' },
+  pardon_scroll:      { id: 'pardon_scroll',      name: '赦命書',   price: 0, category: 'morale', moraleAmount: 100, curesConfuse: true, battleUsable: true, targetType: 'self', desc: '使我軍部隊的士氣值完全恢復並解除異常狀態．' },
+  reinforce_report:   { id: 'reinforce_report',   name: '援軍報告', price: 0, category: 'heal', healAmount: 9999, curesConfuse: true, battleUsable: true, targetType: 'self', desc: '即時補充大量兵力與士氣，使部隊完全恢復．' },
+  twin_swords:        { id: 'twin_swords',        name: '雌雄雙劍', price: 0, category: 'equip', slot: 'weapon', warBonus: 16, battleUsable: false, desc: '所持部隊的攻擊力大幅上升．' },
+  hero_sword:         { id: 'hero_sword',         name: '英雄之劍', price: 0, category: 'equip', slot: 'weapon', warBonus: 22, battleUsable: false, desc: '所持部隊的攻擊力大幅上升．' },
+  overlord_sword:     { id: 'overlord_sword',     name: '霸王之劍', price: 0, category: 'equip', slot: 'weapon', warBonus: 24, battleUsable: false, desc: '所持部隊的攻擊力極大幅上升．' },
+  liutao_book:        { id: 'liutao_book',        name: '六韜',     price: 0, category: 'equip', slot: 'book', intelBonus: 15, battleUsable: false, desc: '所持部隊的防禦力上升．' },
+  sanlue_book:        { id: 'sanlue_book',        name: '三略',     price: 0, category: 'equip', slot: 'book', intelBonus: 15, battleUsable: false, desc: '所持部隊的防禦力上升．' },
+  wuzi_book:          { id: 'wuzi_book',          name: '吳子兵法', price: 0, category: 'equip', slot: 'book', intelBonus: 20, battleUsable: false, desc: '所持部隊的防禦力大幅上升．' },
 };
 
-// Exact 9 items sold in Chapter 0 Chenliu War Tent Shop (directly from SNR0D.R3 +0x157: 1b 1c 1d 1e 1f 20 34 35 36!)
+export const ITEM_CATEGORY_LABELS = {
+  weapon: '武器',
+  horse: '馬',
+  book: '兵書',
+  promote: '變換用',
+  class_change: '變換用',
+  bomb: '攻擊用',
+  scroll: '攻擊用',
+  heal: '恢復用',
+  morale: '恢復用',
+};
+
+// Exact 3 items sold in Prologue Chenliu (directly from MAIN.EXE @ 0x3b624 City #2 陳留: 28 1b 1e!)
 export const CHENLIU_SHOP_IDS = [
-  'wine', 'fine_wine', 'old_wine', 'bean', 'wheat', 'rice', 'medicine', 'herb', 'tea',
+  'fire_scroll', 'wine', 'bean',
 ];
 // Later chapters (Ch.1-4) town shops also stock tactical scrolls, bombs, and promotion books
 export const SHOP_ITEM_IDS = [

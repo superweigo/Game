@@ -95,109 +95,164 @@ export class CombatCloseupController {
     const soldiersImg = combatAssets?.soldiers;
     const atkRow = classToSoldierRow(a.attacker.classKey);
     const defRow = classToSoldierRow(a.defender.classKey);
+    const isRanged = (clsKey) => clsKey === 'archer' || clsKey === 'crossbow' || clsKey === 'catapult';
+    const atkRanged = isRanged(a.attacker.classKey);
+    const defRanged = isRanged(a.defender.classKey);
 
-    // Phase 1: Attacker charges & slashes (0..32)
-    // Phase 2: Defender counter-attacks (32..64)
+    // Phase 1: Attacker engages (0..32), Phase 2: Defender counter-attacks (32..64)
     let atkFrame = 0;
     let defFrame = 0;
     let atkOffsetX = 0;
     let defOffsetX = 0;
     let flashTarget = null;
+    let projectile = null;
 
     if (a.tick < 12) {
       atkFrame = Math.floor(a.tick / 3) % 4;
-      atkOffsetX = Math.round((a.tick / 12) * 34);
+      atkOffsetX = atkRanged ? 4 : Math.round((a.tick / 12) * 32);
     } else if (a.tick < 26) {
       atkFrame = a.tick < 16 ? 4 : 5;
-      atkOffsetX = 34;
+      atkOffsetX = atkRanged ? 4 : 32;
+      if (atkRanged && a.tick >= 12 && a.tick <= 18) {
+        const pt = (a.tick - 12) / 6;
+        projectile = { x: x + 128 + pt * 116, y: y + 76 - Math.sin(pt * Math.PI) * 26, isRock: a.attacker.classKey === 'catapult', dir: 1 };
+      }
       if (a.tick >= 16) {
         defFrame = a.tick < 21 ? 6 : 7;
-        defOffsetX = 8;
+        defOffsetX = 6;
         flashTarget = 'def';
       }
     } else if (a.hasCounter && a.tick < 40) {
       defFrame = Math.floor((a.tick - 26) / 3) % 4;
-      defOffsetX = -Math.round(((a.tick - 26) / 14) * 34);
+      defOffsetX = defRanged ? -4 : -Math.round(((a.tick - 26) / 14) * 32);
     } else if (a.hasCounter && a.tick < 54) {
       defFrame = a.tick < 44 ? 4 : 5;
-      defOffsetX = -34;
+      defOffsetX = defRanged ? -4 : -32;
+      if (defRanged && a.tick >= 40 && a.tick <= 46) {
+        const pt = (a.tick - 40) / 6;
+        projectile = { x: x + 244 - pt * 116, y: y + 76 - Math.sin(pt * Math.PI) * 26, isRock: a.defender.classKey === 'catapult', dir: -1 };
+      }
       if (a.tick >= 44) {
         atkFrame = a.tick < 49 ? 6 : 7;
-        atkOffsetX = -8;
+        atkOffsetX = -6;
         flashTarget = 'atk';
       }
     }
 
-    // Draw 3-soldier squads on left (attacker) and right (defender, mirrored)
-    const squadOffsets = [
-      { dx: -18, dy: -16 },
-      { dx: 12, dy: 2 },
-      { dx: -12, dy: 18 },
+    // Authentic 1995 REKO3 1..6 soldier formation (36x36 sprites, count scales with live HP ratio!)
+    const defHpShown = a.tick >= 18 ? a.defender.hp : a.defHpBefore;
+    const atkHpShown = a.hasCounter && a.tick >= 46 ? a.attacker.hp : a.atkHpBefore;
+    const atkCount = atkHpShown <= 0 ? 0 : Math.max(1, Math.min(6, Math.ceil((atkHpShown / Math.max(1, a.attacker.maxHp)) * 6)));
+    const defCount = defHpShown <= 0 ? 0 : Math.max(1, Math.min(6, Math.ceil((defHpShown / Math.max(1, a.defender.maxHp)) * 6)));
+
+    const squad6 = [
+      { dx: 18, dy: -16 },
+      { dx: -14, dy: -22 },
+      { dx: 24, dy: 8 },
+      { dx: -10, dy: 4 },
+      { dx: 14, dy: 30 },
+      { dx: -20, dy: 26 },
     ];
+    const factionFilter = (faction) =>
+      faction === 'enemy' ? 'hue-rotate(195deg) saturate(1.25)' : faction === 'ally' ? 'hue-rotate(48deg) saturate(1.2)' : 'none';
+
     if (soldiersImg) {
       const sCell = soldiersImg.width / 8;
-      for (const off of squadOffsets) {
+      // Attacker squad (left)
+      ctx.save();
+      ctx.filter = factionFilter(a.attacker.faction);
+      for (let i = 0; i < atkCount; i++) {
+        const off = squad6[i];
         ctx.drawImage(
           soldiersImg,
           atkFrame * sCell,
           atkRow * sCell,
           sCell,
           sCell,
-          x + 76 + off.dx + atkOffsetX,
-          y + 62 + off.dy,
-          64,
-          64
+          x + 86 + off.dx + atkOffsetX,
+          y + 68 + off.dy,
+          36,
+          36
         );
       }
-      // Defender mirrored facing left
+      ctx.restore();
+
+      // Defender squad (right, mirrored facing left)
       ctx.save();
-      for (const off of squadOffsets) {
-        const dx = x + 244 - off.dx + defOffsetX;
-        const dy = y + 62 + off.dy;
+      ctx.filter = factionFilter(a.defender.faction);
+      for (let i = 0; i < defCount; i++) {
+        const off = squad6[i];
+        const dx = x + 264 - off.dx + defOffsetX;
+        const dy = y + 68 + off.dy;
         ctx.save();
-        ctx.translate(dx + 64, dy);
+        ctx.translate(dx + 36, dy);
         ctx.scale(-1, 1);
-        ctx.drawImage(soldiersImg, defFrame * sCell, defRow * sCell, sCell, sCell, 0, 0, 64, 64);
+        ctx.drawImage(soldiersImg, defFrame * sCell, defRow * sCell, sCell, sCell, 0, 0, 36, 36);
         ctx.restore();
       }
       ctx.restore();
     }
 
-    // Impact flash + damage popup
-    if (flashTarget === 'def' && a.tick >= 16 && a.tick <= 28) {
-      if (a.tick % 4 < 2) {
-        ctx.fillStyle = 'rgba(255,255,255,0.45)';
-        ctx.fillRect(x + 215, y + 48, 120, 90);
+    // Ranged arrow volley / catapult boulder projectile
+    if (projectile) {
+      ctx.save();
+      if (projectile.isRock) {
+        ctx.fillStyle = '#8b6a48';
+        ctx.beginPath();
+        ctx.arc(projectile.x, projectile.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#cbb088';
+        ctx.fillRect(projectile.x - 3, projectile.y - 3, 4, 4);
+      } else {
+        ctx.strokeStyle = '#ffeeaa';
+        ctx.lineWidth = 2;
+        for (let i = -1; i <= 1; i++) {
+          ctx.beginPath();
+          ctx.moveTo(projectile.x - 10 * projectile.dir, projectile.y + i * 10);
+          ctx.lineTo(projectile.x + 8 * projectile.dir, projectile.y + i * 10);
+          ctx.stroke();
+        }
       }
-      renderer.drawText(
-        `${a.res.crit ? '會心！' : ''}-${a.res.dmg}`,
-        x + 248,
-        y + 34 - (a.tick - 16),
-        a.res.crit ? '#ffe844' : '#ff6050',
-        16
-      );
+      ctx.restore();
+    }
+
+    // Impact flash + authentic Crit / Block / Damage popup
+    if (flashTarget === 'def' && a.tick >= 16 && a.tick <= 28) {
+      if (!a.res.blocked && a.tick % 4 < 2) {
+        ctx.fillStyle = 'rgba(255,255,255,0.42)';
+        ctx.fillRect(x + 215, y + 42, 130, 96);
+      }
+      const isCrit = Boolean(a.res.isCrit || a.res.crit);
+      const popStr = a.res.blocked ? '格擋！' : `${isCrit ? '會心！' : ''}-${a.res.dmg}`;
+      const popCol = a.res.blocked ? '#aaccff' : isCrit ? '#ffe844' : '#ff6050';
+      renderer.drawText(popStr, x + 244, y + 34 - (a.tick - 16), popCol, 15);
     }
     if (flashTarget === 'atk' && a.tick >= 44 && a.tick <= 56) {
       if (a.tick % 4 < 2) {
-        ctx.fillStyle = 'rgba(255,255,255,0.45)';
-        ctx.fillRect(x + 55, y + 48, 120, 90);
+        ctx.fillStyle = 'rgba(255,255,255,0.42)';
+        ctx.fillRect(x + 48, y + 42, 130, 96);
       }
-      renderer.drawText(
-        `反擊 -${a.res.counterDmg}`,
-        x + 72,
-        y + 34 - (a.tick - 44),
-        '#ff8855',
-        15
-      );
+      renderer.drawText(`反擊 -${a.res.counterDmg}`, x + 70, y + 34 - (a.tick - 44), '#ff8855', 14);
     }
 
-    // Bottom status bar with animated HP gauges
-    const defHpShown = a.tick >= 18 ? a.defender.hp : a.defHpBefore;
-    const atkHpShown = a.hasCounter && a.tick >= 46 ? a.attacker.hp : a.atkHpBefore;
-
-    renderer.drawText(`${a.attacker.general.name}`, x + 16, y + 158, UI_COLORS.TEXT_CYAN, 13);
-    renderer.drawText(`兵力 ${atkHpShown}/${a.attacker.maxHp}`, x + 16, y + 176, UI_COLORS.TEXT_WHITE, 11);
-    renderer.drawText(`${a.defender.general.name}`, x + 230, y + 158, '#ff9888', 13);
-    renderer.drawText(`兵力 ${defHpShown}/${a.defender.maxHp}`, x + 230, y + 176, UI_COLORS.TEXT_WHITE, 11);
+    // Authentic bottom status bar: HD portraits + general names + live animated HP bars
+    const atkFace = this.getFace ? this.getFace(a.attacker.general.faceId) : null;
+    const defFace = this.getFace ? this.getFace(a.defender.general.faceId) : null;
+    if (atkFace) {
+      ctx.drawImage(atkFace, 0, 0, atkFace.width, atkFace.height, x + 10, y + 155, 28, 34);
+      ctx.strokeStyle = '#c8a862';
+      ctx.strokeRect(x + 10, y + 155, 28, 34);
+    }
+    if (defFace) {
+      ctx.drawImage(defFace, 0, 0, defFace.width, defFace.height, x + w - 38, y + 155, 28, 34);
+      ctx.strokeStyle = '#c8a862';
+      ctx.strokeRect(x + w - 38, y + 155, 28, 34);
+    }
+    const atkCol = a.attacker.faction === 'player' ? '#66ccff' : a.attacker.faction === 'ally' ? '#ffee66' : '#ff8877';
+    const defCol = a.defender.faction === 'player' ? '#66ccff' : a.defender.faction === 'ally' ? '#ffee66' : '#ff8877';
+    renderer.drawText(`${a.attacker.general.name}`, x + 44, y + 156, atkCol, 12);
+    renderer._drawStatBar(x + 44, y + 172, 126, 8, atkHpShown / Math.max(1, a.attacker.maxHp), '#28cc78', `${atkHpShown}/${a.attacker.maxHp}`);
+    renderer.drawText(`${a.defender.general.name}`, x + w - 170, y + 156, defCol, 12);
+    renderer._drawStatBar(x + w - 170, y + 172, 126, 8, defHpShown / Math.max(1, a.defender.maxHp), '#e85a18', `${defHpShown}/${a.defender.maxHp}`);
   }
 }

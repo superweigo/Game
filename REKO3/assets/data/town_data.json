@@ -1,11 +1,28 @@
 {
   "totalIppanLines": 637,
+  "snr0dChenliuShop": [
+    "wine",
+    "fine_wine",
+    "old_wine",
+    "bean",
+    "wheat",
+    "rice",
+    "medicine",
+    "herb",
+    "tea"
+  ],
+  "snr1dXinduCampShop": [
+    "wine",
+    "bean",
+    "medicine"
+  ],
   "chapters": {
     "0": {
       "chapterName": "序章　群雄起兵討伐董卓",
       "townName": "陳留",
       "smapId": 0,
       "mainPmapId": 14,
+      "shopPmapId": 14,
       "buildings": [
         {
           "id": "tent",
@@ -16,20 +33,14 @@
         {
           "id": "shop",
           "label": "道具屋",
-          "pmapId": 3,
+          "pmapId": 14,
           "action": "SHOP"
         }
       ],
       "shopItems": [
+        "fire_scroll",
         "wine",
-        "fine_wine",
-        "old_wine",
-        "bean",
-        "wheat",
-        "rice",
-        "medicine",
-        "herb",
-        "tea"
+        "bean"
       ],
       "chatterKey": "ch0"
     },
@@ -38,6 +49,7 @@
       "townName": "信都／徐州",
       "smapId": 2,
       "mainPmapId": 1,
+      "shopPmapId": 11,
       "buildings": [
         {
           "id": "hall",
@@ -48,50 +60,41 @@
         {
           "id": "tavern",
           "label": "酒館",
-          "pmapId": 3,
+          "pmapId": 6,
           "action": "TAVERN"
         },
         {
           "id": "academy",
           "label": "學堂",
-          "pmapId": 12,
+          "pmapId": 9,
           "action": "ACADEMY"
         },
         {
           "id": "assembly",
           "label": "集會所",
-          "pmapId": 13,
+          "pmapId": 8,
           "action": "ASSEMBLY"
         },
         {
           "id": "garden",
           "label": "庭園",
-          "pmapId": 16,
+          "pmapId": 12,
           "action": "GARDEN"
         },
         {
           "id": "shop",
           "label": "道具屋",
-          "pmapId": 2,
+          "pmapId": 11,
           "action": "SHOP"
         }
       ],
       "shopItems": [
         "wine",
-        "fine_wine",
-        "old_wine",
         "bean",
-        "wheat",
-        "rice",
         "medicine",
-        "herb",
-        "tea",
-        "spear",
-        "crossbow_item",
-        "barding",
-        "bandit_cert1",
         "fire_scroll",
-        "bomb"
+        "whirlpool_scroll",
+        "rock_scroll"
       ],
       "chatterKey": "ch1"
     },
@@ -99,63 +102,55 @@
       "chapterName": "第二章　臥龍出世",
       "townName": "新野",
       "smapId": 3,
-      "mainPmapId": 4,
+      "mainPmapId": 2,
+      "shopPmapId": 11,
       "buildings": [
         {
           "id": "hall",
           "label": "新野縣衙",
-          "pmapId": 4,
+          "pmapId": 2,
           "action": "INDOOR_HALL"
         },
         {
           "id": "tavern",
           "label": "酒館",
-          "pmapId": 3,
+          "pmapId": 7,
           "action": "TAVERN"
         },
         {
           "id": "academy",
           "label": "學堂",
-          "pmapId": 20,
+          "pmapId": 9,
           "action": "ACADEMY"
         },
         {
           "id": "assembly",
           "label": "集會所",
-          "pmapId": 13,
+          "pmapId": 8,
           "action": "ASSEMBLY"
         },
         {
           "id": "garden",
           "label": "茅廬庭園",
-          "pmapId": 21,
+          "pmapId": 12,
           "action": "GARDEN"
         },
         {
           "id": "shop",
           "label": "道具屋",
-          "pmapId": 6,
+          "pmapId": 11,
           "action": "SHOP"
         }
       ],
       "shopItems": [
-        "wine",
-        "fine_wine",
-        "old_wine",
-        "nectar",
-        "bean",
-        "wheat",
-        "rice",
-        "medicine",
-        "herb",
-        "tea",
         "spear",
         "crossbow_item",
         "barding",
         "bandit_cert1",
-        "bandit_cert2",
-        "fire_scroll",
-        "bomb"
+        "fine_wine",
+        "bean",
+        "wheat",
+        "medicine"
       ],
       "chatterKey": "ch2"
     },
@@ -163,18 +158,19 @@
       "chapterName": "第三章　赤壁入蜀",
       "townName": "江陵／成都",
       "smapId": 4,
-      "mainPmapId": 7,
+      "mainPmapId": 0,
+      "shopPmapId": 11,
       "buildings": [
         {
           "id": "hall",
           "label": "蜀王宮殿",
-          "pmapId": 7,
+          "pmapId": 0,
           "action": "INDOOR_HALL"
         },
         {
           "id": "tavern",
           "label": "酒館",
-          "pmapId": 3,
+          "pmapId": 7,
           "action": "TAVERN"
         },
         {
@@ -186,42 +182,30 @@
         {
           "id": "assembly",
           "label": "集會所",
-          "pmapId": 13,
+          "pmapId": 8,
           "action": "ASSEMBLY"
         },
         {
           "id": "garden",
           "label": "宮廷庭園",
-          "pmapId": 17,
+          "pmapId": 12,
           "action": "GARDEN"
         },
         {
           "id": "shop",
           "label": "道具屋",
-          "pmapId": 8,
+          "pmapId": 11,
           "action": "SHOP"
         }
       ],
       "shopItems": [
-        "wine",
-        "fine_wine",
-        "old_wine",
-        "nectar",
-        "bean",
-        "wheat",
-        "rice",
-        "medicine",
-        "herb",
-        "tea",
-        "spear",
         "chariot_cert",
-        "crossbow_item",
         "catapult_cert",
-        "barding",
         "guard_cert",
-        "bandit_cert1",
         "bandit_cert2",
-        "fire_scroll",
+        "fire_dragon_scroll",
+        "torrent_scroll",
+        "landslide_scroll",
         "bomb"
       ],
       "chatterKey": "ch3"
@@ -231,6 +215,7 @@
       "townName": "漢中／北伐大營",
       "smapId": 5,
       "mainPmapId": 0,
+      "shopPmapId": 11,
       "buildings": [
         {
           "id": "hall",
@@ -241,57 +226,875 @@
         {
           "id": "tavern",
           "label": "軍中酒館",
-          "pmapId": 3,
+          "pmapId": 6,
           "action": "TAVERN"
         },
         {
           "id": "academy",
           "label": "兵法學堂",
-          "pmapId": 5,
+          "pmapId": 9,
           "action": "ACADEMY"
         },
         {
           "id": "assembly",
           "label": "集會所",
-          "pmapId": 14,
+          "pmapId": 8,
           "action": "ASSEMBLY"
         },
         {
           "id": "garden",
           "label": "後苑庭園",
-          "pmapId": 16,
+          "pmapId": 12,
           "action": "GARDEN"
         },
         {
           "id": "shop",
-          "label": "大軍補給屋",
-          "pmapId": 1,
+          "label": "道具屋",
+          "pmapId": 11,
           "action": "SHOP"
         }
       ],
       "shopItems": [
-        "wine",
+        "chariot_cert",
+        "catapult_cert",
+        "guard_cert",
+        "bandit_cert2",
         "fine_wine",
         "old_wine",
-        "nectar",
-        "bean",
         "wheat",
-        "rice",
-        "medicine",
-        "herb",
-        "tea",
-        "spear",
-        "chariot_cert",
-        "crossbow_item",
-        "catapult_cert",
-        "barding",
-        "guard_cert",
-        "bandit_cert1",
-        "bandit_cert2",
-        "fire_scroll",
-        "bomb"
+        "rice"
       ],
       "chatterKey": "ch4"
+    }
+  },
+  "stageShops": {
+    "0": {
+      "townName": "陳留",
+      "shopPmapId": 14,
+      "mainExeShopSlot": 2,
+      "shopItems": [
+        "fire_scroll",
+        "wine",
+        "bean"
+      ]
+    },
+    "1": {
+      "townName": "陳留",
+      "shopPmapId": 14,
+      "mainExeShopSlot": 2,
+      "shopItems": [
+        "fire_scroll",
+        "wine",
+        "bean"
+      ]
+    },
+    "2": {
+      "townName": "平原",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 0,
+      "shopItems": [
+        "wine",
+        "bean",
+        "fire_scroll",
+        "whirlpool_scroll"
+      ]
+    },
+    "3": {
+      "townName": "信都",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 18,
+      "shopItems": [
+        "wine",
+        "bean",
+        "medicine",
+        "fire_scroll",
+        "whirlpool_scroll",
+        "rock_scroll"
+      ]
+    },
+    "4": {
+      "townName": "廣川",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 19,
+      "shopItems": [
+        "wine",
+        "bean",
+        "medicine"
+      ]
+    },
+    "5": {
+      "townName": "北平",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 9,
+      "shopItems": [
+        "wine",
+        "bean",
+        "fog_scroll"
+      ]
+    },
+    "6": {
+      "townName": "北海",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 10,
+      "shopItems": [
+        "wine",
+        "bean",
+        "medicine",
+        "fire_scroll",
+        "whirlpool_scroll",
+        "rock_scroll",
+        "bomb"
+      ]
+    },
+    "7": {
+      "townName": "徐州",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 11,
+      "shopItems": [
+        "wine",
+        "bean",
+        "medicine",
+        "calm_scroll",
+        "aid_squad_scroll"
+      ]
+    },
+    "8": {
+      "townName": "徐州",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 11,
+      "shopItems": [
+        "wine",
+        "bean",
+        "medicine",
+        "calm_scroll",
+        "aid_squad_scroll"
+      ]
+    },
+    "9": {
+      "townName": "徐州",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 11,
+      "shopItems": [
+        "wine",
+        "bean",
+        "medicine",
+        "calm_scroll",
+        "aid_squad_scroll"
+      ]
+    },
+    "10": {
+      "townName": "徐州",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 11,
+      "shopItems": [
+        "wine",
+        "bean",
+        "medicine",
+        "calm_scroll",
+        "aid_squad_scroll"
+      ]
+    },
+    "11": {
+      "townName": "徐州",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 11,
+      "shopItems": [
+        "wine",
+        "bean",
+        "medicine",
+        "calm_scroll",
+        "aid_squad_scroll"
+      ]
+    },
+    "12": {
+      "townName": "小沛",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 12,
+      "shopItems": [
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1",
+        "fire_scroll",
+        "whirlpool_scroll",
+        "rock_scroll"
+      ]
+    },
+    "13": {
+      "townName": "小沛",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 12,
+      "shopItems": [
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1",
+        "fire_scroll",
+        "whirlpool_scroll",
+        "rock_scroll"
+      ]
+    },
+    "14": {
+      "townName": "小沛",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 12,
+      "shopItems": [
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1",
+        "fire_scroll",
+        "whirlpool_scroll",
+        "rock_scroll"
+      ]
+    },
+    "15": {
+      "townName": "許昌",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 14,
+      "shopItems": [
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1",
+        "wine",
+        "fine_wine",
+        "bean",
+        "medicine"
+      ]
+    },
+    "16": {
+      "townName": "下邳",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 17,
+      "shopItems": [
+        "bean",
+        "wheat",
+        "calm_scroll",
+        "aid_squad_scroll",
+        "bomb"
+      ]
+    },
+    "17": {
+      "townName": "下邳",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 17,
+      "shopItems": [
+        "bean",
+        "wheat",
+        "calm_scroll",
+        "aid_squad_scroll",
+        "bomb"
+      ]
+    },
+    "18": {
+      "townName": "鄴",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 5,
+      "shopItems": [
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1",
+        "fine_wine",
+        "bean",
+        "wheat",
+        "medicine"
+      ]
+    },
+    "19": {
+      "townName": "鄴",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 5,
+      "shopItems": [
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1",
+        "fine_wine",
+        "bean",
+        "wheat",
+        "medicine"
+      ]
+    },
+    "20": {
+      "townName": "新野",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 23,
+      "shopItems": [
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1",
+        "fine_wine",
+        "bean",
+        "wheat",
+        "medicine"
+      ]
+    },
+    "21": {
+      "townName": "新野",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 23,
+      "shopItems": [
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1",
+        "fine_wine",
+        "bean",
+        "wheat",
+        "medicine"
+      ]
+    },
+    "22": {
+      "townName": "孔明庵",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 22,
+      "shopItems": [
+        "fire_scroll",
+        "fire_dragon_scroll",
+        "whirlpool_scroll",
+        "torrent_scroll",
+        "rock_scroll",
+        "landslide_scroll"
+      ]
+    },
+    "23": {
+      "townName": "孔明庵",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 22,
+      "shopItems": [
+        "fire_scroll",
+        "fire_dragon_scroll",
+        "whirlpool_scroll",
+        "torrent_scroll",
+        "rock_scroll",
+        "landslide_scroll"
+      ]
+    },
+    "24": {
+      "townName": "博望坡",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 23,
+      "shopItems": [
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1",
+        "fine_wine",
+        "bean",
+        "wheat",
+        "medicine"
+      ]
+    },
+    "25": {
+      "townName": "博望坡",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 23,
+      "shopItems": [
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1",
+        "fine_wine",
+        "bean",
+        "wheat",
+        "medicine"
+      ]
+    },
+    "26": {
+      "townName": "長阪坡",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 24,
+      "shopItems": [
+        "fire_scroll",
+        "whirlpool_scroll",
+        "torrent_scroll",
+        "rock_scroll",
+        "fog_scroll"
+      ]
+    },
+    "27": {
+      "townName": "江夏",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 25,
+      "shopItems": [
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1",
+        "fine_wine",
+        "wheat",
+        "medicine",
+        "bomb"
+      ]
+    },
+    "28": {
+      "townName": "柴桑",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 26,
+      "shopItems": [
+        "fine_wine",
+        "wheat",
+        "medicine",
+        "herb",
+        "calm_scroll",
+        "aid_squad_scroll"
+      ]
+    },
+    "29": {
+      "townName": "長沙",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 31,
+      "shopItems": [
+        "fire_dragon_scroll",
+        "torrent_scroll",
+        "landslide_scroll",
+        "fog_scroll",
+        "shower_scroll"
+      ]
+    },
+    "30": {
+      "townName": "長沙",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 31,
+      "shopItems": [
+        "fire_dragon_scroll",
+        "torrent_scroll",
+        "landslide_scroll",
+        "fog_scroll",
+        "shower_scroll"
+      ]
+    },
+    "31": {
+      "townName": "長沙",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 31,
+      "shopItems": [
+        "fire_dragon_scroll",
+        "torrent_scroll",
+        "landslide_scroll",
+        "fog_scroll",
+        "shower_scroll"
+      ]
+    },
+    "32": {
+      "townName": "長沙",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 31,
+      "shopItems": [
+        "fire_dragon_scroll",
+        "torrent_scroll",
+        "landslide_scroll",
+        "fog_scroll",
+        "shower_scroll"
+      ]
+    },
+    "33": {
+      "townName": "江陵",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 38,
+      "shopItems": [
+        "chariot_cert",
+        "catapult_cert",
+        "guard_cert",
+        "bandit_cert2",
+        "fire_dragon_scroll",
+        "torrent_scroll",
+        "landslide_scroll",
+        "bomb"
+      ]
+    },
+    "34": {
+      "townName": "白帝",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 40,
+      "shopItems": [
+        "fine_wine",
+        "wheat",
+        "herb",
+        "calm_scroll",
+        "vital_scroll",
+        "aid_squad_scroll"
+      ]
+    },
+    "35": {
+      "townName": "白帝",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 40,
+      "shopItems": [
+        "fine_wine",
+        "wheat",
+        "herb",
+        "calm_scroll",
+        "vital_scroll",
+        "aid_squad_scroll"
+      ]
+    },
+    "36": {
+      "townName": "雒",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 44,
+      "shopItems": [
+        "calm_scroll",
+        "vital_scroll",
+        "aid_squad_scroll",
+        "aid_unit_scroll",
+        "whirlpool_scroll",
+        "torrent_scroll"
+      ]
+    },
+    "37": {
+      "townName": "綿竹",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 45,
+      "shopItems": [
+        "fire_dragon_scroll",
+        "torrent_scroll",
+        "landslide_scroll",
+        "fog_scroll",
+        "shower_scroll",
+        "spear",
+        "crossbow_item",
+        "barding"
+      ]
+    },
+    "38": {
+      "townName": "巴西",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 47,
+      "shopItems": [
+        "fire_dragon_scroll",
+        "rock_scroll",
+        "landslide_scroll",
+        "vital_scroll",
+        "aid_unit_scroll"
+      ]
+    },
+    "39": {
+      "townName": "巴西",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 47,
+      "shopItems": [
+        "fire_dragon_scroll",
+        "rock_scroll",
+        "landslide_scroll",
+        "vital_scroll",
+        "aid_unit_scroll"
+      ]
+    },
+    "40": {
+      "townName": "巴西",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 47,
+      "shopItems": [
+        "fire_dragon_scroll",
+        "rock_scroll",
+        "landslide_scroll",
+        "vital_scroll",
+        "aid_unit_scroll"
+      ]
+    },
+    "41": {
+      "townName": "漢中",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 48,
+      "shopItems": [
+        "fine_wine",
+        "wheat",
+        "herb",
+        "fire_dragon_scroll",
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bomb"
+      ]
+    },
+    "42": {
+      "townName": "漢中",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 48,
+      "shopItems": [
+        "fine_wine",
+        "wheat",
+        "herb",
+        "fire_dragon_scroll",
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bomb"
+      ]
+    },
+    "43": {
+      "townName": "漢中",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 48,
+      "shopItems": [
+        "fine_wine",
+        "wheat",
+        "herb",
+        "fire_dragon_scroll",
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bomb"
+      ]
+    },
+    "44": {
+      "townName": "漢中",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 48,
+      "shopItems": [
+        "fine_wine",
+        "wheat",
+        "herb",
+        "fire_dragon_scroll",
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bomb"
+      ]
+    },
+    "45": {
+      "townName": "成都",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 50,
+      "shopItems": [
+        "chariot_cert",
+        "catapult_cert",
+        "guard_cert",
+        "bandit_cert2",
+        "fine_wine",
+        "old_wine",
+        "wheat",
+        "herb"
+      ]
+    },
+    "46": {
+      "townName": "成都",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 50,
+      "shopItems": [
+        "chariot_cert",
+        "catapult_cert",
+        "guard_cert",
+        "bandit_cert2",
+        "fine_wine",
+        "old_wine",
+        "wheat",
+        "herb"
+      ]
+    },
+    "47": {
+      "townName": "成都",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 50,
+      "shopItems": [
+        "chariot_cert",
+        "catapult_cert",
+        "guard_cert",
+        "bandit_cert2",
+        "fine_wine",
+        "old_wine",
+        "wheat",
+        "herb"
+      ]
+    },
+    "48": {
+      "townName": "襄陽",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 61,
+      "shopItems": [
+        "fire_dragon_scroll",
+        "torrent_scroll",
+        "landslide_scroll",
+        "fine_wine",
+        "wheat",
+        "herb",
+        "aid_unit_scroll",
+        "vital_scroll"
+      ]
+    },
+    "49": {
+      "townName": "襄陽",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 61,
+      "shopItems": [
+        "fire_dragon_scroll",
+        "torrent_scroll",
+        "landslide_scroll",
+        "fine_wine",
+        "wheat",
+        "herb",
+        "aid_unit_scroll",
+        "vital_scroll"
+      ]
+    },
+    "50": {
+      "townName": "襄陽",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 61,
+      "shopItems": [
+        "fire_dragon_scroll",
+        "torrent_scroll",
+        "landslide_scroll",
+        "fine_wine",
+        "wheat",
+        "herb",
+        "aid_unit_scroll",
+        "vital_scroll"
+      ]
+    },
+    "51": {
+      "townName": "宛",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 64,
+      "shopItems": [
+        "chariot_cert",
+        "catapult_cert",
+        "guard_cert",
+        "bandit_cert2",
+        "fine_wine",
+        "old_wine",
+        "wheat",
+        "rice"
+      ]
+    },
+    "52": {
+      "townName": "宛",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 64,
+      "shopItems": [
+        "chariot_cert",
+        "catapult_cert",
+        "guard_cert",
+        "bandit_cert2",
+        "fine_wine",
+        "old_wine",
+        "wheat",
+        "rice"
+      ]
+    },
+    "53": {
+      "townName": "許昌",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 66,
+      "shopItems": [
+        "fire_dragon_scroll",
+        "torrent_scroll",
+        "tsunami_scroll",
+        "landslide_scroll",
+        "flash_flood_scroll",
+        "aid_unit_scroll",
+        "vital_scroll",
+        "courage_scroll"
+      ]
+    },
+    "54": {
+      "townName": "許昌",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 66,
+      "shopItems": [
+        "fire_dragon_scroll",
+        "torrent_scroll",
+        "tsunami_scroll",
+        "landslide_scroll",
+        "flash_flood_scroll",
+        "aid_unit_scroll",
+        "vital_scroll",
+        "courage_scroll"
+      ]
+    },
+    "55": {
+      "townName": "許昌",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 66,
+      "shopItems": [
+        "fire_dragon_scroll",
+        "torrent_scroll",
+        "tsunami_scroll",
+        "landslide_scroll",
+        "flash_flood_scroll",
+        "aid_unit_scroll",
+        "vital_scroll",
+        "courage_scroll"
+      ]
+    },
+    "56": {
+      "townName": "長安",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 67,
+      "shopItems": [
+        "chariot_cert",
+        "catapult_cert",
+        "guard_cert",
+        "bandit_cert2",
+        "fierce_fire_scroll",
+        "old_wine",
+        "rice",
+        "tea"
+      ]
+    },
+    "57": {
+      "townName": "長安",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 67,
+      "shopItems": [
+        "chariot_cert",
+        "catapult_cert",
+        "guard_cert",
+        "bandit_cert2",
+        "fierce_fire_scroll",
+        "old_wine",
+        "rice",
+        "tea"
+      ]
+    },
+    "58": {
+      "townName": "洛陽",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 71,
+      "shopItems": [
+        "old_wine",
+        "rice",
+        "tea",
+        "fierce_fire_scroll",
+        "tsunami_scroll",
+        "flash_flood_scroll",
+        "shower_scroll",
+        "storm_scroll"
+      ]
+    },
+    "59": {
+      "townName": "洛陽",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 71,
+      "shopItems": [
+        "old_wine",
+        "rice",
+        "tea",
+        "fierce_fire_scroll",
+        "tsunami_scroll",
+        "flash_flood_scroll",
+        "shower_scroll",
+        "storm_scroll"
+      ]
+    },
+    "60": {
+      "townName": "鄴",
+      "shopPmapId": 11,
+      "mainExeShopSlot": 72,
+      "shopItems": [
+        "old_wine",
+        "rice",
+        "tea",
+        "aid_army_scroll",
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1"
+      ]
     }
   },
   "chatter": {

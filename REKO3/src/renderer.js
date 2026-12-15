@@ -1,4 +1,5 @@
 import { LOGICAL_W, LOGICAL_H, SCALE, LAYOUT, UI_COLORS } from './constants.js';
+import { ITEMS } from './engine/items.js';
 
 /**
  * Pure Canvas 2D renderer reproducing the authentic 640x400 (1280x800 HD) REKO3 battle screen.
@@ -178,6 +179,28 @@ export class Reko3Renderer {
       }
     }
 
+    // Highlight clicked enemy's red movement + attack threat range (classic SRPG range preview!)
+    if (uiState.enemyPreview) {
+      for (const node of uiState.enemyPreview.moveRange.values()) {
+        const dx = vp.x + node.hx * 32 - camX;
+        const dy = vp.y + node.hy * 32 - camY;
+        ctx.fillStyle = 'rgba(220, 45, 45, 0.34)';
+        ctx.fillRect(dx + 1, dy + 1, 30, 30);
+        ctx.strokeStyle = 'rgba(255, 110, 100, 0.85)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(dx + 1.5, dy + 1.5, 29, 29);
+      }
+      for (const cell of uiState.enemyPreview.attackTiles) {
+        const dx = vp.x + cell.hx * 32 - camX;
+        const dy = vp.y + cell.hy * 32 - camY;
+        ctx.fillStyle = 'rgba(255, 120, 40, 0.24)';
+        ctx.fillRect(dx + 1, dy + 1, 30, 30);
+        ctx.strokeStyle = 'rgba(255, 175, 80, 0.72)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(dx + 1.5, dy + 1.5, 29, 29);
+      }
+    }
+
     // Highlight reachable movement cells (classic translucent blue overlay)
     if (uiState.mode === 'MOVE_SELECT' && uiState.moveRange) {
       for (const node of uiState.moveRange.values()) {
@@ -227,14 +250,41 @@ export class Reko3Renderer {
       const sy = u.spriteRow * 16 * uScale;
 
       ctx.save();
-      if (u.acted && u.faction === 'player') {
-        ctx.filter = 'brightness(0.55) saturate(0.45)';
+      if ((u.acted && u.faction === 'player') || u.confused || u.paralyzed) {
+        ctx.filter = u.confused ? 'brightness(0.85) hue-rotate(25deg)' : u.paralyzed ? 'brightness(0.75) saturate(0.6)' : 'brightness(0.55) saturate(0.45)';
       }
       // Top half (head & torso)
       ctx.drawImage(unitSpriteImg, frameBase * uScale, sy, 32 * uScale, 16 * uScale, dx, dy, 32, 16);
       // Bottom half (boots, legs & horse hooves!)
       ctx.drawImage(unitSpriteImg, (frameBase + 32) * uScale, sy, 32 * uScale, 16 * uScale, dx, dy + 16, 32, 16);
       ctx.restore();
+
+      // Authentic 1995 animated battlefield status indicators (混亂 / 麻痺 / 奇襲)
+      if (u.confused) {
+        const ang = (uiState.tick || 0) * 0.16;
+        for (let s = 0; s < 2; s++) {
+          const sx = dx + 16 + Math.cos(ang + s * Math.PI) * 10;
+          const sy2 = dy + 3 + Math.sin(ang + s * Math.PI) * 3;
+          ctx.fillStyle = '#ffee44';
+          ctx.fillRect(Math.round(sx) - 1, Math.round(sy2) - 1, 3, 3);
+        }
+        ctx.fillStyle = 'rgba(130, 20, 160, 0.9)';
+        ctx.fillRect(dx + 19, dy, 13, 12);
+        this.drawText('混', dx + 20, dy, '#ffee66', 10);
+      } else if (u.paralyzed) {
+        ctx.fillStyle = 'rgba(30, 70, 170, 0.92)';
+        ctx.fillRect(dx + 19, dy, 13, 12);
+        this.drawText('麻', dx + 20, dy, '#88eeff', 10);
+      } else if ((u.burning || 0) > 0) {
+        const flicker = Math.floor((uiState.tick || 0) / 6) % 2 === 0;
+        ctx.fillStyle = flicker ? 'rgba(230, 70, 15, 0.92)' : 'rgba(255, 130, 20, 0.92)';
+        ctx.fillRect(dx + 19, dy, 13, 12);
+        this.drawText('火', dx + 20, dy, '#ffee66', 10);
+      } else if (u.ambushStance) {
+        ctx.fillStyle = 'rgba(20, 110, 50, 0.9)';
+        ctx.fillRect(dx + 19, dy, 13, 12);
+        this.drawText('伏', dx + 20, dy, '#aaffaa', 10);
+      }
     }
 
     // Floating combat damage popups
@@ -415,18 +465,22 @@ export class Reko3Renderer {
     this.drawText(text, tx, y, '#ffffff', 13);
   }
 
-  drawRightPanel(engine, inspectedUnit, cursorTile) {
+  drawRightPanel(engine, inspectedUnit, cursorTile, portraitImg = null) {
     const r = LAYOUT.RIGHT_PANEL;
     const { ctx } = this;
     const terrain = engine.getTerrainInfo(cursorTile.hx, cursorTile.hy);
+    const curAttr = engine.getTerrainAttr(cursorTile.hx, cursorTile.hy);
+    const specialAttrs = new Set([0x06, 0x08, 0x0d, 0x0e, 0x0f, 0x10, 0x14]);
+    const isSpecialTile = specialAttrs.has(curAttr);
+    const defTotalPct = 100 + Math.round((terrain.defBonus || 0) * 100);
 
     if (inspectedUnit) {
       const g = inspectedUnit.general;
       const effWar = engine.getEffectiveWar ? engine.getEffectiveWar(inspectedUnit) : g.war;
       const effIntel = engine.getEffectiveIntel ? engine.getEffectiveIntel(inspectedUnit) : g.intel;
+      const effMove = engine.getEffectiveMove ? engine.getEffectiveMove(inspectedUnit) : (inspectedUnit.classDef.move || 4);
       const cls = inspectedUnit.classDef;
       const morale = inspectedUnit.morale ?? 100;
-      // Exact 1995 REKO3 display attack/defense formula (supports Cheat e: 3488/3924 -> 12382/13930!)
       const statsDisp = engine.getDisplayAtkDef
         ? engine.getDisplayAtkDef(inspectedUnit)
         : {
@@ -436,89 +490,81 @@ export class Reko3Renderer {
       const dispAtk = statsDisp.atk;
       const dispDef = statsDisp.def;
 
-      // Row 1: Name + Class + 等級 N (Exact match to 1995 DOSBox Screenshot!)
-      const nameCol = inspectedUnit.faction === 'player' ? '#ffffff' : inspectedUnit.faction === 'ally' ? '#88ffaa' : '#99ccff';
-      this.drawText(g.name, r.x + 6, r.y + 6, nameCol, 14);
-      this.drawText(cls.name, r.x + 62, r.y + 6, '#ffffff', 13);
-      this.drawText(`等級 ${inspectedUnit.level}`, r.x + 122, r.y + 6, '#ffffff', 13);
-
-      // Row 2: 3 classic mini stat icon badges ([劍] 武力, [書] 智力, [盔] 統率)
-      const iy = r.y + 28;
-      const badges = [
-        { x: r.x + 8, val: effWar, icon: 'sword', col: effWar > g.war ? UI_COLORS.TEXT_YELLOW : '#ffffff' },
-        { x: r.x + 66, val: effIntel, icon: 'book', col: effIntel > g.intel ? UI_COLORS.TEXT_YELLOW : '#ffffff' },
-        { x: r.x + 124, val: g.lead, icon: 'helm', col: '#ffffff' },
-      ];
-      for (const b of badges) {
-        ctx.fillStyle = '#183c90';
-        ctx.fillRect(b.x, iy, 16, 16);
-        ctx.strokeStyle = '#99ccff';
+      // Top block: Mini HD Portrait (30x38) + Name (faction color) + Class + Lv + Status + Move
+      if (portraitImg) {
+        ctx.drawImage(portraitImg, 0, 0, portraitImg.width, portraitImg.height, r.x + 5, r.y + 4, 30, 38);
+        ctx.strokeStyle = '#c8a862';
         ctx.lineWidth = 1;
-        ctx.strokeRect(b.x + 0.5, iy + 0.5, 15, 15);
-        if (b.icon === 'sword') {
-          ctx.strokeStyle = '#e8f4ff';
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(b.x + 3, iy + 13);
-          ctx.lineTo(b.x + 13, iy + 3);
-          ctx.stroke();
-          ctx.fillStyle = '#ffee55';
-          ctx.fillRect(b.x + 4, iy + 10, 4, 4);
-        } else if (b.icon === 'book') {
-          ctx.fillStyle = '#f8f4e0';
-          ctx.fillRect(b.x + 3, iy + 3, 10, 10);
-          ctx.fillStyle = '#3858a8';
-          ctx.fillRect(b.x + 5, iy + 5, 6, 2);
-          ctx.fillRect(b.x + 5, iy + 9, 6, 2);
-        } else {
-          ctx.fillStyle = '#e8c458';
-          ctx.fillRect(b.x + 4, iy + 3, 8, 5);
-          ctx.fillStyle = '#f8d0a8';
-          ctx.fillRect(b.x + 5, iy + 8, 6, 5);
-        }
-        this.drawText(String(b.val), b.x + 21, iy + 1, b.col, 14);
+        ctx.strokeRect(r.x + 5, r.y + 4, 30, 38);
       }
+      const tx = portraitImg ? r.x + 40 : r.x + 6;
+      const nameCol = inspectedUnit.faction === 'player' ? '#66ccff' : inspectedUnit.faction === 'ally' ? '#ffee66' : '#ff7766';
+      this.drawText(g.name, tx, r.y + 4, nameCol, 13);
+      const statusTag = inspectedUnit.confused ? '混亂' : inspectedUnit.paralyzed ? '麻痺' : (inspectedUnit.burning || 0) > 0 ? '著火' : inspectedUnit.ambushStance ? '奇襲' : '正常';
+      const statusCol = inspectedUnit.confused ? '#ff77ff' : inspectedUnit.paralyzed ? '#66eeff' : (inspectedUnit.burning || 0) > 0 ? '#ff7733' : inspectedUnit.ambushStance ? '#88ff88' : '#aaddbb';
+      this.drawText(statusTag, r.x + r.w - 30, r.y + 5, statusCol, 11);
+      this.drawText(`${cls.name} Lv.${inspectedUnit.level}`, tx, r.y + 19, '#ffffff', 11);
+      this.drawText(`武${effWar} 智${effIntel} 統${g.lead} 移${effMove}`, tx, r.y + 32, '#e8e8cc', 10);
 
-      // Rows 3..8: Exact 6 horizontal 1995 stat bars (兵力 / 士氣值 / 攻擊力 / 防禦力 / 策略值 / 經驗值)
+      // Middle block: 6 crisp horizontal stat bars (兵力 / 士氣 / 攻擊 / 防禦 / 策略 / 經驗)
       const lx = r.x + 6;
-      const bx = r.x + 68;
-      const bw = 102;
-      const bh = 9;
-      let y = r.y + 54;
+      const bx = r.x + 56;
+      const bw = 108;
+      const bh = 8;
+      let y = r.y + 47;
 
-      this.drawText('兵　力', lx, y, '#ffffff', 13);
-      this._drawStatBar(bx, y, bw, bh, inspectedUnit.hp / Math.max(1, inspectedUnit.maxHp), '#28cc78', `${String(inspectedUnit.hp).padStart(4, ' ')}/${String(inspectedUnit.maxHp).padStart(4, ' ')}`);
-      y += 23;
+      this.drawText('兵力', lx, y, '#ffffff', 11);
+      this._drawStatBar(bx, y - 1, bw, bh, inspectedUnit.hp / Math.max(1, inspectedUnit.maxHp), '#28cc78', `${inspectedUnit.hp}/${inspectedUnit.maxHp}`);
+      y += 18;
 
-      this.drawText('士氣值', lx, y, '#ffffff', 13);
-      this._drawStatBar(bx, y, bw, bh, morale / 100, '#28cc78', String(morale));
-      y += 23;
+      this.drawText('士氣', lx, y, '#ffffff', 11);
+      this._drawStatBar(bx, y - 1, bw, bh, morale / 100, '#28cc78', String(morale));
+      y += 18;
 
-      this.drawText('攻擊力', lx, y, '#ffffff', 13);
-      this._drawStatBar(bx, y, bw, bh, Math.min(1, dispAtk / 1600), '#e85a18', String(dispAtk));
-      y += 23;
+      this.drawText('攻擊', lx, y, '#ffffff', 11);
+      this._drawStatBar(bx, y - 1, bw, bh, Math.min(1, dispAtk / 1600), '#e85a18', String(dispAtk));
+      y += 18;
 
-      this.drawText('防禦力', lx, y, '#ffffff', 13);
-      this._drawStatBar(bx, y, bw, bh, Math.min(1, dispDef / 1600), '#e85a18', String(dispDef));
-      y += 23;
+      this.drawText('防禦', lx, y, '#ffffff', 11);
+      this._drawStatBar(bx, y - 1, bw, bh, Math.min(1, dispDef / 1600), '#e85a18', String(dispDef));
+      y += 18;
 
-      this.drawText('策略值', lx, y, '#ffffff', 13);
-      this._drawStatBar(bx, y, bw, bh, inspectedUnit.mp / Math.max(1, inspectedUnit.maxMp), '#28cc78', `${String(inspectedUnit.mp).padStart(2, ' ')}/${String(inspectedUnit.maxMp).padStart(3, ' ')}`);
-      y += 23;
+      this.drawText('策略', lx, y, '#ffffff', 11);
+      this._drawStatBar(bx, y - 1, bw, bh, inspectedUnit.mp / Math.max(1, inspectedUnit.maxMp), '#38a8ff', `${inspectedUnit.mp}/${inspectedUnit.maxMp}`);
+      y += 18;
 
-      this.drawText('經驗值', lx, y, '#ffffff', 13);
-      this._drawStatBar(bx, y, bw, bh, (inspectedUnit.exp % 100) / 100, '#e8c440', String(inspectedUnit.exp));
+      this.drawText('經驗', lx, y, '#ffffff', 11);
+      this._drawStatBar(bx, y - 1, bw, bh, (inspectedUnit.exp % 100) / 100, '#e8c440', String(inspectedUnit.exp));
+      y += 19;
+
+      // Held Equipment / Bag Items strip (up to 4 item names)
+      const eq = inspectedUnit.equipment || {};
+      const heldIds = [eq.weapon, eq.horse, eq.book, ...(inspectedUnit.bag || [])].filter(Boolean);
+      const heldNames = heldIds.slice(0, 4).map((id) => ITEMS[id]?.name || id);
+      const heldStr = heldNames.length > 0 ? `裝:${heldNames.join(' ')}` : '裝:無攜帶品';
+      this.drawText(heldStr.slice(0, 15), lx, y, heldNames.length > 0 ? '#ffd870' : '#778899', 10);
+
+      // Fixed Terrain Info Strip at bottom of RIGHT_PANEL
+      ctx.fillStyle = 'rgba(18, 36, 78, 0.92)';
+      ctx.fillRect(r.x + 3, r.y + r.h - 20, r.w - 6, 17);
+      ctx.strokeStyle = '#5588cc';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(r.x + 3.5, r.y + r.h - 19.5, r.w - 7, 16);
+      const tLabel = `${isSpecialTile ? '★' : ''}${terrain.name} 防禦${defTotalPct}%`;
+      this.drawText(tLabel, r.x + 8, r.y + r.h - 17, isSpecialTile ? '#ffee66' : '#99ddff', 10);
     } else {
       const defPct = Math.round(terrain.defBonus * 100);
-      this.drawText(`第 ${engine.turn} 回合　${engine.weather || '晴'}`, r.x + 14, r.y + 12, UI_COLORS.TEXT_CYAN, 13);
-      this.drawText(`地形：${terrain.name}`, r.x + 14, r.y + 38, UI_COLORS.TEXT_YELLOW, 14);
-      this.drawText(`防禦補正：+${defPct}%`, r.x + 14, r.y + 62, UI_COLORS.TEXT_WHITE, 13);
+      this.drawText(`現在回數 ${engine.turn}／${engine.maxTurns || 30}`, r.x + 12, r.y + 12, UI_COLORS.TEXT_CYAN, 13);
+      this.drawText(`限制回數 ${engine.maxTurns || 30}　${engine.weather || '晴'}`, r.x + 12, r.y + 34, '#aaccff', 12);
+      this.drawText(`地形：${isSpecialTile ? '★' : ''}${terrain.name}`, r.x + 12, r.y + 56, isSpecialTile ? '#ffee66' : UI_COLORS.TEXT_YELLOW, 14);
+      this.drawText(`防禦效果：${defTotalPct}% (+${defPct}%)`, r.x + 12, r.y + 80, UI_COLORS.TEXT_WHITE, 12);
       if (terrain.healRate > 0) {
-        this.drawText(`每回合恢復：+${Math.round(terrain.healRate * 100)}%`, r.x + 14, r.y + 84, UI_COLORS.TEXT_GREEN, 13);
+        this.drawText(`有恢復：+${Math.round(terrain.healRate * 100)}%`, r.x + 12, r.y + 102, UI_COLORS.TEXT_GREEN, 13);
       }
-      this.drawText(`座標：(${cursorTile.hx}, ${cursorTile.hy})`, r.x + 14, r.y + 110, '#aaccff', 12);
-      this.drawText(`勝利：${engine.stageConfig?.objectiveText || '擊破敵主將'}`, r.x + 14, r.y + 146, UI_COLORS.TEXT_CYAN, 11);
-      this.drawText('敗北：劉備撤退或超過30回合', r.x + 14, r.y + 166, '#ff9988', 11);
+      const aliveEnemies = engine.units.filter((u) => u.alive && u.faction === 'enemy').length;
+      this.drawText(`敵軍狀況：殘存 ${aliveEnemies} 隊`, r.x + 12, r.y + 126, '#ff9988', 12);
+      this.drawText(`勝利：${engine.stageConfig?.objectiveText || '擊破敵主將'}`, r.x + 12, r.y + 150, UI_COLORS.TEXT_CYAN, 11);
+      this.drawText('敗北：劉備撤退或超過限制回數', r.x + 12, r.y + 170, '#ff9988', 11);
     }
   }
 
@@ -550,9 +596,17 @@ export class Reko3Renderer {
     });
   }
 
-  drawMessageOverlay(text, hint, speakerName = null, speakerPortrait = null) {
+  drawMessageOverlay(text, hint, speakerName = null, speakerPortrait = null, boxPos = 'bottom') {
     if (!text) return;
-    const r = LAYOUT.DIALOGUE_BOX;
+    const base = LAYOUT.DIALOGUE_BOX;
+    const vp = LAYOUT.MAP_VIEW;
+    const ry =
+      boxPos === 'top'
+        ? vp.y + 12
+        : boxPos === 'middle'
+          ? vp.y + Math.floor((vp.h - base.h) / 2)
+          : base.y;
+    const r = { x: base.x, y: ry, w: base.w, h: base.h };
     this.drawKoeiPopup(r.x, r.y, r.w, r.h);
 
     let textX = r.x + 12;
@@ -601,34 +655,56 @@ export class Reko3Renderer {
   drawDuelOverlay(duelState, leftPortrait, rightPortrait, combatAssets = null, tick = 0) {
     const vp = LAYOUT.MAP_VIEW;
     const { ctx } = this;
+    const clashing = duelState.flashFrames > 0;
+    const shakeX = clashing ? Math.round(Math.sin(tick * 2.4) * 5) : 0;
+    const shakeY = clashing ? Math.round(Math.cos(tick * 3.1) * 3) : 0;
 
     // Dim battlefield behind duel banner
-    ctx.fillStyle = duelState.flashFrames > 0 ? 'rgba(255, 255, 230, 0.72)' : 'rgba(5, 8, 18, 0.65)';
+    ctx.fillStyle = clashing ? 'rgba(255, 255, 230, 0.58)' : 'rgba(5, 8, 18, 0.65)';
     ctx.fillRect(vp.x, vp.y, vp.w, vp.h);
 
-    // Duel arena banner
-    const bx = vp.x + 12;
-    const by = vp.y + 42;
-    const bw = vp.w - 24;
-    const bh = 176;
+    ctx.save();
+    ctx.translate(shakeX, shakeY);
+
+    // Wide authentic duel frame (392x196) so mounted heroes have genuine galloping runway!
+    const bw = 392;
+    const bh = 196;
+    const bx = vp.x + Math.floor((vp.w - bw) / 2);
+    const by = vp.y + 30;
     this.drawKoeiPopup(bx, by, bw, bh);
-    this.drawText('── 一 騎 討（單挑）──', bx + bw / 2 - 72, by + 10, UI_COLORS.TEXT_YELLOW, 15);
 
-    // Left general portrait
-    const lx = bx + 14;
-    const ly = by + 34;
+    // Top bar: Left Portrait + Name/HP bar | "一騎討" | Right Portrait + Name/HP bar
+    const totalSteps = Math.max(1, duelState.script?.length || 6);
+    const progress = Math.min(1, (duelState.stepIdx || 0) / totalSteps);
+    const leftHpRatio = Math.max(0.45, 1 - progress * 0.25);
+    const rightHpRatio = duelState.rightDefeated ? 0 : Math.max(0.12, 1 - progress * 0.85);
+
     if (leftPortrait) {
-      ctx.drawImage(leftPortrait, 0, 0, leftPortrait.width, leftPortrait.height, lx, ly, 76, 95);
+      ctx.drawImage(leftPortrait, 0, 0, leftPortrait.width, leftPortrait.height, bx + 10, by + 8, 38, 48);
       ctx.strokeStyle = UI_COLORS.FRAME_LIGHT;
-      ctx.strokeRect(lx, ly, 76, 95);
+      ctx.strokeRect(bx + 10, by + 8, 38, 48);
     }
-    this.drawText(duelState.leftName || '關羽', lx + 20, ly + 102, UI_COLORS.TEXT_CYAN, 14);
+    this.drawText(duelState.leftName || '關羽', bx + 54, by + 10, UI_COLORS.TEXT_CYAN, 13);
+    this._drawStatBar(bx + 54, by + 28, 96, 8, leftHpRatio, '#28cc78', `${Math.round(leftHpRatio * 100)}%`);
 
-    // Center horseback duel arena using real unpacked HEXBMAP + HEXICHR sprites!
-    const ax = bx + 98;
-    const ay = by + 34;
-    const aw = bw - 196;
-    const ah = 104;
+    this.drawText('一騎討', bx + Math.floor(bw / 2) - 21, by + 18, UI_COLORS.TEXT_YELLOW, 14);
+
+    if (rightPortrait) {
+      ctx.save();
+      if (duelState.rightDefeated) ctx.filter = 'grayscale(1) brightness(0.45)';
+      ctx.drawImage(rightPortrait, 0, 0, rightPortrait.width, rightPortrait.height, bx + bw - 48, by + 8, 38, 48);
+      ctx.restore();
+      ctx.strokeStyle = UI_COLORS.FRAME_LIGHT;
+      ctx.strokeRect(bx + bw - 48, by + 8, 38, 48);
+    }
+    this.drawText(duelState.rightName || '華雄', bx + bw - 150, by + 10, '#ff8877', 13);
+    this._drawStatBar(bx + bw - 150, by + 28, 96, 8, rightHpRatio, '#e85a18', `${Math.round(rightHpRatio * 100)}%`);
+
+    // Wide horseback duel arena (368x122) with authentic 60x60 mounted heroes!
+    const ax = bx + 12;
+    const ay = by + 62;
+    const aw = bw - 24;
+    const ah = 122;
     if (combatAssets?.bgs?.[0]) {
       ctx.drawImage(combatAssets.bgs[0], 0, 0, combatAssets.bgs[0].width, combatAssets.bgs[0].height, ax, ay, aw, ah);
     } else {
@@ -643,96 +719,98 @@ export class Reko3Renderer {
       const isGuanYu = duelState.leftName === '關羽';
       const leftRow = isGuanYu ? 2 : 0;
       const rightRow = 1;
-      const clashing = duelState.flashFrames > 0;
       const leftFr = clashing ? (5 + (Math.floor(tick / 3) % 3)) : (1 + (Math.floor(tick / 8) % 3));
       const rightFr = duelState.rightDefeated ? 10 : clashing ? (5 + (Math.floor(tick / 3) % 3)) : (1 + (Math.floor(tick / 8) % 3));
-      const clashShift = clashing ? 22 : Math.round(Math.sin(tick * 0.12) * 8);
+      const clashShift = clashing ? 78 : Math.round(24 + Math.sin(tick * 0.1) * 18);
 
-      // Left mounted hero charging right (supports both 1x 96px and 2x HD 192px sheets)
       const dCell = ds.width / 11;
-      ctx.drawImage(ds, leftFr * dCell, leftRow * dCell, dCell, dCell, ax + 18 + clashShift, ay + 6, 96, 96);
+      ctx.drawImage(ds, leftFr * dCell, leftRow * dCell, dCell, dCell, ax + 24 + clashShift, ay + 44, 60, 60);
 
-      // Right mounted enemy mirrored facing left
       ctx.save();
-      ctx.translate(ax + aw - 18 - clashShift, ay + 6);
+      ctx.translate(ax + aw - 24 - clashShift, ay + 44);
       ctx.scale(-1, 1);
-      ctx.drawImage(ds, rightFr * dCell, rightRow * dCell, dCell, dCell, 0, 0, 96, 96);
+      ctx.drawImage(ds, rightFr * dCell, rightRow * dCell, dCell, dCell, 0, 0, 60, 60);
       ctx.restore();
-    } else {
-      this.drawText('VS', bx + bw / 2 - 12, by + 76, '#ff6644', 18);
-    }
 
-    // Right general portrait
-    const rx = bx + bw - 90;
-    const ry = by + 34;
-    if (rightPortrait) {
-      ctx.save();
-      if (duelState.rightDefeated) {
-        ctx.filter = 'grayscale(1) brightness(0.45)';
+      // Diagonal sword-clash spark during impact frames!
+      if (clashing) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(ax + aw / 2 - 22, ay + 42);
+        ctx.lineTo(ax + aw / 2 + 22, ay + 96);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffee44';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(ax + aw / 2 + 20, ay + 46);
+        ctx.lineTo(ax + aw / 2 - 20, ay + 92);
+        ctx.stroke();
       }
-      ctx.drawImage(rightPortrait, 0, 0, rightPortrait.width, rightPortrait.height, rx, ry, 76, 95);
-      ctx.restore();
-      ctx.strokeStyle = UI_COLORS.FRAME_LIGHT;
-      ctx.strokeRect(rx, ry, 76, 95);
+    } else {
+      this.drawText('VS', bx + bw / 2 - 12, by + 114, '#ff6644', 18);
     }
-    this.drawText(duelState.rightName || '華雄', rx + 20, ry + 102, '#ff8877', 14);
+    ctx.restore();
   }
 
   /**
-   * Animated strategy visual effect (火計火焰 / 落石巨岩 / 水計波浪 / 恢復聖光 / 混亂星芒).
+   * Animated strategy visual effect (supports single-tile & multi-tile AoE strategies simultaneously!).
    */
   drawSpellEffect(fx, camX, camY) {
     if (!fx) return;
     const vp = LAYOUT.MAP_VIEW;
     const { ctx } = this;
-    const cx = vp.x + fx.hx * 32 - camX + 16;
-    const cy = vp.y + fx.hy * 32 - camY + 16;
     const t = fx.tick / fx.maxTick;
+    const targets = fx.targets && fx.targets.length > 0 ? fx.targets : [{ hx: fx.hx, hy: fx.hy }];
 
     ctx.save();
     ctx.beginPath();
     ctx.rect(vp.x, vp.y, vp.w, vp.h);
     ctx.clip();
 
-    if (fx.element === 'fire') {
-      for (let i = 0; i < 10; i++) {
-        const ang = (i / 10) * Math.PI * 2 + fx.tick * 0.25;
-        const rad = 6 + Math.sin(t * Math.PI) * 18;
-        const px = cx + Math.cos(ang) * rad;
-        const py = cy + Math.sin(ang) * rad * 0.6 - t * 18;
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(255,90,20,0.88)' : 'rgba(255,220,60,0.9)';
-        ctx.fillRect(px - 4, py - 6, 8, 12);
-      }
-    } else if (fx.element === 'water') {
-      ctx.strokeStyle = 'rgba(70,190,255,0.92)';
-      ctx.lineWidth = 3;
-      for (let r = 0; r < 3; r++) {
-        const rad = ((fx.tick * 2 + r * 12) % 30) + 4;
+    for (const pt of targets) {
+      const cx = vp.x + pt.hx * 32 - camX + 16;
+      const cy = vp.y + pt.hy * 32 - camY + 16;
+      if (fx.element === 'fire') {
+        for (let i = 0; i < 10; i++) {
+          const ang = (i / 10) * Math.PI * 2 + fx.tick * 0.25;
+          const rad = 6 + Math.sin(t * Math.PI) * 18;
+          const px = cx + Math.cos(ang) * rad;
+          const py = cy + Math.sin(ang) * rad * 0.6 - t * 18;
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,90,20,0.9)' : 'rgba(255,220,60,0.92)';
+          ctx.fillRect(px - 4, py - 6, 8, 12);
+        }
+      } else if (fx.element === 'water') {
+        ctx.strokeStyle = 'rgba(70,190,255,0.92)';
+        ctx.lineWidth = 3;
+        for (let r = 0; r < 3; r++) {
+          const rad = ((fx.tick * 2 + r * 12) % 30) + 4;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 4, rad, rad * 0.55, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      } else if (fx.element === 'rock') {
+        for (let i = 0; i < 6; i++) {
+          const px = cx - 18 + (i % 3) * 16;
+          const py = cy - 42 + t * 52 + (i % 2) * 8;
+          ctx.fillStyle = '#8b6a48';
+          ctx.fillRect(px, py, 10, 10);
+          ctx.fillStyle = '#c4a67e';
+          ctx.fillRect(px + 2, py + 2, 4, 4);
+        }
+      } else if (fx.element === 'heal' || fx.element === 'heal_all' || fx.element === 'heal_morale' || fx.element === 'heal_morale_all' || fx.element === 'inspire' || fx.element === 'inspire_all' || fx.element === 'morale_up' || fx.element === 'morale_up_all') {
+        ctx.strokeStyle = 'rgba(110,255,160,0.92)';
+        ctx.lineWidth = 2.5;
+        const rad = 8 + t * 24;
         ctx.beginPath();
-        ctx.ellipse(cx, cy + 4, rad, rad * 0.55, 0, 0, Math.PI * 2);
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
         ctx.stroke();
-      }
-    } else if (fx.element === 'rock') {
-      for (let i = 0; i < 6; i++) {
-        const px = cx - 18 + (i % 3) * 16;
-        const py = cy - 42 + t * 52 + (i % 2) * 8;
-        ctx.fillStyle = '#8b6a48';
-        ctx.fillRect(px, py, 10, 10);
-        ctx.fillStyle = '#c4a67e';
-        ctx.fillRect(px + 2, py + 2, 4, 4);
-      }
-    } else if (fx.element === 'heal' || fx.element === 'heal_all' || fx.element === 'inspire') {
-      ctx.strokeStyle = 'rgba(110,255,160,0.9)';
-      ctx.lineWidth = 2.5;
-      const rad = 8 + t * 24;
-      ctx.beginPath();
-      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-      ctx.stroke();
-    } else {
-      for (let i = 0; i < 6; i++) {
-        const ang = (i / 6) * Math.PI * 2 + fx.tick * 0.3;
-        ctx.fillStyle = '#ffe860';
-        ctx.fillRect(cx + Math.cos(ang) * 14 - 2, cy - 10 + Math.sin(ang) * 6 - 2, 5, 5);
+      } else {
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2 + fx.tick * 0.3;
+          ctx.fillStyle = '#ffe860';
+          ctx.fillRect(cx + Math.cos(ang) * 14 - 2, cy - 10 + Math.sin(ang) * 6 - 2, 5, 5);
+        }
       }
     }
     ctx.restore();
@@ -914,36 +992,49 @@ export class Reko3Renderer {
     return { bx, by, bw, bh, slice };
   }
 
-  drawRightPanelList(engine, mode) {
+  drawRightPanelList(engine, mode, page = 0) {
     const r = LAYOUT.RIGHT_PANEL;
     const { ctx } = this;
     ctx.fillStyle = '#081430';
     ctx.fillRect(r.x, r.y, r.w, r.h);
 
+    // Authentic 1995 MAIN.EXE: KEEP retreated/defeated units in the Ally/Enemy list!
     const list = engine.units.filter((u) => {
-      if (!u.alive) return false;
       if (mode === 'ALLY_LIST') return u.faction === 'player' || u.faction === 'ally';
       return u.faction === 'enemy';
     });
 
-    const maxVisible = 9;
-    const shown = list.slice(0, maxVisible);
+    const pageSize = 8;
+    const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
+    const curPage = Math.max(0, Math.min(page, totalPages - 1));
+    const shown = list.slice(curPage * pageSize, (curPage + 1) * pageSize);
     let y = r.y + 8;
     for (const u of shown) {
+      if (!u.alive) {
+        this.drawText(u.general.name, r.x + 8, y, '#667788', 13);
+        this.drawText('-撤離戰場-', r.x + 74, y + 1, '#887777', 11);
+        y += 20;
+        continue;
+      }
       const nameColor = u.faction === 'player' ? '#ffffff' : u.faction === 'ally' ? '#88ffaa' : '#99ccff';
       this.drawText(u.general.name, r.x + 8, y, nameColor, 13);
-      // Authentic green HP bar with white numbers overlaid (matches Screenshot #3!)
       const barX = r.x + 68;
       const barW = 92;
       const ratio = Math.max(0, Math.min(1, u.hp / u.maxHp));
       ctx.fillStyle = '#182848';
       ctx.fillRect(barX, y + 2, barW, 12);
-      ctx.fillStyle = u.faction === 'enemy' ? '#3388dd' : '#28c878';
+      ctx.fillStyle = u.confused ? '#aa44cc' : u.faction === 'enemy' ? '#3388dd' : '#28c878';
       ctx.fillRect(barX, y + 2, Math.round(barW * ratio), 12);
-      const hpStr = `${String(u.hp).padStart(4, ' ')}/${u.maxHp}`;
+      const hpStr = u.confused ? '  混亂中' : u.paralyzed ? '  麻痺中' : `${String(u.hp).padStart(4, ' ')}/${u.maxHp}`;
       this.drawText(hpStr, barX + 4, y + 1, '#ffffff', 11);
       y += 20;
     }
-    return { x: r.x, y: r.y, w: r.w, h: r.h, items: shown };
+    if (totalPages > 1) {
+      const py = r.y + r.h - 20;
+      this.drawText('▲上頁', r.x + 12, py, curPage > 0 ? '#ffee66' : '#556677', 11);
+      this.drawText(`${curPage + 1}/${totalPages}`, r.x + 76, py, '#ffffff', 11);
+      this.drawText('下頁▼', r.x + 122, py, curPage < totalPages - 1 ? '#ffee66' : '#556677', 11);
+    }
+    return { x: r.x, y: r.y, w: r.w, h: r.h, items: shown, curPage, totalPages };
   }
 }

@@ -6,10 +6,58 @@ import { MID_BATTLE_EVENTS } from './engine/events.js';
 import { STAGES } from './engine/stages.js';
 import { CampController } from './camp.js';
 import { WorldMapController } from './worldmap.js';
-import { TitleEndingController } from './title_ending.js';
+import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js';
 import { CombatCloseupController } from './combat_closeup.js';
 import { Reko3Audio } from './audio.js';
 import { saveStore } from './save_store.js';
+
+// Verbatim MAIN.EXE battle system message table (0x37ef4..0x3b08d)
+const MAIN_BATTLE_TEXT = {
+  dropAsk: '丟掉哪件？',
+  brokenDrop: (name) => `因${name}已損壞，丟掉不要了．`,
+  endTurnConfirm: '結束所有部隊的命令嗎？',
+  retreatConfirm: `《總撤退嗎》
+如撤退就返回本戰鬥開始狀態．`,
+  retreatForbidden: '此狀況下不允許全軍撤退！',
+  turnLimitRetreat: '戰鬥拖長了，所以要撤退．',
+  defeatText: '劉備打了敗仗，復興漢室的夢想也成了泡影．',
+  ambushShout: '時候到了，衝上去！',
+  noAlliesInRange: '範圍內沒有我軍．範圍內沒有我方軍隊．',
+  noEnemiesInRange: '攻擊範圍內沒有敵軍．',
+  isEnemyUnit: '是敵方部隊．',
+  cannotAttackAlly: '不能攻擊我方．',
+  outOfRange: '不在範圍內．',
+  outOfAttackRange: '不在攻擊範圍內．',
+  tileOccupied: '已有部隊！',
+  notInMoveRange: '不是在移動範圍裡．',
+  notPlayerUnit: '不是我軍部隊．',
+  cannotControl: '不能操作的部隊．',
+  alreadyActed: '命令已執行完畢．',
+  cannotHealMore: '不能再恢復兵力了！',
+  strategyFailed: (name) => `${name}的計謀失敗了．計謀失敗了．`,
+  noUsableStrategy: '沒有能用的計謀！',
+  noMp: '策略值不夠．',
+  rainNoFire: '雨天不能使用火攻！',
+  alreadyConfused: '敵軍已經混亂．',
+  cancelAmbushAsk: '解除奇襲嗎？',
+  noUsableItems: '沒有能使用的道具．',
+  bombUse: '用炸彈攻擊敵人．投擲炸彈．',
+  attackWith: (name) => `用${name}攻擊敵人．`,
+  terrainCond: '存在的場合才能使用．',
+  confuseHint: '使敵人混亂．',
+  moraleHint: '重挫敵人士氣．',
+  healAreaHint: '恢復範圍內的部隊．',
+  changeTerrainBlocked: '變換後的屬性在此地形不能移動，所以不能變換．',
+  changeSameSeries: '不能變換成相同系列！',
+  changePlayerBlocked: '玩家不能變換屬性．',
+  changeLowLevel: '等級不夠！',
+  changeWrongClass: '這種屬性不能使用！',
+  changeTo: (cls) => `將部隊變成${cls}．將部隊變換成${cls}．`,
+  aiModes: { charge: '攻擊最近敵', hold: '不動', noAttackMove: '無攻擊移動' },
+  attackVerbs: { archer: '射擊', standard: '攻擊' },
+  hpAndMorale: '兵力和士氣值',
+  normalLabel: '標準',
+};
 
 function loadImage(src) {
   return new Promise((resolve, reject) => {
@@ -25,7 +73,7 @@ async function main() {
   const renderer = new Reko3Renderer(canvas);
 
   const [
-    maps, generals, allBattles, townData, musicTracks, opEdMusic,
+    maps, generals, allBattles, townData, storyCutscenes, musicTracks, opEdMusic,
     tileset1, tileset2, unitSprites, battleFrame, campFrame,
     campMap0, campMap1, campMap2, campMap3, campMap4,
     campNpcs, worldMapImg, pmapLuoyang, pmapChenliuHall, pmapTavern, pmapAcademy, pmapAssembly, pmapGarden,
@@ -37,6 +85,7 @@ async function main() {
     fetch('./assets/data/generals.json').then((r) => r.json()),
     fetch('./assets/data/all_battles.json').then((r) => r.json()),
     fetch('./assets/data/town_data.json').then((r) => r.json()).catch(() => null),
+    fetch('./assets/data/story_cutscenes.json').then((r) => r.json()).catch(() => null),
     fetch('./assets/data/music_tracks.json').then((r) => r.json()).catch(() => null),
     fetch('./assets/data/op_ed_music.json').then((r) => r.json()).catch(() => null),
     loadImage('./assets/tiles/hexzchp_set1_hd.png').catch(() => loadImage('./assets/tiles/hexzchp_set1.png')),
@@ -50,7 +99,7 @@ async function main() {
     loadImage('./assets/camp/smap4_hd.png').catch(() => loadImage('./assets/camp/smap4.png')).catch(() => null),
     loadImage('./assets/camp/smap5_hd.png').catch(() => loadImage('./assets/camp/smap5.png')).catch(() => null),
     loadImage('./assets/camp/camp_npcs_hd.png?v=2').catch(() => loadImage('./assets/camp/camp_npcs.png')),
-    loadImage('./assets/camp/world_map_hd.png').catch(() => loadImage('./assets/camp/world_map.png')).catch(() => null),
+    loadImage('./assets/camp/world_map_hd.png?v=2').catch(() => loadImage('./assets/camp/world_map.png?v=2')).catch(() => null),
     loadImage('./assets/camp/pmap0_luoyang_palace.png?v=2').catch(() => null),
     loadImage('./assets/camp/pmap1_chenliu_hall.png?v=2').catch(() => null),
     loadImage('./assets/camp/pmap_tavern.png?v=2').catch(() => null),
@@ -147,6 +196,7 @@ async function main() {
     selectedUnit: null,
     origPos: null,
     moveRange: null,
+    enemyPreview: null,
     attackTargets: [],
     activeStrategy: null,
     activeItem: null,
@@ -164,12 +214,13 @@ async function main() {
     liveMinimapRect: null,
     unitListRect: null,
     rightPanelMode: 'UNIT', // 'UNIT' | 'ALLY_LIST' | 'ENEMY_LIST'
+    rightListPage: 0,
     rightListBox: null,
     mousePos: null,
     mouseDrag: { down: false, dragging: false, inMinimap: false, startX: 0, startY: 0, lastX: 0, lastY: 0, suppressClick: false },
     combatAnimEnabled: true,
     visualMode: 'hd2d', // 'hd2d' | 'sharp' | 'crt'
-    moveFast: false,
+    moveSpeedLevel: 3, // Authentic MAIN.EXE 1速~5速
     showEnemyMove: true,
     isDemoMode: false,
     demoIdleTicks: 0,
@@ -193,6 +244,7 @@ async function main() {
     ui.selectedUnit = null;
     ui.origPos = null;
     ui.moveRange = null;
+    ui.enemyPreview = null;
     ui.attackTargets = [];
     ui.activeStrategy = null;
     ui.activeItem = null;
@@ -274,12 +326,14 @@ async function main() {
       return;
     }
     unit.isMoving = true;
-    const msPerTile = ui.moveFast ? 42 : 95;
+    const speedTable = [150, 115, 85, 55, 28]; // Authentic MAIN.EXE 1速..5速
+    const msPerTile = speedTable[Math.max(0, Math.min(4, (ui.moveSpeedLevel || 3) - 1))];
     for (let i = 0; i < path.length - 1; i++) {
       const a = path[i];
       const b = path[i + 1];
       if (b.hy < a.hy) unit.facing = 'back';
       else if (b.hy > a.hy) unit.facing = 'front';
+      if (engine.updateDir) engine.updateDir(unit, b.hx - a.hx, b.hy - a.hy);
       audio.sfxStep();
       const start = performance.now();
       while (true) {
@@ -300,6 +354,7 @@ async function main() {
   function setDialogue(text, hint = '', generalId = null) {
     ui.messageText = text;
     ui.messageHint = hint;
+    ui.speakerGeneralId = generalId;
     if (generalId !== null && generals[generalId]) {
       ui.speakerName = generals[generalId].name;
       ui.speakerFaceId = generals[generalId].faceId;
@@ -308,6 +363,20 @@ async function main() {
       ui.speakerName = null;
       ui.speakerFaceId = null;
     }
+  }
+
+  function getBattleDialoguePos() {
+    if (ui.mode === 'DUEL') return 'bottom';
+    const vp = LAYOUT.MAP_VIEW;
+    let anchor = null;
+    if (ui.speakerGeneralId !== null && ui.speakerGeneralId !== undefined && engine) {
+      anchor = engine.units.find((u) => u.alive && u.general.id === ui.speakerGeneralId) || null;
+    }
+    if (!anchor) anchor = ui.selectedUnit || ui.aiActiveUnit || null;
+    if (!anchor) return 'middle';
+    const sy = anchor.hy * 32 - ui.camY;
+    if (sy < vp.h * 0.45) return 'bottom';
+    return 'top';
   }
 
   function showIntroStep() {
@@ -333,6 +402,7 @@ async function main() {
     ui.selectedUnit = null;
     ui.origPos = null;
     ui.moveRange = null;
+    ui.enemyPreview = null;
     ui.attackTargets = [];
     ui.activeStrategy = null;
     ui.popupMenu = null;
@@ -340,10 +410,14 @@ async function main() {
       ui.mode = 'GAME_OVER';
       if (engine.result === 'VICTORY') {
         audio.sfxVictory();
-        setDialogue(`我軍大勝！成功攻克「${currentStage.title}」！`, '▼ 點擊回營帳');
+        const bonus = engine.awardVictorySurvivalExp ? engine.awardVictorySurvivalExp(50) : null;
+        const expNote = bonus ? `\n殘存部隊得到 ${bonus.exp} 點經驗值．` : '';
+        const lvNote = bonus?.leveledUnits?.length ? `（${bonus.leveledUnits.map((u) => `${u.general.name}→Lv.${u.level}`).join('、')}）` : '';
+        setDialogue(`我軍大勝！成功攻克「${currentStage.title}」！${expNote}${lvNote}`, '▼ 點擊回營帳');
       } else {
         audio.stopBgm();
-        setDialogue(`劉備軍敗退……「${currentStage.title}」失敗。`, '▼ 點擊回營帳');
+        const isTurnLimit = engine.turn > (engine.maxTurns || 30);
+        setDialogue(isTurnLimit ? MAIN_BATTLE_TEXT.turnLimitRetreat : MAIN_BATTLE_TEXT.defeatText, '▼ 點擊回營帳');
       }
     } else if (engine.phase === 'PLAYER') {
       ui.mode = 'IDLE';
@@ -490,21 +564,35 @@ async function main() {
 
   function showCombatLog(res) {
     audio.sfxHit();
-    const lines = [`${res.attacker.general.name} 攻擊 ${res.defender.general.name}，造成 ${res.dmg} 點傷害！`];
-    addFloatText(res.defender.hx, res.defender.hy, `-${res.dmg}`, '#ffee55');
+    const angleTag = res.angle === 'back' ? '【背面奇襲】' : res.angle === 'side' ? '【側面夾擊】' : '';
+    const critTag = res.isCrit ? '會心一擊！' : '';
+    const atkLine = res.blocked
+      ? `格擋！${res.defender.general.name} 沒有損失兵力．`
+      : res.dmg > 0
+        ? `${angleTag}${critTag}${res.defender.general.name} 損失了 ${res.dmg} 的兵力．`
+        : `${res.defender.general.name} 沒有損失兵力．`;
+    const lines = [atkLine];
+    if (res.blocked) {
+      addFloatText(res.defender.hx, res.defender.hy, '格擋!', '#aaccff');
+    } else if (res.isCrit) {
+      addFloatText(res.defender.hx, res.defender.hy, `會心-${res.dmg}`, '#ffdd22');
+    } else {
+      addFloatText(res.defender.hx, res.defender.hy, `-${res.dmg}`, '#ffee55');
+    }
     if (res.defenderDefeated) {
-      const verb = res.defender.general.id === 5 ? '陣亡了！' : '部隊撤退！';
-      lines.push(res.defenderRetreatLine ? `${res.defender.general.name}：「${res.defenderRetreatLine}」` : `${res.defender.general.name} ${verb}`);
+      const verb = res.defender.general.id === 5 ? '陣亡了！' : '撤退了！';
+      lines.push(res.defenderRetreatLine ? `${res.defender.general.name}：「${res.defenderRetreatLine}」` : `${res.defender.general.name}${verb}`);
     } else if (res.counterDmg > 0) {
-      lines.push(`${res.defender.general.name} 反擊，造成 ${res.counterDmg} 點傷害！`);
+      lines.push(`反擊了！${res.attacker.general.name} 損失了 ${res.counterDmg} 的兵力．`);
       addFloatText(res.attacker.hx, res.attacker.hy, `-${res.counterDmg}`, '#ff7766');
       if (res.attackerDefeated) {
-        lines.push(res.attackerRetreatLine ? `${res.attacker.general.name}：「${res.attackerRetreatLine}」` : `${res.attacker.general.name} 部隊撤退！`);
+        lines.push(res.attackerRetreatLine ? `${res.attacker.general.name}：「${res.attackerRetreatLine}」` : `${res.attacker.general.name}撤退了！`);
       }
     }
     if (res.atkLeveled) {
       audio.sfxLevelUp();
-      lines.push(`${res.attacker.general.name} 等級提升至 Lv.${res.attacker.level}！`);
+      const learned = res.attacker.lastLearnedStrategies?.length ? `學會${res.attacker.lastLearnedStrategies.join('、')}了．` : '';
+      lines.push(`${res.attacker.general.name} 的等級成為 ${res.attacker.level}！${learned}`);
     }
     setDialogue(lines.join('\n'), '');
   }
@@ -534,7 +622,7 @@ async function main() {
     if (!res.success) {
       audio.sfxCancel();
       addFloatText(res.target.hx, res.target.hy, '失敗', '#bbbbcc');
-      setDialogue(`${res.caster.general.name} 對 ${res.target.general.name} 施展「${sName}」，被看破了！`, '');
+      setDialogue(`${res.caster.general.name}的計謀失敗了．`, '');
       return;
     }
     if (el === 'fire' || el === 'rock' || el === 'water') {
@@ -558,17 +646,20 @@ async function main() {
       addFloatText(res.target.hx, res.target.hy, res.collapsed ? '鬥志盡失' : `士氣-${res.amount}`, '#ffaa66');
       setDialogue(
         res.collapsed
-          ? `${res.caster.general.name} 施展「${sName}」，${res.target.general.name}的部隊鬥志盡失，陷入混亂了！`
-          : `${res.caster.general.name} 施展「${sName}」，${res.target.general.name} 士氣大減 ${res.amount}！`,
+          ? `${res.target.general.name}的部隊鬥志盡失，陷入混亂了！`
+          : `${res.target.general.name}的士氣值下降了．士氣值降低了${res.amount}點．`,
         ''
       );
       return;
     }
     if (el === 'confuse') {
       audio.sfxConfuse();
-      addFloatText(res.target.hx, res.target.hy, '混亂', '#dd88ff');
+      addFloatText(res.target.hx, res.target.hy, res.moreConfused ? '更加混亂' : '混亂', '#dd88ff');
       const extra = res.amount > 0 ? `且士氣下降 ${res.amount}` : '';
-      setDialogue(`${res.caster.general.name} 施展「${sName}」，${res.target.general.name} 陷入混亂${extra}！`, '');
+      const msg = res.moreConfused
+        ? `${res.target.general.name} 更加混亂了！`
+        : `${res.caster.general.name} 施展「${sName}」，${res.target.general.name} 陷入混亂${extra}！`;
+      setDialogue(msg, '');
     }
   }
 
@@ -576,6 +667,7 @@ async function main() {
     const dCfg = engine.activeDuelCfg || currentStage.duel;
     ui.popupMenu = null;
     ui.moveRange = null;
+    ui.enemyPreview = null;
     ui.attackTargets = [];
     ui.mode = 'DUEL';
     audio.startBgm('duel');
@@ -623,6 +715,7 @@ async function main() {
     ui.mode = 'AI_TURN';
     ui.popupMenu = null;
     ui.moveRange = null;
+    ui.enemyPreview = null;
     ui.attackTargets = [];
     ui.selectedUnit = null;
 
@@ -636,6 +729,13 @@ async function main() {
       const activeUnits = engine.units.filter((u) => u.alive && u.faction === faction && !u.acted);
       for (const u of activeUnits) {
         if (scene !== 'BATTLE' || engine.result || !u.alive) break;
+        // Authentic MAIN.EXE: Confused or Paralyzed AI units CANNOT move or attack!
+        if (u.confused || u.paralyzed) {
+          addFloatText(u.hx, u.hy, u.confused ? '混亂中' : '麻痺中', '#dd88ff');
+          engine.waitUnit(u);
+          await sleep(180);
+          continue;
+        }
         const moveNodes = engine.computeMoveRange(u);
         const action = engine.decideAiAction(u);
         if (action.hx !== u.hx || action.hy !== u.hy || action.target) {
@@ -658,7 +758,8 @@ async function main() {
               await new Promise((resolve) => combatCloseup.start(u, action.target, res, resolve, tAttr));
             }
             showCombatLog(res);
-            await sleep(420);
+            const dwellMs = [960, 820, 680, 520, 360][Math.max(0, Math.min(4, (ui.moveSpeedLevel || 3) - 1))];
+            await sleep(dwellMs);
           } else {
             engine.waitUnit(u);
           }
@@ -670,7 +771,18 @@ async function main() {
       if (scene !== 'BATTLE' || engine.result) break;
       const heals = engine.endCurrentPhase();
       if (engine.phase === 'PLAYER' && heals.length > 0) {
-        for (const h of heals) addFloatText(h.unit.hx, h.unit.hy, `+${h.amount}`, '#66ff88');
+        for (const h of heals) {
+          addFloatText(
+            h.unit.hx,
+            h.unit.hy,
+            h.isBurn ? `火傷-${h.amount}` : h.isExp ? `EXP+${h.amount}` : `+${h.amount}`,
+            h.isBurn ? '#ff7733' : h.isExp ? '#ffe866' : '#66ff88'
+          );
+        }
+      }
+      if (engine.phase === 'PLAYER' && engine.lastRecovered?.length > 0) {
+        for (const ru of engine.lastRecovered) addFloatText(ru.hx, ru.hy, '恢復！', '#88ffee');
+        setDialogue(`${engine.lastRecovered.map((u) => u.general.name).join('、')} 從混亂中恢復！`, '');
       }
     }
 
@@ -820,7 +932,25 @@ async function main() {
     if (hitRect(p, LAYOUT.MAP_VIEW) && ui.mode !== 'AI_TURN' && ui.mode !== 'DUEL' && ui.mode !== 'INTRO') {
       const hx = Math.floor((p.x - LAYOUT.MAP_VIEW.x + ui.camX) / 32);
       const hy = Math.floor((p.y - LAYOUT.MAP_VIEW.y + ui.camY) / 32);
-      if (engine.inBounds(hx, hy)) ui.cursor = { hx, hy };
+      if (engine.inBounds(hx, hy)) {
+        ui.cursor = { hx, hy };
+        // Live pre-combat angle + damage + counter preview when hovering an attack target!
+        if (ui.mode === 'TARGET_SELECT' && ui.selectedUnit) {
+          const tgt = (ui.attackTargets || []).find((t) => t.hx === hx && t.hy === hy);
+          if (tgt) {
+            const ang = engine.getAttackAngle ? engine.getAttackAngle(ui.selectedUnit, tgt) : 'front';
+            const angLabel = ang === 'back' ? '背面+25%' : ang === 'side' ? '側面+12%' : '正面';
+            const estDmg = engine.calcDamage(ui.selectedUnit, tgt, false, () => 0.5, ang, false);
+            const d = Math.abs(ui.selectedUnit.hx - tgt.hx) + Math.abs(ui.selectedUnit.hy - tgt.hy);
+            const canCounter = !tgt.confused && !tgt.paralyzed && d >= tgt.classDef.minRange && d <= tgt.classDef.maxRange;
+            const estCounter = canCounter ? engine.calcDamage(tgt, ui.selectedUnit, true, () => 0.5, 'front', false) : 0;
+            setDialogue(
+              `【戰前預覽】${angLabel}　預估傷害約 ${estDmg}｜${canCounter ? `敵反擊約 ${estCounter}` : '敵無法反擊'}`,
+              ''
+            );
+          }
+        }
+      }
     }
   });
 
@@ -851,7 +981,7 @@ async function main() {
       ui.mode = 'MOVE_SELECT';
       ui.moveRange = engine.computeMoveRange(ui.selectedUnit);
       ui.attackTargets = engine.getAttackTargets(ui.selectedUnit);
-    } else if (ui.mode === 'MOVE_SELECT' || ui.mode === 'FUNC_MENU' || ui.mode === 'MINIMAP' || ui.mode === 'UNIT_LIST') {
+    } else if (ui.mode === 'MOVE_SELECT' || ui.mode === 'FUNC_MENU' || ui.mode === 'MINIMAP' || ui.mode === 'UNIT_LIST' || ui.enemyPreview) {
       clearSelection();
     }
   }
@@ -947,10 +1077,22 @@ async function main() {
 
     if (ui.mode === 'GAME_OVER') {
       if (engine.result === 'VICTORY') {
-        camp.applyBattleProgress(currentStage.id, engine.exportPartyProgress());
+        const wonStageId = currentStage.id;
+        camp.applyBattleProgress(wonStageId, engine.exportPartyProgress());
         if (camp.stageIndex >= camp.getTotalStages()) {
           titleEnding.startEnding(camp.campaignFlags);
           scene = 'TITLE';
+          return;
+        }
+        // Play authentic post-battle indoor story cutscene (Scene 8+9 after Hulao Pass, or compiled SNR1D~4D cutscenes!)
+        const postSteps = wonStageId === 1 ? POST_HULAO_SCENES : storyCutscenes?.[String(wonStageId)];
+        if (Array.isArray(postSteps) && postSteps.length > 0) {
+          titleEnding.startCutscene(postSteps, () => {
+            scene = 'CAMP';
+            audio.startBgm('camp');
+          });
+          scene = 'TITLE';
+          audio.startBgm('camp');
           return;
         }
       } else {
@@ -980,9 +1122,34 @@ async function main() {
         const item = m.items[idx];
         if (!item || item.disabled) return;
 
+        if (ui.mode === 'CONFIRM_MENU') {
+          const pending = ui.pendingConfirmAction;
+          ui.pendingConfirmAction = null;
+          if (item.id === 'yes') {
+            if (pending === 'end_turn') startAiPhases();
+            else if (pending === 'retreat') {
+              camp.applyRetreatProgress(engine.exportPartyProgress());
+              scene = 'CAMP';
+              audio.startBgm('camp');
+            }
+          } else {
+            clearSelection();
+          }
+          return;
+        }
+
         if (ui.mode === 'FUNC_MENU') {
-          if (item.id === 'end_turn') startAiPhases();
-          else if (item.id === 'objective') {
+          if (item.id === 'end_turn') {
+            // Authentic MAIN.EXE (0x3a15d) anti-misclick confirmation!
+            ui.pendingConfirmAction = 'end_turn';
+            setDialogue(MAIN_BATTLE_TEXT.endTurnConfirm, '');
+            ui.popupMenu = {
+              x: 150, y: 120, w: 92, h: 60, hoverIdx: 0, oliveStyle: true,
+              items: [{ id: 'yes', label: '　是　', disabled: false }, { id: 'no', label: '　否　', disabled: false }],
+            };
+            ui.mode = 'CONFIRM_MENU';
+            return;
+          } else if (item.id === 'objective') {
             setDialogue(`【勝利條件】${currentStage.objectiveText || '擊破敵軍主將'}\n【敗北條件】劉備部隊撤退或超過 ${currentStage.maxTurns || 30} 回合`, '');
             clearSelection();
           } else if (item.id === 'battle_save') {
@@ -1010,11 +1177,12 @@ async function main() {
             clearSelection();
           } else if (item.id === 'toggle_anim') {
             ui.combatAnimEnabled = !ui.combatAnimEnabled;
-            setDialogue(`部隊戰鬥動畫：${ui.combatAnimEnabled ? '開' : '關'}`, '');
+            setDialogue(`部隊戰鬥：${ui.combatAnimEnabled ? '觀看' : '不觀看'}`, '');
             clearSelection();
           } else if (item.id === 'toggle_speed') {
-            ui.moveFast = !ui.moveFast;
-            setDialogue(`部隊移動速度：${ui.moveFast ? '快' : '普通'}`, '');
+            ui.moveSpeedLevel = ((ui.moveSpeedLevel || 3) % 5) + 1;
+            const labels = ['１速', '２速', '３速', '４速', '５速'];
+            setDialogue(`部隊移動速度：${labels[ui.moveSpeedLevel - 1]}`, '');
             clearSelection();
           } else if (item.id === 'toggle_enemy_move') {
             ui.showEnemyMove = !ui.showEnemyMove;
@@ -1030,9 +1198,20 @@ async function main() {
             setDialogue(`音效：${audio.muted ? '關' : '開'}`, '');
             clearSelection();
           } else if (item.id === 'retreat') {
-            camp.applyRetreatProgress(engine.exportPartyProgress());
-            scene = 'CAMP';
-            audio.startBgm('camp');
+            if (currentStage?.noRetreat) {
+              audio.sfxCancel();
+              setDialogue(MAIN_BATTLE_TEXT.retreatForbidden, '');
+              clearSelection();
+              return;
+            }
+            ui.pendingConfirmAction = 'retreat';
+            setDialogue(MAIN_BATTLE_TEXT.retreatConfirm, '');
+            ui.popupMenu = {
+              x: 150, y: 120, w: 92, h: 60, hoverIdx: 1, oliveStyle: true,
+              items: [{ id: 'yes', label: '　是　', disabled: false }, { id: 'no', label: '　否　', disabled: false }],
+            };
+            ui.mode = 'CONFIRM_MENU';
+            return;
           } else if (item.id === 'quit_title') {
             audio.stopBgm();
             titleEnding.mode = 'TITLE';
@@ -1082,9 +1261,12 @@ async function main() {
               if (loot.type === 'item') {
                 setDialogue(loot.msg, '');
                 addFloatText(ui.selectedUnit.hx, ui.selectedUnit.hy, `得 ${loot.itemName}`, '#ffee44');
+              } else if (loot.type === 'exp') {
+                setDialogue(loot.msg, '');
+                addFloatText(ui.selectedUnit.hx, ui.selectedUnit.hy, `+${loot.exp}EXP`, '#66ffcc');
               } else {
-                setDialogue(`佔領${loot.terrain}！繳獲了黃金${loot.gold}！`, '');
-                addFloatText(ui.selectedUnit.hx, ui.selectedUnit.hy, '+100金', '#ffee44');
+                setDialogue(loot.msg || `佔領${loot.terrain}！繳獲了黃金${loot.gold}！`, '');
+                addFloatText(ui.selectedUnit.hx, ui.selectedUnit.hy, `+${loot.gold}金`, '#ffee44');
               }
             }
             clearSelection();
@@ -1109,17 +1291,26 @@ async function main() {
           if (item.id === 'back') {
             openItemMenu(ui.selectedUnit);
           } else if (item.id === 'use_item') {
-            if (it.targetType === 'self') {
+            if (it.targetType === 'self' || it.category === 'promote' || it.category === 'class_change') {
               engine.checkTileLoot(ui.selectedUnit);
               const res = engine.executeItem(ui.selectedUnit, it, ui.selectedUnit);
               if (res) {
-                audio.sfxHeal();
-                if (it.category === 'morale') {
-                  addFloatText(ui.selectedUnit.hx, ui.selectedUnit.hy, `士氣+${res.amount}`, '#88ffee');
-                  setDialogue(`${ui.selectedUnit.general.name} 使用「${it.name}」，士氣值恢復了 ${res.amount} 點！`, '');
+                if (res.promoted) {
+                  audio.sfxLevelUp();
+                  addFloatText(ui.selectedUnit.hx, ui.selectedUnit.hy, `轉職:${res.newClassName}`, '#ffee55');
+                  setDialogue(res.msg, '');
+                } else if (res.promoted === false) {
+                  audio.sfxCancel();
+                  setDialogue(res.msg, '');
                 } else {
-                  addFloatText(ui.selectedUnit.hx, ui.selectedUnit.hy, `+${res.amount}`, '#66ff88');
-                  setDialogue(`${ui.selectedUnit.general.name} 使用「${it.name}」，恢復 ${res.amount} 兵力！`, '');
+                  audio.sfxHeal();
+                  if (it.category === 'morale') {
+                    addFloatText(ui.selectedUnit.hx, ui.selectedUnit.hy, `士氣+${res.amount}`, '#88ffee');
+                    setDialogue(`${ui.selectedUnit.general.name} 使用「${it.name}」，士氣值恢復了 ${res.amount} 點！`, '');
+                  } else {
+                    addFloatText(ui.selectedUnit.hx, ui.selectedUnit.hy, `+${res.amount}`, '#66ff88');
+                    setDialogue(`${ui.selectedUnit.general.name}的兵力恢復了${res.amount}！`, '');
+                  }
                 }
               }
               clearSelection();
@@ -1174,20 +1365,28 @@ async function main() {
     }
 
     if (ui.mode === 'IDLE' && hitRect(p, LAYOUT.ALLY_BTN)) {
+      ui.rightListPage = 0;
       ui.rightPanelMode = ui.rightPanelMode === 'ALLY_LIST' ? 'UNIT' : 'ALLY_LIST';
       return;
     }
 
     if (ui.mode === 'IDLE' && hitRect(p, LAYOUT.ENEMY_BTN)) {
+      ui.rightListPage = 0;
       ui.rightPanelMode = ui.rightPanelMode === 'ENEMY_LIST' ? 'UNIT' : 'ENEMY_LIST';
       return;
     }
 
-    // Clicking a unit row inside the right-panel Ally/Enemy List jumps camera & shows that unit's stats!
+    // Clicking a unit row or page button inside the right-panel Ally/Enemy List
     if (ui.rightPanelMode !== 'UNIT' && ui.rightListBox && hitRect(p, LAYOUT.RIGHT_PANEL)) {
-      const idx = Math.floor((p.y - (LAYOUT.RIGHT_PANEL.y + 8)) / 20);
+      const r = LAYOUT.RIGHT_PANEL;
+      if (ui.rightListBox.totalPages > 1 && p.y >= r.y + r.h - 24) {
+        if (p.x < r.x + 76 && ui.rightListPage > 0) ui.rightListPage -= 1;
+        else if (p.x > r.x + 110 && ui.rightListPage < ui.rightListBox.totalPages - 1) ui.rightListPage += 1;
+        return;
+      }
+      const idx = Math.floor((p.y - (r.y + 8)) / 20);
       const u = ui.rightListBox.items[idx];
-      if (u) {
+      if (u && u.alive) {
         ui.cursor = { hx: u.hx, hy: u.hy };
         centerCameraOn(u.hx, u.hy);
         ui.rightPanelMode = 'UNIT';
@@ -1205,12 +1404,56 @@ async function main() {
     if (ui.mode === 'IDLE') {
       setDialogue('', '');
       const unit = engine.getUnitAt(hx, hy);
-      if (unit && unit.faction === 'player' && !unit.acted) {
-        ui.selectedUnit = unit;
-        ui.origPos = { hx: unit.hx, hy: unit.hy };
-        ui.moveRange = engine.computeMoveRange(unit);
-        ui.attackTargets = engine.getAttackTargets(unit);
-        ui.mode = 'MOVE_SELECT';
+      if (unit && unit.faction === 'player') {
+        ui.enemyPreview = null;
+        if (unit.confused) {
+          audio.sfxCancel();
+          setDialogue(`${unit.general.name} 混亂中不聽指揮．`, '');
+          return;
+        }
+        if (unit.paralyzed) {
+          audio.sfxCancel();
+          setDialogue(`${unit.general.name} 麻痺中無法行動．`, '');
+          return;
+        }
+        if (!unit.acted) {
+          ui.selectedUnit = unit;
+          ui.origPos = { hx: unit.hx, hy: unit.hy };
+          ui.moveRange = engine.computeMoveRange(unit);
+          ui.attackTargets = engine.getAttackTargets(unit);
+          ui.mode = 'MOVE_SELECT';
+        } else {
+          audio.sfxCancel();
+          setDialogue(MAIN_BATTLE_TEXT.alreadyActed, '');
+        }
+      } else if (unit && unit.faction === 'enemy') {
+        // P0-2: Toggle red movement + attack threat range preview for clicked enemy unit!
+        if (ui.enemyPreview && ui.enemyPreview.unit === unit) {
+          ui.enemyPreview = null;
+        } else {
+          const moveRange = engine.computeMoveRange(unit);
+          const minR = unit.classDef.minRange || 1;
+          const maxR = unit.classDef.maxRange || 1;
+          const atkSet = new Map();
+          for (const node of moveRange.values()) {
+            for (let dy = -maxR; dy <= maxR; dy++) {
+              for (let dx = -maxR; dx <= maxR; dx++) {
+                const d = Math.abs(dx) + Math.abs(dy);
+                if (d < minR || d > maxR) continue;
+                const ax = node.hx + dx;
+                const ay = node.hy + dy;
+                const key = `${ax},${ay}`;
+                if (engine.inBounds(ax, ay) && !moveRange.has(key) && !atkSet.has(key)) {
+                  atkSet.set(key, { hx: ax, hy: ay });
+                }
+              }
+            }
+          }
+          ui.enemyPreview = { unit, moveRange, attackTiles: Array.from(atkSet.values()) };
+          setDialogue(`敵軍「${unit.general.name}」移動與攻擊射程預覽（點擊空白處或右鍵關閉）`, '');
+        }
+      } else {
+        ui.enemyPreview = null;
       }
       return;
     }
@@ -1293,8 +1536,13 @@ async function main() {
           startStageDuel(ui.selectedUnit, target);
           return;
         }
-        ui.spellFx = { hx: target.hx, hy: target.hy, element: ui.activeStrategy.element, tick: 0, maxTick: 32 };
         const res = engine.executeStrategy(ui.selectedUnit, ui.activeStrategy, target);
+        const fxTargets = res.aoeHits && res.aoeHits.length > 0
+          ? res.aoeHits.map((h) => ({ hx: h.unit.hx, hy: h.unit.hy }))
+          : ui.activeStrategy.targetType === 'self_aoe' || ui.activeStrategy.targetType === 'self_aoe_any'
+            ? engine.units.filter((u) => u.alive && !engine.isHostile(ui.selectedUnit.faction, u.faction) && Math.abs(u.hx - ui.selectedUnit.hx) + Math.abs(u.hy - ui.selectedUnit.hy) <= 2).map((u) => ({ hx: u.hx, hy: u.hy }))
+            : [{ hx: target.hx, hy: target.hy }];
+        ui.spellFx = { hx: target.hx, hy: target.hy, targets: fxTargets, element: ui.activeStrategy.element, tick: 0, maxTick: 34 };
         showStrategyLog(res);
         clearSelection();
         checkAutoEndPlayerPhase();
@@ -1452,6 +1700,31 @@ async function main() {
       } else {
         cancelCurrentAction();
       }
+    } else if (ui.popupMenu && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      e.preventDefault();
+      const items = ui.popupMenu.items || [];
+      if (items.length > 0) {
+        const dir = e.key === 'ArrowDown' ? 1 : -1;
+        let next = ui.popupMenu.hoverIdx ?? 0;
+        for (let step = 0; step < items.length; step++) {
+          next = (next + dir + items.length) % items.length;
+          if (!items[next].disabled) break;
+        }
+        ui.popupMenu.hoverIdx = next;
+        audio.sfxSelect();
+      }
+    } else if (ui.popupMenu && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      const m = ui.popupMenu;
+      const rect = canvas.getBoundingClientRect();
+      const idx = Math.max(0, Math.min(m.items.length - 1, m.hoverIdx ?? 0));
+      const lx = m.x + m.w / 2;
+      const ly = m.y + 8 + idx * 22 + 10;
+      canvas.dispatchEvent(new MouseEvent('click', {
+        clientX: rect.left + (lx / LOGICAL_W) * rect.width,
+        clientY: rect.top + (ly / LOGICAL_H) * rect.height,
+        bubbles: true,
+      }));
     } else if (e.key === 'Enter' || e.key === ' ') {
       if (ui.mode === 'INTRO') {
         ui.introIndex += 1;
@@ -1525,7 +1798,7 @@ async function main() {
 
   function render() {
     if (scene === 'TITLE') {
-      titleEnding.render(renderer, campFrame, storyCgs, indoorMaps, campNpcs, ui, worldMapImg, unitSprites);
+      titleEnding.render(renderer, campFrame, storyCgs, indoorMaps, campNpcs, ui, worldMapImg, unitSprites, getPmapImage);
       renderer.applyPostFilter(ui.visualMode);
       return;
     }
@@ -1552,7 +1825,7 @@ async function main() {
     renderer.drawTopTitle(engine);
 
     if (ui.rightPanelMode === 'ALLY_LIST' || ui.rightPanelMode === 'ENEMY_LIST') {
-      ui.rightListBox = renderer.drawRightPanelList(engine, ui.rightPanelMode);
+      ui.rightListBox = renderer.drawRightPanelList(engine, ui.rightPanelMode, ui.rightListPage || 0);
     } else {
       const portraitImg = inspectedUnit ? getFace(inspectedUnit.general.faceId) : null;
       renderer.drawRightPanel(engine, inspectedUnit, ui.cursor, portraitImg);
@@ -1577,7 +1850,13 @@ async function main() {
       renderer.drawPopupMenu(ui.popupMenu);
     }
     if (ui.messageText) {
-      renderer.drawMessageOverlay(ui.messageText, ui.messageHint, ui.speakerName, getFace(ui.speakerFaceId));
+      renderer.drawMessageOverlay(
+        ui.messageText,
+        ui.messageHint,
+        ui.speakerName,
+        getFace(ui.speakerFaceId),
+        getBattleDialoguePos()
+      );
     }
     renderer.applyPostFilter(ui.visualMode);
   }

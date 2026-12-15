@@ -1,5 +1,9 @@
 import { UI_COLORS } from './constants.js';
 import { CAMP_LAYOUT } from './camp.js';
+import { WORLD_ROUTES, WORLD_CITIES } from './world_routes.js';
+
+const LUOYANG_PT = WORLD_CITIES['洛陽'];
+const SISHUI_PT = WORLD_CITIES['汜水關'];
 
 const SAVE_KEY = 'reko3_web_save_v1';
 
@@ -111,7 +115,7 @@ const PROLOGUE_STEPS = [
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '董卓',
     generalId: 3,
-    moveActor: { id: 'dongzhuo', toX: 112, toY: 258 }, // Dong Zhuo walks toward exit!
+    moveActor: { id: 'dongzhuo', toX: 56, toY: 288 }, // Dong Zhuo walks out of Luoyang Palace!
     lines: ['那麼，臣告辭了．'],
   },
   {
@@ -121,6 +125,8 @@ const PROLOGUE_STEPS = [
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '董卓',
     generalId: 3,
+    removeActors: ['dongzhuo', 'guard1', 'guard2'],
+    moveActor: { id: 'liru', toX: 56, toY: 288 }, // Li Ru & Dong Zhuo generals exit!
     lines: ['哼！皇帝現在只是個裝飾品，我才是一國之主，哈哈！'],
   },
   {
@@ -130,6 +136,7 @@ const PROLOGUE_STEPS = [
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '大臣',
     generalId: null,
+    removeActors: ['liru', 'huzhen', 'lisu', 'lijue', 'guosi'],
     lines: ['陛下，為了您著想，請不要頂撞董卓．'],
   },
   {
@@ -149,13 +156,7 @@ const PROLOGUE_STEPS = [
     type: 'worldmap_cut',
     location: '洛陽',
     footer: '序章　群雄起兵討伐董卓',
-    waypoints: [
-      { x: 208, y: 972 },
-      { x: 356, y: 1018 },
-      { x: 496, y: 1040 },
-      { x: 586, y: 976 },
-      { x: 624, y: 872 },
-    ],
+    waypoints: WORLD_ROUTES.prologue_to_chenliu.waypoints,
     lines: [],
   },
   // Phase 3: 陳留會盟大帳 (諸侯集結 + 劉備走進大帳!)
@@ -178,15 +179,12 @@ const PROLOGUE_STEPS = [
     speakerName: '曹操',
     generalId: 8,
     actors: [
-      // Exact SNR0D.R3 Scene 2 (PMAP[14] 陳留大帳!) with correct General IDs (陶謙=15, 孔融=7)!
+      // Exact SNR0D.R3 Scene 2: Cao Cao awaits; Yuan Shao & Yuan Shu walk in first!
       { id: 'caocao', spriteRow: 5, x: 376, y: 128, facing: 'DL' },     // 曹操 tile(23,7) dir=2
-      { id: 'yuanshao', spriteRow: 13, x: 248, y: 144, facing: 'DR' },  // 袁紹 tile(15,8) dir=1
+      { id: 'yuanshao', spriteRow: 13, x: 56, y: 288, facing: 'UR' },   // 袁紹 enters from tent door!
       { id: 'yuanshu', spriteRow: 15, x: 184, y: 176, facing: 'DR' },   // 袁術 tile(11,10) dir=1
-      { id: 'taoqian', spriteRow: 14, x: 344, y: 192, facing: 'UL' },   // 陶謙 tile(21,11) dir=3
-      { id: 'kongrong', spriteRow: 15, x: 280, y: 224, facing: 'UL' },  // 孔融 tile(17,13) dir=3
-      { id: 'gongsun', spriteRow: 7, x: 296, y: 160, facing: 'UR' },    // 公孫瓚
-      { id: 'liubei', spriteRow: 0, x: 56, y: 288, facing: 'UR' },      // 劉備 tile(3,17) 走進大帳!
     ],
+    moveActor: { id: 'yuanshao', toX: 248, toY: 144 },
     lines: ['袁紹，袁術，謝謝二位將軍響應檄文．'],
   },
   {
@@ -214,6 +212,11 @@ const PROLOGUE_STEPS = [
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '曹操',
     generalId: 8,
+    spawnActors: [
+      { id: 'taoqian', spriteRow: 14, x: 56, y: 288, facing: 'UR' },    // 陶謙 enters!
+      { id: 'kongrong', spriteRow: 15, x: 280, y: 224, facing: 'UL' },  // 孔融 tile(17,13)
+    ],
+    moveActor: { id: 'taoqian', toX: 344, toY: 192 },
     lines: ['噢，陶謙，孔融，歡迎你們．'],
   },
   {
@@ -241,6 +244,11 @@ const PROLOGUE_STEPS = [
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '曹操',
     generalId: 8,
+    spawnActors: [
+      { id: 'gongsun', spriteRow: 7, x: 56, y: 288, facing: 'UR' },     // 公孫瓚 enters!
+      { id: 'liubei', spriteRow: 0, x: 56, y: 288, facing: 'UR' },      // 劉備 follows!
+    ],
+    moveActor: { id: 'gongsun', toX: 296, toY: 160 },
     lines: ['公孫瓚也來了，遠道而來，辛苦了．'],
   },
   {
@@ -401,7 +409,7 @@ const PROLOGUE_STEPS = [
     waitClick: true,
     speakerName: '華雄',
     generalId: 5,
-    waypoints: [{ x: 208, y: 972 }, { x: 208, y: 972 }],
+    waypoints: [LUOYANG_PT, LUOYANG_PT],
     lines: ['哼！誰說我就比不過呂布？最厲害的是我！'],
   },
   {
@@ -409,11 +417,7 @@ const PROLOGUE_STEPS = [
     location: '汜水關',
     footer: '序章　群雄起兵討伐董卓',
     spriteRow: 1,
-    waypoints: [
-      { x: 208, y: 972 },
-      { x: 356, y: 1018 },
-      { x: 496, y: 1040 },
-    ],
+    waypoints: WORLD_ROUTES.huaxiong_to_sishui.waypoints,
     lines: [],
   },
   {
@@ -424,8 +428,8 @@ const PROLOGUE_STEPS = [
     waitClick: true,
     speakerName: '董卓',
     generalId: 3,
-    staticUnits: [{ x: 496, y: 1040, spriteRow: 1 }],
-    waypoints: [{ x: 208, y: 972 }, { x: 208, y: 972 }],
+    staticUnits: [{ ...SISHUI_PT, spriteRow: 1 }],
+    waypoints: [LUOYANG_PT, LUOYANG_PT],
     lines: ['他們能打敗華雄來到這裡嗎？打不過來吧．哈哈哈！！'],
   },
   {
@@ -433,11 +437,8 @@ const PROLOGUE_STEPS = [
     location: '虎牢關',
     footer: '序章　群雄起兵討伐董卓',
     spriteRow: 1,
-    staticUnits: [{ x: 496, y: 1040, spriteRow: 1 }],
-    waypoints: [
-      { x: 208, y: 972 },
-      { x: 356, y: 1018 },
-    ],
+    staticUnits: [{ ...SISHUI_PT, spriteRow: 1 }],
+    waypoints: WORLD_ROUTES.lubu_to_hulao.waypoints,
     lines: [],
   },
   // Phase 5: 陳留營帳 — 聯軍先鋒敗退・劉備自請出戰 (Exact SNR0D.R3 Scene 4 cast & tile coords!)
@@ -472,7 +473,7 @@ const PROLOGUE_STEPS = [
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '傳令兵',
     generalId: null,
-    moveActor: { id: 'messenger', toX: 280, toY: 176 },
+    moveActor: { id: 'messenger', toX: 232, toY: 208, endFacing: 'UR' }, // tile(14,12)
     lines: ['稟告主帥，華雄率領的董卓軍攻過來了．'],
   },
   {
@@ -482,6 +483,7 @@ const PROLOGUE_STEPS = [
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '袁紹',
     generalId: 9,
+    moveActor: { id: 'messenger', toX: 56, toY: 288, endFacing: 'DL' }, // 傳令兵退下出帳!
     lines: ['知道了，我馬上派援軍．退下．', '話是這麼說，可是派誰去好呢？諸侯中有誰敢去迎戰華雄？'],
   },
   {
@@ -491,6 +493,7 @@ const PROLOGUE_STEPS = [
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '陶謙',
     generalId: 15,
+    removeActors: ['messenger'],
     lines: ['慚愧，我軍力量難以迎戰華雄．'],
   },
   {
@@ -518,7 +521,12 @@ const PROLOGUE_STEPS = [
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '劉備',
     generalId: 0,
-    moveActor: { id: 'liubei', toX: 266, toY: 158 }, // 劉備向前踏步自請出戰！
+    // Exact SNR0D.R3 @ 0x034c..0x0358: 劉備＋關羽＋張飛三兄弟一起往前走進大帳中央！
+    moveActors: [
+      { id: 'liubei', toX: 264, toY: 192, endFacing: 'UR' },   // tile(16,11)
+      { id: 'guanyu', toX: 200, toY: 208, endFacing: 'UR' },   // tile(12,12)
+      { id: 'zhangfei', toX: 232, toY: 224, endFacing: 'UR' }, // tile(14,13)
+    ],
     lines: ['我們兄弟願往．'],
   },
   {
@@ -537,6 +545,7 @@ const PROLOGUE_STEPS = [
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '公孫瓚',
     generalId: 12,
+    moveActor: { id: 'gongsun', toX: 248, toY: 176, endFacing: 'UR' }, // tile(15,10)
     lines: ['他們是劉備的結義兄弟，關羽和張飛．'],
   },
   {
@@ -546,6 +555,7 @@ const PROLOGUE_STEPS = [
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '袁術',
     generalId: 11,
+    moveActor: { id: 'yuanshu', toX: 296, toY: 176, endFacing: 'DL' }, // tile(18,10) 氣沖沖走上前！
     lines: ['哦？劉備的官職是…劉備這個名字，我沒聽說過．當大將的話，還是要有適當身份才行．'],
   },
   {
@@ -573,6 +583,10 @@ const PROLOGUE_STEPS = [
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '曹操',
     generalId: 8,
+    moveActors: [
+      { id: 'yuanshu', toX: 248, toY: 144, endFacing: 'DR' }, // 袁術退回 tile(15,8)
+      { id: 'caocao', toX: 280, toY: 176, endFacing: 'DL' },  // 曹操上前 tile(17,10)
+    ],
     lines: ['袁術，稍等，雖是小吏，但敢如此說，或許有一定把握．'],
   },
   {
@@ -582,6 +596,11 @@ const PROLOGUE_STEPS = [
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '袁紹',
     generalId: 9,
+    spawnActors: [{ id: 'shopkeeper', spriteRow: 27, x: 56, y: 288, facing: 'UR' }],
+    moveActors: [
+      { id: 'shopkeeper', toX: 152, toY: 240, endFacing: 'UR' }, // 道具屋商人進場至 tile(9,14)
+      { id: 'gongsun', toX: 248, toY: 176, endFacing: 'DR' },
+    ],
     lines: [
       '好，就讓你們去，快去準備，你們可以充份調用軍需．喂，叫道具屋老闆來．',
       '劉備，他是道具屋老闆，可提供軍需．出征前最好和別人打聲招呼，準備好就找關羽出征吧！',
@@ -631,6 +650,145 @@ function buildEndingSlides(flags = {}) {
   ];
 }
 
+// Exact SNR0D.R3 Scene 8 (火燒洛陽遷都長安) + Scene 9 (虎牢關營帳聯軍解散) verbatim from SNR0M.R3!
+export const POST_HULAO_SCENES = [
+  // === Scene 8: 洛陽宮殿 (PMAP[0]) — 董卓挾持獻帝火燒洛陽 ===
+  {
+    type: 'indoor',
+    pmapId: 0,
+    mapKey: 'luoyang',
+    location: '洛陽',
+    footer: '序章　群雄起兵討伐董卓',
+    speakerName: null,
+    generalId: null,
+    actors: [
+      { id: 'emperor', spriteRow: 20, x: 408, y: 112, facing: 'DL' },
+      { id: 'dongzhuo', spriteRow: 8, x: 280, y: 176, facing: 'UR' },
+      { id: 'liru', spriteRow: 12, x: 248, y: 192, facing: 'UR' },
+      { id: 'minister', spriteRow: 21, x: 248, y: 144, facing: 'DR' },
+      { id: 'lijue', spriteRow: 10, x: 200, y: 176, facing: 'DR' },
+      { id: 'guosi', spriteRow: 10, x: 152, y: 192, facing: 'DR' },
+      { id: 'lisu', spriteRow: 10, x: 344, y: 192, facing: 'UL' },
+      { id: 'huzhen', spriteRow: 10, x: 296, y: 224, facing: 'UL' },
+    ],
+    lines: ['對董卓來說，汜水關和虎牢關的陷落事關重大．', '董卓決定挾持獻帝逃離洛陽．'],
+  },
+  {
+    type: 'indoor', pmapId: 0, mapKey: 'luoyang', location: '洛陽', footer: '序章　群雄起兵討伐董卓',
+    speakerName: '董卓', generalId: 3,
+    lines: ['要殺陛下的人已逼近洛陽，事已至此，離開洛陽吧．'],
+  },
+  {
+    type: 'indoor', pmapId: 0, mapKey: 'luoyang', location: '洛陽', footer: '序章　群雄起兵討伐董卓',
+    speakerName: '獻帝', generalId: null,
+    lines: ['什麼？洛陽是以前就作為帝都才得以繁榮的．你是說要捨棄它？'],
+  },
+  {
+    type: 'indoor', pmapId: 0, mapKey: 'luoyang', location: '洛陽', footer: '序章　群雄起兵討伐董卓',
+    speakerName: '董卓', generalId: 3,
+    lines: ['你好像沒聽懂我剛才說的話吧，我還要重複一遍嗎？'],
+  },
+  {
+    type: 'indoor', pmapId: 0, mapKey: 'luoyang', location: '洛陽', footer: '序章　群雄起兵討伐董卓',
+    speakerName: '獻帝', generalId: null,
+    lines: ['這，朕知道了，就照你說的辦吧！'],
+  },
+  {
+    type: 'indoor', pmapId: 0, mapKey: 'luoyang', location: '洛陽', footer: '序章　群雄起兵討伐董卓',
+    speakerName: '董卓', generalId: 3,
+    moveActor: { id: 'dongzhuo', toX: 56, toY: 288 },
+    lines: ['謝謝皇帝採納臣的建議，那麼就請快些走吧！', '對啦，李儒，不能輕易把洛陽留給賊軍，火燒洛陽，沒收城裡全部金銀財寶．'],
+  },
+  {
+    type: 'indoor', pmapId: 0, mapKey: 'luoyang', location: '洛陽', footer: '序章　群雄起兵討伐董卓',
+    speakerName: '李儒', generalId: 6,
+    removeActors: ['dongzhuo'],
+    moveActor: { id: 'liru', toX: 56, toY: 288 },
+    lines: ['是！'],
+  },
+  {
+    type: 'indoor', pmapId: 0, mapKey: 'luoyang', location: '洛陽', footer: '序章　群雄起兵討伐董卓',
+    speakerName: '獻帝', generalId: null,
+    removeActors: ['liru', 'lijue', 'guosi', 'lisu', 'huzhen'],
+    lines: ['先帝呀！寬恕我的無能吧！我沒能守住先祖傳下來的這塊土地，難道漢室基業要毀在我手裡？'],
+  },
+  {
+    type: 'indoor', pmapId: 0, mapKey: 'luoyang', location: '洛陽', footer: '序章　群雄起兵討伐董卓',
+    speakerName: null, generalId: null,
+    lines: ['就這樣，董卓把漢都從洛陽遷到長安，漢王朝就要因董卓的專橫而告終了．'],
+  },
+  // === Scene 9: 虎牢關營帳 (PMAP[15]) — 曹操怒辭聯軍・諸侯解散 ===
+  {
+    type: 'indoor',
+    pmapId: 15,
+    mapKey: 'chenliu_tent',
+    location: '虎牢關',
+    footer: '序章　群雄起兵討伐董卓',
+    speakerName: null,
+    generalId: null,
+    actors: [
+      { id: 'yuanshao', spriteRow: 13, x: 344, y: 144, facing: 'DL' },
+      { id: 'caocao', spriteRow: 5, x: 296, y: 144, facing: 'DL' },
+      { id: 'yuanshu', spriteRow: 15, x: 248, y: 144, facing: 'DR' },
+      { id: 'gongsun', spriteRow: 7, x: 184, y: 176, facing: 'DR' },
+      { id: 'taoqian', spriteRow: 14, x: 344, y: 192, facing: 'UL' },
+      { id: 'kongrong', spriteRow: 15, x: 280, y: 224, facing: 'UL' },
+      { id: 'liubei', spriteRow: 0, x: 264, y: 192, facing: 'UR' },
+      { id: 'guanyu', spriteRow: 1, x: 200, y: 208, facing: 'UR' },
+      { id: 'zhangfei', spriteRow: 2, x: 232, y: 224, facing: 'UR' },
+    ],
+    lines: ['攻克了汜水關和虎牢關，曹操等討伐董卓的聯軍正陶醉在勝利中，這時得到了董卓挾持獻帝逃走的消息．'],
+  },
+  {
+    type: 'indoor', pmapId: 15, mapKey: 'chenliu_tent', location: '虎牢關', footer: '序章　群雄起兵討伐董卓',
+    speakerName: '曹操', generalId: 8,
+    lines: ['據說董卓逃往洛陽西面的長安，現在就應追擊．'],
+  },
+  {
+    type: 'indoor', pmapId: 15, mapKey: 'chenliu_tent', location: '虎牢關', footer: '序章　群雄起兵討伐董卓',
+    speakerName: '袁紹', generalId: 9,
+    lines: ['不，接連作戰，士兵太累了，現在應該在這裡休息．'],
+  },
+  {
+    type: 'indoor', pmapId: 15, mapKey: 'chenliu_tent', location: '虎牢關', footer: '序章　群雄起兵討伐董卓',
+    speakerName: '曹操', generalId: 8,
+    lines: ['我等為討伐國賊才起兵的，可是，現在連追擊董卓都不肯，要讓天下百姓失望的．', '這裡已沒有與我同心之人，我要回領地去，告辭了．'],
+    moveActor: { id: 'caocao', toX: 56, toY: 288 },
+  },
+  {
+    type: 'indoor', pmapId: 15, mapKey: 'chenliu_tent', location: '虎牢關', footer: '序章　群雄起兵討伐董卓',
+    speakerName: '袁術', generalId: 11,
+    removeActors: ['caocao'],
+    lines: ['說什麼與你同心，他又不是名門望族，太囂張了．'],
+  },
+  {
+    type: 'indoor', pmapId: 15, mapKey: 'chenliu_tent', location: '虎牢關', footer: '序章　群雄起兵討伐董卓',
+    speakerName: '孔融', generalId: 7,
+    moveActor: { id: 'kongrong', toX: 56, toY: 288 },
+    lines: ['可是沒有曹操這個中心人物，這個聯軍就沒有意義了．劉備，有機會我們還會再見的．'],
+  },
+  {
+    type: 'indoor', pmapId: 15, mapKey: 'chenliu_tent', location: '虎牢關', footer: '序章　群雄起兵討伐董卓',
+    speakerName: '陶謙', generalId: 15,
+    removeActors: ['kongrong'],
+    moveActor: { id: 'taoqian', toX: 56, toY: 288 },
+    lines: ['劉備將來會成就大事的，哈哈哈！我這老頭開玩笑，請別介意．那我告辭了．'],
+  },
+  {
+    type: 'indoor', pmapId: 15, mapKey: 'chenliu_tent', location: '虎牢關', footer: '序章　群雄起兵討伐董卓',
+    speakerName: '公孫瓚', generalId: 12,
+    removeActors: ['taoqian', 'yuanshao', 'yuanshu'],
+    moveActor: { id: 'gongsun', toX: 56, toY: 288 },
+    lines: ['那麼，劉備，再見了，如果有什麼事情，隨時可以跟我講．'],
+  },
+  {
+    type: 'indoor', pmapId: 15, mapKey: 'chenliu_tent', location: '虎牢關', footer: '序章　群雄起兵討伐董卓',
+    speakerName: null, generalId: null,
+    removeActors: ['gongsun'],
+    lines: ['就這樣，討伐董卓的聯軍解散了．在這個亂世上，圖謀天下的還不止董卓一個，有曹操，還有袁紹……', '處在這個亂世上，劉備兄弟們重振漢室的夢想能實現嗎？'],
+  },
+];
+
 export class TitleEndingController {
   constructor(audio, getFace, generals) {
     this.audio = audio;
@@ -661,6 +819,22 @@ export class TitleEndingController {
 
   startPrologue() {
     this.mode = 'PROLOGUE';
+    this.activeSteps = PROLOGUE_STEPS;
+    this.onCutsceneComplete = null;
+    this.prologueIdx = 0;
+    this.actors = [];
+    this.movingActor = null;
+    this.applyPrologueStep(0);
+  }
+
+  startCutscene(steps, onComplete = null) {
+    if (!Array.isArray(steps) || steps.length === 0) {
+      if (onComplete) onComplete();
+      return;
+    }
+    this.mode = 'PROLOGUE';
+    this.activeSteps = steps;
+    this.onCutsceneComplete = onComplete;
     this.prologueIdx = 0;
     this.actors = [];
     this.movingActor = null;
@@ -668,7 +842,8 @@ export class TitleEndingController {
   }
 
   applyPrologueStep(idx) {
-    const step = PROLOGUE_STEPS[idx];
+    const steps = this.activeSteps || PROLOGUE_STEPS;
+    const step = steps[idx];
     if (!step) return;
     if (step.type === 'worldmap_cut') {
       this.mapCutProgress = 0;
@@ -676,27 +851,39 @@ export class TitleEndingController {
     if (step.actors) {
       this.actors = step.actors.map((a) => ({ ...a }));
     }
-    if (step.moveActor) {
-      const target = this.actors.find((a) => a.id === step.moveActor.id);
+    if (step.removeActors) {
+      const rem = new Set(step.removeActors);
+      this.actors = this.actors.filter((a) => !rem.has(a.id));
+    }
+    if (step.spawnActors) {
+      for (const sa of step.spawnActors) {
+        if (!this.actors.some((a) => a.id === sa.id)) this.actors.push({ ...sa });
+      }
+    }
+    const moves = step.moveActors ? step.moveActors : step.moveActor ? [step.moveActor] : [];
+    this.movingActors = [];
+    for (const mv of moves) {
+      const target = this.actors.find((a) => a.id === mv.id);
       if (target) {
-        this.movingActor = {
+        this.movingActors.push({
           actor: target,
           startX: target.x,
           startY: target.y,
-          toX: step.moveActor.toX,
-          toY: step.moveActor.toY,
+          toX: mv.toX,
+          toY: mv.toY,
+          endFacing: mv.endFacing || null,
           progress: 0,
-        };
+        });
       }
-    } else {
-      this.movingActor = null;
     }
+    this.movingActor = this.movingActors[0] || null;
   }
 
   update() {
     this.tick++;
     if (this.mode === 'PROLOGUE') {
-      const step = PROLOGUE_STEPS[this.prologueIdx];
+      const steps = this.activeSteps || PROLOGUE_STEPS;
+      const step = steps[this.prologueIdx];
       if (step && step.type === 'worldmap_cut') {
         if (step.waitClick) return;
         this.mapCutProgress = Math.min(1, this.mapCutProgress + 0.01);
@@ -709,18 +896,28 @@ export class TitleEndingController {
         }
         return;
       }
-      if (this.movingActor) {
-        const m = this.movingActor;
-        m.progress = Math.min(1, m.progress + 0.025);
-        m.actor.x = m.startX + (m.toX - m.startX) * m.progress;
-        m.actor.y = m.startY + (m.toY - m.startY) * m.progress;
-        const dx = m.toX - m.startX;
-        const dy = m.toY - m.startY;
-        m.actor.facing = dy < 0 ? (dx > 0 ? 'UR' : 'UL') : (dx > 0 ? 'DR' : 'DL');
-        if (this.tick % 12 === 0 && m.progress < 1) {
+      if (this.movingActors && this.movingActors.length > 0) {
+        let anyWalking = false;
+        for (const m of this.movingActors) {
+          if (m.progress >= 1) continue;
+          anyWalking = true;
+          m.progress = Math.min(1, m.progress + 0.025);
+          m.actor.x = m.startX + (m.toX - m.startX) * m.progress;
+          m.actor.y = m.startY + (m.toY - m.startY) * m.progress;
+          const dx = m.toX - m.startX;
+          const dy = m.toY - m.startY;
+          if (dx !== 0 || dy !== 0) {
+            m.actor.facing = dy < 0 ? (dx > 0 ? 'UR' : 'UL') : (dx > 0 ? 'DR' : 'DL');
+          }
+          if (m.progress >= 1 && m.endFacing) {
+            m.actor.facing = m.endFacing;
+          }
+        }
+        if (anyWalking && this.tick % 12 === 0) {
           this.audio?.sfxStep();
         }
-        if (m.progress >= 1) {
+        if (!anyWalking) {
+          this.movingActors = [];
           this.movingActor = null;
         }
       }
@@ -813,15 +1010,26 @@ export class TitleEndingController {
 
     if (this.mode === 'PROLOGUE') {
       this.audio?.sfxSelect();
-      if (this.movingActor) {
-        this.movingActor.actor.x = this.movingActor.toX;
-        this.movingActor.actor.y = this.movingActor.toY;
+      if (this.movingActors && this.movingActors.length > 0) {
+        for (const m of this.movingActors) {
+          m.actor.x = m.toX;
+          m.actor.y = m.toY;
+          if (m.endFacing) m.actor.facing = m.endFacing;
+        }
+        this.movingActors = [];
         this.movingActor = null;
         return;
       }
       this.prologueIdx += 1;
-      if (this.prologueIdx >= PROLOGUE_STEPS.length) {
-        callbacks.onStartNewGame();
+      const steps = this.activeSteps || PROLOGUE_STEPS;
+      if (this.prologueIdx >= steps.length) {
+        if (this.onCutsceneComplete) {
+          const cb = this.onCutsceneComplete;
+          this.onCutsceneComplete = null;
+          cb();
+        } else {
+          callbacks.onStartNewGame();
+        }
       } else {
         this.applyPrologueStep(this.prologueIdx);
       }
@@ -849,7 +1057,7 @@ export class TitleEndingController {
     }
   }
 
-  render(renderer, campFrameImg, storyCgs = {}, indoorMaps = {}, campNpcsImg = null, uiSettings = null, worldMapImg = null, unitSpritesImg = null) {
+  render(renderer, campFrameImg, storyCgs = {}, indoorMaps = {}, campNpcsImg = null, uiSettings = null, worldMapImg = null, unitSpritesImg = null, getPmapImage = null) {
     const { ctx } = renderer;
     renderer.clear();
 
@@ -899,7 +1107,8 @@ export class TitleEndingController {
 
     // === Mode 3: Authentic 1995 Prologue (Screenshots #2 & #3 inside frame_camp_hd.png!) ===
     if (this.mode === 'PROLOGUE') {
-      const step = PROLOGUE_STEPS[Math.min(this.prologueIdx, PROLOGUE_STEPS.length - 1)];
+      const steps = this.activeSteps || PROLOGUE_STEPS;
+      const step = steps[Math.min(this.prologueIdx, steps.length - 1)];
       const mv = CAMP_LAYOUT.MAIN_VIEW;
 
       // Draw viewport contents
@@ -926,8 +1135,11 @@ export class TitleEndingController {
         renderer.drawKoeiPopup(bx, by, bw, bh);
         renderer.drawWrappedText(step.lines.join('\n'), bx + 16, by + 16, bw - 32, 22, UI_COLORS.TEXT_WHITE, 13, 4);
       } else if (step.type === 'indoor') {
-        // Real unpacked Luoyang Palace / Chenliu Hall indoor map (Screenshot #3!)
-        const mapImg = indoorMaps[step.mapKey];
+        // Real unpacked PMAP.R3 indoor map (prefers 32-bit HD when available, else exact unpacked pmap_0..22!)
+        const mapImg =
+          (step.pmapId !== undefined && getPmapImage ? getPmapImage(step.pmapId) : null) ||
+          indoorMaps[step.mapKey] ||
+          indoorMaps.chenliu_tent;
         if (mapImg) {
           ctx.drawImage(mapImg, 0, 0, mapImg.width, mapImg.height, mv.x + 1, mv.y + 1, 512, 320);
         }
@@ -936,7 +1148,7 @@ export class TitleEndingController {
           const npcScale = campNpcsImg.width / 128;
           const sortedActors = [...this.actors].sort((a, b) => a.y - b.y);
           for (const a of sortedActors) {
-            const isWalking = this.movingActor && this.movingActor.actor === a;
+            const isWalking = Boolean(this.movingActors && this.movingActors.some((m) => m.actor === a && m.progress < 1));
             let dir = a.facing || 'DL';
             if (dir === 'front') dir = 'DL';
             if (dir === 'back') dir = 'UL';
@@ -962,11 +1174,23 @@ export class TitleEndingController {
             ctx.restore();
           }
         }
-        // Top KOEI blue lattice dialogue box with speaker HD portrait (exact match to Screenshot #3!)
+        // Authentic 1995 REKO3 dynamic TOP / MIDDLE / BOTTOM dialogue box in indoor cutscenes!
         const bx = mv.x + 36;
-        const by = mv.y + 12;
         const bw = mv.w - 72;
         const bh = 96;
+        const speakingActor = (step.actors || []).find((a) => a.generalId === step.generalId);
+        const by =
+          step.boxPos === 'top'
+            ? mv.y + 12
+            : step.boxPos === 'middle'
+              ? mv.y + 112
+              : step.boxPos === 'bottom'
+                ? mv.y + 214
+                : !speakingActor
+                  ? mv.y + 12
+                  : (speakingActor.y ?? 160) < 135
+                    ? mv.y + 214
+                    : mv.y + 12;
         renderer.drawKoeiPopup(bx, by, bw, bh);
         const face = step.generalId !== null && step.generalId !== undefined ? this.getFace(this.generals[step.generalId]?.faceId) : null;
         const textX = face ? bx + 84 : bx + 18;
@@ -981,11 +1205,26 @@ export class TitleEndingController {
         const textMaxW = bx + bw - textX - 16;
         renderer.drawWrappedText(step.lines.join('\n'), textX, by + 36, textMaxW, 19, UI_COLORS.TEXT_WHITE, 13, 3);
       } else if (step.type === 'worldmap_cut') {
-        const pts = step.waypoints || [{ x: 208, y: 972 }, { x: 624, y: 872 }];
-        const segIdx = Math.min(pts.length - 2, Math.floor(this.mapCutProgress * (pts.length - 1)));
-        const segT = (this.mapCutProgress * (pts.length - 1)) - segIdx;
-        const posX = pts[segIdx].x + (pts[segIdx + 1].x - pts[segIdx].x) * segT;
-        const posY = pts[segIdx].y + (pts[segIdx + 1].y - pts[segIdx].y) * segT;
+        const pts = step.waypoints || [LUOYANG_PT, LUOYANG_PT];
+        // Constant-speed tile-by-tile marching along MMAP.R3 road (distance-based, like original)
+        let totalLen = 0;
+        const segLens = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const l = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+          segLens.push(l);
+          totalLen += l;
+        }
+        let remain = this.mapCutProgress * totalLen;
+        let segIdx = 0;
+        while (segIdx < segLens.length - 1 && remain > segLens[segIdx]) {
+          remain -= segLens[segIdx];
+          segIdx += 1;
+        }
+        const segT = segLens[segIdx] > 0 ? Math.min(1, remain / segLens[segIdx]) : 0;
+        const pA = pts[segIdx];
+        const pB = pts[Math.min(pts.length - 1, segIdx + 1)];
+        const posX = pA.x + (pB.x - pA.x) * segT;
+        const posY = pA.y + (pB.y - pA.y) * segT;
         const mapW = worldMapImg ? worldMapImg.width : 1536;
         const mapH = worldMapImg ? worldMapImg.height : 1536;
         const camX = Math.max(0, Math.min(mapW - 512, Math.round(posX - 256)));
@@ -1019,9 +1258,11 @@ export class TitleEndingController {
         ctx.restore();
         if (step.lines && step.lines.length > 0) {
           const bx = mv.x + 36;
-          const by = mv.y + 12;
           const bw = mv.w - 72;
           const bh = 96;
+          // Move worldmap dialogue box to TOP or BOTTOM so it never covers the marching army!
+          const unitRelY = uy - mv.y;
+          const by = unitRelY < 140 ? mv.y + 214 : mv.y + 12;
           renderer.drawKoeiPopup(bx, by, bw, bh);
           const face = step.generalId !== null && step.generalId !== undefined ? this.getFace(this.generals[step.generalId]?.faceId) : null;
           const textX = face ? bx + 84 : bx + 18;
@@ -1087,8 +1328,8 @@ export class TitleEndingController {
     const blink = Math.floor(this.tick / 25) % 2 === 0;
     if (blink) {
       renderer.drawText(
-        this.mode === 'ENDING' ? '▼ 點擊繼續（結局）' : `▼ 點擊繼續 (${this.slideIdx + 1}/${slides.length})`,
-        466,
+        this.mode === 'ENDING' ? '▼ 再玩一次嗎？（點擊返回）' : `▼ 點擊繼續 (${this.slideIdx + 1}/${slides.length})`,
+        452,
         294,
         '#ffd870',
         11

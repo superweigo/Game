@@ -1,8 +1,9 @@
 import { UI_COLORS } from './constants.js';
 import { CAMP_LAYOUT } from './camp.js';
+import { WORLD_ROUTES } from './world_routes.js';
 
-// Authentic winding road polylines traced directly along the pale-yellow roads on MMAP.R3 / world_map_hd.png (1536x1536)
-const ROAD_ROUTES = {
+// Legacy hand-drawn routes (overridden below by pixel-exact MMAP.R3 road traces)
+const LEGACY_ROAD_ROUTES = {
   // Stage 0: 陳留 (624,872) → follows road south-west around mountain → 汜水關 (496,1040)
   0: {
     fromName: '陳留',
@@ -101,6 +102,9 @@ const ROAD_ROUTES = {
     ],
   },
 };
+
+// Pixel-exact routes traced along MMAP.R3 road tiles (0 off-road waypoints)
+const ROAD_ROUTES = { ...LEGACY_ROAD_ROUTES, ...WORLD_ROUTES };
 
 function getMarchRoute(stageIndex, stageTitle) {
   let base;

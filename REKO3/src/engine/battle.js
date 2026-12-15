@@ -27,7 +27,7 @@ export class BattleEngine {
     this.stageConfig = stageConfig;
     this.title = stageConfig.title;
     this.maxTurns = stageConfig.maxTurns || 30;
-    this.objectiveTile = stageConfig.objectiveTile || { hx: 6, hy: 7 };
+    this.objectiveTile = stageConfig.objectiveTile ?? null;
 
     this.turn = 1;
     this.phase = 'PLAYER'; // 'PLAYER' | 'ALLY' | 'ENEMY'
@@ -74,10 +74,12 @@ export class BattleEngine {
         maxMp,
         hx: u.hx,
         hy: u.hy,
+        dir: u.faction === 'enemy' ? 'E' : 'W', // 4-way battlefield facing ('N'|'S'|'E'|'W') for flank/back attacks
         spriteRow: cls.spriteRow[u.faction],
         acted: false,
         confused: false,
         paralyzed: false,
+        burning: 0,
         ambushStance: false,
         bag: saved?.bag ? [...saved.bag] : [],
         alive: true,
@@ -144,11 +146,18 @@ export class BattleEngine {
     return unit.classDef.move + bonus + superHorse;
   }
 
+  getEffectiveDefBookBonus(unit) {
+    const bId = unit.equipment?.book;
+    const book = bId ? ITEMS[bId] : null;
+    return book?.intelBonus ? Math.round(book.intelBonus * 0.6) : 0;
+  }
+
   getDisplayAtkDef(unit) {
     const effWar = this.getEffectiveWar(unit);
+    const bookDef = this.getEffectiveDefBookBonus(unit);
     const cls = unit.classDef;
     let atk = Math.round((effWar * 2.5 + 88 + (unit.level - 1) * 32.1428) * cls.atkMod);
-    let def = Math.round((unit.general.lead * 2.4 + 61 + (unit.level - 1) * 35.062) * cls.defMod);
+    let def = Math.round(((unit.general.lead + bookDef) * 2.4 + 61 + (unit.level - 1) * 35.062) * cls.defMod);
     if (this.superEquipCheat) {
       const hasW = Boolean(unit.equipment?.weapon);
       const hasB = Boolean(unit.equipment?.book);
@@ -270,25 +279,56 @@ export class BattleEngine {
   }
 
   /**
-   * Calculate single-hit damage (REKO3-faithful stat + level + class triangle + troop ratio + terrain defense).
+   * Determine 4-way attack angle ('front' | 'side' | 'back') relative to defender's facing direction.
    */
-  calcDamage(attacker, defender, isCounter = false, rng = Math.random) {
+  updateDir(unit, dx, dy) {
+    if (dx === 0 && dy === 0) return;
+    if (Math.abs(dx) >= Math.abs(dy)) unit.dir = dx > 0 ? 'E' : 'W';
+    else unit.dir = dy > 0 ? 'S' : 'N';
+  }
+
+  getAttackAngle(attacker, defender) {
+    const dx = attacker.hx - defender.hx; // vector from defender toward attacker
+    const dy = attacker.hy - defender.hy;
+    const defDir = defender.dir || (defender.faction === 'enemy' ? 'E' : 'W');
+    const fx = defDir === 'E' ? 1 : defDir === 'W' ? -1 : 0;
+    const fy = defDir === 'S' ? 1 : defDir === 'N' ? -1 : 0;
+    const dot = dx * fx + dy * fy;
+    if (dot > 0) return 'front';
+    if (dot < 0) return 'back';
+    return 'side';
+  }
+
+  /**
+   * Calculate single-hit damage (REKO3-faithful stat + level + class triangle + troop ratio + terrain defense + angle).
+   */
+  calcDamage(attacker, defender, isCounter = false, rng = Math.random, angle = 'front', isCrit = false) {
     const atkRatio = 0.5 + 0.5 * (attacker.hp / attacker.maxHp);
     const atkMorale = 0.65 + 0.35 * ((attacker.morale ?? 100) / 100);
     const defMorale = 0.70 + 0.30 * ((defender.morale ?? 100) / 100);
     const classAdv = this.getClassAdvantage(attacker.classDef.moveType, defender.classDef.moveType);
+    const angleMod = angle === 'back' ? 1.25 : angle === 'side' ? 1.12 : 1.0;
+    const atkTerrain = this.getTerrainInfo(attacker.hx, attacker.hy);
+    const atkApt = atkTerrain.apt?.[attacker.classDef.moveType] ?? 1.0;
     const atkPower =
       (this.getEffectiveWar(attacker) * 0.6 + attacker.general.lead * 0.4 + attacker.level * 4) *
       attacker.classDef.atkMod *
       classAdv *
+      angleMod *
+      atkApt *
       atkRatio *
       atkMorale;
 
     const defTerrain = this.getTerrainInfo(defender.hx, defender.hy);
+    const defApt = defTerrain.apt?.[defender.classDef.moveType] ?? 1.0;
+    const burnDefMod = (defender.burning || 0) > 0 ? 0.80 : 1.0; // Burning lowers defense by 20%!
+    const bookDef = this.getEffectiveDefBookBonus(defender);
     const defPower =
-      (defender.general.lead * 0.65 + defender.level * 3) *
+      ((defender.general.lead + bookDef) * 0.65 + defender.level * 3) *
       defender.classDef.defMod *
+      defApt *
       (1 + defTerrain.defBonus) *
+      burnDefMod *
       defMorale;
 
     // Cheat e invincible super-equipment scaling in real combat!
@@ -309,8 +349,11 @@ export class BattleEngine {
     if (defender.ambushStance) {
       dmg = Math.round(dmg * 0.75);
     }
-    if (attacker.classDef.critBonus && rng() < attacker.classDef.critBonus) {
-      dmg = Math.round(dmg * 1.45); // Martial Artist high crit
+    if (defender.confused) {
+      dmg = Math.round(dmg * 1.25); // Authentic REKO3: confused units take +25% damage
+    }
+    if (isCrit) {
+      dmg = Math.round(dmg * 1.45);
     }
     if (isCounter) dmg = Math.round(dmg * 0.72);
     return Math.max(15, dmg);
@@ -359,6 +402,7 @@ export class BattleEngine {
       const healAmt = Math.round(target.maxHp * ((strategy.power || 0.28) + caster.general.intel * 0.002));
       const actual = Math.min(target.maxHp - target.hp, healAmt);
       target.hp += actual;
+      target.burning = 0;
       const leveled = this.grantExp(caster, 16);
       return { strategy, caster, target, success: true, amount: actual, leveled };
     }
@@ -390,6 +434,7 @@ export class BattleEngine {
       target.hp += actual;
       target.morale = Math.min(100, (target.morale ?? 100) + (strategy.moraleGain || 20));
       target.confused = false;
+      target.burning = 0;
       const leveled = this.grantExp(caster, 18);
       return { strategy, caster, target, success: true, amount: actual, leveled };
     }
@@ -500,6 +545,10 @@ export class BattleEngine {
       for (const u of hitList) {
         const dmg = Math.max(45, Math.round((this.getEffectiveIntel(caster) * 1.6 + caster.level * 12) * pwr * (0.9 + rng() * 0.2)));
         u.hp = Math.max(0, u.hp - dmg);
+        if (strategy.element === 'fire' && u.hp > 0 && this.weather !== '雨' && this.weather !== '豪雨' && rng() < 0.55) {
+          u.burning = 2;
+        }
+        if (strategy.element === 'water') u.burning = 0;
         const def = u.hp === 0;
         if (def) {
           u.alive = false;
@@ -534,13 +583,15 @@ export class BattleEngine {
     }
 
     if (strategy.element === 'confuse') {
+      const wasConfused = Boolean(target.confused);
       target.confused = true;
+      target.confusedTurns = Math.min(4, (target.confusedTurns || 0) + 2);
       if (strategy.id === 'oppress') target.paralyzed = true;
       if (strategy.power > 0) {
         target.morale = Math.max(0, (target.morale ?? 100) - strategy.power);
       }
       const leveled = this.grantExp(caster, 18);
-      return { strategy, caster, target, success: true, amount: strategy.power || 0, defeated: false, leveled };
+      return { strategy, caster, target, success: true, moreConfused: wasConfused, amount: strategy.power || 0, defeated: false, leveled };
     }
     return { strategy, caster, target, success: false, amount: 0, defeated: false, leveled: false };
   }
@@ -589,7 +640,7 @@ export class BattleEngine {
     const roster = {};
     for (const u of this.units) {
       if (u.faction === 'player') {
-        roster[u.general.id] = { level: u.level, exp: u.exp, classKey: u.classKey, equipment: { ...u.equipment } };
+        roster[u.general.id] = { level: u.level, exp: u.exp, classKey: u.classKey, equipment: { ...u.equipment }, retreated: !u.alive };
       }
     }
     return { gold: this.gold, inventory: { ...this.inventory }, roster };
@@ -603,9 +654,20 @@ export class BattleEngine {
     for (const [itemId, count] of Object.entries(this.inventory)) {
       if (!count || count <= 0) continue;
       const item = ITEMS[itemId];
-      if (!item || !item.battleUsable) continue;
+      if (!item) continue;
+      if (item.category === 'promote' || item.category === 'class_change') {
+        const targetCls = UNIT_CLASSES[item.toClass];
+        const curTerrain = this.getTerrainInfo(unit.hx, unit.hy);
+        const canStand = targetCls && (curTerrain.cost[targetCls.moveType] ?? 99) < 99;
+        const okPromote = item.category === 'promote' && unit.classKey === item.fromClass && unit.level >= (item.minLevel || 15);
+        const okChange = item.category === 'class_change' && unit.general.id !== 0 && unit.classKey !== item.toClass;
+        out.push({ item, count, disabled: !(canStand && (okPromote || okChange)), blockedByTerrain: (okPromote || okChange) && !canStand });
+        continue;
+      }
+      if (!item.battleUsable) continue;
       if (item.targetType === 'self') {
         const usable =
+          item.category === 'scroll' ||
           (item.category === 'heal' && (unit.hp < unit.maxHp || (item.curesConfuse && unit.confused))) ||
           (item.category === 'morale' && ((unit.morale ?? 100) < 100 || (item.curesConfuse && unit.confused)));
         out.push({ item, count, disabled: !usable });
@@ -635,7 +697,9 @@ export class BattleEngine {
     }
     targetAlly.bag.push(item.id);
     unit.acted = true;
-    return { ok: true, msg: `${unit.general.name} 交出了「${item.name}」給 ${targetAlly.general.name}．` };
+    const expGain = unit.classKey === 'supply_wagon' ? 16 : 10;
+    const leveled = this.grantExp(unit, expGain);
+    return { ok: true, leveled, msg: `${unit.general.name} 交出了「${item.name}」給 ${targetAlly.general.name}．` };
   }
 
   discardItem(unit, item) {
@@ -651,10 +715,21 @@ export class BattleEngine {
 
   getItemTargets(unit, item) {
     if (item.targetType !== 'enemy') return [unit];
+    // Authentic MAIN.EXE (0x386fa): Fire scrolls CANNOT be used in Rain / Heavy Rain!
+    const el = item.scrollElement || (item.id === 'fire_scroll' ? 'fire' : null);
+    if (el === 'fire' && (this.weather === '雨' || this.weather === '豪雨')) return [];
+    const fireT = new Set([0x00, 0x01, 0x02, 0x07, 0x08, 0x0b, 0x0d, 0x0e, 0x0f, 0x10]);
+    const rockT = new Set([0x0a, 0x0b, 0x06, 0x0e, 0x10]);
+    const waterT = new Set([0x00, 0x03, 0x04, 0x07, 0x0c]);
     return this.units.filter((t) => {
       if (!t.alive || !this.isHostile(unit.faction, t.faction)) return false;
       const d = manhattan(unit.hx, unit.hy, t.hx, t.hy);
-      return d >= item.minRange && d <= item.maxRange;
+      if (d < item.minRange || d > item.maxRange) return false;
+      const attr = this.getTerrainAttr(t.hx, t.hy);
+      if (el === 'fire' && !fireT.has(attr)) return false;
+      if (el === 'rock' && !rockT.has(attr)) return false;
+      if (el === 'water' && !waterT.has(attr)) return false;
+      return true;
     });
   }
 
@@ -666,18 +741,38 @@ export class BattleEngine {
     this.inventory[item.id] -= 1;
     unit.acted = true;
 
+    if (item.category === 'promote' || item.category === 'class_change') {
+      const targetCls = UNIT_CLASSES[item.toClass];
+      const curTerrain = this.getTerrainInfo(unit.hx, unit.hy);
+      if (!targetCls || (curTerrain.cost[targetCls.moveType] ?? 99) >= 99) {
+        this.inventory[item.id] = (this.inventory[item.id] || 0) + 1;
+        unit.acted = false;
+        return { item, unit, target: unit, promoted: false, msg: '變換後的屬性在此地形不能移動，所以不能變換．' };
+      }
+      unit.classKey = item.toClass;
+      unit.classDef = targetCls;
+      unit.spriteRow = targetCls.spriteRow[unit.faction];
+      const newMax = targetCls.baseHp + (unit.level - 1) * targetCls.hpPerLevel;
+      const diff = Math.max(0, newMax - unit.maxHp);
+      unit.maxHp = Math.max(unit.maxHp, newMax);
+      unit.hp = Math.min(unit.maxHp, unit.hp + diff);
+      return { item, unit, target: unit, promoted: true, newClassName: targetCls.name, msg: `${unit.general.name} 變成「${targetCls.name}」了！` };
+    }
+
     if (item.category === 'heal') {
       const actual = Math.min(unit.maxHp - unit.hp, item.healAmount);
       unit.hp += actual;
       if (item.curesConfuse) unit.confused = false;
-      return { item, unit, target: unit, amount: actual, defeated: false };
+      const leveled = this.grantExp(unit, unit.classKey === 'supply_wagon' ? 16 : 12);
+      return { item, unit, target: unit, amount: actual, defeated: false, leveled };
     }
 
     if (item.category === 'morale') {
       const before = unit.morale ?? 100;
       unit.morale = Math.min(100, before + (item.moraleAmount || 30));
       if (item.curesConfuse) unit.confused = false;
-      return { item, unit, target: unit, amount: unit.morale - before, defeated: false };
+      const leveled = this.grantExp(unit, unit.classKey === 'supply_wagon' ? 16 : 12);
+      return { item, unit, target: unit, amount: unit.morale - before, defeated: false, leveled };
     }
 
     if (item.category === 'bomb') {
@@ -710,9 +805,46 @@ export class BattleEngine {
       };
     }
 
-    if (item.id === 'fire_scroll') {
-      const dmg = Math.max(55, Math.round((95 + unit.level * 12) * (0.9 + rng() * 0.2)));
+    if (item.category === 'scroll') {
+      const el = item.scrollElement || 'fire';
+      if (el === 'heal_all') {
+        let totalHealed = 0;
+        for (const u of this.units) {
+          if (u.alive && !this.isHostile(unit.faction, u.faction) && manhattan(unit.hx, unit.hy, u.hx, u.hy) <= 3) {
+            const gain = Math.min(u.maxHp - u.hp, Math.round(u.maxHp * (item.power || 0.3)));
+            u.hp += gain;
+            totalHealed += gain;
+          }
+        }
+        return { item, unit, target: unit, amount: totalHealed, defeated: false };
+      }
+      if (el === 'morale_up_all') {
+        let count = 0;
+        for (const u of this.units) {
+          if (u.alive && !this.isHostile(unit.faction, u.faction) && manhattan(unit.hx, unit.hy, u.hx, u.hy) <= 3) {
+            u.morale = Math.min(100, (u.morale ?? 100) + (item.power || 35));
+            u.confused = false;
+            count += 1;
+          }
+        }
+        return { item, unit, target: unit, amount: item.power || 35, affected: count, defeated: false };
+      }
+      if (el === 'confuse') {
+        target.confused = true;
+        target.confusedTurns = 2;
+        target.morale = Math.max(0, (target.morale ?? 100) - (item.power || 15));
+        const leveled = this.grantExp(unit, 16);
+        return { item, unit, target, amount: item.power || 15, confused: true, defeated: false, leveled };
+      }
+      let pwr = item.power || 1.0;
+      if (el === 'fire' && this.weather === '晴') pwr *= 1.15;
+      if (el === 'water' && (this.weather === '雨' || this.weather === '豪雨')) pwr *= 1.35;
+      const dmg = Math.max(55, Math.round((95 + unit.level * 12) * pwr * (0.9 + rng() * 0.2)));
       target.hp = Math.max(0, target.hp - dmg);
+      if (el === 'fire' && target.hp > 0 && this.weather !== '雨' && this.weather !== '豪雨' && rng() < 0.55) {
+        target.burning = 2;
+      }
+      if (el === 'water') target.burning = 0;
       const defeated = target.hp === 0;
       if (defeated) target.alive = false;
       const leveled = this.grantExp(unit, defeated ? 32 : 16);
@@ -738,11 +870,29 @@ export class BattleEngine {
     const key = `${unit.hx},${unit.hy}`;
     if (this.lootedTiles.has(key)) return null;
 
-    // 1. Check stage-specific hidden treasures (classic REKO3 hidden tile items)
+    // 1. Check stage-specific hidden treasures (authentic SNR*D.R3 0x0306 item / gold / exp triggers)
     const treasures = this.stageConfig?.hiddenTreasures || [];
     const found = treasures.find((t) => t.hx === unit.hx && t.hy === unit.hy);
     if (found) {
       this.lootedTiles.add(key);
+      if (found.gold) {
+        this.gold += found.gold;
+        return {
+          type: 'gold',
+          terrain: this.getTerrainInfo(unit.hx, unit.hy).name,
+          gold: found.gold,
+          msg: found.msg,
+        };
+      }
+      if (found.exp) {
+        const leveled = this.grantExp(unit, found.exp);
+        return {
+          type: 'exp',
+          exp: found.exp,
+          leveled,
+          msg: found.msg,
+        };
+      }
       this.inventory[found.itemId] = (this.inventory[found.itemId] || 0) + 1;
       const itemObj = ITEMS[found.itemId];
       return { type: 'item', itemId: found.itemId, itemName: itemObj?.name || found.itemId, msg: found.msg };
@@ -761,15 +911,36 @@ export class BattleEngine {
   grantExp(unit, amount) {
     if (!unit.alive) return false;
     unit.exp += amount;
+    unit.lastLearnedStrategies = [];
     if (unit.exp >= 100) {
+      const prevLv = unit.level;
       unit.exp -= 100;
       unit.level += 1;
       const hpGain = unit.classDef.hpPerLevel;
       unit.maxHp += hpGain;
       unit.hp = Math.min(unit.maxHp, unit.hp + hpGain);
+      unit.maxMp += 2;
+      unit.mp = Math.min(unit.maxMp, unit.mp + 2);
+      for (const s of STRATEGIES) {
+        if (s.minLevel && s.minLevel > prevLv && s.minLevel <= unit.level) {
+          unit.lastLearnedStrategies.push(s.name.replace(/\s/g, ''));
+        }
+      }
       return true;
     }
     return false;
+  }
+
+  awardVictorySurvivalExp(bonus = 50) {
+    if (this._victoryExpAwarded) return null;
+    this._victoryExpAwarded = true;
+    const leveledUnits = [];
+    for (const u of this.units) {
+      if (u.alive && u.faction === 'player') {
+        if (this.grantExp(u, bonus)) leveledUnits.push(u);
+      }
+    }
+    return { exp: bonus, leveledUnits };
   }
 
   /**
@@ -777,18 +948,40 @@ export class BattleEngine {
    * Returns a structured combat log object for UI animation & messages.
    */
   executeAttack(attacker, defender, rng = Math.random) {
-    const dmg = this.calcDamage(attacker, defender, false, rng);
+    // Update attacker facing toward defender; calculate flank/back attack angle BEFORE defender turns!
+    this.updateDir(attacker, defender.hx - attacker.hx, defender.hy - attacker.hy);
+    const angle = this.getAttackAngle(attacker, defender);
+
+    // Hit / Block (格擋) roll: front attacks vs heavy infantry/chariot/catapult have higher block rate; side/back boost hit!
+    const heavyFrontClasses = new Set(['heavy_infantry', 'guard_infantry', 'chariot', 'catapult', 'heavy_cavalry', 'royal_cavalry']);
+    let blockChance = angle === 'front' ? (heavyFrontClasses.has(defender.classKey) ? 0.18 : 0.06) : angle === 'side' ? 0.02 : 0;
+    if (defender.confused || defender.paralyzed) blockChance = 0;
+    const moraleHitShift = ((attacker.morale ?? 100) - 70) * 0.002;
+    blockChance = Math.max(0, Math.min(0.32, blockChance - moraleHitShift));
+    const blocked = !this.superEquipCheat && rng() < blockChance;
+
+    // Critical Hit (會心一擊) roll: boosted by side/back, morale, war difference, and class critBonus; disables counterattack!
+    let critChance = (attacker.classDef.critBonus || 0.06) + (angle === 'back' ? 0.12 : angle === 'side' ? 0.06 : 0);
+    critChance += Math.max(-0.05, ((attacker.morale ?? 100) - 70) * 0.002);
+    critChance += Math.max(0, (this.getEffectiveWar(attacker) - this.getEffectiveWar(defender)) * 0.0025);
+    const isCrit = !blocked && rng() < Math.min(0.45, critChance);
+
+    const dmg = blocked ? 0 : this.calcDamage(attacker, defender, false, rng, angle, isCrit);
     defender.hp = Math.max(0, defender.hp - dmg);
     const defenderDefeated = defender.hp === 0;
     if (defenderDefeated) {
       defender.alive = false;
+    } else if (!defender.confused && !defender.paralyzed) {
+      // Defender turns to face attacker if surviving & not incapacitated
+      this.updateDir(defender, attacker.hx - defender.hx, attacker.hy - defender.hy);
     }
 
     let counterDmg = 0;
     let attackerDefeated = false;
     const dist = manhattan(attacker.hx, attacker.hy, defender.hx, defender.hy);
-    if (!defenderDefeated && !defender.confused && !defender.paralyzed && dist >= defender.classDef.minRange && dist <= defender.classDef.maxRange) {
-      counterDmg = this.calcDamage(defender, attacker, true, rng);
+    // Authentic REKO3: Critical Hit (會心一擊) prevents enemy counterattack!
+    if (!defenderDefeated && !isCrit && !defender.confused && !defender.paralyzed && dist >= defender.classDef.minRange && dist <= defender.classDef.maxRange) {
+      counterDmg = this.calcDamage(defender, attacker, true, rng, 'front', false);
       attacker.hp = Math.max(0, attacker.hp - counterDmg);
       if (attacker.hp === 0) {
         attacker.alive = false;
@@ -796,7 +989,7 @@ export class BattleEngine {
       }
     }
 
-    const atkLeveled = this.grantExp(attacker, defenderDefeated ? 36 : 16);
+    const atkLeveled = this.grantExp(attacker, defenderDefeated ? 36 : blocked ? 8 : 16);
     const defLeveled = !defenderDefeated && counterDmg > 0 ? this.grantExp(defender, attackerDefeated ? 36 : 12) : false;
 
     attacker.acted = true;
@@ -806,6 +999,9 @@ export class BattleEngine {
       attacker,
       defender,
       dmg,
+      angle,
+      blocked,
+      isCrit,
       counterDmg,
       defenderDefeated,
       attackerDefeated,
@@ -845,6 +1041,13 @@ export class BattleEngine {
         canFire = { hx: nx, hy: ny };
       }
     }
+    // Authentic MAIN.EXE (0x3a3dc) active Drum Corps "演奏" & Supply Wagon "補給" commands!
+    if (unit.classDef.auraMp) {
+      actions.push({ id: 'perform', label: '演　奏', hx: unit.hx, hy: unit.hy });
+    }
+    if (unit.classDef.auraHpRate) {
+      actions.push({ id: 'resupply', label: '補　給', hx: unit.hx, hy: unit.hy });
+    }
     if (canGate) actions.push({ id: 'open_gate', label: '開　門', ...canGate });
     if (canDam) actions.push({ id: 'breach_dam', label: '決　口', ...canDam });
     if (canFire) actions.push({ id: 'set_fire', label: '放　火', ...canFire });
@@ -853,6 +1056,32 @@ export class BattleEngine {
 
   executeSpecialAction(unit, action, rng = Math.random) {
     unit.acted = true;
+    if (action.id === 'perform') {
+      let count = 0;
+      for (const ally of this.units) {
+        if (ally.alive && !this.isHostile(unit.faction, ally.faction) && manhattan(unit.hx, unit.hy, ally.hx, ally.hy) <= 2) {
+          ally.mp = Math.min(ally.maxMp, ally.mp + (unit.classDef.auraMp || 4) + 2);
+          ally.morale = Math.min(100, (ally.morale ?? 100) + 20);
+          ally.confused = false;
+          count += 1;
+        }
+      }
+      this.grantExp(unit, 16);
+      return { action, hits: [], msg: `${unit.general.name} 擂鼓演奏！周圍 ${count} 支我軍士氣與策略值上升並解除混亂！` };
+    }
+    if (action.id === 'resupply') {
+      let total = 0;
+      for (const ally of this.units) {
+        if (ally.alive && ally.uid !== unit.uid && !this.isHostile(unit.faction, ally.faction) && manhattan(unit.hx, unit.hy, ally.hx, ally.hy) <= 1 && ally.hp < ally.maxHp) {
+          const heal = Math.min(ally.maxHp - ally.hp, Math.round(ally.maxHp * 0.28));
+          ally.hp += heal;
+          ally.burning = 0;
+          total += heal;
+        }
+      }
+      this.grantExp(unit, 16);
+      return { action, hits: [], msg: total > 0 ? `${unit.general.name} 進行輜重補給！共恢復相鄰我軍 ${total} 兵力！` : `${unit.general.name} 整理輜重待命（EXP+16）．` };
+    }
     if (action.id === 'ambush') {
       unit.ambushStance = true;
       this.grantExp(unit, 8);
@@ -883,6 +1112,7 @@ export class BattleEngine {
           const dmg = Math.max(60, Math.round((85 + unit.level * 10) * (0.9 + rng() * 0.2)));
           u.hp = Math.max(0, u.hp - dmg);
           u.morale = Math.max(0, (u.morale ?? 100) - 18);
+          if (u.hp > 0) u.burning = 2;
           if (u.morale === 0) u.confused = true;
           if (u.hp === 0) u.alive = false;
           hits.push({ unit: u, dmg });
@@ -988,12 +1218,18 @@ export class BattleEngine {
       return this.result;
     }
 
-    // Victory: Hua Xiong defeated OR player occupies Sishui Pass command camp (6, 7)
+    // Victory: Enemy boss defeated (or occupying objectiveTile ONLY on explicit seize-tile stages)
     const boss = this.units.find((u) => u.isBoss);
-    const campOccupant = this.getUnitAt(this.objectiveTile.hx, this.objectiveTile.hy);
-    if ((boss && !boss.alive) || (campOccupant && campOccupant.faction === 'player')) {
+    if (boss && !boss.alive) {
       this.result = 'VICTORY';
       return this.result;
+    }
+    if (this.objectiveTile && (this.stageConfig?.victoryByTile || !boss)) {
+      const campOccupant = this.getUnitAt(this.objectiveTile.hx, this.objectiveTile.hy);
+      if (campOccupant && campOccupant.faction === 'player') {
+        this.result = 'VICTORY';
+        return this.result;
+      }
     }
     return null;
   }
@@ -1004,6 +1240,13 @@ export class BattleEngine {
    */
   endCurrentPhase() {
     const heals = [];
+    const recovered = [];
+    const endingFaction = this.phase === 'PLAYER' ? 'player' : this.phase === 'ALLY' ? 'ally' : 'enemy';
+    for (const u of this.units) {
+      if (u.alive && u.faction === endingFaction && u.paralyzed) {
+        u.paralyzed = false;
+      }
+    }
     if (this.phase === 'PLAYER') {
       const hasAllies = this.units.some((u) => u.alive && u.faction === 'ally');
       this.phase = hasAllies ? 'ALLY' : 'ENEMY';
@@ -1012,10 +1255,8 @@ export class BattleEngine {
     } else {
       this.turn += 1;
       this.phase = 'PLAYER';
-      // Authentic REKO3 weather transition at start of new turn
       const wr = Math.random();
       this.weather = wr < 0.55 ? '晴' : wr < 0.80 ? '陰' : wr < 0.95 ? '雨' : '豪雨';
-      // Tick down dynamic terrains (火燄 / 濁流) at turn start
       for (const [k, dt] of Array.from(this.dynamicTerrains.entries())) {
         if (dt.turnsLeft < 90) {
           dt.turnsLeft -= 1;
@@ -1024,10 +1265,33 @@ export class BattleEngine {
       }
       for (const u of this.units) {
         if (!u.alive) continue;
-        if (u.confused || u.paralyzed) {
+        const eq = u.equipment || {};
+        for (const slotKey of ['weapon', 'horse', 'book']) {
+          const it = eq[slotKey] ? ITEMS[eq[slotKey]] : null;
+          if (!it) continue;
+          if (it.turnStartFullHp && u.hp < u.maxHp) {
+            const gain = u.maxHp - u.hp;
+            u.hp = u.maxHp;
+            heals.push({ unit: u, amount: gain, terrain: it.name });
+          }
+          if (it.turnStartFullMorale && (u.morale ?? 100) < 100) {
+            u.morale = 100;
+            u.confused = false;
+          }
+        }
+        if (u.confused) {
+          u.confusedTurns = Math.max(0, (u.confusedTurns ?? 1) - 1);
+          const canNaturalRecover = (u.morale ?? 100) > 0 && u.confusedTurns === 0;
+          const recChance = Math.min(75, 25 + this.getEffectiveIntel(u) * 0.45);
+          if (canNaturalRecover && Math.random() * 100 < recChance) {
+            u.confused = false;
+            u.acted = false;
+            recovered.push(u);
+          } else {
+            u.acted = true;
+          }
+        } else if (u.paralyzed) {
           u.acted = true;
-          u.confused = false;
-          u.paralyzed = false;
         } else {
           u.acted = false;
         }
@@ -1037,27 +1301,57 @@ export class BattleEngine {
           u.hp = Math.min(u.maxHp, u.hp + heal);
           heals.push({ unit: u, amount: heal, terrain: t.name });
         }
-        // Drum Corps (軍樂隊「演奏」) MP + Morale aura & Supply Wagon (運輸隊「補給」) HP aura at turn start
-        if (u.classDef.auraMp) {
-          for (const ally of this.units) {
-            if (ally.alive && !this.isHostile(u.faction, ally.faction) && manhattan(u.hx, u.hy, ally.hx, ally.hy) <= 2) {
-              ally.mp = Math.min(ally.maxMp, ally.mp + u.classDef.auraMp);
-              ally.morale = Math.min(100, (ally.morale ?? 100) + 15);
-            }
+        // P1-2: Burning DoT (10% maxHp per turn, extinguished by Rain/Heavy Rain or water terrain)
+        if ((u.burning || 0) > 0) {
+          const curAttr = this.getTerrainAttr(u.hx, u.hy);
+          if (this.weather === '雨' || this.weather === '豪雨' || curAttr === 0x03 || curAttr === 0x04 || curAttr === 0x0c) {
+            u.burning = 0;
+          } else {
+            const bDmg = Math.max(15, Math.round(u.maxHp * 0.10));
+            u.hp = Math.max(1, u.hp - bDmg);
+            u.burning -= 1;
+            heals.push({ unit: u, amount: bDmg, terrain: '著火', isBurn: true });
           }
         }
+        // Authentic REKO3 Drum Corps (軍樂隊「演奏」) MP + Morale + Cure Confusion + Support EXP (界橋練功法!)
+        if (u.classDef.auraMp) {
+          let helped = false;
+          for (const ally of this.units) {
+            if (ally.alive && !this.isHostile(u.faction, ally.faction) && manhattan(u.hx, u.hy, ally.hx, ally.hy) <= 2) {
+              if (ally.mp < ally.maxMp || (ally.morale ?? 100) < 100 || ally.confused) helped = true;
+              ally.mp = Math.min(ally.maxMp, ally.mp + u.classDef.auraMp);
+              ally.morale = Math.min(100, (ally.morale ?? 100) + 15);
+              if (ally.confused) {
+                ally.confused = false;
+                recovered.push(ally);
+              }
+            }
+          }
+          if (helped) {
+            this.grantExp(u, 16);
+            heals.push({ unit: u, amount: 16, terrain: '演奏EXP', isExp: true });
+          }
+        }
+        // Authentic REKO3 Supply Wagon (運輸隊「補給」) HP aura + Support EXP!
         if (u.classDef.auraHpRate) {
+          let helped = false;
           for (const ally of this.units) {
             if (ally.alive && ally.uid !== u.uid && !this.isHostile(u.faction, ally.faction) && manhattan(u.hx, u.hy, ally.hx, ally.hy) <= 1 && ally.hp < ally.maxHp) {
               const heal = Math.round(ally.maxHp * u.classDef.auraHpRate);
               ally.hp = Math.min(ally.maxHp, ally.hp + heal);
               heals.push({ unit: ally, amount: heal, terrain: '運輸隊' });
+              helped = true;
             }
+          }
+          if (helped) {
+            this.grantExp(u, 16);
+            heals.push({ unit: u, amount: 16, terrain: '補給EXP', isExp: true });
           }
         }
       }
       this.checkVictoryOrDefeat();
     }
+    this.lastRecovered = recovered;
     return heals;
   }
 
@@ -1086,7 +1380,7 @@ export class BattleEngine {
         if (targetsHere.length === 0) continue;
       }
 
-      const targets = this.getAttackTargets(unit, node.hx, node.hy);
+      const targets = unit.aiType === 'noAttackMove' ? [] : this.getAttackTargets(unit, node.hx, node.hy);
       if (targets.length > 0) {
         for (const t of targets) {
           const estDmg = this.calcDamage(unit, t, false, () => 0.5);

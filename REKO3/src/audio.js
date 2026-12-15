@@ -493,15 +493,22 @@ export class Reko3Audio {
   playSongByIndex(index) {
     this.stopBgm();
     this.currentBgm = `jukebox_${index}`;
+    // Exact 20 MAIN.EXE (0x39652..0x396d3) original BGM track names!
+    const MAIN_BGM_TITLES = [
+      '事件序言', '村中', '武將死亡', '部隊移動', '戰鬥失敗',
+      '個人移動', '加入我方', '戰鬥勝利', '尾聲', '曹操軍',
+      '曹丕', '敵襲', '出戰', '袁紹', '孫權',
+      '城中', '呂布軍', '通用', '單挑', '強盜',
+    ];
     const all = [];
     if (this.originalSongs) {
-      this.originalSongs.forEach((s, i) => all.push({ name: `MUSIC #${String(i + 1).padStart(2, '0')}`, song: s }));
+      this.originalSongs.forEach((s, i) => all.push({ name: MAIN_BGM_TITLES[i] || `MUSIC #${String(i + 1).padStart(2, '0')}`, song: s }));
     }
     if (this.opEdSongs?.opening) {
-      this.opEdSongs.opening.forEach((s, i) => all.push({ name: `OPMUSIC #${i + 1}`, song: s }));
+      this.opEdSongs.opening.forEach((s, i) => all.push({ name: `片頭曲 #${i + 1}`, song: s }));
     }
     if (this.opEdSongs?.ending) {
-      this.opEdSongs.ending.forEach((s, i) => all.push({ name: `EDMUSIC #${i + 1}`, song: s }));
+      this.opEdSongs.ending.forEach((s, i) => all.push({ name: `結局曲 #${i + 1}`, song: s }));
     }
     if (all.length === 0) return '（音源未載入）';
     const picked = all[((index % all.length) + all.length) % all.length];

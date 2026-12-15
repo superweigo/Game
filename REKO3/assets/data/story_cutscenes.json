@@ -1,0 +1,7301 @@
+{
+  "2": [
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第一章界橋之戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 248,
+          "y": 128,
+          "facing": "DR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 360,
+          "y": 208,
+          "facing": "UL"
+        },
+        {
+          "id": "g_82",
+          "generalId": 82,
+          "spriteRow": 12,
+          "x": 184,
+          "y": 160,
+          "facing": "DR"
+        },
+        {
+          "id": "g_220",
+          "generalId": 220,
+          "spriteRow": 10,
+          "x": 216,
+          "y": 208,
+          "facing": "DL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "信都議事廳"
+      ]
+    }
+  ],
+  "5": [
+    {
+      "type": "indoor",
+      "pmapId": 17,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第一章支援北海•徐州"
+      ],
+      "actors": [
+        {
+          "id": "g_8",
+          "generalId": 8,
+          "spriteRow": 5,
+          "x": 344,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_16",
+          "generalId": 16,
+          "spriteRow": 10,
+          "x": 184,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_17",
+          "generalId": 17,
+          "spriteRow": 10,
+          "x": 120,
+          "y": 208,
+          "facing": "DR"
+        },
+        {
+          "id": "g_19",
+          "generalId": 19,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 240,
+          "facing": "DR"
+        },
+        {
+          "id": "g_68",
+          "generalId": 68,
+          "spriteRow": 12,
+          "x": 296,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_18",
+          "generalId": 18,
+          "spriteRow": 10,
+          "x": 232,
+          "y": 256,
+          "facing": "UL"
+        },
+        {
+          "id": "g_62",
+          "generalId": 62,
+          "spriteRow": 10,
+          "x": 168,
+          "y": 288,
+          "facing": "UL"
+        },
+        {
+          "id": "g_366",
+          "generalId": 366,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 184,
+          "y": 176,
+          "facing": "DR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 17,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "曹操",
+      "generalId": 8,
+      "lines": [
+        "公孫瓚和袁紹的界橋之戰，由於劉備軍和趙雲的英勇善戰，公孫瓚高奏凱歌．\n　\n　\n　\n　可是由於連續幾個月的作戰，士兵非常疲憊．得知此事的董卓，想賣個人情，就以皇帝的名義勸兩人和好．正中兩人下懷，界橋之戰就這樣結束了．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 17,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "夏侯惇",
+      "generalId": 16,
+      "lines": [
+        "之後，在帝都發生了一件大事．呂布刺死了董卓．\n　呂布中了王允和貂蟬兩人的連環計，刺死了董卓．隨後呂布在董卓舊部面前吃了敗仗，逃離了帝都．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 17,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "夏侯淵",
+      "generalId": 17,
+      "lines": [
+        "陳留議事廳"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 17,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "曹洪",
+      "generalId": 19,
+      "lines": [
+        "主公，大事不好！"
+      ],
+      "moveActor": {
+        "id": "g_366",
+        "toX": 152,
+        "toY": 240
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 17,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "荀彧",
+      "generalId": 68,
+      "lines": [
+        "什麼！陳留遭呂布偷襲！壞了，忘了呂布的事．噯，沒辦法．全軍撤退！陶謙、劉備暫且留著你們的命！"
+      ],
+      "moveActor": {
+        "id": "g_8",
+        "toX": 280,
+        "toY": 176
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第一章支援北海•徐州"
+      ],
+      "actors": [
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 184,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 120,
+          "y": 208,
+          "facing": "DR"
+        },
+        {
+          "id": "g_64",
+          "generalId": 64,
+          "spriteRow": 12,
+          "x": 216,
+          "y": 208,
+          "facing": "DL"
+        }
+      ]
+    }
+  ],
+  "6": [
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第一章支援北海•徐州"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_149",
+          "generalId": 149,
+          "spriteRow": 10,
+          "x": 136,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_7",
+          "generalId": 7,
+          "spriteRow": 15,
+          "x": 344,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 88,
+          "y": 272,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "北海議事廳"
+      ]
+    }
+  ],
+  "7": [
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第一章支援北海•徐州"
+      ],
+      "actors": [
+        {
+          "id": "g_8",
+          "generalId": 8,
+          "spriteRow": 5,
+          "x": 344,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_68",
+          "generalId": 68,
+          "spriteRow": 12,
+          "x": 216,
+          "y": 160,
+          "facing": "DR"
+        },
+        {
+          "id": "g_61",
+          "generalId": 61,
+          "spriteRow": 12,
+          "x": 152,
+          "y": 192,
+          "facing": "DR"
+        },
+        {
+          "id": "g_16",
+          "generalId": 16,
+          "spriteRow": 10,
+          "x": 312,
+          "y": 208,
+          "facing": "UL"
+        },
+        {
+          "id": "g_17",
+          "generalId": 17,
+          "spriteRow": 10,
+          "x": 248,
+          "y": 240,
+          "facing": "UL"
+        },
+        {
+          "id": "g_62",
+          "generalId": 62,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_64",
+          "generalId": 64,
+          "spriteRow": 12,
+          "x": 136,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 152,
+          "y": 272,
+          "facing": "UR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 88,
+          "y": 240,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "曹操",
+      "generalId": 8,
+      "lines": [
+        "哈哈哈，進攻進攻！再攻一會兒城池就歸我了．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "荀彧",
+      "generalId": 68,
+      "lines": [
+        "什麼！陳留遭呂布偷襲！壞了，忘了呂布的事．噯，沒辦法．全軍撤退！陶謙、劉備暫且留著你們的命！"
+      ],
+      "moveActor": {
+        "id": "g_62",
+        "toX": 216,
+        "toY": 208
+      }
+    }
+  ],
+  "8": [
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "哈哈哈，進攻進攻！再攻一會兒城池就歸我了．"
+      ],
+      "actors": [
+        {
+          "id": "g_8",
+          "generalId": 8,
+          "spriteRow": 5,
+          "x": 344,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_68",
+          "generalId": 68,
+          "spriteRow": 12,
+          "x": 216,
+          "y": 160,
+          "facing": "DR"
+        },
+        {
+          "id": "g_61",
+          "generalId": 61,
+          "spriteRow": 12,
+          "x": 152,
+          "y": 192,
+          "facing": "DR"
+        },
+        {
+          "id": "g_16",
+          "generalId": 16,
+          "spriteRow": 10,
+          "x": 312,
+          "y": 208,
+          "facing": "UL"
+        },
+        {
+          "id": "g_17",
+          "generalId": 17,
+          "spriteRow": 10,
+          "x": 248,
+          "y": 240,
+          "facing": "UL"
+        },
+        {
+          "id": "g_368",
+          "generalId": 368,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_366",
+          "generalId": 366,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "曹操",
+      "generalId": 8,
+      "lines": [
+        "主公，不得了啦．呂布進攻陳留了．"
+      ],
+      "moveActor": {
+        "id": "g_368",
+        "toX": 216,
+        "toY": 208
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第一章支援北海•徐州"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 152,
+          "y": 240,
+          "facing": "UR"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 104,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 136,
+          "y": 272,
+          "facing": "UR"
+        },
+        {
+          "id": "g_15",
+          "generalId": 15,
+          "spriteRow": 14,
+          "x": 408,
+          "y": 112,
+          "facing": "DL"
+        },
+        {
+          "id": "g_64",
+          "generalId": 64,
+          "spriteRow": 12,
+          "x": 248,
+          "y": 128,
+          "facing": "DR"
+        },
+        {
+          "id": "g_65",
+          "generalId": 65,
+          "spriteRow": 12,
+          "x": 360,
+          "y": 208,
+          "facing": "UL"
+        },
+        {
+          "id": "g_63",
+          "generalId": 63,
+          "spriteRow": 12,
+          "x": 184,
+          "y": 160,
+          "facing": "DR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "之後，在帝都發生了一件大事．呂布刺死了董卓．\n　呂布中了王允和貂蟬兩人的連環計，刺死了董卓．隨後呂布在董卓舊部面前吃了敗仗，逃離了帝都．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "關羽",
+      "generalId": 1,
+      "lines": [
+        "什麼！陳留遭呂布偷襲！壞了，忘了呂布的事．噯，沒辦法．全軍撤退！陶謙、劉備暫且留著你們的命！"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第一章支援北海•徐州"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 184,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_63",
+          "generalId": 63,
+          "spriteRow": 12,
+          "x": 136,
+          "y": 208,
+          "facing": "DR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 296,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 200,
+          "y": 224,
+          "facing": "DL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "哦，劉備，你來得正好，快去見我們主公．"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "spriteRow": 0,
+          "x": 248,
+          "y": 192,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "劉備在小沛落腳時，呂布和曹操正在陳留打仗，呂布想拿下陳留，作為自己的落腳之處．可是，最初的形勢雖然對呂布有利，但在曹操的計謀下，呂布又吃了敗仗，呂布軍又成了流浪軍．"
+      ]
+    }
+  ],
+  "11": [
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第一章　餓虎呂布來訪"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 344,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 184,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 120,
+          "y": 208,
+          "facing": "DR"
+        },
+        {
+          "id": "g_63",
+          "generalId": 63,
+          "spriteRow": 12,
+          "x": 296,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_82",
+          "generalId": 82,
+          "spriteRow": 12,
+          "x": 232,
+          "y": 256,
+          "facing": "UL"
+        },
+        {
+          "id": "g_354",
+          "generalId": 354,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_366",
+          "generalId": 366,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_64",
+          "generalId": 64,
+          "spriteRow": 12,
+          "x": 264,
+          "y": 192,
+          "facing": "DL"
+        },
+        {
+          "id": "g_81",
+          "generalId": 81,
+          "spriteRow": 10,
+          "x": 200,
+          "y": 144,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "小沛議事廳"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "關羽",
+      "generalId": 1,
+      "lines": [
+        "劉備，請您以後繼續保護小沛，那我告辭了．"
+      ],
+      "moveActor": {
+        "id": "g_354",
+        "toX": 152,
+        "toY": 240
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "張飛",
+      "generalId": 2,
+      "lines": [
+        "劉備，請馬上去徐州官邸，分秒必爭，陶謙快不行了．"
+      ],
+      "moveActor": {
+        "id": "g_354",
+        "toX": 56,
+        "toY": 288
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "孫乾",
+      "generalId": 63,
+      "lines": [
+        "他活該，這是對他以前在漢都花天酒地的報應．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第一章　餓虎呂布來訪"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 248,
+          "y": 128,
+          "facing": "DR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 184,
+          "y": 160,
+          "facing": "DR"
+        },
+        {
+          "id": "g_64",
+          "generalId": 64,
+          "spriteRow": 12,
+          "x": 360,
+          "y": 208,
+          "facing": "UL"
+        },
+        {
+          "id": "g_81",
+          "generalId": 81,
+          "spriteRow": 10,
+          "x": 296,
+          "y": 240,
+          "facing": "UL"
+        },
+        {
+          "id": "g_4",
+          "generalId": 4,
+          "spriteRow": 9,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_75",
+          "generalId": 75,
+          "spriteRow": 12,
+          "x": 72,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_79",
+          "generalId": 79,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "主公，我視察完城內回來了．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "關羽",
+      "generalId": 1,
+      "lines": [
+        "對正處於旭日東昇之勢的曹操來說，也有令其擔心的人，那就是呂布和劉備．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "張飛",
+      "generalId": 2,
+      "lines": [
+        "徐州議事廳"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "糜竺",
+      "generalId": 64,
+      "lines": [
+        "徐州議事廳"
+      ],
+      "moveActor": {
+        "id": "g_4",
+        "toX": 152,
+        "toY": 240
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第一章　餓虎呂布來訪"
+      ],
+      "actors": [
+        {
+          "id": "g_11",
+          "generalId": 11,
+          "spriteRow": 15,
+          "x": 344,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_42",
+          "generalId": 42,
+          "spriteRow": 12,
+          "x": 184,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_26",
+          "generalId": 26,
+          "spriteRow": 10,
+          "x": 120,
+          "y": 208,
+          "facing": "DR"
+        },
+        {
+          "id": "g_70",
+          "generalId": 70,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 240,
+          "facing": "DR"
+        },
+        {
+          "id": "g_69",
+          "generalId": 69,
+          "spriteRow": 10,
+          "x": 296,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_101",
+          "generalId": 101,
+          "spriteRow": 10,
+          "x": 232,
+          "y": 256,
+          "facing": "UL"
+        },
+        {
+          "id": "g_71",
+          "generalId": 71,
+          "spriteRow": 10,
+          "x": 168,
+          "y": 288,
+          "facing": "UL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "袁術",
+      "generalId": 11,
+      "lines": [
+        "皇帝宣旨討伐袁術是有其原因的，因為袁術自封皇帝．袁術拿到了皇帝的玉璽，自封為皇帝，在淮南過著奢侈糜爛的生活．"
+      ]
+    }
+  ],
+  "12": [
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第一章　餓虎呂布來訪"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_8",
+          "generalId": 8,
+          "spriteRow": 5,
+          "x": 376,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_68",
+          "generalId": 68,
+          "spriteRow": 12,
+          "x": 216,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_61",
+          "generalId": 61,
+          "spriteRow": 12,
+          "x": 328,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_77",
+          "generalId": 77,
+          "spriteRow": 12,
+          "x": 152,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_16",
+          "generalId": 16,
+          "spriteRow": 10,
+          "x": 264,
+          "y": 256,
+          "facing": "UL"
+        },
+        {
+          "id": "g_18",
+          "generalId": 18,
+          "spriteRow": 10,
+          "x": 88,
+          "y": 208,
+          "facing": "DR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "哦，劉備，你來得正好，快去見我們主公．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第一章　討伐呂布之戰"
+      ],
+      "actors": [
+        {
+          "id": "g_4",
+          "generalId": 4,
+          "spriteRow": 9,
+          "x": 344,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_75",
+          "generalId": 75,
+          "spriteRow": 12,
+          "x": 184,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_80",
+          "generalId": 80,
+          "spriteRow": 10,
+          "x": 120,
+          "y": 208,
+          "facing": "DR"
+        },
+        {
+          "id": "g_74",
+          "generalId": 74,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 240,
+          "facing": "DR"
+        },
+        {
+          "id": "g_79",
+          "generalId": 79,
+          "spriteRow": 10,
+          "x": 296,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_73",
+          "generalId": 73,
+          "spriteRow": 10,
+          "x": 232,
+          "y": 256,
+          "facing": "UL"
+        },
+        {
+          "id": "g_72",
+          "generalId": 72,
+          "spriteRow": 10,
+          "x": 168,
+          "y": 288,
+          "facing": "UL"
+        },
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_8",
+          "generalId": 8,
+          "spriteRow": 5,
+          "x": 344,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_68",
+          "generalId": 68,
+          "spriteRow": 12,
+          "x": 184,
+          "y": 176,
+          "facing": "DR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "呂布",
+      "generalId": 4,
+      "lines": [
+        "援軍，他們不需要援軍．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "陳宮",
+      "generalId": 75,
+      "lines": [
+        "敵軍大將好像是張遼，張遼是有忠義之心的一員武將．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "侯成",
+      "generalId": 80,
+      "lines": [
+        "敵人只剩下呂布一個了，曹操非常高興，便馬上動身討伐呂布，曹操和劉備聯軍攻克了小沛，在小沛又開始研究下一步作戰．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "宋憲",
+      "generalId": 74,
+      "lines": [
+        "媽的！撤退！"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "張遼",
+      "generalId": 79,
+      "lines": [
+        "丟掉小沛的呂布，在徐州研究今後的對策．"
+      ]
+    }
+  ],
+  "14": [
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第一章　討伐呂布之戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 152,
+          "y": 240,
+          "facing": "UR"
+        },
+        {
+          "id": "g_8",
+          "generalId": 8,
+          "spriteRow": 5,
+          "x": 408,
+          "y": 112,
+          "facing": "DL"
+        },
+        {
+          "id": "g_68",
+          "generalId": 68,
+          "spriteRow": 12,
+          "x": 248,
+          "y": 128,
+          "facing": "DR"
+        },
+        {
+          "id": "g_16",
+          "generalId": 16,
+          "spriteRow": 10,
+          "x": 184,
+          "y": 160,
+          "facing": "DR"
+        },
+        {
+          "id": "g_17",
+          "generalId": 17,
+          "spriteRow": 10,
+          "x": 120,
+          "y": 192,
+          "facing": "DR"
+        },
+        {
+          "id": "g_61",
+          "generalId": 61,
+          "spriteRow": 12,
+          "x": 360,
+          "y": 208,
+          "facing": "UL"
+        },
+        {
+          "id": "g_18",
+          "generalId": 18,
+          "spriteRow": 10,
+          "x": 296,
+          "y": 240,
+          "facing": "UL"
+        },
+        {
+          "id": "g_19",
+          "generalId": 19,
+          "spriteRow": 10,
+          "x": 232,
+          "y": 272,
+          "facing": "UL"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 120,
+          "y": 240,
+          "facing": "UR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 152,
+          "y": 256,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "知道了，我們就移往下邳，還有，張遼！高順！"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "曹操",
+      "generalId": 8,
+      "lines": [
+        "張遼，你去夏丘，按陳宮的吩咐阻止曹操軍前進．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "荀彧",
+      "generalId": 68,
+      "lines": [
+        "徐州議事廳"
+      ]
+    }
+  ],
+  "15": [
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第一章　討伐呂布之戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 184,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 120,
+          "y": 208,
+          "facing": "DR"
+        },
+        {
+          "id": "g_8",
+          "generalId": 8,
+          "spriteRow": 5,
+          "x": 344,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_68",
+          "generalId": 68,
+          "spriteRow": 12,
+          "x": 296,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_61",
+          "generalId": 61,
+          "spriteRow": 12,
+          "x": 232,
+          "y": 256,
+          "facing": "UL"
+        },
+        {
+          "id": "g_4",
+          "generalId": 4,
+          "spriteRow": 9,
+          "x": 200,
+          "y": 224,
+          "facing": "UR"
+        },
+        {
+          "id": "g_79",
+          "generalId": 79,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "敵軍大將好像是張遼，張遼是有忠義之心的一員武將．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "關羽",
+      "generalId": 1,
+      "lines": [
+        "唉，不只曹操，還有劉備也攻過來了，陳宮，如何是好？"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "張飛",
+      "generalId": 2,
+      "lines": [
+        "下邳議事廳"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "曹操",
+      "generalId": 8,
+      "lines": [
+        "徐州議事廳"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 13,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第一章　徐州攻防戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 280,
+          "y": 240,
+          "facing": "DL"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 312,
+          "y": 256,
+          "facing": "DL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 13,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "呂布被殺，曹操顧忌的強大敵人沒有了，曹操開始隨心所欲地操縱朝廷．一天，曹操勸獻帝去打獵，在獵場，曹操冷不防奪過獻帝手中的弓箭，並射中了獵物．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 13,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "關羽",
+      "generalId": 1,
+      "lines": [
+        "百官以為獵物是獻帝射中的，曹操為顯示是自己射的，從獻帝手中奪去了獵物，這一舉動使皇帝丟盡了面子，曹操這一蔑視獻帝的舉動，招致了忠臣們的反感．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 13,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "張飛",
+      "generalId": 2,
+      "lines": [
+        "許昌劉備官邸"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第一章　徐州攻防戰"
+      ],
+      "actors": [
+        {
+          "id": "g_364",
+          "generalId": 364,
+          "spriteRow": 10,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_8",
+          "generalId": 8,
+          "spriteRow": 5,
+          "x": 376,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_68",
+          "generalId": 68,
+          "spriteRow": 12,
+          "x": 216,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_16",
+          "generalId": 16,
+          "spriteRow": 10,
+          "x": 152,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_17",
+          "generalId": 17,
+          "spriteRow": 10,
+          "x": 88,
+          "y": 208,
+          "facing": "DR"
+        },
+        {
+          "id": "g_61",
+          "generalId": 61,
+          "spriteRow": 12,
+          "x": 328,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_18",
+          "generalId": 18,
+          "spriteRow": 10,
+          "x": 264,
+          "y": 256,
+          "facing": "UL"
+        },
+        {
+          "id": "g_19",
+          "generalId": 19,
+          "spriteRow": 10,
+          "x": 200,
+          "y": 288,
+          "facing": "UL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "使者",
+      "generalId": 364,
+      "lines": [
+        "許昌議事廳"
+      ],
+      "moveActor": {
+        "id": "g_364",
+        "toX": 152,
+        "toY": 240
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 1,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第一章　徐州攻防戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_382",
+          "generalId": 382,
+          "spriteRow": 10,
+          "x": 376,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_8",
+          "generalId": 8,
+          "spriteRow": 5,
+          "x": 328,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_383",
+          "generalId": 383,
+          "spriteRow": 10,
+          "x": 200,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_352",
+          "generalId": 352,
+          "spriteRow": 10,
+          "x": 360,
+          "y": 224,
+          "facing": "UL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 1,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "第一章　徐州攻防戰"
+      ]
+    }
+  ],
+  "16": [
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第一章　徐州攻防戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 344,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 184,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 120,
+          "y": 208,
+          "facing": "DR"
+        },
+        {
+          "id": "g_63",
+          "generalId": 63,
+          "spriteRow": 12,
+          "x": 56,
+          "y": 240,
+          "facing": "DR"
+        },
+        {
+          "id": "g_82",
+          "generalId": 82,
+          "spriteRow": 12,
+          "x": 296,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_64",
+          "generalId": 64,
+          "spriteRow": 12,
+          "x": 232,
+          "y": 256,
+          "facing": "UL"
+        },
+        {
+          "id": "g_81",
+          "generalId": 81,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_382",
+          "generalId": 382,
+          "spriteRow": 10,
+          "x": 376,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_8",
+          "generalId": 8,
+          "spriteRow": 5,
+          "x": 312,
+          "y": 160,
+          "facing": "UR"
+        },
+        {
+          "id": "g_68",
+          "generalId": 68,
+          "spriteRow": 12,
+          "x": 200,
+          "y": 144,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "你是曹操派來的使者嗎？有什麼事嗎？"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "關羽",
+      "generalId": 1,
+      "lines": [
+        "下邳議事廳"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "張飛",
+      "generalId": 2,
+      "lines": [
+        "許昌宮殿"
+      ],
+      "moveActor": {
+        "id": "g_81",
+        "toX": 168,
+        "toY": 240
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "孫乾",
+      "generalId": 63,
+      "lines": [
+        "沒什麼？只是賜給我這條玉帶．"
+      ],
+      "moveActor": {
+        "id": "g_8",
+        "toX": 312,
+        "toY": 160
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "簡雍",
+      "generalId": 82,
+      "lines": [
+        "既然你如此想要，就送你了．"
+      ]
+    }
+  ],
+  "17": [
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第一章　徐州攻防戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_9",
+          "generalId": 9,
+          "spriteRow": 13,
+          "x": 376,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_49",
+          "generalId": 49,
+          "spriteRow": 12,
+          "x": 216,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_50",
+          "generalId": 50,
+          "spriteRow": 12,
+          "x": 328,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_92",
+          "generalId": 92,
+          "spriteRow": 12,
+          "x": 152,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_91",
+          "generalId": 91,
+          "spriteRow": 10,
+          "x": 264,
+          "y": 256,
+          "facing": "UL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "徐州",
+      "footer": "第一章　群雄割據",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "鄴城議事廳"
+      ]
+    }
+  ],
+  "19": [
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第二章　官渡之戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 184,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 120,
+          "y": 208,
+          "facing": "DR"
+        },
+        {
+          "id": "g_82",
+          "generalId": 82,
+          "spriteRow": 12,
+          "x": 56,
+          "y": 240,
+          "facing": "DR"
+        },
+        {
+          "id": "g_63",
+          "generalId": 63,
+          "spriteRow": 12,
+          "x": 296,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_81",
+          "generalId": 81,
+          "spriteRow": 10,
+          "x": 168,
+          "y": 288,
+          "facing": "UL"
+        },
+        {
+          "id": "g_64",
+          "generalId": 64,
+          "spriteRow": 12,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "古城議事廳"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "張飛",
+      "generalId": 2,
+      "lines": [
+        "在這裡敘述關羽的動向．關羽的確如糜竺所說的那樣在曹營．劉備等敗給曹操的時候，關羽在下邳正被曹軍圍困．由於張遼的力勸，關羽有條件地投降了曹操．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "趙雲",
+      "generalId": 53,
+      "lines": [
+        "當時的條件是，關羽只要知道劉備的下落，可以馬上回到劉備身邊．曹操接受了這個條件．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "簡雍",
+      "generalId": 82,
+      "lines": [
+        "後來，糜竺傳話給關羽，告知了劉備的下落．關羽為見劉備馬上離開曹營，在路上，遇上了關平和周倉．"
+      ]
+    }
+  ],
+  "20": [
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第二章　官渡之戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 344,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 264,
+          "y": 192,
+          "facing": "UR"
+        },
+        {
+          "id": "g_127",
+          "generalId": 127,
+          "spriteRow": 10,
+          "x": 184,
+          "y": 208,
+          "facing": "UR"
+        },
+        {
+          "id": "g_154",
+          "generalId": 154,
+          "spriteRow": 10,
+          "x": 216,
+          "y": 224,
+          "facing": "UR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 216,
+          "y": 160,
+          "facing": "DR"
+        },
+        {
+          "id": "g_63",
+          "generalId": 63,
+          "spriteRow": 12,
+          "x": 152,
+          "y": 192,
+          "facing": "DR"
+        },
+        {
+          "id": "g_82",
+          "generalId": 82,
+          "spriteRow": 12,
+          "x": 88,
+          "y": 224,
+          "facing": "DR"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 312,
+          "y": 208,
+          "facing": "UL"
+        },
+        {
+          "id": "g_64",
+          "generalId": 64,
+          "spriteRow": 12,
+          "x": 248,
+          "y": 240,
+          "facing": "UL"
+        },
+        {
+          "id": "g_81",
+          "generalId": 81,
+          "spriteRow": 10,
+          "x": 184,
+          "y": 272,
+          "facing": "UL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "穎川營帳"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "關羽",
+      "generalId": 1,
+      "lines": [
+        "關平與周倉成為劉備部下．"
+      ],
+      "moveActor": {
+        "id": "g_127",
+        "toX": 232,
+        "toY": 192
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第二章　官渡之戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_247",
+          "generalId": 247,
+          "spriteRow": 10,
+          "x": 408,
+          "y": 112,
+          "facing": "DL"
+        },
+        {
+          "id": "g_63",
+          "generalId": 63,
+          "spriteRow": 12,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 248,
+          "y": 224,
+          "facing": "DR"
+        }
+      ]
+    }
+  ],
+  "21": [
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "劉備，怎麼啦？"
+      ],
+      "actors": [
+        {
+          "id": "g_94",
+          "generalId": 94,
+          "spriteRow": 10,
+          "x": 408,
+          "y": 112,
+          "facing": "DL"
+        },
+        {
+          "id": "g_112",
+          "generalId": 112,
+          "spriteRow": 10,
+          "x": 248,
+          "y": 128,
+          "facing": "DR"
+        },
+        {
+          "id": "g_119",
+          "generalId": 119,
+          "spriteRow": 12,
+          "x": 360,
+          "y": 208,
+          "facing": "UL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "劉表",
+      "generalId": 94,
+      "lines": [
+        "袁紹在官渡被曹操打敗．儘管他擁有比曹操更強大的兵力，但是由於心胸狹窄，不能相信有才能的部下，故在官渡之戰中敗北．袁紹軍是因為從內部崩潰而敗的．曹操招降了袁紹軍的武將，形成了更強大的勢力．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "蔡瑁",
+      "generalId": 112,
+      "lines": [
+        "對，江夏城在荊州的最東面，由於最近出現了毛賊，搞得兵荒馬亂．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "蒯越",
+      "generalId": 119,
+      "lines": [
+        "看那人的樣子好像是劉備．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "劉表",
+      "generalId": 94,
+      "lines": [
+        "襄陽議事廳"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第二章　隱伏新野"
+      ],
+      "actors": [
+        {
+          "id": "g_114",
+          "generalId": 114,
+          "spriteRow": 12,
+          "x": 72,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_120",
+          "generalId": 120,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 184,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 120,
+          "y": 208,
+          "facing": "DR"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 296,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_63",
+          "generalId": 63,
+          "spriteRow": 12,
+          "x": 232,
+          "y": 256,
+          "facing": "UL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 8,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第二章　隱伏新野"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_113",
+          "generalId": 113,
+          "spriteRow": 12,
+          "x": 328,
+          "y": 192,
+          "facing": "DR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 6,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第二章　隱伏新野"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_116",
+          "generalId": 116,
+          "spriteRow": 10,
+          "x": 168,
+          "y": 208,
+          "facing": "UL"
+        },
+        {
+          "id": "g_354",
+          "generalId": 354,
+          "spriteRow": 10,
+          "x": 296,
+          "y": 272,
+          "facing": "UL"
+        },
+        {
+          "id": "g_358",
+          "generalId": 358,
+          "spriteRow": 10,
+          "x": 232,
+          "y": 192,
+          "facing": "DL"
+        },
+        {
+          "id": "g_356",
+          "generalId": 356,
+          "spriteRow": 10,
+          "x": 232,
+          "y": 160,
+          "facing": "UL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第二章　隱伏新野"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 184,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 120,
+          "y": 208,
+          "facing": "DR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 296,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_63",
+          "generalId": 63,
+          "spriteRow": 12,
+          "x": 232,
+          "y": 256,
+          "facing": "UL"
+        },
+        {
+          "id": "g_113",
+          "generalId": 113,
+          "spriteRow": 12,
+          "x": 184,
+          "y": 208,
+          "facing": "DL"
+        },
+        {
+          "id": "g_116",
+          "generalId": 116,
+          "spriteRow": 10,
+          "x": 216,
+          "y": 224,
+          "facing": "DL"
+        }
+      ]
+    }
+  ],
+  "22": [
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第二章　隱伏新野"
+      ],
+      "actors": [
+        {
+          "id": "g_94",
+          "generalId": 94,
+          "spriteRow": 10,
+          "x": 408,
+          "y": 112,
+          "facing": "DL"
+        },
+        {
+          "id": "g_112",
+          "generalId": 112,
+          "spriteRow": 10,
+          "x": 248,
+          "y": 128,
+          "facing": "DR"
+        },
+        {
+          "id": "g_119",
+          "generalId": 119,
+          "spriteRow": 12,
+          "x": 184,
+          "y": 160,
+          "facing": "DR"
+        },
+        {
+          "id": "g_121",
+          "generalId": 121,
+          "spriteRow": 10,
+          "x": 360,
+          "y": 208,
+          "facing": "UL"
+        },
+        {
+          "id": "g_122",
+          "generalId": 122,
+          "spriteRow": 12,
+          "x": 296,
+          "y": 240,
+          "facing": "UL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "劉表",
+      "generalId": 94,
+      "lines": [
+        "對，江夏城在荊州的最東面，由於最近出現了毛賊，搞得兵荒馬亂．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "蔡瑁",
+      "generalId": 112,
+      "lines": [
+        "看那人的樣子好像是劉備．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第二章　隱伏新野"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 184,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 120,
+          "y": 208,
+          "facing": "DR"
+        },
+        {
+          "id": "g_63",
+          "generalId": 63,
+          "spriteRow": 12,
+          "x": 56,
+          "y": 240,
+          "facing": "DR"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 296,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_113",
+          "generalId": 113,
+          "spriteRow": 12,
+          "x": 232,
+          "y": 256,
+          "facing": "UL"
+        },
+        {
+          "id": "g_82",
+          "generalId": 82,
+          "spriteRow": 12,
+          "x": 168,
+          "y": 288,
+          "facing": "UL"
+        },
+        {
+          "id": "g_114",
+          "generalId": 114,
+          "spriteRow": 12,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_381",
+          "generalId": 381,
+          "spriteRow": 10,
+          "x": 168,
+          "y": 160,
+          "facing": "DL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "你來到了這裡，曹操再也不敢輕易對你輕舉妄動啦．你放心來這裡吧．……噢，我把兒子介紹給你．蒯越，去把劉琦和劉琮叫來．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "關羽",
+      "generalId": 1,
+      "lines": [
+        "看那人的樣子好像是劉備．"
+      ],
+      "moveActor": {
+        "id": "g_114",
+        "toX": 216,
+        "toY": 208
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第二章　隱伏新野"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 184,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 120,
+          "y": 208,
+          "facing": "DR"
+        },
+        {
+          "id": "g_63",
+          "generalId": 63,
+          "spriteRow": 12,
+          "x": 56,
+          "y": 240,
+          "facing": "DR"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 296,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_113",
+          "generalId": 113,
+          "spriteRow": 12,
+          "x": 232,
+          "y": 256,
+          "facing": "UL"
+        },
+        {
+          "id": "g_82",
+          "generalId": 82,
+          "spriteRow": 12,
+          "x": 168,
+          "y": 288,
+          "facing": "UL"
+        },
+        {
+          "id": "g_380",
+          "generalId": 380,
+          "spriteRow": 10,
+          "x": 184,
+          "y": 224,
+          "facing": "DL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "看那人的樣子好像是劉備．"
+      ],
+      "moveActor": {
+        "id": "g_1",
+        "toX": 56,
+        "toY": 288
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第二章　隱伏新野"
+      ],
+      "actors": [
+        {
+          "id": "g_8",
+          "generalId": 8,
+          "spriteRow": 5,
+          "x": 376,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_18",
+          "generalId": 18,
+          "spriteRow": 10,
+          "x": 232,
+          "y": 208,
+          "facing": "UR"
+        },
+        {
+          "id": "g_16",
+          "generalId": 16,
+          "spriteRow": 10,
+          "x": 216,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_17",
+          "generalId": 17,
+          "spriteRow": 10,
+          "x": 152,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_19",
+          "generalId": 19,
+          "spriteRow": 10,
+          "x": 88,
+          "y": 208,
+          "facing": "DR"
+        },
+        {
+          "id": "g_68",
+          "generalId": 68,
+          "spriteRow": 12,
+          "x": 328,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_76",
+          "generalId": 76,
+          "spriteRow": 12,
+          "x": 264,
+          "y": 256,
+          "facing": "UL"
+        },
+        {
+          "id": "g_77",
+          "generalId": 77,
+          "spriteRow": 12,
+          "x": 200,
+          "y": 288,
+          "facing": "UL"
+        },
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 184,
+          "y": 176,
+          "facing": "DR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "曹操",
+      "generalId": 8,
+      "lines": [
+        "出發吧？"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "曹仁",
+      "generalId": 18,
+      "lines": [
+        "此時曹操軍消滅了袁紹軍的殘餘部隊，得到了袁紹的全部地盤．如此，曹操就得到了中國北方的全部領土．\n　曹操的下一個目標是劉備等所在的荊州，另外還有東吳．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "夏侯惇",
+      "generalId": 16,
+      "lines": [
+        "看那人的樣子好像是劉備．"
+      ],
+      "moveActor": {
+        "id": "g_18",
+        "toX": 56,
+        "toY": 288
+      }
+    }
+  ],
+  "23": [
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第二章　諸葛孔明下山"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "spriteRow": 0,
+          "x": 248,
+          "y": 192,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "劉備打敗曹仁軍的消息馬上傳到了曹操的耳朵裡，根據曹仁的報告，顯然是劉備得到徐庶後力量加強了．\n　對此，曹操與屬下程昱研究讓徐庶離開劉備的策略．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 20,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第二章　諸葛孔明下山"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 152,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 120,
+          "y": 240,
+          "facing": "UR"
+        },
+        {
+          "id": "g_380",
+          "generalId": 380,
+          "spriteRow": 10,
+          "x": 184,
+          "y": 224,
+          "facing": "DL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 21,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第二章　諸葛孔明下山"
+      ],
+      "actors": [
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 104,
+          "y": 272,
+          "facing": "UR"
+        },
+        {
+          "id": "g_380",
+          "generalId": 380,
+          "spriteRow": 10,
+          "x": 104,
+          "y": 272,
+          "facing": "UR"
+        },
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 424,
+          "y": 192,
+          "facing": "UL"
+        },
+        {
+          "id": "g_379",
+          "generalId": 379,
+          "spriteRow": 10,
+          "x": 104,
+          "y": 272,
+          "facing": "UR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 104,
+          "y": 272,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 21,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "關羽",
+      "generalId": 1,
+      "lines": [
+        "張飛，站住！不得無禮．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 21,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "童子",
+      "generalId": 380,
+      "lines": [
+        "什麼！"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 1,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "是啊．沒辦法，服他了．"
+      ],
+      "actors": [
+        {
+          "id": "g_382",
+          "generalId": 382,
+          "spriteRow": 10,
+          "x": 376,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_8",
+          "generalId": 8,
+          "spriteRow": 5,
+          "x": 328,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_16",
+          "generalId": 16,
+          "spriteRow": 10,
+          "x": 200,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_111",
+          "generalId": 111,
+          "spriteRow": 12,
+          "x": 232,
+          "y": 208,
+          "facing": "UR"
+        },
+        {
+          "id": "g_18",
+          "generalId": 18,
+          "spriteRow": 10,
+          "x": 152,
+          "y": 160,
+          "facing": "DR"
+        },
+        {
+          "id": "g_19",
+          "generalId": 19,
+          "spriteRow": 10,
+          "x": 104,
+          "y": 192,
+          "facing": "DR"
+        },
+        {
+          "id": "g_68",
+          "generalId": 68,
+          "spriteRow": 12,
+          "x": 360,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_76",
+          "generalId": 76,
+          "spriteRow": 12,
+          "x": 312,
+          "y": 240,
+          "facing": "UL"
+        },
+        {
+          "id": "g_77",
+          "generalId": 77,
+          "spriteRow": 12,
+          "x": 264,
+          "y": 272,
+          "facing": "UL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 1,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "獻帝",
+      "generalId": 382,
+      "lines": [
+        "曹操軍此次前來沒有什麼可怕的，只是……．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 1,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "曹操",
+      "generalId": 8,
+      "lines": [
+        "第二章　曹操南征"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 1,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "夏侯惇",
+      "generalId": 16,
+      "lines": [
+        "許昌宮殿"
+      ]
+    }
+  ],
+  "25": [
+    {
+      "type": "indoor",
+      "pmapId": 1,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第二章　曹操南征"
+      ],
+      "actors": [
+        {
+          "id": "g_8",
+          "generalId": 8,
+          "spriteRow": 5,
+          "x": 376,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_16",
+          "generalId": 16,
+          "spriteRow": 10,
+          "x": 232,
+          "y": 208,
+          "facing": "UR"
+        },
+        {
+          "id": "g_18",
+          "generalId": 18,
+          "spriteRow": 10,
+          "x": 152,
+          "y": 160,
+          "facing": "DR"
+        },
+        {
+          "id": "g_19",
+          "generalId": 19,
+          "spriteRow": 10,
+          "x": 104,
+          "y": 192,
+          "facing": "DR"
+        },
+        {
+          "id": "g_68",
+          "generalId": 68,
+          "spriteRow": 12,
+          "x": 360,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_76",
+          "generalId": 76,
+          "spriteRow": 12,
+          "x": 312,
+          "y": 240,
+          "facing": "UL"
+        },
+        {
+          "id": "g_77",
+          "generalId": 77,
+          "spriteRow": 12,
+          "x": 264,
+          "y": 272,
+          "facing": "UL"
+        },
+        {
+          "id": "g_366",
+          "generalId": 366,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_134",
+          "generalId": 134,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        }
+      ],
+      "moveActor": {
+        "id": "g_366",
+        "toX": 152,
+        "toY": 240
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第二章　曹操南征"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 344,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 120,
+          "y": 208,
+          "facing": "DR"
+        },
+        {
+          "id": "g_63",
+          "generalId": 63,
+          "spriteRow": 12,
+          "x": 56,
+          "y": 240,
+          "facing": "DR"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 296,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_113",
+          "generalId": 113,
+          "spriteRow": 12,
+          "x": 232,
+          "y": 256,
+          "facing": "UL"
+        },
+        {
+          "id": "g_127",
+          "generalId": 127,
+          "spriteRow": 10,
+          "x": 168,
+          "y": 288,
+          "facing": "UL"
+        },
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 280,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_364",
+          "generalId": 364,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_134",
+          "generalId": 134,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "夏侯惇，我代帝行令．你馬上率兵消滅劉備．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "張飛",
+      "generalId": 2,
+      "lines": [
+        "曹操開始南征的消息傳到了劉備這裡．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "孫乾",
+      "generalId": 63,
+      "lines": [
+        "最近曹操頻頻打過來，是不是又要攻過來了？"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "趙雲",
+      "generalId": 53,
+      "lines": [
+        "新野議事廳"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "伊籍",
+      "generalId": 113,
+      "lines": [
+        "向您稟報一件事．就在剛才，劉表去世了．"
+      ],
+      "moveActor": {
+        "id": "g_364",
+        "toX": 200,
+        "toY": 224
+      }
+    }
+  ],
+  "27": [
+    {
+      "type": "indoor",
+      "pmapId": 3,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第二章　曹操南征"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 232,
+          "y": 192,
+          "facing": "DL"
+        },
+        {
+          "id": "g_113",
+          "generalId": 113,
+          "spriteRow": 12,
+          "x": 264,
+          "y": 208,
+          "facing": "DL"
+        },
+        {
+          "id": "g_114",
+          "generalId": 114,
+          "spriteRow": 12,
+          "x": 344,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 104,
+          "y": 272,
+          "facing": "UR"
+        },
+        {
+          "id": "g_366",
+          "generalId": 366,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_143",
+          "generalId": 143,
+          "spriteRow": 12,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 3,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "主公，您說什麼呀．我願南征取孔明首級獻給您．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 3,
+      "location": "新野",
+      "footer": "第二章　臥龍出世",
+      "speakerName": "關羽",
+      "generalId": 1,
+      "lines": [
+        "江夏議事廳"
+      ]
+    }
+  ],
+  "28": [
+    {
+      "type": "indoor",
+      "pmapId": 0,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　荊州南部征服戰"
+      ],
+      "actors": [
+        {
+          "id": "g_141",
+          "generalId": 141,
+          "spriteRow": 10,
+          "x": 408,
+          "y": 112,
+          "facing": "DL"
+        },
+        {
+          "id": "g_142",
+          "generalId": 142,
+          "spriteRow": 12,
+          "x": 248,
+          "y": 192,
+          "facing": "UR"
+        },
+        {
+          "id": "g_147",
+          "generalId": 147,
+          "spriteRow": 10,
+          "x": 248,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_148",
+          "generalId": 148,
+          "spriteRow": 10,
+          "x": 200,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_162",
+          "generalId": 162,
+          "spriteRow": 10,
+          "x": 152,
+          "y": 192,
+          "facing": "DR"
+        },
+        {
+          "id": "g_13",
+          "generalId": 13,
+          "spriteRow": 12,
+          "x": 344,
+          "y": 192,
+          "facing": "UL"
+        },
+        {
+          "id": "g_143",
+          "generalId": 143,
+          "spriteRow": 12,
+          "x": 296,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_145",
+          "generalId": 145,
+          "spriteRow": 12,
+          "x": 248,
+          "y": 240,
+          "facing": "UL"
+        },
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 376,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 216,
+          "y": 144,
+          "facing": "DR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 0,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "孫權",
+      "generalId": 141,
+      "lines": [
+        "東吳宮殿"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 0,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "周瑜",
+      "generalId": 142,
+      "lines": [
+        "都督，我軍與曹仁交戰，消耗甚大，不該再戰了．我們回去再想對策吧．"
+      ],
+      "moveActor": {
+        "id": "g_148",
+        "toX": 232,
+        "toY": 192
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 0,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "甘寧",
+      "generalId": 147,
+      "lines": [
+        "劉備佔領江陵後，也攻下了夏侯惇鎮守的襄陽．自此，荊州北部盡歸劉備所有．\n　不久之後，東吳魯肅來到江陵．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 0,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "呂蒙",
+      "generalId": 148,
+      "lines": [
+        "第三章　荊州南部征服戰"
+      ],
+      "moveActor": {
+        "id": "g_143",
+        "toX": 216,
+        "toY": 208
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 9,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "馬良？啊，是那個白眉人吧，他現在肯定在集會所．"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_174",
+          "generalId": 174,
+          "spriteRow": 12,
+          "x": 312,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_30",
+          "generalId": 30,
+          "spriteRow": 12,
+          "x": 280,
+          "y": 160,
+          "facing": "DR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　荊州南部征服戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 216,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 152,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_127",
+          "generalId": 127,
+          "spriteRow": 10,
+          "x": 88,
+          "y": 208,
+          "facing": "DR"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 328,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_113",
+          "generalId": 113,
+          "spriteRow": 12,
+          "x": 264,
+          "y": 256,
+          "facing": "UL"
+        },
+        {
+          "id": "g_116",
+          "generalId": 116,
+          "spriteRow": 10,
+          "x": 200,
+          "y": 288,
+          "facing": "UL"
+        },
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 328,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_174",
+          "generalId": 174,
+          "spriteRow": 12,
+          "x": 216,
+          "y": 208,
+          "facing": "DL"
+        }
+      ]
+    }
+  ],
+  "32": [
+    {
+      "type": "indoor",
+      "pmapId": 13,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　荊州南部征服戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 408,
+          "y": 112,
+          "facing": "DL"
+        },
+        {
+          "id": "g_126",
+          "generalId": 126,
+          "spriteRow": 10,
+          "x": 248,
+          "y": 192,
+          "facing": "UR"
+        },
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 360,
+          "y": 112,
+          "facing": "DL"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 248,
+          "y": 128,
+          "facing": "DR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 360,
+          "y": 208,
+          "facing": "UL"
+        },
+        {
+          "id": "g_169",
+          "generalId": 169,
+          "spriteRow": 11,
+          "x": 296,
+          "y": 256,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 13,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "遵命！"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 13,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "魏延",
+      "generalId": 126,
+      "lines": [
+        "都督，我軍與曹仁交戰，消耗甚大，不該再戰了．我們回去再想對策吧．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　荊州所有權的糾紛"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 328,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 216,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 152,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 328,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_174",
+          "generalId": 174,
+          "spriteRow": 12,
+          "x": 264,
+          "y": 256,
+          "facing": "UL"
+        },
+        {
+          "id": "g_366",
+          "generalId": 366,
+          "spriteRow": 10,
+          "x": 200,
+          "y": 224,
+          "facing": "DL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "劉備剛占領南部四郡不久，劉琦就病死了．劉琦的死是荊州的出借期限．\n　當然，吳將要劉備歸還荊州．但是，孔明說服吳的使者魯肅接受荊州已從劉琦轉由劉備繼承的事實．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "諸葛亮",
+      "generalId": 125,
+      "lines": [
+        "這樣下去荊州將弄不到手了．於是周瑜設下美人計，以孫權的妹妹誘騙劉備來吳假結婚，扣住劉備，索要荊州．可是，在孔明和趙雲的策動下，這個計策以大失敗而告終，劉備娶到了孫權之妹為妻．\n　可是，吳和周瑜對荊州的野心還沒有破滅．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "關羽",
+      "generalId": 1,
+      "lines": [
+        "江陵議事廳"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 0,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　荊州所有權的糾紛"
+      ],
+      "actors": [
+        {
+          "id": "g_141",
+          "generalId": 141,
+          "spriteRow": 10,
+          "x": 408,
+          "y": 112,
+          "facing": "DL"
+        },
+        {
+          "id": "g_142",
+          "generalId": 142,
+          "spriteRow": 12,
+          "x": 360,
+          "y": 112,
+          "facing": "DL"
+        },
+        {
+          "id": "g_147",
+          "generalId": 147,
+          "spriteRow": 10,
+          "x": 248,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_148",
+          "generalId": 148,
+          "spriteRow": 10,
+          "x": 200,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_162",
+          "generalId": 162,
+          "spriteRow": 10,
+          "x": 152,
+          "y": 192,
+          "facing": "DR"
+        },
+        {
+          "id": "g_13",
+          "generalId": 13,
+          "spriteRow": 12,
+          "x": 344,
+          "y": 192,
+          "facing": "UL"
+        },
+        {
+          "id": "g_144",
+          "generalId": 144,
+          "spriteRow": 12,
+          "x": 296,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_184",
+          "generalId": 184,
+          "spriteRow": 10,
+          "x": 248,
+          "y": 240,
+          "facing": "UL"
+        },
+        {
+          "id": "g_143",
+          "generalId": 143,
+          "spriteRow": 12,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 376,
+          "y": 128,
+          "facing": "DL"
+        }
+      ],
+      "moveActor": {
+        "id": "g_143",
+        "toX": 216,
+        "toY": 208
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 0,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "孫權",
+      "generalId": 141,
+      "lines": [
+        "然而，諸葛亮已經識破了周瑜的計謀，已經開始準備了．"
+      ]
+    }
+  ],
+  "33": [
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　荊州所有權的糾紛"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 376,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 216,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 152,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 328,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_174",
+          "generalId": 174,
+          "spriteRow": 12,
+          "x": 264,
+          "y": 256,
+          "facing": "UL"
+        },
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 328,
+          "y": 128,
+          "facing": "DR"
+        },
+        {
+          "id": "g_366",
+          "generalId": 366,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "這下周瑜再也不敢挑釁了，那就回江陵吧．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 8,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　荊州所有權的糾紛"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_377",
+          "generalId": 377,
+          "spriteRow": 12,
+          "x": 152,
+          "y": 240,
+          "facing": "DL"
+        },
+        {
+          "id": "g_378",
+          "generalId": 378,
+          "spriteRow": 12,
+          "x": 152,
+          "y": 240,
+          "facing": "DL"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 216,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_63",
+          "generalId": 63,
+          "spriteRow": 12,
+          "x": 328,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_132",
+          "generalId": 132,
+          "spriteRow": 12,
+          "x": 216,
+          "y": 208,
+          "facing": "DL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 8,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　荊州所有權的糾紛"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_377",
+          "generalId": 377,
+          "spriteRow": 12,
+          "x": 152,
+          "y": 240,
+          "facing": "DL"
+        },
+        {
+          "id": "g_378",
+          "generalId": 378,
+          "spriteRow": 12,
+          "x": 152,
+          "y": 240,
+          "facing": "DL"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 216,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_63",
+          "generalId": 63,
+          "spriteRow": 12,
+          "x": 328,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_132",
+          "generalId": 132,
+          "spriteRow": 12,
+          "x": 216,
+          "y": 208,
+          "facing": "DL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 8,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "今後請多關照．過幾天我要去江陵．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 8,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "蔣琬",
+      "generalId": 377,
+      "lines": [
+        "是嗎？……"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 8,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　荊州所有權的糾紛"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_377",
+          "generalId": 377,
+          "spriteRow": 12,
+          "x": 152,
+          "y": 240,
+          "facing": "DL"
+        },
+        {
+          "id": "g_378",
+          "generalId": 378,
+          "spriteRow": 12,
+          "x": 152,
+          "y": 240,
+          "facing": "DL"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 216,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_63",
+          "generalId": 63,
+          "spriteRow": 12,
+          "x": 328,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_132",
+          "generalId": 132,
+          "spriteRow": 12,
+          "x": 216,
+          "y": 208,
+          "facing": "DL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 8,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "今後請多關照．過幾天我要去江陵．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 8,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "蔣琬",
+      "generalId": 377,
+      "lines": [
+        "是嗎？……"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　荊州所有權的糾紛"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 376,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 216,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_63",
+          "generalId": 63,
+          "spriteRow": 12,
+          "x": 328,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_366",
+          "generalId": 366,
+          "spriteRow": 10,
+          "x": 216,
+          "y": 208,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "稟報主公，有百姓報告說，耒陽縣縣令不做事．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　荊州所有權的糾紛"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 232,
+          "y": 208,
+          "facing": "UR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 184,
+          "y": 208,
+          "facing": "UR"
+        },
+        {
+          "id": "g_63",
+          "generalId": 63,
+          "spriteRow": 12,
+          "x": 216,
+          "y": 224,
+          "facing": "UR"
+        },
+        {
+          "id": "g_362",
+          "generalId": 362,
+          "spriteRow": 10,
+          "x": 264,
+          "y": 192,
+          "facing": "DL"
+        },
+        {
+          "id": "g_132",
+          "generalId": 132,
+          "spriteRow": 12,
+          "x": 328,
+          "y": 240,
+          "facing": "UL"
+        },
+        {
+          "id": "g_356",
+          "generalId": 356,
+          "spriteRow": 10,
+          "x": 200,
+          "y": 208,
+          "facing": "UR"
+        },
+        {
+          "id": "g_354",
+          "generalId": 354,
+          "spriteRow": 10,
+          "x": 232,
+          "y": 224,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "耒陽縣"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "張飛",
+      "generalId": 2,
+      "lines": [
+        "劉備大人，歡迎您來耒陽縣．聽張飛吩咐，特在這裡等候．"
+      ]
+    }
+  ],
+  "34": [
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　益州攻略戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 344,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_169",
+          "generalId": 169,
+          "spriteRow": 11,
+          "x": 184,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_126",
+          "generalId": 126,
+          "spriteRow": 10,
+          "x": 296,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_127",
+          "generalId": 127,
+          "spriteRow": 10,
+          "x": 120,
+          "y": 208,
+          "facing": "DR"
+        },
+        {
+          "id": "g_116",
+          "generalId": 116,
+          "spriteRow": 10,
+          "x": 232,
+          "y": 256,
+          "facing": "UL"
+        },
+        {
+          "id": "g_154",
+          "generalId": 154,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "黃忠和嚴顏真可謂老當益壯．"
+      ],
+      "moveActor": {
+        "id": "g_0",
+        "toX": 344,
+        "toY": 144
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　益州攻略戰"
+      ],
+      "actors": [
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 376,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 216,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 152,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 328,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_127",
+          "generalId": 127,
+          "spriteRow": 10,
+          "x": 216,
+          "y": 192,
+          "facing": "UR"
+        },
+        {
+          "id": "g_154",
+          "generalId": 154,
+          "spriteRow": 10,
+          "x": 248,
+          "y": 208,
+          "facing": "UR"
+        },
+        {
+          "id": "g_37",
+          "generalId": 37,
+          "spriteRow": 12,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_33",
+          "generalId": 33,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_38",
+          "generalId": 38,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　益州攻略戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 344,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_132",
+          "generalId": 132,
+          "spriteRow": 12,
+          "x": 360,
+          "y": 176,
+          "facing": "DL"
+        },
+        {
+          "id": "g_169",
+          "generalId": 169,
+          "spriteRow": 11,
+          "x": 184,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_126",
+          "generalId": 126,
+          "spriteRow": 10,
+          "x": 296,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_368",
+          "generalId": 368,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 72,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_202",
+          "generalId": 202,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "馬超後來被迫逃奔漢中．\n　於是，曹操統一了中國北方．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 2,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "龐統",
+      "generalId": 132,
+      "lines": [
+        "報告大人，張飛的援軍到了．"
+      ],
+      "moveActor": {
+        "id": "g_368",
+        "toX": 216,
+        "toY": 208
+      }
+    }
+  ],
+  "35": [
+    {
+      "type": "indoor",
+      "pmapId": 1,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　益州攻略戰"
+      ],
+      "actors": [
+        {
+          "id": "g_188",
+          "generalId": 188,
+          "spriteRow": 10,
+          "x": 376,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_23",
+          "generalId": 23,
+          "spriteRow": 12,
+          "x": 200,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_190",
+          "generalId": 190,
+          "spriteRow": 10,
+          "x": 360,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_368",
+          "generalId": 368,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_204",
+          "generalId": 204,
+          "spriteRow": 10,
+          "x": 344,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_205",
+          "generalId": 205,
+          "spriteRow": 10,
+          "x": 184,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_206",
+          "generalId": 206,
+          "spriteRow": 12,
+          "x": 120,
+          "y": 208,
+          "facing": "DR"
+        },
+        {
+          "id": "g_249",
+          "generalId": 249,
+          "spriteRow": 12,
+          "x": 296,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_24",
+          "generalId": 24,
+          "spriteRow": 12,
+          "x": 232,
+          "y": 256,
+          "facing": "UL"
+        },
+        {
+          "id": "g_189",
+          "generalId": 189,
+          "spriteRow": 7,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 1,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "劉璋",
+      "generalId": 188,
+      "lines": [
+        "成都宮殿"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 1,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "黃權",
+      "generalId": 23,
+      "lines": [
+        "報告！我軍在雒城吃了大敗仗，主要將領全部陣亡！"
+      ],
+      "moveActor": {
+        "id": "g_368",
+        "toX": 248,
+        "toY": 192
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 1,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "孟達",
+      "generalId": 190,
+      "lines": [
+        "就是這樣，請張魯大人一定要同意．"
+      ],
+      "moveActor": {
+        "id": "g_368",
+        "toX": 56,
+        "toY": 288
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 1,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "武官",
+      "generalId": 368,
+      "lines": [
+        "嗯，確實是這樣．劉璋不知何時就會被打垮，不如……好吧，我雷銅從今天起就是劉備的部下了．"
+      ],
+      "moveActor": {
+        "id": "g_368",
+        "toX": 56,
+        "toY": 288
+      }
+    }
+  ],
+  "36": [
+    {
+      "type": "indoor",
+      "pmapId": 14,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　益州攻略戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_132",
+          "generalId": 132,
+          "spriteRow": 12,
+          "x": 328,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 264,
+          "y": 192,
+          "facing": "DL"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 248,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_169",
+          "generalId": 169,
+          "spriteRow": 11,
+          "x": 184,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 344,
+          "y": 192,
+          "facing": "UL"
+        },
+        {
+          "id": "g_126",
+          "generalId": 126,
+          "spriteRow": 10,
+          "x": 280,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_189",
+          "generalId": 189,
+          "spriteRow": 7,
+          "x": 72,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_203",
+          "generalId": 203,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 14,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "如果我們不僅得到了荊州，而且得到了益州，就足以與曹操對抗了．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 14,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "龐統",
+      "generalId": 132,
+      "lines": [
+        "兄長，和張松談談吧．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 14,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "諸葛亮",
+      "generalId": 125,
+      "lines": [
+        "得到了１２００黃金．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 14,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "張飛",
+      "generalId": 2,
+      "lines": [
+        "既然是張松的好友，那麼就是與張松有同樣想法的人吧．"
+      ],
+      "moveActor": {
+        "id": "g_125",
+        "toX": 56,
+        "toY": 288
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 14,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "黃忠",
+      "generalId": 169,
+      "lines": [
+        "我是趙雲，支援您來了！諸位，跟我來！"
+      ],
+      "moveActor": {
+        "id": "g_125",
+        "toX": 280,
+        "toY": 176
+      }
+    }
+  ],
+  "37": [
+    {
+      "type": "indoor",
+      "pmapId": 0,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　漢中攻防戰"
+      ],
+      "actors": [
+        {
+          "id": "g_382",
+          "generalId": 382,
+          "spriteRow": 10,
+          "x": 408,
+          "y": 112,
+          "facing": "DL"
+        },
+        {
+          "id": "g_8",
+          "generalId": 8,
+          "spriteRow": 5,
+          "x": 360,
+          "y": 112,
+          "facing": "DR"
+        },
+        {
+          "id": "g_19",
+          "generalId": 19,
+          "spriteRow": 10,
+          "x": 216,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_102",
+          "generalId": 102,
+          "spriteRow": 10,
+          "x": 152,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_17",
+          "generalId": 17,
+          "spriteRow": 10,
+          "x": 328,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_78",
+          "generalId": 78,
+          "spriteRow": 10,
+          "x": 264,
+          "y": 256,
+          "facing": "UL"
+        },
+        {
+          "id": "g_210",
+          "generalId": 210,
+          "spriteRow": 10,
+          "x": 120,
+          "y": 208,
+          "facing": "DR"
+        },
+        {
+          "id": "g_209",
+          "generalId": 209,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 240,
+          "facing": "DR"
+        },
+        {
+          "id": "g_251",
+          "generalId": 251,
+          "spriteRow": 10,
+          "x": 168,
+          "y": 288,
+          "facing": "UL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 0,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "獻帝",
+      "generalId": 382,
+      "lines": [
+        "明白了．那就增援葭萌關．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 0,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "曹操",
+      "generalId": 8,
+      "lines": [
+        "曹操為了能對抗取得益州的劉備，決定先進攻漢中．曹操希望能先於劉備奪取漢中，並以此地為根據地，進攻劉備．\n　於是，開始實施進攻劉備的計畫．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 0,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "曹洪",
+      "generalId": 19,
+      "lines": [
+        "好大膽，你膽敢和我張郃較量！有意思，我來逗逗你．過來！"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 1,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　漢中攻防戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 376,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 328,
+          "y": 128,
+          "facing": "DR"
+        },
+        {
+          "id": "g_132",
+          "generalId": 132,
+          "spriteRow": 12,
+          "x": 392,
+          "y": 160,
+          "facing": "DL"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 200,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_189",
+          "generalId": 189,
+          "spriteRow": 7,
+          "x": 152,
+          "y": 160,
+          "facing": "DR"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 360,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_169",
+          "generalId": 169,
+          "spriteRow": 11,
+          "x": 312,
+          "y": 240,
+          "facing": "UL"
+        },
+        {
+          "id": "g_368",
+          "generalId": 368,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 1,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "啊？你說什麼？"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 1,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "諸葛亮",
+      "generalId": 125,
+      "lines": [
+        "主公，我還是很有用的，到時候看我的吧．"
+      ],
+      "moveActor": {
+        "id": "g_368",
+        "toX": 200,
+        "toY": 224
+      }
+    }
+  ],
+  "38": [
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　漢中攻防戰"
+      ],
+      "actors": [
+        {
+          "id": "g_78",
+          "generalId": 78,
+          "spriteRow": 10,
+          "x": 200,
+          "y": 96,
+          "facing": "DL"
+        },
+        {
+          "id": "g_19",
+          "generalId": 19,
+          "spriteRow": 10,
+          "x": 200,
+          "y": 96,
+          "facing": "DL"
+        },
+        {
+          "id": "g_210",
+          "generalId": 210,
+          "spriteRow": 10,
+          "x": 136,
+          "y": 272,
+          "facing": "DL"
+        },
+        {
+          "id": "g_17",
+          "generalId": 17,
+          "spriteRow": 10,
+          "x": 264,
+          "y": 256,
+          "facing": "DL"
+        },
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 344,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 296,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_132",
+          "generalId": 132,
+          "spriteRow": 12,
+          "x": 360,
+          "y": 176,
+          "facing": "DL"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 216,
+          "y": 160,
+          "facing": "DR"
+        },
+        {
+          "id": "g_189",
+          "generalId": 189,
+          "spriteRow": 7,
+          "x": 152,
+          "y": 192,
+          "facing": "DR"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 312,
+          "y": 208,
+          "facing": "UL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "徐晃",
+      "generalId": 78,
+      "lines": [
+        "劉備大人，剛剛收到葭萌關的報告，說曹軍進攻，要求速派援軍．"
+      ],
+      "moveActor": {
+        "id": "g_78",
+        "toX": 136,
+        "toY": 272
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "曹洪",
+      "generalId": 19,
+      "lines": [
+        "得到黃金１３００！"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "夏侯德",
+      "generalId": 210,
+      "lines": [
+        "夏侯德將軍，曹洪有令，命你立即進攻葭萌關．"
+      ]
+    }
+  ],
+  "39": [
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　漢中攻防戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 344,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 296,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_132",
+          "generalId": 132,
+          "spriteRow": 12,
+          "x": 360,
+          "y": 176,
+          "facing": "DL"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 216,
+          "y": 160,
+          "facing": "DR"
+        },
+        {
+          "id": "g_189",
+          "generalId": 189,
+          "spriteRow": 7,
+          "x": 152,
+          "y": 192,
+          "facing": "DR"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 312,
+          "y": 208,
+          "facing": "UL"
+        },
+        {
+          "id": "g_169",
+          "generalId": 169,
+          "spriteRow": 11,
+          "x": 248,
+          "y": 240,
+          "facing": "UL"
+        },
+        {
+          "id": "g_17",
+          "generalId": 17,
+          "spriteRow": 10,
+          "x": 264,
+          "y": 256,
+          "facing": "DL"
+        },
+        {
+          "id": "g_78",
+          "generalId": 78,
+          "spriteRow": 10,
+          "x": 136,
+          "y": 272,
+          "facing": "DL"
+        },
+        {
+          "id": "g_19",
+          "generalId": 19,
+          "spriteRow": 10,
+          "x": 168,
+          "y": 160,
+          "facing": "DL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "陛下，請給我們下達出擊的命令．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "諸葛亮",
+      "generalId": 125,
+      "lines": [
+        "葭萌關營帳"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "龐統",
+      "generalId": 132,
+      "lines": [
+        "得到黃金１３００！"
+      ],
+      "moveActor": {
+        "id": "g_0",
+        "toX": 264,
+        "toY": 256
+      }
+    }
+  ],
+  "40": [
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　漢中攻防戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 264,
+          "y": 256,
+          "facing": "DL"
+        },
+        {
+          "id": "g_8",
+          "generalId": 8,
+          "spriteRow": 5,
+          "x": 88,
+          "y": 16,
+          "facing": "DL"
+        },
+        {
+          "id": "g_211",
+          "generalId": 211,
+          "spriteRow": 10,
+          "x": 88,
+          "y": 16,
+          "facing": "DL"
+        },
+        {
+          "id": "g_19",
+          "generalId": 19,
+          "spriteRow": 10,
+          "x": 168,
+          "y": 160,
+          "facing": "DL"
+        },
+        {
+          "id": "g_210",
+          "generalId": 210,
+          "spriteRow": 10,
+          "x": 136,
+          "y": 272,
+          "facing": "DL"
+        },
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 296,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_132",
+          "generalId": 132,
+          "spriteRow": 12,
+          "x": 360,
+          "y": 176,
+          "facing": "DL"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 216,
+          "y": 160,
+          "facing": "DR"
+        },
+        {
+          "id": "g_189",
+          "generalId": 189,
+          "spriteRow": 7,
+          "x": 152,
+          "y": 192,
+          "facing": "DR"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 312,
+          "y": 208,
+          "facing": "UL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "夏侯德將軍，曹洪有令，命你立即進攻葭萌關．"
+      ],
+      "moveActor": {
+        "id": "g_8",
+        "toX": 88,
+        "toY": 48
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "曹操",
+      "generalId": 8,
+      "lines": [
+        "得到黃金１３００！"
+      ],
+      "moveActor": {
+        "id": "g_0",
+        "toX": 168,
+        "toY": 160
+      }
+    }
+  ],
+  "41": [
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　漢中攻防戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 344,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 296,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_132",
+          "generalId": 132,
+          "spriteRow": 12,
+          "x": 360,
+          "y": 176,
+          "facing": "DL"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 216,
+          "y": 160,
+          "facing": "DR"
+        },
+        {
+          "id": "g_189",
+          "generalId": 189,
+          "spriteRow": 7,
+          "x": 152,
+          "y": 192,
+          "facing": "DR"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 312,
+          "y": 208,
+          "facing": "UL"
+        },
+        {
+          "id": "g_169",
+          "generalId": 169,
+          "spriteRow": 11,
+          "x": 248,
+          "y": 240,
+          "facing": "UL"
+        },
+        {
+          "id": "g_19",
+          "generalId": 19,
+          "spriteRow": 10,
+          "x": 168,
+          "y": 160,
+          "facing": "DL"
+        },
+        {
+          "id": "g_8",
+          "generalId": 8,
+          "spriteRow": 5,
+          "x": 88,
+          "y": 48,
+          "facing": "DL"
+        },
+        {
+          "id": "g_211",
+          "generalId": 211,
+          "spriteRow": 10,
+          "x": 200,
+          "y": 96,
+          "facing": "DL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "鄴城宮殿"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "諸葛亮",
+      "generalId": 125,
+      "lines": [
+        "得到黃金１３００！"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "龐統",
+      "generalId": 132,
+      "lines": [
+        "天蕩山營帳"
+      ]
+    }
+  ],
+  "42": [
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　漢中攻防戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 136,
+          "y": 272,
+          "facing": "DL"
+        },
+        {
+          "id": "g_8",
+          "generalId": 8,
+          "spriteRow": 5,
+          "x": 88,
+          "y": 16,
+          "facing": "DL"
+        },
+        {
+          "id": "g_211",
+          "generalId": 211,
+          "spriteRow": 10,
+          "x": 88,
+          "y": 16,
+          "facing": "DL"
+        },
+        {
+          "id": "g_19",
+          "generalId": 19,
+          "spriteRow": 10,
+          "x": 168,
+          "y": 160,
+          "facing": "DL"
+        },
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 296,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_132",
+          "generalId": 132,
+          "spriteRow": 12,
+          "x": 360,
+          "y": 176,
+          "facing": "DL"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 216,
+          "y": 160,
+          "facing": "DR"
+        },
+        {
+          "id": "g_189",
+          "generalId": 189,
+          "spriteRow": 7,
+          "x": 152,
+          "y": 192,
+          "facing": "DR"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 312,
+          "y": 208,
+          "facing": "UL"
+        },
+        {
+          "id": "g_169",
+          "generalId": 169,
+          "spriteRow": 11,
+          "x": 248,
+          "y": 240,
+          "facing": "UL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "繳獲了黃金１３００！"
+      ]
+    }
+  ],
+  "43": [
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　漢中攻防戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 168,
+          "y": 160,
+          "facing": "DL"
+        },
+        {
+          "id": "g_8",
+          "generalId": 8,
+          "spriteRow": 5,
+          "x": 88,
+          "y": 48,
+          "facing": "DL"
+        },
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 296,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_132",
+          "generalId": 132,
+          "spriteRow": 12,
+          "x": 360,
+          "y": 176,
+          "facing": "DL"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 216,
+          "y": 160,
+          "facing": "DR"
+        },
+        {
+          "id": "g_189",
+          "generalId": 189,
+          "spriteRow": 7,
+          "x": 152,
+          "y": 192,
+          "facing": "DR"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 312,
+          "y": 208,
+          "facing": "UL"
+        },
+        {
+          "id": "g_169",
+          "generalId": 169,
+          "spriteRow": 11,
+          "x": 248,
+          "y": 240,
+          "facing": "UL"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 8,
+          "y": 64,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "繳獲了黃金１３００！"
+      ]
+    }
+  ],
+  "45": [
+    {
+      "type": "indoor",
+      "pmapId": 22,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　蜀漢建國"
+      ],
+      "actors": [
+        {
+          "id": "g_212",
+          "generalId": 212,
+          "spriteRow": 10,
+          "x": 232,
+          "y": 144,
+          "facing": "UR"
+        },
+        {
+          "id": "g_213",
+          "generalId": 213,
+          "spriteRow": 12,
+          "x": 248,
+          "y": 144,
+          "facing": "UR"
+        },
+        {
+          "id": "g_93",
+          "generalId": 93,
+          "spriteRow": 12,
+          "x": 216,
+          "y": 128,
+          "facing": "UR"
+        },
+        {
+          "id": "g_19",
+          "generalId": 19,
+          "spriteRow": 10,
+          "x": 200,
+          "y": 128,
+          "facing": "UR"
+        },
+        {
+          "id": "g_241",
+          "generalId": 241,
+          "spriteRow": 10,
+          "x": 312,
+          "y": 144,
+          "facing": "UL"
+        },
+        {
+          "id": "g_211",
+          "generalId": 211,
+          "spriteRow": 10,
+          "x": 328,
+          "y": 144,
+          "facing": "UL"
+        },
+        {
+          "id": "g_238",
+          "generalId": 238,
+          "spriteRow": 12,
+          "x": 344,
+          "y": 128,
+          "facing": "UL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 22,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "曹丕",
+      "generalId": 212,
+      "lines": [
+        "後來，曹操生病的消息傳得到處都知道了．……這裡是鄴城曹操的官邸．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 22,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "司馬懿",
+      "generalId": 213,
+      "lines": [
+        "鄴城曹操官邸"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　蜀漢建國"
+      ],
+      "actors": [
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 104,
+          "y": 16,
+          "facing": "UR"
+        },
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 376,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 328,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 328,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_364",
+          "generalId": 364,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_368",
+          "generalId": 368,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_366",
+          "generalId": 366,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_145",
+          "generalId": 145,
+          "spriteRow": 12,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_261",
+          "generalId": 261,
+          "spriteRow": 10,
+          "x": 8,
+          "y": 16,
+          "facing": "DR"
+        },
+        {
+          "id": "g_150",
+          "generalId": 150,
+          "spriteRow": 12,
+          "x": 376,
+          "y": 128,
+          "facing": "DL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "張飛",
+      "generalId": 2,
+      "lines": [
+        "成都議事廳"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "關羽情況危急的消息已經傳到了蜀的首府成都．由於劉備得到消息後舉棋不定，以致造成了關羽敗走麥城的惡果．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "諸葛亮",
+      "generalId": 125,
+      "lines": [
+        "稟報主公，大勢不好！關羽被呂蒙打敗，關將軍據說已被害．"
+      ],
+      "moveActor": {
+        "id": "g_364",
+        "toX": 216,
+        "toY": 208
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "趙雲",
+      "generalId": 53,
+      "lines": [
+        "此時，已經擔任東吳都督的陸遜正在江陵向武將們講解自己的策略．\n　東吳歷任都督是周瑜、魯肅、呂蒙，現在是陸遜．陸遜以前從未指揮過戰役，這次任命是破格提拔．"
+      ],
+      "moveActor": {
+        "id": "g_2",
+        "toX": 248,
+        "toY": 192
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "使者",
+      "generalId": 364,
+      "lines": [
+        "使關羽失去荊州的主要原因不是呂蒙，而是陸遜．陸遜向呂蒙講授了如何使關羽疏忽大意，並趁機奪取荊州的計謀．呂蒙對陸遜的睿智深為驚異，並舉薦他為自己的後任．"
+      ]
+    }
+  ],
+  "46": [
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第三章　蜀漢建國"
+      ],
+      "actors": [
+        {
+          "id": "g_150",
+          "generalId": 150,
+          "spriteRow": 12,
+          "x": 376,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_44",
+          "generalId": 44,
+          "spriteRow": 10,
+          "x": 216,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_162",
+          "generalId": 162,
+          "spriteRow": 10,
+          "x": 152,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_165",
+          "generalId": 165,
+          "spriteRow": 10,
+          "x": 88,
+          "y": 208,
+          "facing": "DR"
+        },
+        {
+          "id": "g_147",
+          "generalId": 147,
+          "spriteRow": 10,
+          "x": 328,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_166",
+          "generalId": 166,
+          "spriteRow": 10,
+          "x": 264,
+          "y": 256,
+          "facing": "UL"
+        },
+        {
+          "id": "g_164",
+          "generalId": 164,
+          "spriteRow": 10,
+          "x": 200,
+          "y": 288,
+          "facing": "UL"
+        },
+        {
+          "id": "g_368",
+          "generalId": 368,
+          "spriteRow": 10,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 408,
+          "y": 112,
+          "facing": "DL"
+        },
+        {
+          "id": "g_252",
+          "generalId": 252,
+          "spriteRow": 10,
+          "x": 360,
+          "y": 112,
+          "facing": "DL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "陸遜",
+      "generalId": 150,
+      "lines": [
+        "關羽將軍，現在沒別的辦法，只有退回成都以求東山再起．到那時再讓他們交還荊州．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "韓當",
+      "generalId": 44,
+      "lines": [
+        "江陵議事廳"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 5,
+      "location": "成都",
+      "footer": "第三章　赤壁入蜀",
+      "speakerName": "周泰",
+      "generalId": 162,
+      "lines": [
+        "孫桓軍被劉備擊敗，正往這裡退卻．"
+      ],
+      "moveActor": {
+        "id": "g_368",
+        "toX": 152,
+        "toY": 240
+      }
+    }
+  ],
+  "48": [
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "許昌",
+      "footer": "第四章　漢室中興",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第四章　奪回荊州"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 408,
+          "y": 112,
+          "facing": "DL"
+        },
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 360,
+          "y": 112,
+          "facing": "DL"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 248,
+          "y": 128,
+          "facing": "DR"
+        },
+        {
+          "id": "g_169",
+          "generalId": 169,
+          "spriteRow": 11,
+          "x": 184,
+          "y": 160,
+          "facing": "DR"
+        },
+        {
+          "id": "g_150",
+          "generalId": 150,
+          "spriteRow": 12,
+          "x": 360,
+          "y": 208,
+          "facing": "UL"
+        },
+        {
+          "id": "g_147",
+          "generalId": 147,
+          "spriteRow": 10,
+          "x": 296,
+          "y": 240,
+          "facing": "UL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "許昌",
+      "footer": "第四章　漢室中興",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "襄陽議事廳"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "許昌",
+      "footer": "第四章　漢室中興",
+      "speakerName": "諸葛亮",
+      "generalId": 125,
+      "lines": [
+        "哦，快讓進來．"
+      ],
+      "moveActor": {
+        "id": "g_125",
+        "toX": 360,
+        "toY": 112
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "許昌",
+      "footer": "第四章　漢室中興",
+      "speakerName": "張飛",
+      "generalId": 2,
+      "lines": [
+        "主公，請讓我出征吧．"
+      ],
+      "moveActor": {
+        "id": "g_0",
+        "toX": 8,
+        "toY": 16
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "許昌",
+      "footer": "第四章　漢室中興",
+      "speakerName": "黃忠",
+      "generalId": 169,
+      "lines": [
+        "這裡是劉備軍的營帳，劉備軍為進攻宛城，陳兵於新野，謀劃今後的對策．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "許昌",
+      "footer": "第四章　漢室中興",
+      "speakerName": "陸遜",
+      "generalId": 150,
+      "lines": [
+        "何出此言？"
+      ]
+    }
+  ],
+  "50": [
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "許昌",
+      "footer": "第四章　漢室中興",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第四章　奪回荊州"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 344,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 296,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 360,
+          "y": 176,
+          "facing": "DL"
+        },
+        {
+          "id": "g_169",
+          "generalId": 169,
+          "spriteRow": 11,
+          "x": 216,
+          "y": 160,
+          "facing": "DR"
+        },
+        {
+          "id": "g_202",
+          "generalId": 202,
+          "spriteRow": 10,
+          "x": 152,
+          "y": 192,
+          "facing": "DR"
+        },
+        {
+          "id": "g_174",
+          "generalId": 174,
+          "spriteRow": 12,
+          "x": 312,
+          "y": 208,
+          "facing": "UL"
+        },
+        {
+          "id": "g_150",
+          "generalId": 150,
+          "spriteRow": 12,
+          "x": 248,
+          "y": 192,
+          "facing": "UR"
+        },
+        {
+          "id": "g_147",
+          "generalId": 147,
+          "spriteRow": 10,
+          "x": 88,
+          "y": 272,
+          "facing": "UR"
+        },
+        {
+          "id": "g_166",
+          "generalId": 166,
+          "spriteRow": 10,
+          "x": 88,
+          "y": 272,
+          "facing": "UR"
+        },
+        {
+          "id": "g_165",
+          "generalId": 165,
+          "spriteRow": 10,
+          "x": 88,
+          "y": 272,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "許昌",
+      "footer": "第四章　漢室中興",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "新野營帳"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "許昌",
+      "footer": "第四章　漢室中興",
+      "speakerName": "諸葛亮",
+      "generalId": 125,
+      "lines": [
+        "這裡是劉備軍的營帳，劉備軍為進攻宛城，陳兵於新野，謀劃今後的對策．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "許昌",
+      "footer": "第四章　漢室中興",
+      "speakerName": "張飛",
+      "generalId": 2,
+      "lines": [
+        "哦，快讓進來．"
+      ],
+      "moveActor": {
+        "id": "g_147",
+        "toX": 152,
+        "toY": 240
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 16,
+      "location": "許昌",
+      "footer": "第四章　漢室中興",
+      "speakerName": "黃忠",
+      "generalId": 169,
+      "lines": [
+        "主公，請讓我出征吧．"
+      ],
+      "moveActor": {
+        "id": "g_0",
+        "toX": 8,
+        "toY": 16
+      }
+    }
+  ],
+  "52": [
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "許昌",
+      "footer": "第四章　漢室中興",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第四章　中原決死戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 408,
+          "y": 112,
+          "facing": "DL"
+        },
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 248,
+          "y": 128,
+          "facing": "DR"
+        },
+        {
+          "id": "g_174",
+          "generalId": 174,
+          "spriteRow": 12,
+          "x": 360,
+          "y": 208,
+          "facing": "UL"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 312,
+          "y": 160,
+          "facing": "UR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 184,
+          "y": 160,
+          "facing": "DR"
+        },
+        {
+          "id": "g_132",
+          "generalId": 132,
+          "spriteRow": 12,
+          "x": 376,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 248,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_189",
+          "generalId": 189,
+          "spriteRow": 7,
+          "x": 344,
+          "y": 192,
+          "facing": "UL"
+        },
+        {
+          "id": "g_126",
+          "generalId": 126,
+          "spriteRow": 10,
+          "x": 344,
+          "y": 192,
+          "facing": "UL"
+        },
+        {
+          "id": "g_241",
+          "generalId": 241,
+          "spriteRow": 10,
+          "x": 232,
+          "y": 320,
+          "facing": "DL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "許昌",
+      "footer": "第四章　漢室中興",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "話說兩頭，在漢中的陽平關，劉備軍奇襲隊已佈下陣勢．"
+      ],
+      "moveActor": {
+        "id": "g_2",
+        "toX": 328,
+        "toY": 160
+      }
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "許昌",
+      "footer": "第四章　漢室中興",
+      "speakerName": "諸葛亮",
+      "generalId": 125,
+      "lines": [
+        "關羽的等級上升！"
+      ]
+    }
+  ],
+  "54": [
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "許昌",
+      "footer": "第四章　漢室中興",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第四章　中原決死戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 408,
+          "y": 112,
+          "facing": "DL"
+        },
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 360,
+          "y": 112,
+          "facing": "DL"
+        },
+        {
+          "id": "g_132",
+          "generalId": 132,
+          "spriteRow": 12,
+          "x": 424,
+          "y": 144,
+          "facing": "DL"
+        },
+        {
+          "id": "g_169",
+          "generalId": 169,
+          "spriteRow": 11,
+          "x": 120,
+          "y": 192,
+          "facing": "DR"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 248,
+          "y": 128,
+          "facing": "DR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 360,
+          "y": 208,
+          "facing": "UL"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 184,
+          "y": 160,
+          "facing": "DR"
+        },
+        {
+          "id": "g_189",
+          "generalId": 189,
+          "spriteRow": 7,
+          "x": 296,
+          "y": 240,
+          "facing": "UL"
+        },
+        {
+          "id": "g_126",
+          "generalId": 126,
+          "spriteRow": 10,
+          "x": 232,
+          "y": 272,
+          "facing": "UL"
+        },
+        {
+          "id": "g_174",
+          "generalId": 174,
+          "spriteRow": 12,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 4,
+      "location": "許昌",
+      "footer": "第四章　漢室中興",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "劉備等人在宛城的議事廳召開會議，商議伐魏．"
+      ]
+    }
+  ],
+  "57": [
+    {
+      "type": "indoor",
+      "pmapId": 1,
+      "location": "許昌",
+      "footer": "第四章　漢室中興",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第四章　蜀魏最後決戰"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 376,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 328,
+          "y": 128,
+          "facing": "DL"
+        },
+        {
+          "id": "g_132",
+          "generalId": 132,
+          "spriteRow": 12,
+          "x": 392,
+          "y": 160,
+          "facing": "DL"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 200,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 360,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 152,
+          "y": 160,
+          "facing": "DR"
+        },
+        {
+          "id": "g_189",
+          "generalId": 189,
+          "spriteRow": 7,
+          "x": 312,
+          "y": 240,
+          "facing": "UL"
+        },
+        {
+          "id": "g_126",
+          "generalId": 126,
+          "spriteRow": 10,
+          "x": 264,
+          "y": 272,
+          "facing": "UL"
+        },
+        {
+          "id": "g_174",
+          "generalId": 174,
+          "spriteRow": 12,
+          "x": 56,
+          "y": 288,
+          "facing": "UR"
+        },
+        {
+          "id": "g_202",
+          "generalId": 202,
+          "spriteRow": 10,
+          "x": 104,
+          "y": 192,
+          "facing": "UR"
+        }
+      ]
+    }
+  ],
+  "60": [
+    {
+      "type": "indoor",
+      "pmapId": 0,
+      "location": "許昌",
+      "footer": "第四章　漢室中興",
+      "speakerName": null,
+      "generalId": null,
+      "lines": [
+        "第四章　蜀魏最後決戰"
+      ],
+      "actors": [
+        {
+          "id": "g_382",
+          "generalId": 382,
+          "spriteRow": 10,
+          "x": 296,
+          "y": 176,
+          "facing": "UR"
+        },
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 280,
+          "y": 160,
+          "facing": "DR"
+        },
+        {
+          "id": "g_125",
+          "generalId": 125,
+          "spriteRow": 4,
+          "x": 248,
+          "y": 144,
+          "facing": "DR"
+        },
+        {
+          "id": "g_132",
+          "generalId": 132,
+          "spriteRow": 12,
+          "x": 344,
+          "y": 192,
+          "facing": "UL"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 200,
+          "y": 176,
+          "facing": "DR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 296,
+          "y": 224,
+          "facing": "UL"
+        },
+        {
+          "id": "g_53",
+          "generalId": 53,
+          "spriteRow": 3,
+          "x": 152,
+          "y": 192,
+          "facing": "DR"
+        },
+        {
+          "id": "g_189",
+          "generalId": 189,
+          "spriteRow": 7,
+          "x": 248,
+          "y": 240,
+          "facing": "UL"
+        },
+        {
+          "id": "g_174",
+          "generalId": 174,
+          "spriteRow": 12,
+          "x": 184,
+          "y": 208,
+          "facing": "UR"
+        },
+        {
+          "id": "g_126",
+          "generalId": 126,
+          "spriteRow": 10,
+          "x": 216,
+          "y": 224,
+          "facing": "UR"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 0,
+      "location": "許昌",
+      "footer": "第四章　漢室中興",
+      "speakerName": "獻帝",
+      "generalId": 382,
+      "lines": [
+        "洛陽宮殿"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 0,
+      "location": "許昌",
+      "footer": "第四章　漢室中興",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "在鄴城取得勝利、凱旋回洛陽的劉備等人，再次迎回被逐出京都的獻帝．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 0,
+      "location": "許昌",
+      "footer": "第四章　漢室中興",
+      "speakerName": "諸葛亮",
+      "generalId": 125,
+      "lines": [
+        "沒想到真的又能回到這裡了，這一切都多虧了皇叔，謝皇叔．"
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 0,
+      "location": "許昌",
+      "footer": "第四章　漢室中興",
+      "speakerName": "龐統",
+      "generalId": 132,
+      "lines": [
+        "曹丕丟掉許昌後，在魏國最後的堡壘－鄴城集結全部兵馬，決心在此與蜀一決雌雄．\n　另一方面，劉備在許昌重新派兵點將，蜀魏的最後決戰終於展開了．"
+      ],
+      "moveActor": {
+        "id": "g_382",
+        "toX": 408,
+        "toY": 112
+      }
+    }
+  ]
+}

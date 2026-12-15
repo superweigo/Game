@@ -12,6 +12,48 @@
       "序章　群雄起兵討伐董卓"
     ],
     "unitCount": 7,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 22,
+        "hy": 9,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": 1,
+        "name": "關羽",
+        "hx": 20,
+        "hy": 10,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": 2,
+        "name": "張飛",
+        "hx": 20,
+        "hy": 9,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": 12,
+        "name": "公孫瓚",
+        "hx": 16,
+        "hy": 7,
+        "isAlly": true
+      },
+      {
+        "slot": 4,
+        "generalId": 15,
+        "name": "陶謙",
+        "hx": 16,
+        "hy": 6,
+        "isAlly": true
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 1,
@@ -79,12 +121,13 @@
       {
         "hx": 6,
         "hy": 7,
-        "itemId": "medicine"
+        "gold": 100
       },
       {
         "hx": 12,
         "hy": 6,
-        "itemId": "fire_scroll"
+        "itemId": "bean",
+        "bakdataId": 30
       }
     ],
     "units": [
@@ -188,6 +231,48 @@
       "繳獲了黃金１００！"
     ],
     "unitCount": 7,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 15,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": 1,
+        "name": "關羽",
+        "hx": 13,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": 2,
+        "name": "張飛",
+        "hx": 12,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": 12,
+        "name": "公孫瓚",
+        "hx": 14,
+        "hy": 18,
+        "isAlly": true
+      },
+      {
+        "slot": 4,
+        "generalId": 15,
+        "name": "陶謙",
+        "hx": 13,
+        "hy": 18,
+        "isAlly": true
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 2,
@@ -255,12 +340,13 @@
       {
         "hx": 13,
         "hy": 10,
-        "itemId": "fire_scroll"
+        "itemId": "fire_scroll",
+        "bakdataId": 40
       },
       {
         "hx": 14,
         "hy": 11,
-        "itemId": "rice"
+        "gold": 100
       }
     ],
     "units": [
@@ -367,6 +453,40 @@
       "繳獲黃金１００！"
     ],
     "unitCount": 10,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 18,
+        "hy": 0,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 17,
+        "hy": 0,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 19,
+        "hy": 0,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 19,
+        "hy": 1,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 2,
@@ -414,17 +534,18 @@
       {
         "hx": 6,
         "hy": 5,
-        "itemId": "rice"
+        "gold": 100
       },
       {
         "hx": 9,
         "hy": 7,
-        "itemId": "herb"
+        "itemId": "wine",
+        "bakdataId": 27
       },
       {
         "hx": 1,
         "hy": 3,
-        "itemId": "bomb"
+        "exp": 50
       }
     ],
     "units": [
@@ -567,6 +688,56 @@
       "繳獲了黃金２００！"
     ],
     "unitCount": 10,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 24,
+        "hy": 11,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 23,
+        "hy": 11,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 22,
+        "hy": 10,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 22,
+        "hy": 12,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 23,
+        "hy": 12,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": 59,
+        "name": "嚴綱",
+        "hx": 3,
+        "hy": 10,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 1,
@@ -629,12 +800,12 @@
       {
         "hx": 1,
         "hy": 9,
-        "itemId": "herb"
+        "gold": 100
       },
       {
         "hx": 12,
         "hy": 12,
-        "itemId": "bomb"
+        "gold": 100
       }
     ],
     "units": [
@@ -777,6 +948,80 @@
       "走信都城吧，列隊！"
     ],
     "unitCount": 14,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 2,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 1,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": 25,
+        "name": "公孫越",
+        "hx": 10,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": 221,
+        "name": "羽則",
+        "hx": 9,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": 58,
+        "name": "關純",
+        "hx": 17,
+        "hy": 13,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": 57,
+        "name": "耿武",
+        "hx": 17,
+        "hy": 12,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 2,
@@ -844,12 +1089,14 @@
       {
         "hx": 0,
         "hy": 10,
-        "itemId": "bomb"
+        "itemId": "wheat",
+        "bakdataId": 31
       },
       {
         "hx": 5,
         "hy": 8,
-        "itemId": "tea"
+        "itemId": "wheat",
+        "bakdataId": 31
       }
     ],
     "units": [
@@ -1039,6 +1286,80 @@
       "繳獲黃金２００！"
     ],
     "unitCount": 19,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 0,
+        "hy": 14,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 14,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 13,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 13,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": 12,
+        "name": "公孫瓚",
+        "hx": 3,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": 222,
+        "name": "周比",
+        "hx": 6,
+        "hy": 14,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": 227,
+        "name": "陳蔣",
+        "hx": 4,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": 53,
+        "name": "趙雲",
+        "hx": 0,
+        "hy": 17,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 2,
@@ -1086,27 +1407,31 @@
       {
         "hx": 27,
         "hy": 1,
-        "itemId": "tea"
+        "itemId": "fire_dragon_scroll",
+        "bakdataId": 41
       },
       {
         "hx": 8,
         "hy": 21,
-        "itemId": "nectar"
+        "itemId": "fire_dragon_scroll",
+        "bakdataId": 41
       },
       {
         "hx": 14,
         "hy": 23,
-        "itemId": "medicine"
+        "itemId": "spear",
+        "bakdataId": 19
       },
       {
         "hx": 29,
         "hy": 1,
-        "itemId": "fire_scroll"
+        "itemId": "crossbow_item",
+        "bakdataId": 21
       },
       {
         "hx": 22,
         "hy": 3,
-        "itemId": "rice"
+        "gold": 200
       }
     ],
     "units": [
@@ -1355,6 +1680,80 @@
       "繳獲黃金３００！"
     ],
     "unitCount": 13,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 22,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 21,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 20,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 22,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 21,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": 53,
+        "name": "趙雲",
+        "hx": 21,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": 7,
+        "name": "孔融",
+        "hx": 3,
+        "hy": 0,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": 149,
+        "name": "太史慈",
+        "hx": 2,
+        "hy": 0,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": 233,
+        "name": "孟肅",
+        "hx": 1,
+        "hy": 0,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 53,
@@ -1402,12 +1801,12 @@
       {
         "hx": 11,
         "hy": 5,
-        "itemId": "nectar"
+        "gold": 300
       },
       {
         "hx": 13,
         "hy": 17,
-        "itemId": "medicine"
+        "gold": 300
       }
     ],
     "units": [
@@ -1584,6 +1983,96 @@
       "得到黃金３００！"
     ],
     "unitCount": 17,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 3,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": 53,
+        "name": "趙雲",
+        "hx": 2,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": 15,
+        "name": "陶謙",
+        "hx": 29,
+        "hy": 12,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": 81,
+        "name": "糜芳",
+        "hx": 29,
+        "hy": 11,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": 63,
+        "name": "孫乾",
+        "hx": 29,
+        "hy": 13,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": 149,
+        "name": "太史慈",
+        "hx": 6,
+        "hy": 17,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 1,
@@ -1835,6 +2324,88 @@
       "什麼！陳留遭呂布偷襲！壞了，忘了呂布的事．噯，沒辦法．全軍撤退！陶謙、劉備暫且留著你們的命！"
     ],
     "unitCount": 22,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 21,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 19,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 19,
+        "hy": 7,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 21,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 22,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 23,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": 53,
+        "name": "趙雲",
+        "hx": 20,
+        "hy": 7,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": 15,
+        "name": "陶謙",
+        "hx": 23,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": 63,
+        "name": "孫乾",
+        "hx": 20,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": 81,
+        "name": "糜芳",
+        "hx": 20,
+        "hy": 5,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 2,
@@ -2163,6 +2734,64 @@
       "繳獲了黃金４００．"
     ],
     "unitCount": 12,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 23,
+        "hy": 11,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 22,
+        "hy": 11,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 22,
+        "hy": 12,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 24,
+        "hy": 10,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 25,
+        "hy": 10,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 25,
+        "hy": 11,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 21,
+        "hy": 10,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 0,
@@ -2195,12 +2824,13 @@
       {
         "hx": 10,
         "hy": 0,
-        "itemId": "rice"
+        "itemId": "rock_scroll",
+        "bakdataId": 34
       },
       {
         "hx": 8,
         "hy": 8,
-        "itemId": "herb"
+        "gold": 400
       }
     ],
     "units": [
@@ -2367,6 +2997,64 @@
       "劉備的等級上昇了．"
     ],
     "unitCount": 12,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 7,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 14,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 14,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 8,
+        "hy": 14,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 8,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 15,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 0,
@@ -2399,7 +3087,7 @@
       {
         "hx": 16,
         "hy": 12,
-        "itemId": "herb"
+        "gold": 400
       }
     ],
     "units": [
@@ -2565,6 +3253,64 @@
       "繳獲黃金４００．"
     ],
     "unitCount": 12,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 23,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 23,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 24,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 22,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 23,
+        "hy": 14,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 24,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 25,
+        "hy": 16,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 0,
@@ -2597,7 +3343,7 @@
       {
         "hx": 7,
         "hy": 0,
-        "itemId": "bomb"
+        "gold": 400
       }
     ],
     "units": [
@@ -2764,6 +3510,80 @@
       "劉備打破紀靈率領的袁術軍．"
     ],
     "unitCount": 22,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 14,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 15,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 15,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 13,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 13,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 16,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 12,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 12,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 14,
+        "hy": 3,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 1,
@@ -2831,12 +3651,14 @@
       {
         "hx": 0,
         "hy": 2,
-        "itemId": "tea"
+        "itemId": "fierce_fire_scroll",
+        "bakdataId": 42
       },
       {
         "hx": 2,
         "hy": 22,
-        "itemId": "nectar"
+        "itemId": "fierce_fire_scroll",
+        "bakdataId": 42
       }
     ],
     "units": [
@@ -3122,6 +3944,88 @@
       "繳獲了黃金５００．"
     ],
     "unitCount": 13,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 2,
+        "hy": 9,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 9,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 10,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 10,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 9,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 9,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 10,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": 68,
+        "name": "荀彧",
+        "hx": 25,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": 18,
+        "name": "曹仁",
+        "hx": 24,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": 19,
+        "name": "曹洪",
+        "hx": 25,
+        "hy": 16,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 1,
@@ -3154,7 +4058,7 @@
       {
         "hx": 7,
         "hy": 0,
-        "itemId": "nectar"
+        "gold": 400
       }
     ],
     "units": [
@@ -3332,6 +4236,88 @@
       "繳獲了黃金５００．"
     ],
     "unitCount": 14,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 2,
+        "hy": 9,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 9,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 10,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 10,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 9,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 9,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 10,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": 68,
+        "name": "荀彧",
+        "hx": 25,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": 18,
+        "name": "曹仁",
+        "hx": 24,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": 19,
+        "name": "曹洪",
+        "hx": 25,
+        "hy": 16,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 2,
@@ -3379,7 +4365,7 @@
       {
         "hx": 16,
         "hy": 12,
-        "itemId": "medicine"
+        "gold": 500
       }
     ],
     "units": [
@@ -3569,6 +4555,120 @@
       "繳獲了黃金５００！"
     ],
     "unitCount": 23,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 30,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 29,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 31,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 28,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 29,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 30,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 31,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": 8,
+        "name": "曹操",
+        "hx": 0,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": 61,
+        "name": "郭嘉",
+        "hx": 5,
+        "hy": 14,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": 68,
+        "name": "荀彧",
+        "hx": 3,
+        "hy": 13,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": 18,
+        "name": "曹仁",
+        "hx": 3,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 11,
+        "generalId": 19,
+        "name": "曹洪",
+        "hx": 4,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 12,
+        "generalId": 16,
+        "name": "夏侯惇",
+        "hx": 1,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 13,
+        "generalId": 17,
+        "name": "夏侯淵",
+        "hx": 2,
+        "hy": 14,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 0,
@@ -3689,13 +4789,7 @@
         ]
       }
     ],
-    "hiddenTreasures": [
-      {
-        "hx": 12,
-        "hy": 12,
-        "itemId": "fire_scroll"
-      }
-    ],
+    "hiddenTreasures": [],
     "units": [
       {
         "slot": 0,
@@ -3992,6 +5086,64 @@
       "繳獲黃金６００．"
     ],
     "unitCount": 12,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 4,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 1,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 3,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 2,
@@ -4054,12 +5206,12 @@
       {
         "hx": 18,
         "hy": 7,
-        "itemId": "rice"
+        "gold": 400
       },
       {
         "hx": 13,
         "hy": 3,
-        "itemId": "herb"
+        "gold": 400
       }
     ],
     "units": [
@@ -4226,6 +5378,80 @@
       "繳獲了黃金６００．"
     ],
     "unitCount": 28,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 4,
+        "hy": 1,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 0,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 7,
+        "hy": 0,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 1,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 1,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 2,
+        "isAlly": false
+      }
+    ],
     "duels": [],
     "hiddenTreasures": [],
     "units": [
@@ -4584,6 +5810,88 @@
       "兗州幕舍"
     ],
     "unitCount": 25,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 10,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 11,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 10,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 10,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 12,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 12,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": 53,
+        "name": "趙雲",
+        "hx": 29,
+        "hy": 7,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 53,
@@ -4646,12 +5954,13 @@
       {
         "hx": 3,
         "hy": 19,
-        "itemId": "bomb"
+        "exp": 50
       },
       {
         "hx": 18,
         "hy": 11,
-        "itemId": "tea"
+        "itemId": "tea",
+        "bakdataId": 54
       }
     ],
     "units": [
@@ -4970,22 +6279,83 @@
       "第二章　官渡之戰"
     ],
     "unitCount": 13,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 12,
+        "hy": 11,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 11,
+        "hy": 12,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 13,
+        "hy": 12,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 12,
+        "hy": 13,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 13,
+        "hy": 13,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 11,
+        "hy": 10,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 12,
+        "hy": 10,
+        "isAlly": false
+      }
+    ],
     "duels": [],
     "hiddenTreasures": [
       {
         "hx": 15,
         "hy": 22,
-        "itemId": "tea"
+        "itemId": "sword_manual",
+        "bakdataId": 18
       },
       {
         "hx": 4,
         "hy": 19,
-        "itemId": "nectar"
+        "itemId": "landslide_scroll",
+        "bakdataId": 35
       },
       {
         "hx": 8,
         "hy": 23,
-        "itemId": "medicine"
+        "itemId": "fine_wine",
+        "bakdataId": 28
       }
     ],
     "units": [
@@ -5163,6 +6533,96 @@
       "繳獲黃金７００．"
     ],
     "unitCount": 14,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 30,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 30,
+        "hy": 1,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 30,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 29,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 29,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 31,
+        "hy": 0,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 31,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 31,
+        "hy": 1,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": 1,
+        "name": "關羽",
+        "hx": 1,
+        "hy": 1,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": 127,
+        "name": "關平",
+        "hx": 0,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": 154,
+        "name": "周倉",
+        "hx": 2,
+        "hy": 0,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 1,
@@ -5205,7 +6665,8 @@
       {
         "hx": 7,
         "hy": 13,
-        "itemId": "nectar"
+        "itemId": "flash_flood_scroll",
+        "bakdataId": 36
       }
     ],
     "units": [
@@ -5395,6 +6856,112 @@
       "孫乾出現！"
     ],
     "unitCount": 22,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 20,
+        "hy": 1,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 19,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 21,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 18,
+        "hy": 0,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 20,
+        "hy": 0,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 21,
+        "hy": 0,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 22,
+        "hy": 1,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 21,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 19,
+        "hy": 1,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": 247,
+        "name": "劉辟",
+        "hx": 20,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": 230,
+        "name": "嚴雙",
+        "hx": 18,
+        "hy": 1,
+        "isAlly": false
+      },
+      {
+        "slot": 11,
+        "generalId": 231,
+        "name": "朱康",
+        "hx": 18,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 12,
+        "generalId": 63,
+        "name": "孫乾",
+        "hx": 17,
+        "hy": 0,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 53,
@@ -5427,12 +6994,13 @@
       {
         "hx": 1,
         "hy": 16,
-        "itemId": "medicine"
+        "itemId": "guchui_instrument",
+        "bakdataId": 2
       },
       {
         "hx": 15,
         "hy": 13,
-        "itemId": "fire_scroll"
+        "gold": 700
       }
     ],
     "units": [
@@ -5718,6 +7286,88 @@
       "對，江夏城在荊州的最東面，由於最近出現了毛賊，搞得兵荒馬亂．"
     ],
     "unitCount": 20,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 1,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 1,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 0,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 0,
+        "hy": 6,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 2,
@@ -5821,17 +7471,18 @@
       {
         "hx": 24,
         "hy": 18,
-        "itemId": "fire_scroll"
+        "itemId": "chariot_cert",
+        "bakdataId": 20
       },
       {
         "hx": 28,
         "hy": 7,
-        "itemId": "rice"
+        "gold": 400
       },
       {
         "hx": 30,
         "hy": 15,
-        "itemId": "herb"
+        "gold": 400
       }
     ],
     "units": [
@@ -6093,6 +7744,88 @@
       "得到黃金８００！"
     ],
     "unitCount": 22,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 2,
+        "hy": 0,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": 111,
+        "name": "徐庶",
+        "hx": 2,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 0,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 1,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 1,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 0,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 0,
+        "hy": 0,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 2,
@@ -6477,6 +8210,96 @@
       "第二章　曹操南征"
     ],
     "unitCount": 20,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 7,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": 125,
+        "name": "諸葛亮",
+        "hx": 10,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": 2,
+        "name": "張飛",
+        "hx": 8,
+        "hy": 7,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 7,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 7,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 10,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 10,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 10,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": null,
+        "name": null,
+        "hx": 7,
+        "hy": 10,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 1,
@@ -6779,6 +8602,96 @@
       "奪得黃金９００！"
     ],
     "unitCount": 25,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 7,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": 125,
+        "name": "諸葛亮",
+        "hx": 10,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": 2,
+        "name": "張飛",
+        "hx": 8,
+        "hy": 7,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 7,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 7,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 10,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 10,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 10,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": null,
+        "name": null,
+        "hx": 7,
+        "hy": 10,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 2,
@@ -6841,7 +8754,7 @@
       {
         "hx": 29,
         "hy": 0,
-        "itemId": "bomb"
+        "gold": 900
       }
     ],
     "units": [
@@ -7162,6 +9075,128 @@
       "繳獲了黃金９００！"
     ],
     "unitCount": 12,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 21,
+        "hy": 13,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": 125,
+        "name": "諸葛亮",
+        "hx": 21,
+        "hy": 12,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 15,
+        "hy": 12,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 15,
+        "hy": 14,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 16,
+        "hy": 11,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 17,
+        "hy": 11,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 16,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 16,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 19,
+        "hy": 11,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 20,
+        "hy": 11,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": null,
+        "name": null,
+        "hx": 19,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 11,
+        "generalId": null,
+        "name": null,
+        "hx": 20,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 12,
+        "generalId": 344,
+        "name": "民眾",
+        "hx": 20,
+        "hy": 12,
+        "isAlly": false
+      },
+      {
+        "slot": 13,
+        "generalId": 345,
+        "name": "民眾",
+        "hx": 17,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 14,
+        "generalId": 346,
+        "name": "民眾",
+        "hx": 18,
+        "hy": 16,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 53,
@@ -7209,17 +9244,19 @@
       {
         "hx": 10,
         "hy": 3,
-        "itemId": "tea"
+        "itemId": "tea",
+        "bakdataId": 54
       },
       {
         "hx": 5,
         "hy": 8,
-        "itemId": "nectar"
+        "itemId": "fierce_fire_scroll",
+        "bakdataId": 42
       },
       {
         "hx": 16,
         "hy": 3,
-        "itemId": "medicine"
+        "gold": 900
       }
     ],
     "units": [
@@ -7385,12 +9422,134 @@
       "我滾！我滾！"
     ],
     "unitCount": 28,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 25,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": 125,
+        "name": "諸葛亮",
+        "hx": 26,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 25,
+        "hy": 14,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 27,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 24,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 24,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 25,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 26,
+        "hy": 13,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 26,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 25,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": null,
+        "name": null,
+        "hx": 26,
+        "hy": 14,
+        "isAlly": false
+      },
+      {
+        "slot": 11,
+        "generalId": null,
+        "name": null,
+        "hx": 27,
+        "hy": 14,
+        "isAlly": false
+      },
+      {
+        "slot": 12,
+        "generalId": 344,
+        "name": "民眾",
+        "hx": 25,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 13,
+        "generalId": 345,
+        "name": "民眾",
+        "hx": 24,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 14,
+        "generalId": 346,
+        "name": "民眾",
+        "hx": 24,
+        "hy": 18,
+        "isAlly": false
+      }
+    ],
     "duels": [],
     "hiddenTreasures": [
       {
         "hx": 32,
         "hy": 22,
-        "itemId": "nectar"
+        "exp": 50
       }
     ],
     "units": [
@@ -7748,12 +9907,87 @@
       "周瑜出現！"
     ],
     "unitCount": 22,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 1,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 7,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 0,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 0,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 0,
+        "hy": 8,
+        "isAlly": false
+      }
+    ],
     "duels": [],
     "hiddenTreasures": [
       {
         "hx": 19,
         "hy": 17,
-        "itemId": "medicine"
+        "itemId": "bow_manual",
+        "bakdataId": 16
       }
     ],
     "units": [
@@ -8039,6 +10273,64 @@
       "獲得黃金１０００！"
     ],
     "unitCount": 15,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 2,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 16,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 127,
@@ -8127,7 +10419,8 @@
       {
         "hx": 0,
         "hy": 6,
-        "itemId": "fire_scroll"
+        "itemId": "aid_squad_scroll",
+        "bakdataId": 46
       }
     ],
     "units": [
@@ -8330,6 +10623,64 @@
       "劉備軍佔領了武陵．"
     ],
     "unitCount": 15,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 7,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 16,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 154,
@@ -8413,12 +10764,13 @@
       {
         "hx": 29,
         "hy": 6,
-        "itemId": "rice"
+        "gold": 500
       },
       {
         "hx": 20,
         "hy": 3,
-        "itemId": "herb"
+        "itemId": "catapult_cert",
+        "bakdataId": 22
       }
     ],
     "units": [
@@ -8618,6 +10970,64 @@
       "劉備軍佔領了桂陽．"
     ],
     "unitCount": 16,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 12,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 12,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 13,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 11,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 11,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 14,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 13,
+        "hy": 20,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 116,
@@ -8711,7 +11121,8 @@
       {
         "hx": 4,
         "hy": 7,
-        "itemId": "herb"
+        "itemId": "torrent_scroll",
+        "bakdataId": 38
       }
     ],
     "units": [
@@ -8926,6 +11337,96 @@
       "獲得黃金１０００！"
     ],
     "unitCount": 19,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 2,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 6,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 0,
@@ -9049,12 +11550,14 @@
       {
         "hx": 28,
         "hy": 4,
-        "itemId": "bomb"
+        "itemId": "hero_sword",
+        "bakdataId": 58
       },
       {
         "hx": 20,
         "hy": 17,
-        "itemId": "tea"
+        "itemId": "sword_manual",
+        "bakdataId": 18
       }
     ],
     "units": [
@@ -9305,6 +11808,104 @@
       "劉備占領了西南鹿砦！"
     ],
     "unitCount": 26,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 10,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": 125,
+        "name": "諸葛亮",
+        "hx": 12,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 12,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 11,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 11,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 10,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 10,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 8,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": null,
+        "name": null,
+        "hx": 10,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 11,
+        "generalId": null,
+        "name": null,
+        "hx": 8,
+        "hy": 22,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 1,
@@ -9367,32 +11968,34 @@
       {
         "hx": 25,
         "hy": 1,
-        "itemId": "tea"
+        "exp": 50
       },
       {
         "hx": 37,
         "hy": 2,
-        "itemId": "nectar"
+        "exp": 50
       },
       {
         "hx": 17,
         "hy": 21,
-        "itemId": "medicine"
+        "exp": 50
       },
       {
         "hx": 37,
         "hy": 21,
-        "itemId": "fire_scroll"
+        "exp": 50
       },
       {
         "hx": 21,
         "hy": 7,
-        "itemId": "rice"
+        "itemId": "guchui_instrument",
+        "bakdataId": 2
       },
       {
         "hx": 14,
         "hy": 1,
-        "itemId": "herb"
+        "itemId": "tsunami_scroll",
+        "bakdataId": 39
       }
     ],
     "units": [
@@ -9725,6 +12328,96 @@
       "獲得黃金１２００！"
     ],
     "unitCount": 21,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 5,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": 132,
+        "name": "龐統",
+        "hx": 23,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 22,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 7,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 22,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 23,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 19,
+        "isAlly": false
+      }
+    ],
     "duels": [],
     "hiddenTreasures": [],
     "units": [
@@ -9999,6 +12692,112 @@
       "劉備等級上升了！"
     ],
     "unitCount": 23,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 18,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 16,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 17,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 19,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 18,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 20,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 19,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 17,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 19,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": 53,
+        "name": "趙雲",
+        "hx": 3,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": 125,
+        "name": "諸葛亮",
+        "hx": 1,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 11,
+        "generalId": 113,
+        "name": "伊籍",
+        "hx": 2,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 12,
+        "generalId": 82,
+        "name": "簡雍",
+        "hx": 0,
+        "hy": 20,
+        "isAlly": false
+      }
+    ],
     "duels": [],
     "hiddenTreasures": [],
     "units": [
@@ -10297,6 +13096,88 @@
       "我……我要死在這裡了嗎？……事業未成……我死不瞑目……"
     ],
     "unitCount": 20,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 1,
+        "hy": 8,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": 2,
+        "name": "張飛",
+        "hx": 1,
+        "hy": 9,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 7,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 9,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 10,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 7,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 8,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 8,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 9,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 0,
+        "hy": 7,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 2,
@@ -10344,7 +13225,8 @@
       {
         "hx": 14,
         "hy": 0,
-        "itemId": "fire_scroll"
+        "itemId": "reinforce_report",
+        "bakdataId": 56
       }
     ],
     "units": [
@@ -10607,6 +13489,80 @@
       "劉備等級上升了！"
     ],
     "unitCount": 22,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 26,
+        "hy": 1,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 24,
+        "hy": 1,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 25,
+        "hy": 0,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 25,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 25,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 26,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 27,
+        "hy": 0,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 27,
+        "hy": 2,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 27,
+        "hy": 4,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 0,
@@ -10806,12 +13762,14 @@
       {
         "hx": 8,
         "hy": 4,
-        "itemId": "rice"
+        "itemId": "catapult_cert",
+        "bakdataId": 22
       },
       {
         "hx": 6,
         "hy": 17,
-        "itemId": "herb"
+        "itemId": "chariot_cert",
+        "bakdataId": 20
       }
     ],
     "units": [
@@ -11097,6 +14055,104 @@
       "得到黃金１３００！"
     ],
     "unitCount": 15,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 23,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 23,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 21,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 21,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 24,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 24,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 20,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 20,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 22,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 25,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": null,
+        "name": null,
+        "hx": 25,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 11,
+        "generalId": null,
+        "name": null,
+        "hx": 26,
+        "hy": 16,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 201,
@@ -11356,6 +14412,88 @@
       "繳獲了黃金１３００．"
     ],
     "unitCount": 25,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 7,
+        "hy": 9,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 7,
+        "hy": 8,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 7,
+        "hy": 10,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 7,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 9,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 11,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 8,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 8,
+        "hy": 8,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 8,
+        "hy": 10,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 8,
+        "hy": 12,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 202,
@@ -11423,22 +14561,26 @@
       {
         "hx": 15,
         "hy": 5,
-        "itemId": "bomb"
+        "itemId": "tsunami_scroll",
+        "bakdataId": 39
       },
       {
         "hx": 20,
         "hy": 13,
-        "itemId": "tea"
+        "itemId": "rice",
+        "bakdataId": 32
       },
       {
         "hx": 29,
         "hy": 5,
-        "itemId": "nectar"
+        "itemId": "old_wine",
+        "bakdataId": 29
       },
       {
         "hx": 28,
         "hy": 13,
-        "itemId": "medicine"
+        "itemId": "guard_cert",
+        "bakdataId": 24
       }
     ],
     "units": [
@@ -11761,6 +14903,112 @@
       "劉備軍佔領了定軍山．"
     ],
     "unitCount": 25,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 6,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 7,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 7,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 8,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 14,
+        "isAlly": false
+      },
+      {
+        "slot": 11,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 12,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 17,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 169,
@@ -11854,17 +15102,17 @@
       {
         "hx": 21,
         "hy": 3,
-        "itemId": "tea"
+        "gold": 800
       },
       {
         "hx": 14,
         "hy": 12,
-        "itemId": "nectar"
+        "gold": 800
       },
       {
         "hx": 23,
         "hy": 4,
-        "itemId": "medicine"
+        "gold": 1300
       }
     ],
     "units": [
@@ -12185,6 +15433,88 @@
       "劉備軍打敗了夏侯德率領的曹操軍．"
     ],
     "unitCount": 16,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 4,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 8,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 8,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 7,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 202,
@@ -12252,7 +15582,8 @@
       {
         "hx": 31,
         "hy": 8,
-        "itemId": "nectar"
+        "itemId": "herb",
+        "bakdataId": 53
       }
     ],
     "units": [
@@ -12467,6 +15798,104 @@
       "主公，我還是很有用的，到時候看我的吧．"
     ],
     "unitCount": 25,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 4,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 8,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 8,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 7,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 11,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 3,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 0,
@@ -12565,7 +15994,8 @@
       {
         "hx": 31,
         "hy": 8,
-        "itemId": "medicine"
+        "itemId": "herb",
+        "bakdataId": 53
       }
     ],
     "units": [
@@ -12887,6 +16317,112 @@
       "得到了黃金１０００！"
     ],
     "unitCount": 28,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 14,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 16,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 13,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 14,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 14,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 13,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 15,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": null,
+        "name": null,
+        "hx": 16,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 11,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 12,
+        "generalId": null,
+        "name": null,
+        "hx": 13,
+        "hy": 23,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 200,
@@ -12954,12 +16490,12 @@
       {
         "hx": 14,
         "hy": 0,
-        "itemId": "fire_scroll"
+        "gold": 1000
       },
       {
         "hx": 23,
         "hy": 14,
-        "itemId": "rice"
+        "gold": 1000
       }
     ],
     "units": [
@@ -13315,6 +16851,120 @@
       "繳獲了黃金１３００！"
     ],
     "unitCount": 28,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 33,
+        "hy": 8,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 32,
+        "hy": 7,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 33,
+        "hy": 7,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 34,
+        "hy": 10,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 34,
+        "hy": 8,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 33,
+        "hy": 9,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 32,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 33,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 35,
+        "hy": 7,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 34,
+        "hy": 13,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": null,
+        "name": null,
+        "hx": 35,
+        "hy": 12,
+        "isAlly": false
+      },
+      {
+        "slot": 11,
+        "generalId": null,
+        "name": null,
+        "hx": 33,
+        "hy": 11,
+        "isAlly": false
+      },
+      {
+        "slot": 12,
+        "generalId": null,
+        "name": null,
+        "hx": 34,
+        "hy": 11,
+        "isAlly": false
+      },
+      {
+        "slot": 13,
+        "generalId": null,
+        "name": null,
+        "hx": 35,
+        "hy": 9,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 189,
@@ -13377,7 +17027,7 @@
       {
         "hx": 14,
         "hy": 10,
-        "itemId": "rice"
+        "gold": 1300
       }
     ],
     "units": [
@@ -13736,6 +17386,112 @@
       "關羽想奪回江陵，但在遭到呂蒙和曹仁的兩面夾擊後，連襄陽也被曹仁奪走了．\n　無立身之地的關羽在襄陽附近的麥城處於極端危險的境地．"
     ],
     "unitCount": 16,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 14,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 16,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 13,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 14,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 14,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 13,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 15,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": null,
+        "name": null,
+        "hx": 16,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 11,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 12,
+        "generalId": null,
+        "name": null,
+        "hx": 13,
+        "hy": 23,
+        "isAlly": false
+      }
+    ],
     "duels": [],
     "hiddenTreasures": [],
     "units": [
@@ -13950,6 +17706,104 @@
       "繳獲黃金１４００！"
     ],
     "unitCount": 20,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 11,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 12,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 10,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 11,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 12,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 13,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 14,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": 252,
+        "name": "劉禪",
+        "hx": 5,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": 29,
+        "name": "關興",
+        "hx": 6,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 11,
+        "generalId": 43,
+        "name": "張苞",
+        "hx": 7,
+        "hy": 2,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 43,
@@ -14293,6 +18147,128 @@
       "繳獲了黃金１４００！"
     ],
     "unitCount": 30,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 4,
+        "hy": 11,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 12,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 11,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 7,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 12,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 8,
+        "hy": 12,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 11,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 10,
+        "isAlly": false
+      },
+      {
+        "slot": 11,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 10,
+        "isAlly": false
+      },
+      {
+        "slot": 12,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 11,
+        "isAlly": false
+      },
+      {
+        "slot": 13,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 12,
+        "isAlly": false
+      },
+      {
+        "slot": 14,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 16,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 162,
@@ -14737,22 +18713,139 @@
       "曹仁，久違了．"
     ],
     "unitCount": 28,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 8,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": 125,
+        "name": "諸葛亮",
+        "hx": 8,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 7,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 8,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 10,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 7,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": 150,
+        "name": "陸遜",
+        "hx": 12,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": 147,
+        "name": "甘寧",
+        "hx": 11,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": 166,
+        "name": "凌統",
+        "hx": 11,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 11,
+        "generalId": 165,
+        "name": "徐盛",
+        "hx": 12,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 12,
+        "generalId": 164,
+        "name": "丁奉",
+        "hx": 13,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 13,
+        "generalId": 372,
+        "name": "？？？",
+        "hx": 1,
+        "hy": 16,
+        "isAlly": false
+      }
+    ],
     "duels": [],
     "hiddenTreasures": [
       {
         "hx": 10,
         "hy": 3,
-        "itemId": "nectar"
+        "itemId": "tea",
+        "bakdataId": 54
       },
       {
         "hx": 5,
         "hy": 8,
-        "itemId": "medicine"
+        "itemId": "ride_manual",
+        "bakdataId": 17
       },
       {
         "hx": 16,
         "hy": 3,
-        "itemId": "fire_scroll"
+        "itemId": "qingnang_book",
+        "bakdataId": 1
       }
     ],
     "units": [
@@ -15108,6 +19201,88 @@
       "哦，快讓進來．"
     ],
     "unitCount": 22,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 3,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": 125,
+        "name": "諸葛亮",
+        "hx": 4,
+        "hy": 7,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 7,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 8,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 7,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 7,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 8,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 9,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 2,
@@ -15170,12 +19345,14 @@
       {
         "hx": 3,
         "hy": 19,
-        "itemId": "medicine"
+        "itemId": "courage_scroll",
+        "bakdataId": 51
       },
       {
         "hx": 24,
         "hy": 14,
-        "itemId": "fire_scroll"
+        "itemId": "spear",
+        "bakdataId": 19
       }
     ],
     "units": [
@@ -15462,6 +19639,88 @@
       "佔領北面城堡！"
     ],
     "unitCount": 20,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 3,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": 125,
+        "name": "諸葛亮",
+        "hx": 4,
+        "hy": 7,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 7,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 8,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 7,
+        "hy": 4,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 7,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 8,
+        "hy": 3,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 9,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 43,
@@ -15524,27 +19783,28 @@
       {
         "hx": 3,
         "hy": 3,
-        "itemId": "fire_scroll"
+        "itemId": "tsunami_scroll",
+        "bakdataId": 39
       },
       {
         "hx": 10,
         "hy": 0,
-        "itemId": "rice"
+        "gold": 2000
       },
       {
         "hx": 19,
         "hy": 7,
-        "itemId": "herb"
+        "gold": 2000
       },
       {
         "hx": 16,
         "hy": 14,
-        "itemId": "bomb"
+        "exp": 50
       },
       {
         "hx": 17,
         "hy": 17,
-        "itemId": "tea"
+        "exp": 50
       }
     ],
     "units": [
@@ -15807,6 +20067,96 @@
       "這裡是劉備軍的營帳，劉備軍為進攻宛城，陳兵於新野，謀劃今後的對策．"
     ],
     "unitCount": 23,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 8,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": 125,
+        "name": "諸葛亮",
+        "hx": 7,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 7,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 11,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": 1,
+        "name": "關羽",
+        "hx": 23,
+        "hy": 5,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 2,
@@ -15869,17 +20219,20 @@
       {
         "hx": 14,
         "hy": 13,
-        "itemId": "rice"
+        "itemId": "aid_squad_scroll",
+        "bakdataId": 46
       },
       {
         "hx": 17,
         "hy": 3,
-        "itemId": "herb"
+        "itemId": "fierce_fire_scroll",
+        "bakdataId": 42
       },
       {
         "hx": 27,
         "hy": 17,
-        "itemId": "bomb"
+        "itemId": "bomb",
+        "bakdataId": 33
       }
     ],
     "units": [
@@ -16177,6 +20530,96 @@
       "劉備軍擊斃夏侯惇，佔領宛城．\n　洛陽就在眼前，劉備兄弟的夢想，漢室再興也……"
     ],
     "unitCount": 25,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 8,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": 125,
+        "name": "諸葛亮",
+        "hx": 7,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 7,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 11,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": 1,
+        "name": "關羽",
+        "hx": 23,
+        "hy": 5,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 2,
@@ -16244,22 +20687,20 @@
       {
         "hx": 5,
         "hy": 13,
-        "itemId": "herb"
+        "itemId": "dunjia_book",
+        "bakdataId": 0
       },
       {
         "hx": 19,
         "hy": 12,
-        "itemId": "bomb"
+        "itemId": "ride_manual",
+        "bakdataId": 17
       },
       {
         "hx": 16,
         "hy": 3,
-        "itemId": "tea"
-      },
-      {
-        "hx": 15,
-        "hy": 15,
-        "itemId": "nectar"
+        "itemId": "sword_manual",
+        "bakdataId": 18
       }
     ],
     "units": [
@@ -16582,6 +21023,88 @@
       "馬超的等級上升！"
     ],
     "unitCount": 25,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 2,
+        "hy": 15,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": 125,
+        "name": "諸葛亮",
+        "hx": 2,
+        "hy": 14,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 0,
+        "hy": 13,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 0,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 14,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 16,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 17,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 126,
@@ -16772,17 +21295,20 @@
       {
         "hx": 14,
         "hy": 0,
-        "itemId": "bomb"
+        "itemId": "liutao_book",
+        "bakdataId": 60
       },
       {
         "hx": 18,
         "hy": 3,
-        "itemId": "tea"
+        "itemId": "bow_manual",
+        "bakdataId": 16
       },
       {
         "hx": 26,
         "hy": 6,
-        "itemId": "nectar"
+        "itemId": "sanlue_book",
+        "bakdataId": 61
       }
     ],
     "units": [
@@ -17103,6 +21629,120 @@
       "得到黃金１６００！"
     ],
     "unitCount": 25,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 9,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 8,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 8,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 10,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 0,
+        "hy": 7,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 12,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 0,
+        "hy": 11,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 10,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 13,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 11,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 5,
+        "isAlly": false
+      },
+      {
+        "slot": 12,
+        "generalId": null,
+        "name": null,
+        "hx": 1,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 13,
+        "generalId": null,
+        "name": null,
+        "hx": 0,
+        "hy": 9,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 53,
@@ -17150,7 +21790,8 @@
       {
         "hx": 26,
         "hy": 2,
-        "itemId": "tea"
+        "itemId": "aid_army_scroll",
+        "bakdataId": 48
       }
     ],
     "units": [
@@ -17470,6 +22111,88 @@
       "得到黃金１６００！"
     ],
     "unitCount": 26,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 12,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": 125,
+        "name": "諸葛亮",
+        "hx": 11,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 8,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 10,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 10,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 11,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 11,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 12,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 13,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 14,
+        "hy": 21,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 2,
@@ -17517,12 +22240,12 @@
       {
         "hx": 10,
         "hy": 8,
-        "itemId": "nectar"
+        "gold": 2000
       },
       {
         "hx": 14,
         "hy": 10,
-        "itemId": "medicine"
+        "gold": 2000
       }
     ],
     "units": [
@@ -17854,6 +22577,88 @@
       "得到黃金１６００！"
     ],
     "unitCount": 22,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 12,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": 125,
+        "name": "諸葛亮",
+        "hx": 11,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 8,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 10,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 10,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 11,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 11,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 12,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 13,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 14,
+        "hy": 21,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 29,
@@ -17921,12 +22726,14 @@
       {
         "hx": 2,
         "hy": 12,
-        "itemId": "medicine"
+        "itemId": "bow_manual",
+        "bakdataId": 16
       },
       {
         "hx": 24,
         "hy": 8,
-        "itemId": "fire_scroll"
+        "itemId": "sword_manual",
+        "bakdataId": 18
       }
     ],
     "units": [
@@ -18213,6 +23020,128 @@
       "司馬懿撤退了，劉備軍佔領許昌．"
     ],
     "unitCount": 28,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 24,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": 125,
+        "name": "諸葛亮",
+        "hx": 24,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 21,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 2,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 22,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 23,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 25,
+        "hy": 17,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 11,
+        "generalId": null,
+        "name": null,
+        "hx": 26,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 12,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 13,
+        "generalId": 169,
+        "name": "黃忠",
+        "hx": 8,
+        "hy": 0,
+        "isAlly": false
+      },
+      {
+        "slot": 14,
+        "generalId": 202,
+        "name": "嚴顏",
+        "hx": 8,
+        "hy": 1,
+        "isAlly": false
+      }
+    ],
     "duels": [],
     "hiddenTreasures": [],
     "units": [
@@ -18567,6 +23496,128 @@
       "第四章　蜀魏最後決戰"
     ],
     "unitCount": 30,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 19,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": 125,
+        "name": "諸葛亮",
+        "hx": 20,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 14,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 16,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 17,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 18,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 18,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 19,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 20,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 21,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": null,
+        "name": null,
+        "hx": 21,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 11,
+        "generalId": null,
+        "name": null,
+        "hx": 22,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 12,
+        "generalId": null,
+        "name": null,
+        "hx": 22,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 13,
+        "generalId": null,
+        "name": null,
+        "hx": 23,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 14,
+        "generalId": null,
+        "name": null,
+        "hx": 25,
+        "hy": 23,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 43,
@@ -18685,12 +23736,14 @@
       {
         "hx": 9,
         "hy": 2,
-        "itemId": "rice"
+        "itemId": "aid_army_scroll",
+        "bakdataId": 48
       },
       {
         "hx": 26,
         "hy": 2,
-        "itemId": "herb"
+        "itemId": "overlord_sword",
+        "bakdataId": 59
       }
     ],
     "units": [
@@ -19072,27 +24125,153 @@
       "不知道．能說的就是，大戰還沒結束．進攻城內吧！"
     ],
     "unitCount": 30,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 14,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": 125,
+        "name": "諸葛亮",
+        "hx": 15,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 6,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 22,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 5,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 23,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 13,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 24,
+        "hy": 19,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 16,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": null,
+        "name": null,
+        "hx": 4,
+        "hy": 20,
+        "isAlly": false
+      },
+      {
+        "slot": 11,
+        "generalId": null,
+        "name": null,
+        "hx": 25,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 12,
+        "generalId": null,
+        "name": null,
+        "hx": 17,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 13,
+        "generalId": null,
+        "name": null,
+        "hx": 3,
+        "hy": 18,
+        "isAlly": false
+      },
+      {
+        "slot": 14,
+        "generalId": null,
+        "name": null,
+        "hx": 25,
+        "hy": 20,
+        "isAlly": false
+      }
+    ],
     "duels": [],
     "hiddenTreasures": [
       {
         "hx": 0,
         "hy": 11,
-        "itemId": "herb"
+        "itemId": "aid_army_scroll",
+        "bakdataId": 48
       },
       {
         "hx": 11,
         "hy": 10,
-        "itemId": "bomb"
+        "itemId": "aid_army_scroll",
+        "bakdataId": 48
       },
       {
         "hx": 23,
         "hy": 13,
-        "itemId": "tea"
+        "itemId": "courage_scroll",
+        "bakdataId": 51
       },
       {
         "hx": 6,
         "hy": 5,
-        "itemId": "nectar"
+        "itemId": "courage_scroll",
+        "bakdataId": 51
       }
     ],
     "units": [
@@ -19472,6 +24651,128 @@
       "究竟怎麼回事？"
     ],
     "unitCount": 30,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 24,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": 125,
+        "name": "諸葛亮",
+        "hx": 25,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 13,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 8,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
+        "hx": 23,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 9,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 6,
+        "generalId": null,
+        "name": null,
+        "hx": 14,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 7,
+        "generalId": null,
+        "name": null,
+        "hx": 25,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 8,
+        "generalId": null,
+        "name": null,
+        "hx": 10,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 9,
+        "generalId": null,
+        "name": null,
+        "hx": 22,
+        "hy": 21,
+        "isAlly": false
+      },
+      {
+        "slot": 10,
+        "generalId": null,
+        "name": null,
+        "hx": 26,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 11,
+        "generalId": null,
+        "name": null,
+        "hx": 12,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 12,
+        "generalId": null,
+        "name": null,
+        "hx": 11,
+        "hy": 22,
+        "isAlly": false
+      },
+      {
+        "slot": 13,
+        "generalId": null,
+        "name": null,
+        "hx": 12,
+        "hy": 23,
+        "isAlly": false
+      },
+      {
+        "slot": 14,
+        "generalId": null,
+        "name": null,
+        "hx": 15,
+        "hy": 22,
+        "isAlly": false
+      }
+    ],
     "duels": [
       {
         "attackerGeneralId": 2,
