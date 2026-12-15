@@ -221,7 +221,8 @@ export class BattleEngine {
       }
     }
 
-    // Remove tiles occupied by other friendly units (can pass through, cannot stop on)
+    // Keep full graph for path reconstruction through friendly units, while exposing ONLY stoppable tiles in `nodes`!
+    const allNodes = new Map(nodes);
     for (const [key, node] of Array.from(nodes.entries())) {
       if (key === startKey) continue;
       const occ = this.getUnitAt(node.hx, node.hy);
@@ -229,6 +230,7 @@ export class BattleEngine {
         nodes.delete(key);
       }
     }
+    nodes._allNodes = allNodes;
     return nodes;
   }
 
@@ -236,10 +238,11 @@ export class BattleEngine {
    * Reconstruct tile-by-tile walking path from start to (destHx, destHy) using Dijkstra parent links.
    */
   reconstructPath(nodes, destHx, destHy) {
+    const lookup = nodes._allNodes || nodes;
     const path = [];
     let key = `${destHx},${destHy}`;
-    while (key && nodes.has(key)) {
-      const n = nodes.get(key);
+    while (key && lookup.has(key)) {
+      const n = lookup.get(key);
       path.push({ hx: n.hx, hy: n.hy });
       key = n.parent;
     }

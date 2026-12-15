@@ -571,6 +571,17 @@ async function main() {
       : res.dmg > 0
         ? `${critTag}${res.defender.general.name} 損失了 ${res.dmg} 的兵力．`
         : `${res.defender.general.name} 沒有損失兵力．`;
+    if (res.isCrit) {
+      ui.critFlashFrames = 10;
+    }
+    if (res.defenderDefeated && res.defender) {
+      if (!ui.retreatGhosts) ui.retreatGhosts = [];
+      ui.retreatGhosts.push({ hx: res.defender.hx, hy: res.defender.hy, spriteRow: res.defender.spriteRow, tick: 0, maxTick: 24 });
+    }
+    if (res.attackerDefeated && res.attacker) {
+      if (!ui.retreatGhosts) ui.retreatGhosts = [];
+      ui.retreatGhosts.push({ hx: res.attacker.hx, hy: res.attacker.hy, spriteRow: res.attacker.spriteRow, tick: 0, maxTick: 24 });
+    }
     const lines = [atkLine];
     if (res.blocked) {
       addFloatText(res.defender.hx, res.defender.hy, '格擋!', '#aaccff');
@@ -1146,6 +1157,11 @@ async function main() {
               camp.applyRetreatProgress(engine.exportPartyProgress());
               scene = 'CAMP';
               audio.startBgm('camp');
+            } else if (pending === 'quit_title') {
+              audio.stopBgm();
+              titleEnding.mode = 'TITLE';
+              titleEnding.refreshSaveStatus();
+              scene = 'TITLE';
             }
           } else {
             clearSelection();
@@ -1153,7 +1169,46 @@ async function main() {
           return;
         }
 
+        // Authentic 1995 REKO3 2nd-level submenus for 部隊戰鬥 / 移動速度 / 敵軍移動 / 背景音樂 / 音效!
+        if (ui.mode === 'FUNC_SUBMENU') {
+          const subKind = ui.funcSubKind;
+          ui.funcSubKind = null;
+          if (subKind === 'combat_anim') {
+            ui.combatAnimEnabled = item.id === 'on';
+            setDialogue(`部隊戰鬥：${ui.combatAnimEnabled ? '觀看' : '不觀看'}`, '');
+          } else if (subKind === 'move_speed') {
+            ui.moveSpeedLevel = Number(item.id) || 3;
+            const labels = ['１速', '２速', '３速', '４速', '５速'];
+            setDialogue(`移動速度：${labels[ui.moveSpeedLevel - 1]}`, '');
+          } else if (subKind === 'enemy_move') {
+            ui.showEnemyMove = item.id === 'on';
+            setDialogue(`敵軍移動：${ui.showEnemyMove ? '觀看' : '不觀看'}`, '');
+          } else if (subKind === 'bgm') {
+            const wantOn = item.id === 'on';
+            if (wantOn === audio.bgmMuted) audio.toggleBgm();
+            setDialogue(`背景音樂：${audio.bgmMuted ? '無' : '有'}`, '');
+          } else if (subKind === 'sfx') {
+            audio.muted = item.id !== 'on';
+            setDialogue(`音效：${audio.muted ? '無' : '有'}`, '');
+          }
+          clearSelection();
+          return;
+        }
+
         if (ui.mode === 'FUNC_MENU') {
+          const openSub = (kind, yPos, subItems, currentIdx) => {
+            ui.funcSubKind = kind;
+            ui.popupMenu = {
+              x: 136,
+              y: yPos,
+              w: 84,
+              h: 16 + subItems.length * 22,
+              hoverIdx: Math.max(0, currentIdx),
+              oliveStyle: true,
+              items: subItems,
+            };
+            ui.mode = 'FUNC_SUBMENU';
+          };
           if (item.id === 'end_turn') {
             // Authentic MAIN.EXE (0x3a15d) anti-misclick confirmation!
             ui.pendingConfirmAction = 'end_turn';
@@ -1168,27 +1223,38 @@ async function main() {
             setDialogue(`【關卡勝利條件】${currentStage.objectiveText || '擊破敵軍主將'}\n【敗北條件】劉備部隊撤退或超過 ${currentStage.maxTurns || 30} 回合`, '');
             clearSelection();
           } else if (item.id === 'toggle_anim') {
-            ui.combatAnimEnabled = !ui.combatAnimEnabled;
-            setDialogue(`部隊戰鬥：${ui.combatAnimEnabled ? '觀看' : '不觀看'}`, '');
-            clearSelection();
+            openSub('combat_anim', 110, [
+              { id: 'on', label: '觀　看', disabled: false },
+              { id: 'off', label: '不觀看', disabled: false },
+            ], ui.combatAnimEnabled ? 0 : 1);
+            return;
           } else if (item.id === 'toggle_speed') {
-            ui.moveSpeedLevel = ((ui.moveSpeedLevel || 3) % 5) + 1;
-            const labels = ['１速', '２速', '３速', '４速', '５速'];
-            setDialogue(`部隊移動速度：${labels[ui.moveSpeedLevel - 1]}`, '');
-            clearSelection();
+            openSub('move_speed', 132, [
+              { id: '1', label: '１　速', disabled: false },
+              { id: '2', label: '２　速', disabled: false },
+              { id: '3', label: '３　速', disabled: false },
+              { id: '4', label: '４　速', disabled: false },
+              { id: '5', label: '５　速', disabled: false },
+            ], (ui.moveSpeedLevel || 3) - 1);
+            return;
           } else if (item.id === 'toggle_enemy_move') {
-            ui.showEnemyMove = !ui.showEnemyMove;
-            setDialogue(`敵軍移動顯示：${ui.showEnemyMove ? '開' : '關'}`, '');
-            clearSelection();
+            openSub('enemy_move', 154, [
+              { id: 'on', label: '觀　看', disabled: false },
+              { id: 'off', label: '不觀看', disabled: false },
+            ], ui.showEnemyMove ? 0 : 1);
+            return;
           } else if (item.id === 'toggle_bgm') {
-            audio.toggleBgm();
-            setDialogue(`背景音樂：${audio.bgmMuted ? '關' : '開'}`, '');
-            clearSelection();
+            openSub('bgm', 176, [
+              { id: 'on', label: '　有　', disabled: false },
+              { id: 'off', label: '　無　', disabled: false },
+            ], audio.bgmMuted ? 1 : 0);
+            return;
           } else if (item.id === 'toggle_sfx') {
-            audio.muted = !audio.muted;
-            if (audio.muted) audio.stopBgm();
-            setDialogue(`音效：${audio.muted ? '關' : '開'}`, '');
-            clearSelection();
+            openSub('sfx', 198, [
+              { id: 'on', label: '　有　', disabled: false },
+              { id: 'off', label: '　無　', disabled: false },
+            ], audio.muted ? 1 : 0);
+            return;
           } else if (item.id === 'retreat') {
             if (currentStage?.noRetreat) {
               audio.sfxCancel();
@@ -1205,10 +1271,14 @@ async function main() {
             ui.mode = 'CONFIRM_MENU';
             return;
           } else if (item.id === 'quit_title') {
-            audio.stopBgm();
-            titleEnding.mode = 'TITLE';
-            titleEnding.refreshSaveStatus();
-            scene = 'TITLE';
+            ui.pendingConfirmAction = 'quit_title';
+            setDialogue('結束遊戲嗎？', '');
+            ui.popupMenu = {
+              x: 150, y: 120, w: 92, h: 60, hoverIdx: 1, oliveStyle: true,
+              items: [{ id: 'yes', label: '　是　', disabled: false }, { id: 'no', label: '　否　', disabled: false }],
+            };
+            ui.mode = 'CONFIRM_MENU';
+            return;
           } else clearSelection();
           return;
         }
@@ -1782,6 +1852,11 @@ async function main() {
         clampCamera();
       }
       if (ui.duel && ui.duel.flashFrames > 0) ui.duel.flashFrames -= 1;
+      if ((ui.critFlashFrames || 0) > 0) ui.critFlashFrames -= 1;
+      if (ui.retreatGhosts && ui.retreatGhosts.length > 0) {
+        for (const gh of ui.retreatGhosts) gh.tick += 1;
+        ui.retreatGhosts = ui.retreatGhosts.filter((gh) => gh.tick < gh.maxTick);
+      }
       if (ui.spellFx) {
         ui.spellFx.tick += 1;
         if (ui.spellFx.tick >= ui.spellFx.maxTick) ui.spellFx = null;
