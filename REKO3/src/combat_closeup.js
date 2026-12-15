@@ -139,9 +139,11 @@ export class CombatCloseupController {
       }
     }
 
-    // Authentic 1995 REKO3 1..6 soldier formation (36x36 sprites, count scales with live HP ratio!)
-    const defHpShown = a.tick >= 18 ? a.defender.hp : a.defHpBefore;
-    const atkHpShown = a.hasCounter && a.tick >= 46 ? a.attacker.hp : a.atkHpBefore;
+    // Authentic 1995 REKO3 smooth HP countdown synced to the exact sword-impact frame!
+    const defT = a.tick < 16 ? 0 : Math.min(1, (a.tick - 16) / 8);
+    const atkT = !a.hasCounter || a.tick < 44 ? 0 : Math.min(1, (a.tick - 44) / 8);
+    const defHpShown = Math.round(a.defHpBefore - (a.defHpBefore - a.defender.hp) * defT);
+    const atkHpShown = Math.round(a.atkHpBefore - (a.atkHpBefore - a.attacker.hp) * atkT);
     const atkCount = atkHpShown <= 0 ? 0 : Math.max(1, Math.min(6, Math.ceil((atkHpShown / Math.max(1, a.attacker.maxHp)) * 6)));
     const defCount = defHpShown <= 0 ? 0 : Math.max(1, Math.min(6, Math.ceil((defHpShown / Math.max(1, a.defender.maxHp)) * 6)));
 
@@ -216,23 +218,35 @@ export class CombatCloseupController {
       ctx.restore();
     }
 
-    // Impact flash + authentic Crit / Block / Damage popup
+    // Impact flash + authentic synchronized combat message banner right inside the close-up!
+    let liveCaption = '';
+    if (a.tick >= 16 && a.tick < 44) {
+      const isCrit = Boolean(a.res.isCrit || a.res.crit);
+      liveCaption = a.res.blocked
+        ? `格擋！${a.defender.general.name} 沒有損失兵力．`
+        : `${isCrit ? '會心一擊！' : ''}${a.defender.general.name} 損失了 ${a.res.dmg} 的兵力．`;
+    } else if (a.hasCounter && a.tick >= 44) {
+      liveCaption = `反擊了！${a.attacker.general.name} 損失了 ${a.res.counterDmg} 的兵力．`;
+    }
+    if (liveCaption) {
+      ctx.fillStyle = 'rgba(10, 22, 54, 0.84)';
+      ctx.fillRect(x + 12, y + 10, w - 24, 22);
+      ctx.strokeStyle = '#88bbee';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 12.5, y + 10.5, w - 25, 21);
+      renderer.drawText(liveCaption, x + 22, y + 14, '#ffee66', 12);
+    }
     if (flashTarget === 'def' && a.tick >= 16 && a.tick <= 28) {
       if (!a.res.blocked && a.tick % 4 < 2) {
         ctx.fillStyle = 'rgba(255,255,255,0.42)';
         ctx.fillRect(x + 215, y + 42, 130, 96);
       }
-      const isCrit = Boolean(a.res.isCrit || a.res.crit);
-      const popStr = a.res.blocked ? '格擋！' : `${isCrit ? '會心！' : ''}-${a.res.dmg}`;
-      const popCol = a.res.blocked ? '#aaccff' : isCrit ? '#ffe844' : '#ff6050';
-      renderer.drawText(popStr, x + 244, y + 34 - (a.tick - 16), popCol, 15);
     }
     if (flashTarget === 'atk' && a.tick >= 44 && a.tick <= 56) {
       if (a.tick % 4 < 2) {
         ctx.fillStyle = 'rgba(255,255,255,0.42)';
         ctx.fillRect(x + 48, y + 42, 130, 96);
       }
-      renderer.drawText(`反擊 -${a.res.counterDmg}`, x + 70, y + 34 - (a.tick - 44), '#ff8855', 14);
     }
 
     // Authentic bottom status bar: HD portraits + general names + live animated HP bars

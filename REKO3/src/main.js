@@ -293,6 +293,10 @@ async function main() {
     ui.visualMode = order[(order.indexOf(ui.visualMode) + 1) % order.length];
     return labels[ui.visualMode];
   };
+  camp.onSyncSettings = (opts) => {
+    if (opts.showEnemyMove !== undefined) ui.showEnemyMove = opts.showEnemyMove;
+    if (opts.moveSpeedLevel !== undefined) ui.moveSpeedLevel = opts.moveSpeedLevel;
+  };
 
   function clampCamera() {
     if (!engine) return;
@@ -762,7 +766,21 @@ async function main() {
           ui.cursor = { hx: u.hx, hy: u.hy };
           centerCameraOn(u.hx, u.hy);
           await sleep(140);
-          if (action.target && action.target.alive) {
+          if (action.strategy && action.target && action.target.alive) {
+            const res = engine.executeStrategy(u, action.strategy, action.target);
+            ui.spellFx = {
+              element: action.strategy.element,
+              hx: action.target.hx,
+              hy: action.target.hy,
+              targets: res.aoeHits?.length ? res.aoeHits.map((h) => ({ hx: h.unit.hx, hy: h.unit.hy })) : [{ hx: action.target.hx, hy: action.target.hy }],
+              tick: 0,
+              maxTick: 28,
+            };
+            showStrategyLog(res);
+            const dwellMs = [960, 820, 680, 520, 360][Math.max(0, Math.min(4, (ui.moveSpeedLevel || 3) - 1))];
+            await sleep(dwellMs);
+            setDialogue('', '');
+          } else if (action.target && action.target.alive) {
             if (engine.canTriggerStageDuel(u, action.target)) {
               const challenger = u.faction === 'player' ? u : action.target;
               const boss = u.faction === 'player' ? action.target : u;
@@ -837,6 +855,9 @@ async function main() {
               addFloatText(u.hx, u.hy, `+${heal}`, '#66ff88');
             }
           }
+        }
+        if (ev.reinforcements && engine.spawnReinforcements) {
+          engine.spawnReinforcements(ev.reinforcements);
         }
         setDialogue(ev.text, '▼ 繼續戰鬥', ev.generalId);
       } else {
@@ -1851,7 +1872,10 @@ async function main() {
         }
         clampCamera();
       }
-      if (ui.duel && ui.duel.flashFrames > 0) ui.duel.flashFrames -= 1;
+      if (ui.duel) {
+        if (ui.duel.flashFrames > 0) ui.duel.flashFrames -= 1;
+        if (ui.duel.rightDefeated) ui.duel.defeatTick = (ui.duel.defeatTick || 0) + 1;
+      }
       if ((ui.critFlashFrames || 0) > 0) ui.critFlashFrames -= 1;
       if (ui.retreatGhosts && ui.retreatGhosts.length > 0) {
         for (const gh of ui.retreatGhosts) gh.tick += 1;

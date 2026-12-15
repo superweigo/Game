@@ -125,8 +125,11 @@ export const MID_BATTLE_EVENTS = {
   2: {
     turn: 2,
     generalId: 53,
-    text: '【歷史事件・界橋救援】\n趙雲：「常山趙子龍在此！公孫將軍與玄德公莫慌，我來助陣！」（我軍士氣大振，兵力恢復！）',
+    text: '【歷史事件・界橋救援】\n趙雲：「常山趙子龍在此！公孫將軍與玄德公莫慌，我來助陣！」（趙雲援軍抵達戰場，我軍士氣大振！）',
     effect: 'ally_heal',
+    reinforcements: [
+      { generalId: 53, faction: 'ally', classKey: 'light_cavalry', level: 5 },
+    ],
   },
   18: {
     turn: 3,
@@ -137,8 +140,12 @@ export const MID_BATTLE_EVENTS = {
   21: {
     turn: 3,
     generalId: 53,
-    text: '【歷史事件・長坂坡救阿斗】\n趙雲：「幸不辱命，終於護住少主殺出重圍！」（趙雲與我軍全體士氣昂揚！）',
+    text: '【歷史事件・長坂坡救阿斗】\n趙雲：「幸不辱命，終於護住少主殺出重圍！」（曹軍伏兵現身，我軍全體士氣昂揚！）',
     effect: 'ally_heal',
+    reinforcements: [
+      { generalId: 256, faction: 'enemy', classKey: 'light_cavalry', level: 12 },
+      { generalId: 257, faction: 'enemy', classKey: 'light_cavalry', level: 12 },
+    ],
   },
   24: {
     turn: 2,
@@ -161,8 +168,11 @@ export const MID_BATTLE_EVENTS = {
   42: {
     turn: 2,
     generalId: 1,
-    text: '【關鍵分支・麥城救援關羽】\n劉備與諸葛亮火速派援軍趕到麥城！\n關羽：「多謝大哥與軍師相救，關某定斬敵將！」（歷史分支已記錄）',
+    text: '【關鍵分支・麥城救援關羽】\n劉備與諸葛亮火速派援軍趕到麥城！\n關羽：「多謝大哥與軍師相救，關某定斬敵將！」（援軍抵達戰場，歷史分支已記錄）',
     effect: 'save_guanyu',
+    reinforcements: [
+      { generalId: 130, faction: 'ally', classKey: 'heavy_cavalry', level: 28 },
+    ],
   },
   60: {
     turn: 3,

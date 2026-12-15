@@ -1406,44 +1406,149 @@ export class BattleEngine {
   }
 
   /**
-   * Compute one AI unit's best action (move + optional attack).
+   * Spawn authentic mid-battle historical reinforcements / ambush units on nearest passable tiles!
+   */
+  spawnReinforcements(list = []) {
+    if (!Array.isArray(list) || list.length === 0) return [];
+    const leader = this.units.find((u) => u.alive && u.faction === 'player') || this.units[0];
+    const boss = this.units.find((u) => u.alive && u.faction === 'enemy') || this.units[0];
+    const spawned = [];
+    for (const r of list) {
+      if (this.units.some((u) => u.alive && u.general.id === r.generalId)) continue;
+      const gen = this.generals[r.generalId] || this.generals[256];
+      const cls = UNIT_CLASSES[r.classKey] || UNIT_CLASSES.light_cavalry;
+      const anchor = r.faction === 'enemy' ? (boss || leader) : (leader || boss);
+      let bestPos = null;
+      for (let rad = 1; rad <= 6 && !bestPos; rad++) {
+        for (let dy = -rad; dy <= rad && !bestPos; dy++) {
+          for (let dx = -rad; dx <= rad && !bestPos; dx++) {
+            const nx = anchor.hx + dx;
+            const ny = anchor.hy + dy;
+            if (!this.inBounds(nx, ny) || this.getUnitAt(nx, ny)) continue;
+            const tInfo = this.getTerrainInfo(nx, ny);
+            if ((tInfo.cost[cls.moveType] ?? 99) < 99) bestPos = { hx: nx, hy: ny };
+          }
+        }
+      }
+      if (!bestPos) continue;
+      const lv = Math.max(1, r.level || (leader?.level || 1));
+      const maxHp = cls.baseHp + (lv - 1) * cls.hpPerLevel;
+      const maxMp = Math.max(6, Math.floor(gen.intel / 4) + lv * 2 + (cls.mpBonus || 0));
+      const unit = {
+        uid: this.units.length,
+        general: gen,
+        faction: r.faction || 'ally',
+        classKey: r.classKey || 'light_cavalry',
+        classDef: cls,
+        equipment: { weapon: null, horse: null, book: null },
+        level: lv,
+        exp: 0,
+        morale: 100,
+        hp: maxHp,
+        maxHp,
+        mp: maxMp,
+        maxMp,
+        hx: bestPos.hx,
+        hy: bestPos.hy,
+        dir: r.faction === 'enemy' ? 'E' : 'W',
+        spriteRow: cls.spriteRow[r.faction || 'ally'],
+        acted: false,
+        confused: false,
+        paralyzed: false,
+        burning: 0,
+        ambushStance: false,
+        bag: [],
+        alive: true,
+        isLeader: false,
+        isBoss: false,
+        aiType: 'charge',
+      };
+      this.units.push(unit);
+      spawned.push(unit);
+    }
+    return spawned;
+  }
+
+  /**
+   * Compute one AI unit's best action (move + optional melee attack OR authentic strategy/heal cast!).
    */
   decideAiAction(unit) {
     const moveNodes = this.computeMoveRange(unit);
     const hostiles = this.units.filter((u) => u.alive && this.isHostile(unit.faction, u.faction));
-    if (hostiles.length === 0) return { hx: unit.hx, hy: unit.hy, target: null };
+    if (hostiles.length === 0) return { hx: unit.hx, hy: unit.hy, target: null, strategy: null };
 
     // Authentic SNR0D~4D AI behavior flags:
-    // - 'hold' (原版 0x02 死守關口/鹿砦, 如第一關華雄): NEVER leaves starting tile; only attacks hostiles already in range.
-    // - 'passive' (原版待機敵軍): holds position unless a hostile enters move+attack range.
-    // - 'charge' (原版 0x00 主動出擊): advances toward nearest hostile.
     const isHold = unit.aiType === 'hold' || (unit.isBoss && unit.aiType !== 'charge');
+    const usableStrategies = STRATEGIES.filter(
+      (s) =>
+        unit.mp >= s.mpCost &&
+        (!s.minLevel || unit.level >= s.minLevel) &&
+        !(s.element === 'fire' && (this.weather === '雨' || this.weather === '豪雨')) &&
+        ['heal', 'heal_all', 'heal_morale', 'fire', 'water', 'rock', 'confuse'].includes(s.element)
+    );
+    const origHx = unit.hx;
+    const origHy = unit.hy;
     let bestScore = -1e9;
-    let bestAction = { hx: unit.hx, hy: unit.hy, target: null };
+    let bestAction = { hx: unit.hx, hy: unit.hy, target: null, strategy: null };
 
     for (const node of moveNodes.values()) {
-      if (isHold && (node.hx !== unit.hx || node.hy !== unit.hy)) {
+      if (isHold && (node.hx !== origHx || node.hy !== origHy)) {
         continue;
       }
-      if (unit.aiType === 'passive' && (node.hx !== unit.hx || node.hy !== unit.hy)) {
-        const targetsHere = this.getAttackTargets(unit, node.hx, node.hy);
-        if (targetsHere.length === 0) continue;
+      const targetsHere = unit.aiType === 'noAttackMove' ? [] : this.getAttackTargets(unit, node.hx, node.hy);
+      if (unit.aiType === 'passive' && (node.hx !== origHx || node.hy !== origHy) && targetsHere.length === 0) {
+        continue;
       }
 
-      const targets = unit.aiType === 'noAttackMove' ? [] : this.getAttackTargets(unit, node.hx, node.hy);
-      if (targets.length > 0) {
-        for (const t of targets) {
+      // 1) Evaluate physical melee/ranged attacks
+      if (targetsHere.length > 0) {
+        for (const t of targetsHere) {
           const estDmg = this.calcDamage(unit, t, false, () => 0.5);
           const killBonus = estDmg >= t.hp ? 500 : 0;
           const terrainBonus = this.getTerrainInfo(node.hx, node.hy).defBonus * 60;
           const score = 1000 + estDmg + killBonus + terrainBonus;
           if (score > bestScore) {
             bestScore = score;
-            bestAction = { hx: node.hx, hy: node.hy, target: t };
+            bestAction = { hx: node.hx, hy: node.hy, target: t, strategy: null };
           }
         }
-      } else {
-        // Move closer to nearest hostile
+      }
+
+      // 2) Evaluate authentic AI strategy casting (Heal wounded allies, or Fire/Water/Rock/Confuse by strategists!)
+      if (usableStrategies.length > 0 && unit.aiType !== 'noAttackMove') {
+        unit.hx = node.hx;
+        unit.hy = node.hy;
+        for (const s of usableStrategies) {
+          const sTargets = this.getStrategyTargets(unit, s);
+          if (sTargets.length === 0) continue;
+          if (s.element === 'heal' || s.element === 'heal_all' || s.element === 'heal_morale') {
+            for (const ally of sTargets) {
+              if (ally.hp < ally.maxHp * 0.55) {
+                const score = 1220 + (ally.maxHp - ally.hp) * 0.8;
+                if (score > bestScore) {
+                  bestScore = score;
+                  bestAction = { hx: node.hx, hy: node.hy, target: ally, strategy: s };
+                }
+              }
+            }
+          } else if (unit.general.intel >= 65 || unit.classKey === 'mystic' || unit.isBoss) {
+            for (const enemy of sTargets) {
+              if (s.element === 'confuse' && enemy.confused) continue;
+              const estPower = s.element === 'confuse' ? 140 : Math.round((unit.general.intel * 1.4 + unit.level * 12) * (s.power || 1.2));
+              const score = 980 + estPower + (estPower >= enemy.hp ? 450 : 0);
+              if (score > bestScore) {
+                bestScore = score;
+                bestAction = { hx: node.hx, hy: node.hy, target: enemy, strategy: s };
+              }
+            }
+          }
+        }
+        unit.hx = origHx;
+        unit.hy = origHy;
+      }
+
+      // 3) Advance toward nearest hostile if no attack/strategy in range
+      if (targetsHere.length === 0) {
         let minDist = Infinity;
         for (const h of hostiles) {
           const d = manhattan(node.hx, node.hy, h.hx, h.hy);
@@ -1453,7 +1558,7 @@ export class BattleEngine {
         const score = 200 - minDist * 15 + terrainBonus;
         if (score > bestScore) {
           bestScore = score;
-          bestAction = { hx: node.hx, hy: node.hy, target: null };
+          bestAction = { hx: node.hx, hy: node.hy, target: null, strategy: null };
         }
       }
     }

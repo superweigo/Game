@@ -1004,22 +1004,72 @@ export class CampController {
       return;
     }
 
-    // === Floating 9-item "功能" menu (Screenshot #2) ===
+    // === Floating 9-item "功能" menu (Screenshot #2) with authentic 2nd-level submenus & quit confirm! ===
     if (this.subView === 'FUNC_MENU') {
       const mv = CAMP_LAYOUT.MAIN_VIEW;
       const fx = mv.x + 214;
       const fy = mv.y + 24;
       const fw = 114;
       const fh = 236;
+
+      // Handle active 2nd-level submenu (移動單位 / 設定速度 / 背景音樂 / 音效 / 結束遊戲確認)
+      if (this.funcSubMenu) {
+        const sub = this.funcSubMenu;
+        if (this.hit(p, sub)) {
+          const sIdx = Math.floor((p.y - (sub.y + 8)) / 24);
+          const sItem = sub.items[sIdx];
+          if (sItem) {
+            if (sub.kind === 'quit_confirm') {
+              this.funcSubMenu = null;
+              if (sItem.id === 'yes') {
+                this.subView = 'MAP';
+                if (this.onQuitToTitle) this.onQuitToTitle();
+              }
+            } else if (sub.kind === 'move_unit') {
+              this.showEnemyMove = sItem.id === 'on';
+              if (this.onSyncSettings) this.onSyncSettings({ showEnemyMove: this.showEnemyMove });
+              this.statusMsg = `移動單位：${this.showEnemyMove ? '觀看' : '不觀看'}`;
+              this.funcSubMenu = null;
+            } else if (sub.kind === 'speed') {
+              this.moveSpeedLevel = Number(sItem.id) || 3;
+              if (this.onSyncSettings) this.onSyncSettings({ moveSpeedLevel: this.moveSpeedLevel });
+              const labels = ['１速', '２速', '３速', '４速', '５速'];
+              this.statusMsg = `設定速度：${labels[this.moveSpeedLevel - 1]}`;
+              this.funcSubMenu = null;
+            } else if (sub.kind === 'bgm') {
+              const wantOn = sItem.id === 'on';
+              if (this.audio && wantOn === this.audio.bgmMuted) this.audio.toggleBgm();
+              this.statusMsg = `背景音樂：${this.audio?.bgmMuted ? '無' : '有'}`;
+              this.funcSubMenu = null;
+            } else if (sub.kind === 'sfx') {
+              if (this.audio) this.audio.muted = sItem.id !== 'on';
+              this.statusMsg = `音效：${this.audio?.muted ? '無' : '有'}`;
+              this.funcSubMenu = null;
+            }
+          }
+          return;
+        }
+        this.funcSubMenu = null;
+        return;
+      }
+
       if (this.hit(p, { x: fx, y: fy, w: fw, h: fh })) {
         const idx = Math.floor((p.y - (fy + 8)) / 24);
+        const openSub = (kind, yOff, items) => {
+          this.funcSubMenu = { kind, x: fx + fw + 6, y: fy + yOff, w: 86, h: 16 + items.length * 24, items };
+        };
         if (idx === 0) {
-          this.subView = 'MAP';
-          if (this.onQuitToTitle) this.onQuitToTitle();
+          openSub('quit_confirm', 0, [{ id: 'yes', label: '　是　' }, { id: 'no', label: '　否　' }]);
         } else if (idx === 1) {
-          this.statusMsg = '移動單位：已切換。';
+          openSub('move_unit', 24, [{ id: 'on', label: '觀　看' }, { id: 'off', label: '不觀看' }]);
         } else if (idx === 2) {
-          this.statusMsg = '設定速度：已切換。';
+          openSub('speed', 48, [
+            { id: '1', label: '１　速' },
+            { id: '2', label: '２　速' },
+            { id: '3', label: '３　速' },
+            { id: '4', label: '４　速' },
+            { id: '5', label: '５　速' },
+          ]);
         } else if (idx === 3) {
           this.saveMenuMode = 'LOAD';
           this.subView = 'SAVE_MENU';
@@ -1028,16 +1078,11 @@ export class CampController {
           this.subView = 'SAVE_MENU';
         } else if (idx === 5) {
           const modeName = this.onCycleVisualMode ? this.onCycleVisualMode() : 'HD-2D 光影';
-          this.statusMsg = `畫面模式：${modeName}（2560×1600 4K 渲染）`;
+          this.statusMsg = `畫面模式：${modeName}`;
         } else if (idx === 6) {
-          this.audio?.toggleBgm();
-          this.statusMsg = this.audio?.bgmMuted ? '背景音樂：關' : '背景音樂：開';
+          openSub('bgm', 144, [{ id: 'on', label: '　有　' }, { id: 'off', label: '　無　' }]);
         } else if (idx === 7) {
-          if (this.audio) {
-            this.audio.muted = !this.audio.muted;
-            if (this.audio.muted) this.audio.stopBgm();
-            this.statusMsg = this.audio.muted ? '音效：關' : '音效：開';
-          }
+          openSub('sfx', 168, [{ id: 'on', label: '　有　' }, { id: 'off', label: '　無　' }]);
         } else if (idx === 8) {
           this.musicTestIdx = (this.musicTestIdx + 1) % 3;
           const track = ['camp', 'battle', 'duel'][this.musicTestIdx];
@@ -1046,18 +1091,27 @@ export class CampController {
         }
         return;
       }
+      this.funcSubMenu = null;
       this.subView = 'MAP';
       return;
     }
 
-    // === Classic 1995 "武將情報" (Screenshot #4: left blue box + right name list!) ===
+    // === Classic 1995 "武將情報" (Screenshot #4: left blue box + right scrollable name list!) ===
     if (this.subView === 'GENERAL_INFO') {
       const mv = CAMP_LAYOUT.MAIN_VIEW;
       const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
-      // Click right name list to switch general
+      const maxScroll = Math.max(0, ids.length - 6);
+      const scroll = Math.max(0, Math.min(maxScroll, this.generalListScroll || 0));
+      // Right name list + up/down scroll arrows (x: 454..470)
       if (this.hit(p, { x: mv.x + 362, y: mv.y + 162, w: 108, h: 140 })) {
+        if (p.x >= mv.x + 450 && maxScroll > 0) {
+          if (p.y < mv.y + 232) this.generalListScroll = Math.max(0, scroll - 1);
+          else this.generalListScroll = Math.min(maxScroll, scroll + 1);
+          return;
+        }
         const idx = Math.floor((p.y - (mv.y + 172)) / 20);
-        if (ids[idx] !== undefined) this.selectedGeneralId = ids[idx];
+        const picked = ids[scroll + idx];
+        if (picked !== undefined) this.selectedGeneralId = picked;
         return;
       }
       // Click item box inside left panel to equip or promote!
@@ -1710,6 +1764,19 @@ export class CampController {
       const tx = fx + Math.floor((fw - label.length * 13) / 2);
       renderer.drawText(label, tx, iy + 4, '#ffffff', 13);
     });
+    if (this.funcSubMenu) {
+      const sub = this.funcSubMenu;
+      renderer.drawKoeiPopup(sub.x, sub.y, sub.w, sub.h);
+      sub.items.forEach((it, idx) => {
+        const sy = sub.y + 8 + idx * 24;
+        renderer.ctx.fillStyle = '#7c8a5c';
+        renderer.ctx.fillRect(sub.x + 8, sy, sub.w - 16, 21);
+        renderer.ctx.strokeStyle = '#d8e0b8';
+        renderer.ctx.strokeRect(sub.x + 8.5, sy + 0.5, sub.w - 17, 20);
+        const stx = sub.x + Math.floor((sub.w - it.label.length * 13) / 2);
+        renderer.drawText(it.label, stx, sy + 4, '#ffffff', 13);
+      });
+    }
   }
 
   // Exact 1995 2-item "武將" submenu (Screenshot #3: 武將情報 / 交換道具)
@@ -1806,34 +1873,39 @@ export class CampController {
     renderer.drawText(`攻擊力 ${String(atk).padStart(5, ' ')}`, px + 118, py + 84, '#ffffff', 13);
     renderer.drawText(`防禦力 ${String(def).padStart(5, ' ')}`, px + 118, py + 106, '#ffffff', 13);
 
+    // Exact 1995 8-slot carried item list (weapon/horse/book + all bag items, NO modern hint text!)
     renderer.drawKoeiPopup(px + 116, py + 130, 120, 140);
-    const eqList = [eq.weapon, eq.horse, eq.book].filter(Boolean).map((id) => ITEMS[id]?.name || id);
-    if (eqList.length === 0) {
-      renderer.drawText('（無裝備寶物）', px + 124, py + 144, '#88aacc', 12);
-    } else {
-      eqList.forEach((name, idx) => {
-        renderer.drawText(name, px + 126, py + 140 + idx * 20, '#ffffff', 12);
-      });
-    }
-    renderer.drawText('點此配戴寶物', px + 132, py + 246, '#ffe866', 11);
+    const allHeldIds = [eq.weapon, eq.horse, eq.book, ...(st.bag || [])].filter(Boolean).slice(0, 8);
+    allHeldIds.forEach((id, idx) => {
+      const name = ITEMS[id]?.name || id;
+      renderer.drawText(name, px + 124, py + 137 + idx * 16, '#ffffff', 12);
+    });
 
-    // Right scrollable General Name List (Screenshot #4!)
+    // Right scrollable General Name List with authentic ▲ / ▼ arrows (Screenshot #4!)
     const lx = mv.x + 362;
     const ly = mv.y + 162;
     renderer.drawKoeiPopup(lx, ly, 108, 140);
-    ids.slice(0, 6).forEach((id, idx) => {
+    const maxScroll = Math.max(0, ids.length - 6);
+    const scroll = Math.max(0, Math.min(maxScroll, this.generalListScroll || 0));
+    ids.slice(scroll, scroll + 6).forEach((id, idx) => {
       const iy = ly + 10 + idx * 20;
       if (id === gid) {
         ctx.fillStyle = 'rgba(120, 180, 255, 0.38)';
-        ctx.fillRect(lx + 8, iy - 1, 92, 18);
+        ctx.fillRect(lx + 8, iy - 1, 78, 18);
         ctx.strokeStyle = '#ffffff';
-        ctx.strokeRect(lx + 8, iy - 1, 92, 18);
+        ctx.strokeRect(lx + 8, iy - 1, 78, 18);
       }
-      renderer.drawText(this.generals[id].name, lx + 24, iy + 1, '#ffffff', 13);
+      renderer.drawText(this.generals[id].name, lx + 18, iy + 1, '#ffffff', 13);
     });
+    if (maxScroll > 0) {
+      ctx.fillStyle = '#305088';
+      ctx.fillRect(lx + 88, ly + 8, 14, 124);
+      renderer.drawText('▲', lx + 90, ly + 10, scroll > 0 ? '#ffffff' : '#6688aa', 10);
+      renderer.drawText('▼', lx + 90, ly + 118, scroll < maxScroll ? '#ffffff' : '#6688aa', 10);
+    }
   }
 
-  // Authentic 1995 "劇情情報" blue-lattice overlay + Interactive Chapter Story Branch & Reputation/Ambition
+  // Authentic 1995 "劇情情報" blue-lattice overlay (no hidden stat leaks!)
   renderStoryInfo(renderer, mv) {
     this.drawCornerBadge(renderer, mv, '劇情情報');
     const ch = this.getCurrentChapter();
@@ -1842,21 +1914,17 @@ export class CampController {
     const bx = mv.x + 64;
     const by = mv.y + 42;
     const bw = 386;
-    const bh = chChoice && !alreadyDone ? 236 : 204;
+    const bh = chChoice && !alreadyDone ? 228 : 176;
     renderer.drawKoeiPopup(bx, by, bw, bh);
     const chIntro = CHAPTER_INTROS[ch] || CHAPTER_INTROS[0];
     renderer.drawText(chIntro.title, bx + 18, by + 14, UI_COLORS.TEXT_YELLOW, 15);
     renderer.drawText(`現在地：${this.getLocationName()}　　下一戰：${this.getNextStageTitle()}`, bx + 18, by + 38, UI_COLORS.TEXT_CYAN, 12);
-    renderer.drawWrappedText((chIntro.lines || []).join('\n'), bx + 18, by + 62, bw - 36, 19, '#ffffff', 12, 3);
-    const partyCount = Object.keys(this.roster).length;
-    const rep = this.campaignFlags.reputation ?? 50;
-    const amb = this.campaignFlags.ambition ?? 50;
-    renderer.drawText(`武將：${partyCount}人　金：${this.gold}　人望：${rep}　野心：${amb}`, bx + 18, by + 124, '#88ffaa', 12);
+    renderer.drawWrappedText((chIntro.lines || []).join('\n'), bx + 18, by + 64, bw - 36, 19, '#ffffff', 12, 4);
 
     if (chChoice && !alreadyDone) {
-      renderer.drawText(`【劇情抉擇】${chChoice.prompt.slice(0, 22)}`, bx + 18, by + 146, '#ffee66', 11);
+      renderer.drawText(`【劇情抉擇】${chChoice.prompt.slice(0, 22)}`, bx + 18, by + 140, '#ffee66', 11);
       chChoice.options.forEach((opt, i) => {
-        const oy = by + 166 + i * 28;
+        const oy = by + 160 + i * 28;
         renderer.drawKoeiPopup(bx + 18, oy, 350, 24);
         renderer.drawText(`${i + 1}. ${opt.label}`, bx + 28, oy + 5, '#ffffff', 12);
       });

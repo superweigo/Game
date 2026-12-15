@@ -828,9 +828,15 @@ export class Reko3Renderer {
       const isGuanYu = duelState.leftName === '關羽';
       const leftRow = isGuanYu ? 2 : 0;
       const rightRow = 1;
-      const leftFr = clashing ? (5 + (Math.floor(tick / 3) % 3)) : (1 + (Math.floor(tick / 8) % 3));
-      const rightFr = duelState.rightDefeated ? 10 : clashing ? (5 + (Math.floor(tick / 3) % 3)) : (1 + (Math.floor(tick / 8) % 3));
-      const clashShift = clashing ? 78 : Math.round(24 + Math.sin(tick * 0.1) * 18);
+      // duelists_hd.png Row 0 & Row 2: cols 0=idle, 1..3=gallop, 4..7=slash
+      // duelists_hd.png Row 1: cols 0..3=FALLING OFF HORSE defeat sequence, cols 4=idle, 5..7=enemy gallop, 8..10=enemy slash!
+      const leftFr = clashing ? (4 + (Math.floor(tick / 3) % 4)) : (1 + (Math.floor(tick / 8) % 3));
+      const rightFr = duelState.rightDefeated
+        ? Math.min(3, Math.floor((duelState.defeatTick || 0) / 5))
+        : clashing
+          ? (8 + (Math.floor(tick / 3) % 3))
+          : (5 + (Math.floor(tick / 8) % 3));
+      const clashShift = duelState.rightDefeated ? 32 : clashing ? 78 : Math.round(24 + Math.sin(tick * 0.1) * 18);
 
       const dCell = ds.width / 11;
       ctx.drawImage(ds, leftFr * dCell, leftRow * dCell, dCell, dCell, ax + 24 + clashShift, ay + 44, 60, 60);
