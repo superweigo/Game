@@ -1,6 +1,6 @@
 import { getTerrain } from './terrain.js';
 import { UNIT_CLASSES } from './classes.js';
-import { STRATEGIES } from './strategies.js';
+import { STRATEGIES, canClassLearnStrategy, getLearnedStrategies } from './strategies.js';
 import { ITEMS, DEFAULT_INVENTORY } from './items.js';
 import { RETREAT_LINES } from './events.js';
 
@@ -345,7 +345,7 @@ export class BattleEngine {
     const effDef = defDisp * defApt * (1 + defTerrain.defBonus) * burnDefMod * defMorale;
 
     const variance = 0.95 + rng() * 0.1;
-    let dmg = Math.round(Math.max(18, (effAtk - effDef * 0.5) * 0.42) * variance);
+    let dmg = Math.round(Math.max(1, (effAtk - effDef * 0.5) * 0.42) * variance);
     if (attacker.ambushStance) {
       dmg = Math.round(dmg * 1.35);
       attacker.ambushStance = false;
@@ -360,7 +360,7 @@ export class BattleEngine {
       dmg = Math.round(dmg * 1.45);
     }
     if (isCounter) dmg = Math.round(dmg * 0.72);
-    return Math.max(12, dmg);
+    return Math.max(1, dmg);
   }
 
   /**
@@ -380,7 +380,7 @@ export class BattleEngine {
    */
   getStrategyTargets(caster, strategy) {
     if (caster.mp < strategy.mpCost) return [];
-    if (strategy.minLevel && caster.level < strategy.minLevel) return [];
+    if (!canClassLearnStrategy(caster.classKey, strategy.id, caster.level)) return [];
     // Authentic REKO3 Weather Rule: Fire strategies cannot be used in Rain / Heavy Rain!
     if (strategy.element === 'fire' && (this.weather === '雨' || this.weather === '豪雨')) {
       return [];
@@ -604,11 +604,14 @@ export class BattleEngine {
       target.confused = true;
       target.confusedTurns = Math.min(4, (target.confusedTurns || 0) + 2);
       if (strategy.id === 'oppress') target.paralyzed = true;
+      let collapsed = false;
       if (strategy.power > 0) {
-        target.morale = Math.max(0, (target.morale ?? 100) - strategy.power);
+        const beforeMorale = target.morale ?? 100;
+        target.morale = Math.max(0, beforeMorale - strategy.power);
+        collapsed = beforeMorale > 0 && target.morale === 0;
       }
       const leveled = this.grantExp(caster, 18);
-      return { strategy, caster, target, success: true, moreConfused: wasConfused, amount: strategy.power || 0, defeated: false, leveled };
+      return { strategy, caster, target, success: true, moreConfused: wasConfused, collapsed, amount: strategy.power || 0, defeated: false, leveled };
     }
     return { strategy, caster, target, success: false, amount: 0, defeated: false, leveled: false };
   }
@@ -974,8 +977,15 @@ export class BattleEngine {
       const sameSide = !this.isHostile(fallen.faction, u.faction);
       if (sameSide) {
         if (fallen.isBoss || dist <= 4) {
-          u.morale = Math.max(0, (u.morale ?? 100) - drop);
-          if (u.morale <= 25 && !u.confused && rng() < 0.35) {
+          const beforeMorale = u.morale ?? 100;
+          u.morale = Math.max(0, beforeMorale - drop);
+          if (u.morale === 0) {
+            u.confused = true;
+            u.confusedTurns = Math.max(u.confusedTurns || 0, 2);
+            if (beforeMorale > 0) {
+              this.messages.push(`${u.general.name}的部隊鬥志盡失，陷入混亂了！`);
+            }
+          } else if (u.morale <= 25 && !u.confused && rng() < 0.35) {
             u.confused = true;
             u.confusedTurns = 2;
           }
@@ -1476,17 +1486,26 @@ export class BattleEngine {
    */
   getAiAllowedElements(unit) {
     const ck = unit.classKey;
-    if (ck === 'mystic') return new Set(['fire', 'water', 'rock', 'confuse', 'heal', 'heal_all', 'heal_morale']);
-    if (ck === 'supply_wagon' || ck === 'drum_corps') return new Set(['heal', 'heal_all', 'heal_morale']);
-    if (ck === 'bandit' || ck === 'evil_bandit' || ck === 'righteous_bandit' || ck === 'beast_tamer' || ck === 'beast_corps') {
-      return unit.general.intel >= 65 ? new Set(['rock', 'fire']) : new Set();
+    if (ck === 'mystic') return new Set(['fire', 'water', 'rock', 'confuse', 'morale_down', 'heal', 'heal_all', 'heal_morale']);
+    if (ck === 'supply_wagon') return new Set(['heal', 'heal_all']);
+    if (ck === 'drum_corps') return new Set(['morale_up', 'morale_up_all']);
+    if (ck === 'martial_artist') return new Set(['fire']);
+    if (ck === 'foreign_tribe') return new Set(['water']);
+    if (ck === 'beast_tamer' || ck === 'beast_corps') return new Set(['confuse', 'morale_down']);
+    if (ck === 'bandit' || ck === 'evil_bandit' || ck === 'righteous_bandit') {
+      return unit.general.intel >= 65 ? new Set(['rock', 'confuse', 'heal']) : new Set();
     }
     if (ck === 'light_infantry' || ck === 'heavy_infantry' || ck === 'guard_infantry' || ck === 'chariot') {
-      if (unit.general.intel >= 80) return new Set(['fire', 'confuse']);
+      if (unit.general.intel >= 80) return new Set(['fire', 'morale_down', 'heal']);
       if (unit.general.intel >= 75) return new Set(['fire']);
       return new Set();
     }
-    // Cavalry, Archers, Crossbow, Catapult, Martial Artist, Foreign Tribe, Civilian -> weapon combat only!
+    if (ck === 'archer' || ck === 'crossbow' || ck === 'catapult') {
+      return unit.general.intel >= 75 ? new Set(['water', 'heal']) : new Set();
+    }
+    if (ck === 'light_cavalry' || ck === 'heavy_cavalry' || ck === 'royal_cavalry') {
+      return unit.general.intel >= 80 ? new Set(['confuse']) : new Set();
+    }
     return new Set();
   }
 
@@ -1505,11 +1524,10 @@ export class BattleEngine {
     const usableStrategies =
       allowedEls.size === 0
         ? []
-        : STRATEGIES.filter(
+        : getLearnedStrategies(unit.classKey, unit.level).filter(
             (s) =>
               allowedEls.has(s.element) &&
               unit.mp >= s.mpCost &&
-              (!s.minLevel || unit.level >= s.minLevel) &&
               !(s.element === 'fire' && (this.weather === '雨' || this.weather === '豪雨'))
           );
 
@@ -1542,6 +1560,16 @@ export class BattleEngine {
             for (const ally of sTargets) {
               if (ally.hp < ally.maxHp * 0.55) {
                 const score = 1220 + (ally.maxHp - ally.hp) * 0.8 + tInfo.defBonus * 40;
+                if (score > bestScore) {
+                  bestScore = score;
+                  bestAction = { hx: node.hx, hy: node.hy, target: ally, strategy: s };
+                }
+              }
+            }
+          } else if (s.element === 'morale_up' || s.element === 'morale_up_all') {
+            for (const ally of sTargets) {
+              if (ally.confused || (ally.morale ?? 100) < 70) {
+                const score = 1160 + (ally.confused ? 180 : 0) + (100 - (ally.morale ?? 100)) * 2 + tInfo.defBonus * 40;
                 if (score > bestScore) {
                   bestScore = score;
                   bestAction = { hx: node.hx, hy: node.hy, target: ally, strategy: s };

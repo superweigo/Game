@@ -1,64 +1,139 @@
 /**
- * Full authentic 1995 REKO3 strategy table directly aligned with MAIN.EXE (0x3a6ea..0x3a7be):
- * Fire, Water, Rock (single + AoE 大XX), Morale Down (假情報/偽兵/偽裝),
- * Confuse/Taunt (牽制/挑撥/欺壓), Support/Morale Up (激勵/鼓舞/大鼓舞), and Heal (援助/補給/救濟/大援助/大補給).
+ * Full authentic 1995 REKO3 36-strategy table & 19-class learning level table
+ * directly extracted from MAIN.EXE (0x3a6ea..0x3a7b8 names, 0x3a86c MP costs, 0x3a890 class x strategy levels).
  */
 const FIRE_TERRAINS = new Set([0x00, 0x01, 0x02, 0x07, 0x08, 0x0b, 0x0d, 0x0f, 0x10]);
 const ROCK_TERRAINS = new Set([0x0a, 0x0b, 0x06, 0x0e, 0x10]);
 const WATER_TERRAINS = new Set([0x03, 0x04, 0x0c]);
 
 export const STRATEGIES = [
-  // === 火攻系 ===
-  { id: 'fire',          name: '焦　熱', element: 'fire', mpCost: 4,  minRange: 1, maxRange: 2, power: 1.0,  minLevel: 1,  targetType: 'enemy', validTerrains: FIRE_TERRAINS,  desc: '初階火計（晴天+15%）' },
-  { id: 'fire_dragon',   name: '火　龍', element: 'fire', mpCost: 8,  minRange: 1, maxRange: 3, power: 1.55, minLevel: 8,  targetType: 'enemy', validTerrains: FIRE_TERRAINS,  desc: '中階大火計' },
-  { id: 'fierce_fire',   name: '猛　火', element: 'fire', mpCost: 12, minRange: 1, maxRange: 3, power: 2.05, minLevel: 16, targetType: 'enemy', validTerrains: FIRE_TERRAINS,  desc: '高階烈火計' },
-  { id: 'great_fire',    name: '大焦熱', element: 'fire', mpCost: 14, minRange: 1, maxRange: 3, power: 1.35, minLevel: 18, targetType: 'enemy', validTerrains: FIRE_TERRAINS, aoeRadius: 1, desc: '範圍火計（周圍敵軍）' },
-  { id: 'great_dragon',  name: '大火龍', element: 'fire', mpCost: 20, minRange: 1, maxRange: 4, power: 1.95, minLevel: 26, targetType: 'enemy', validTerrains: FIRE_TERRAINS, aoeRadius: 1, desc: '終極範圍火龍計' },
+  // === 0..4 火攻系 (MAIN.EXE MP: 4, 8, 12, 16, 20) ===
+  { id: 'fire',            name: '焦　熱', element: 'fire', mpCost: 4,  minRange: 1, maxRange: 2, power: 1.0,  targetType: 'enemy', validTerrains: FIRE_TERRAINS,  desc: '初階火計（晴天+15%）' },
+  { id: 'fire_dragon',     name: '火　龍', element: 'fire', mpCost: 8,  minRange: 1, maxRange: 3, power: 1.55, targetType: 'enemy', validTerrains: FIRE_TERRAINS,  desc: '中階大火計' },
+  { id: 'fierce_fire',     name: '猛　火', element: 'fire', mpCost: 12, minRange: 1, maxRange: 3, power: 2.05, targetType: 'enemy', validTerrains: FIRE_TERRAINS,  desc: '高階烈火計' },
+  { id: 'great_fire',      name: '大焦熱', element: 'fire', mpCost: 16, minRange: 1, maxRange: 3, power: 1.35, targetType: 'enemy', validTerrains: FIRE_TERRAINS, aoeRadius: 1, desc: '範圍火計（周圍敵軍）' },
+  { id: 'great_dragon',    name: '大火龍', element: 'fire', mpCost: 20, minRange: 1, maxRange: 4, power: 1.95, targetType: 'enemy', validTerrains: FIRE_TERRAINS, aoeRadius: 1, desc: '終極範圍火龍計' },
 
-  // === 水攻系 ===
-  { id: 'whirlpool',     name: '漩　渦', element: 'water', mpCost: 4,  minRange: 1, maxRange: 2, power: 1.25, minLevel: 1,  targetType: 'enemy', validTerrains: WATER_TERRAINS, desc: '初階水計（雨天+35%）' },
-  { id: 'torrent',       name: '濁　流', element: 'water', mpCost: 8,  minRange: 1, maxRange: 3, power: 1.80, minLevel: 10, targetType: 'enemy', validTerrains: WATER_TERRAINS, desc: '中階急流計' },
-  { id: 'tsunami',       name: '海　嘯', element: 'water', mpCost: 14, minRange: 1, maxRange: 4, power: 2.50, minLevel: 20, targetType: 'enemy', validTerrains: WATER_TERRAINS, desc: '高階海嘯水計' },
-  { id: 'great_whirl',   name: '大漩渦', element: 'water', mpCost: 14, minRange: 1, maxRange: 3, power: 1.45, minLevel: 18, targetType: 'enemy', validTerrains: WATER_TERRAINS, aoeRadius: 1, desc: '範圍水計（周圍敵軍）' },
-  { id: 'great_torrent', name: '大濁流', element: 'water', mpCost: 20, minRange: 1, maxRange: 4, power: 2.05, minLevel: 26, targetType: 'enemy', validTerrains: WATER_TERRAINS, aoeRadius: 1, desc: '終極範圍濁流計' },
+  // === 5..9 水攻系 (MAIN.EXE MP: 6, 10, 14, 18, 22) ===
+  { id: 'whirlpool',       name: '漩　渦', element: 'water', mpCost: 6,  minRange: 1, maxRange: 2, power: 1.25, targetType: 'enemy', validTerrains: WATER_TERRAINS, desc: '初階水計（雨天+35%）' },
+  { id: 'torrent',         name: '濁　流', element: 'water', mpCost: 10, minRange: 1, maxRange: 3, power: 1.80, targetType: 'enemy', validTerrains: WATER_TERRAINS, desc: '中階急流計' },
+  { id: 'tsunami',         name: '海　嘯', element: 'water', mpCost: 14, minRange: 1, maxRange: 4, power: 2.50, targetType: 'enemy', validTerrains: WATER_TERRAINS, desc: '高階海嘯水計' },
+  { id: 'great_whirl',     name: '大漩渦', element: 'water', mpCost: 18, minRange: 1, maxRange: 3, power: 1.45, targetType: 'enemy', validTerrains: WATER_TERRAINS, aoeRadius: 1, desc: '範圍水計（周圍敵軍）' },
+  { id: 'great_torrent',   name: '大濁流', element: 'water', mpCost: 22, minRange: 1, maxRange: 4, power: 2.05, targetType: 'enemy', validTerrains: WATER_TERRAINS, aoeRadius: 1, desc: '終極範圍濁流計' },
 
-  // === 落石系 ===
-  { id: 'rockfall',      name: '落　石', element: 'rock', mpCost: 5,  minRange: 1, maxRange: 2, power: 1.30, minLevel: 1,  targetType: 'enemy', validTerrains: ROCK_TERRAINS,  desc: '於山地／荒地引發落石' },
-  { id: 'landslide',     name: '山　崩', element: 'rock', mpCost: 10, minRange: 1, maxRange: 3, power: 2.00, minLevel: 12, targetType: 'enemy', validTerrains: ROCK_TERRAINS,  desc: '中階山崩地裂' },
-  { id: 'flash_flood',   name: '山　洪', element: 'rock', mpCost: 14, minRange: 1, maxRange: 4, power: 2.45, minLevel: 20, targetType: 'enemy', validTerrains: ROCK_TERRAINS,  desc: '高階山洪爆發' },
-  { id: 'great_rock',    name: '大落石', element: 'rock', mpCost: 15, minRange: 1, maxRange: 3, power: 1.50, minLevel: 18, targetType: 'enemy', validTerrains: ROCK_TERRAINS, aoeRadius: 1, desc: '範圍落石（周圍敵軍）' },
-  { id: 'great_slide',   name: '大山崩', element: 'rock', mpCost: 22, minRange: 1, maxRange: 4, power: 2.15, minLevel: 28, targetType: 'enemy', validTerrains: ROCK_TERRAINS, aoeRadius: 1, desc: '終極範圍山崩' },
+  // === 10..14 落石系 (MAIN.EXE MP: 8, 12, 16, 20, 24) ===
+  { id: 'rockfall',        name: '落　石', element: 'rock', mpCost: 8,  minRange: 1, maxRange: 2, power: 1.30, targetType: 'enemy', validTerrains: ROCK_TERRAINS,  desc: '於山地／荒地引發落石' },
+  { id: 'landslide',       name: '山　崩', element: 'rock', mpCost: 12, minRange: 1, maxRange: 3, power: 2.00, targetType: 'enemy', validTerrains: ROCK_TERRAINS,  desc: '中階山崩地裂' },
+  { id: 'flash_flood',     name: '山　洪', element: 'rock', mpCost: 16, minRange: 1, maxRange: 4, power: 2.45, targetType: 'enemy', validTerrains: ROCK_TERRAINS,  desc: '高階山洪爆發' },
+  { id: 'great_rock',      name: '大落石', element: 'rock', mpCost: 20, minRange: 1, maxRange: 3, power: 1.50, targetType: 'enemy', validTerrains: ROCK_TERRAINS, aoeRadius: 1, desc: '範圍落石（周圍敵軍）' },
+  { id: 'great_slide',     name: '大山崩', element: 'rock', mpCost: 24, minRange: 1, maxRange: 4, power: 2.15, targetType: 'enemy', validTerrains: ROCK_TERRAINS, aoeRadius: 1, desc: '終極範圍山崩' },
 
-  // === 妨礙・混亂／挑撥系 ===
-  { id: 'confuse',       name: '牽　制', element: 'confuse',     mpCost: 3,  minRange: 1, maxRange: 2, power: 0,  hitBonus: 0,  minLevel: 1,  targetType: 'enemy', validTerrains: null, desc: '使敵軍陷入混亂' },
-  { id: 'taunt',         name: '挑　撥', element: 'confuse',     mpCost: 6,  minRange: 1, maxRange: 3, power: 15, hitBonus: 12, minLevel: 4,  targetType: 'enemy', validTerrains: null, desc: '挑撥敵軍使其混亂並降士氣' },
-  { id: 'oppress',       name: '欺　壓', element: 'confuse',     mpCost: 10, minRange: 1, maxRange: 4, power: 25, hitBonus: 22, minLevel: 12, targetType: 'enemy', validTerrains: null, desc: '高命中遠程混亂並重挫士氣' },
+  // === 15..17 妨礙・降士氣系 (MAIN.EXE MP: 8, 16, 24) ===
+  { id: 'false_info',      name: '假情報', element: 'morale_down', mpCost: 8,  minRange: 1, maxRange: 2, power: 22, hitBonus: 5,  targetType: 'enemy', validTerrains: null, desc: '降低敵軍士氣（削弱攻防）' },
+  { id: 'decoy',           name: '偽　兵', element: 'morale_down', mpCost: 16, minRange: 1, maxRange: 3, power: 36, hitBonus: 12, targetType: 'enemy', validTerrains: null, desc: '大幅降低敵軍士氣' },
+  { id: 'disguise',        name: '偽　裝', element: 'morale_down', mpCost: 24, minRange: 1, maxRange: 4, power: 52, hitBonus: 18, targetType: 'enemy', validTerrains: null, desc: '重挫敵軍士氣至谷底' },
 
-  // === 妨礙・降士氣系 ===
-  { id: 'false_info',    name: '假情報', element: 'morale_down', mpCost: 4,  minRange: 1, maxRange: 2, power: 22, hitBonus: 5,  minLevel: 2,  targetType: 'enemy', validTerrains: null, desc: '降低敵軍士氣（削弱攻防）' },
-  { id: 'decoy',         name: '偽　兵', element: 'morale_down', mpCost: 7,  minRange: 1, maxRange: 3, power: 36, hitBonus: 12, minLevel: 9,  targetType: 'enemy', validTerrains: null, desc: '大幅降低敵軍士氣' },
-  { id: 'disguise',      name: '偽　裝', element: 'morale_down', mpCost: 11, minRange: 1, maxRange: 4, power: 52, hitBonus: 18, minLevel: 16, targetType: 'enemy', validTerrains: null, desc: '重挫敵軍士氣至谷底' },
+  // === 18..20 妨礙・混亂／挑撥系 (MAIN.EXE MP: 4, 8, 16) ===
+  { id: 'confuse',         name: '牽　制', element: 'confuse', mpCost: 4,  minRange: 1, maxRange: 2, power: 0,  hitBonus: 0,  targetType: 'enemy', validTerrains: null, desc: '使敵軍陷入混亂' },
+  { id: 'taunt',           name: '挑　撥', element: 'confuse', mpCost: 8,  minRange: 1, maxRange: 3, power: 15, hitBonus: 12, targetType: 'enemy', validTerrains: null, desc: '挑撥敵軍使其混亂並降士氣' },
+  { id: 'oppress',         name: '欺　壓', element: 'confuse', mpCost: 16, minRange: 1, maxRange: 4, power: 25, hitBonus: 22, targetType: 'enemy', validTerrains: null, desc: '高命中遠程混亂並重挫士氣' },
 
-  // === 恢復・兵力系 ===
-  { id: 'heal',          name: '援　助', element: 'heal',     mpCost: 4,  minRange: 0, maxRange: 2, power: 0.28, minLevel: 1,  targetType: 'friendly', validTerrains: null, desc: '恢復單體我軍兵力' },
-  { id: 'supply',        name: '補　給', element: 'heal',     mpCost: 9,  minRange: 0, maxRange: 3, power: 0.55, minLevel: 10, targetType: 'friendly', validTerrains: null, desc: '大幅恢復單體我軍兵力' },
-  { id: 'relief',        name: '救　濟', element: 'heal',     mpCost: 14, minRange: 0, maxRange: 4, power: 0.90, minLevel: 18, targetType: 'friendly', validTerrains: null, desc: '幾乎全滿恢復單體兵力' },
-  { id: 'heal_all',      name: '大援助', element: 'heal_all', mpCost: 10, minRange: 0, maxRange: 0, power: 0.30, minLevel: 6,  targetType: 'self_aoe', validTerrains: null, desc: '恢復周圍 2 格我軍兵力' },
-  { id: 'great_supply',  name: '大補給', element: 'heal_all', mpCost: 18, minRange: 0, maxRange: 0, power: 0.60, minLevel: 20, targetType: 'self_aoe', validTerrains: null, desc: '大幅恢復周圍全體我軍' },
+  // === 21..23 輔助・單體士氣恢復系 (MAIN.EXE MP: 4, 8, 12) ===
+  { id: 'inspire',         name: '激　勵', element: 'morale_up', mpCost: 4,  minRange: 0, maxRange: 2, power: 25, targetType: 'friendly_any', validTerrains: null, desc: '少量恢復單體士氣並解除混亂' },
+  { id: 'support',         name: '支　援', element: 'morale_up', mpCost: 8,  minRange: 0, maxRange: 3, power: 45, targetType: 'friendly_any', validTerrains: null, desc: '恢復單體士氣並解除混亂' },
+  { id: 'encourage',       name: '鼓　舞', element: 'morale_up', mpCost: 12, minRange: 0, maxRange: 4, power: 75, targetType: 'friendly_any', validTerrains: null, desc: '大量恢復單體士氣並解除混亂' },
 
-  // === 恢復・兵力＆士氣雙效系 ===
-  { id: 'nurse',         name: '看　護', element: 'heal_morale',     mpCost: 6,  minRange: 0, maxRange: 2, power: 0.25, moraleGain: 20, minLevel: 4,  targetType: 'friendly_any', validTerrains: null, desc: '恢復單體兵力與士氣' },
-  { id: 'cure',          name: '治　癒', element: 'heal_morale',     mpCost: 11, minRange: 0, maxRange: 3, power: 0.50, moraleGain: 35, minLevel: 12, targetType: 'friendly_any', validTerrains: null, desc: '大幅恢復單體兵力與士氣' },
-  { id: 'lifesave',      name: '救　命', element: 'heal_morale',     mpCost: 16, minRange: 0, maxRange: 4, power: 0.85, moraleGain: 60, minLevel: 22, targetType: 'friendly_any', validTerrains: null, desc: '幾乎全滿恢復兵力與士氣' },
-  { id: 'great_support', name: '大支援', element: 'heal_morale_all', mpCost: 14, minRange: 0, maxRange: 0, power: 0.25, moraleGain: 25, minLevel: 16, targetType: 'self_aoe_any', validTerrains: null, desc: '恢復周圍 2 格我軍兵力與士氣' },
-  { id: 'great_relief',  name: '大救濟', element: 'heal_morale_all', mpCost: 22, minRange: 0, maxRange: 0, power: 0.55, moraleGain: 45, minLevel: 26, targetType: 'self_aoe_any', validTerrains: null, desc: '大幅恢復周圍全體兵力與士氣' },
+  // === 24..26 恢復・單體兵力系 (MAIN.EXE MP: 6, 10, 14) ===
+  { id: 'heal',            name: '援　助', element: 'heal', mpCost: 6,  minRange: 0, maxRange: 2, power: 0.28, targetType: 'friendly', validTerrains: null, desc: '少量恢復單體我軍兵力' },
+  { id: 'supply',          name: '補　給', element: 'heal', mpCost: 10, minRange: 0, maxRange: 3, power: 0.55, targetType: 'friendly', validTerrains: null, desc: '恢復單體我軍兵力' },
+  { id: 'relief',          name: '救　濟', element: 'heal', mpCost: 14, minRange: 0, maxRange: 4, power: 0.90, targetType: 'friendly', validTerrains: null, desc: '大量恢復單體我軍兵力' },
 
-  // === 輔助・激勵／鼓舞士氣系 ===
-  { id: 'inspire',       name: '激　勵', element: 'inspire',       mpCost: 5,  minRange: 0, maxRange: 2, power: 25, minLevel: 3,  targetType: 'friendly_any', validTerrains: null, desc: '解除混亂、升士氣並回復策略' },
-  { id: 'great_inspire', name: '大激勵', element: 'inspire_all',   mpCost: 12, minRange: 0, maxRange: 0, power: 25, minLevel: 14, targetType: 'self_aoe_any', validTerrains: null, desc: '周圍 2 格我軍解除混亂並回策略' },
-  { id: 'encourage',     name: '鼓　舞', element: 'morale_up',     mpCost: 6,  minRange: 0, maxRange: 3, power: 40, minLevel: 7,  targetType: 'friendly_any', validTerrains: null, desc: '大幅提升單體我軍士氣' },
-  { id: 'great_encourage',name:'大鼓舞', element: 'morale_up_all', mpCost: 12, minRange: 0, maxRange: 0, power: 35, minLevel: 14, targetType: 'self_aoe_any', validTerrains: null, desc: '提升周圍 2 格全體我軍士氣' },
+  // === 27..29 恢復・單體兵力＆士氣雙效系 (MAIN.EXE MP: 12, 20, 28) ===
+  { id: 'nurse',           name: '看　護', element: 'heal_morale', mpCost: 12, minRange: 0, maxRange: 2, power: 0.25, moraleGain: 25, targetType: 'friendly_any', validTerrains: null, desc: '少量恢復單體兵力與士氣' },
+  { id: 'cure',            name: '治　癒', element: 'heal_morale', mpCost: 20, minRange: 0, maxRange: 3, power: 0.50, moraleGain: 45, targetType: 'friendly_any', validTerrains: null, desc: '恢復單體兵力與士氣' },
+  { id: 'lifesave',        name: '救　命', element: 'heal_morale', mpCost: 28, minRange: 0, maxRange: 4, power: 0.85, moraleGain: 75, targetType: 'friendly_any', validTerrains: null, desc: '大量恢復單體兵力與士氣' },
+
+  // === 30..32 輔助・範圍士氣恢復系 (MAIN.EXE MP: 16, 24, 32) ===
+  { id: 'great_inspire',   name: '大激勵', element: 'morale_up_all', mpCost: 16, minRange: 0, maxRange: 0, power: 25, targetType: 'self_aoe_any', validTerrains: null, desc: '少量恢復周圍我軍士氣並解混亂' },
+  { id: 'great_support',   name: '大支援', element: 'morale_up_all', mpCost: 24, minRange: 0, maxRange: 0, power: 45, targetType: 'self_aoe_any', validTerrains: null, desc: '恢復周圍我軍士氣並解混亂' },
+  { id: 'great_encourage', name: '大鼓舞', element: 'morale_up_all', mpCost: 32, minRange: 0, maxRange: 0, power: 75, targetType: 'self_aoe_any', validTerrains: null, desc: '大量恢復周圍我軍士氣並解混亂' },
+
+  // === 33..35 恢復・範圍兵力系 (MAIN.EXE MP: 24, 32, 40) ===
+  { id: 'heal_all',        name: '大援助', element: 'heal_all', mpCost: 24, minRange: 0, maxRange: 0, power: 0.30, targetType: 'self_aoe', validTerrains: null, desc: '少量恢復周圍我軍兵力' },
+  { id: 'great_supply',    name: '大補給', element: 'heal_all', mpCost: 32, minRange: 0, maxRange: 0, power: 0.60, targetType: 'self_aoe', validTerrains: null, desc: '恢復周圍我軍兵力' },
+  { id: 'great_relief',    name: '大救濟', element: 'heal_all', mpCost: 40, minRange: 0, maxRange: 0, power: 0.90, targetType: 'self_aoe', validTerrains: null, desc: '大量恢復周圍我軍兵力' },
 ];
+
+/**
+ * Exact MAIN.EXE @ 0x3a890 (36 strategies x 19 classes) learning level table.
+ * Only strategies listed for a class can ever be learned by that class (max learning level in REKO3 is Lv.40).
+ */
+const INFANTRY_ADV = { fire: 6, false_info: 12, fire_dragon: 18, inspire: 24, heal: 28 };
+const ARCHER_ADV   = { whirlpool: 6, false_info: 12, torrent: 18, inspire: 24, heal: 28 };
+const CAVALRY_ADV  = { confuse: 8, inspire: 12, taunt: 20 };
+const BEAST_TABLE  = { false_info: 1, confuse: 1, decoy: 8, taunt: 16, disguise: 24, oppress: 32 };
+
+export const CLASS_STRATEGY_LEVELS = {
+  // 0: 短兵
+  light_infantry:   { fire: 6, false_info: 12 },
+  // 1: 長兵, 2: 戰車 (and guard_infantry alias)
+  heavy_infantry:   INFANTRY_ADV,
+  guard_infantry:   INFANTRY_ADV,
+  chariot:          INFANTRY_ADV,
+  // 3: 弓兵
+  archer:           { whirlpool: 6, false_info: 12 },
+  // 4: 連弩兵, 5: 發石車
+  crossbow:         ARCHER_ADV,
+  catapult:         ARCHER_ADV,
+  // 6: 輕騎兵
+  light_cavalry:    { confuse: 8, inspire: 12 },
+  // 7: 重騎兵, 8: 近衛隊 (親衛隊)
+  heavy_cavalry:    CAVALRY_ADV,
+  royal_cavalry:    CAVALRY_ADV,
+  // 9: 山賊
+  bandit:           { rockfall: 1, landslide: 8, confuse: 8, false_info: 12, inspire: 16, heal: 20 },
+  // 10: 惡賊
+  evil_bandit:      { rockfall: 1, landslide: 8, confuse: 8, false_info: 12, flash_flood: 16, inspire: 16, heal: 20, great_rock: 24 },
+  // 11: 義賊
+  righteous_bandit: { rockfall: 1, landslide: 8, confuse: 8, false_info: 12, flash_flood: 16, inspire: 16, heal: 20, great_rock: 24, great_slide: 32 },
+  // 12: 軍樂隊
+  drum_corps:       { inspire: 1, support: 8, encourage: 16, great_inspire: 24, great_support: 32, great_encourage: 40 },
+  // 13: 猛獸兵團 (and beast_tamer alias)
+  beast_corps:      BEAST_TABLE,
+  beast_tamer:      BEAST_TABLE,
+  // 14: 武術家隊
+  martial_artist:   { fire: 1, fire_dragon: 8, fierce_fire: 16, great_fire: 24, great_dragon: 32 },
+  // 15: 妖術師 (30 strategies, max Lv.40)
+  mystic: {
+    fire: 1, fire_dragon: 4, fierce_fire: 12, great_fire: 22, great_dragon: 32,
+    whirlpool: 1, torrent: 4, tsunami: 12, great_whirl: 24, great_torrent: 34,
+    rockfall: 1, landslide: 6, flash_flood: 14, great_rock: 26, great_slide: 36,
+    false_info: 1, decoy: 6, disguise: 14,
+    confuse: 1, taunt: 8, oppress: 16,
+    nurse: 1, cure: 8, lifesave: 16,
+    great_inspire: 18, great_support: 28, great_encourage: 38,
+    heal_all: 20, great_supply: 30, great_relief: 40,
+  },
+  // 16: 異民族
+  foreign_tribe:    { whirlpool: 1, torrent: 8, tsunami: 16, great_whirl: 24, great_torrent: 32 },
+  // 17: 民眾
+  civilian:         {},
+  // 18: 運輸隊
+  supply_wagon:     { heal: 1, supply: 8, relief: 16, heal_all: 24, great_supply: 32, great_relief: 40 },
+};
+
+export function canClassLearnStrategy(classKey, strategyId, level) {
+  const table = CLASS_STRATEGY_LEVELS[classKey];
+  if (!table) return false;
+  const reqLv = table[strategyId];
+  return typeof reqLv === 'number' && level >= reqLv;
+}
+
+export function getLearnedStrategies(classKey, level) {
+  const table = CLASS_STRATEGY_LEVELS[classKey];
+  if (!table) return [];
+  return STRATEGIES.filter((s) => typeof table[s.id] === 'number' && level >= table[s.id]);
+}
 
 export function getStrategyById(id) {
   return STRATEGIES.find((s) => s.id === id) || null;

@@ -1,7 +1,7 @@
 import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js';
 import { Reko3Renderer } from './renderer.js';
 import { BattleEngine } from './engine/battle.js';
-import { STRATEGIES } from './engine/strategies.js';
+import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js';
 import { MID_BATTLE_EVENTS } from './engine/events.js';
 import { STAGES } from './engine/stages.js';
 import { CampController } from './camp.js';
@@ -443,7 +443,7 @@ async function main() {
   function openActionMenu(unit) {
     const targets = engine.getAttackTargets(unit);
     ui.attackTargets = targets;
-    const anyStrategyUsable = STRATEGIES.some((s) => engine.getStrategyTargets(unit, s).length > 0);
+    const anyStrategyUsable = getLearnedStrategies(unit.classKey, unit.level).some((s) => engine.getStrategyTargets(unit, s).length > 0);
     const usableItems = engine.getUsableBattleItems(unit);
     const anyItemUsable = usableItems.some((x) => !x.disabled);
     const items = [
@@ -517,7 +517,7 @@ async function main() {
   }
 
   function openStrategyMenu(unit) {
-    const learned = STRATEGIES.filter((s) => !s.minLevel || unit.level >= s.minLevel);
+    const learned = getLearnedStrategies(unit.classKey, unit.level);
     // Sort usable strategies first and cap to 12 entries so the popup always fits cleanly in the 354px viewport
     const withUsable = learned.map((s) => ({ s, usable: engine.getStrategyTargets(unit, s).length > 0 }));
     withUsable.sort((a, b) => Number(b.usable) - Number(a.usable));
@@ -670,11 +670,14 @@ async function main() {
     }
     if (el === 'confuse') {
       audio.sfxConfuse();
-      addFloatText(res.target.hx, res.target.hy, res.moreConfused ? '更加混亂' : '混亂', '#dd88ff');
+      addFloatText(res.target.hx, res.target.hy, res.collapsed ? '鬥志盡失' : res.moreConfused ? '更加混亂' : '混亂', '#dd88ff');
       const extra = res.amount > 0 ? `且士氣下降 ${res.amount}` : '';
-      const msg = res.moreConfused
+      let msg = res.moreConfused
         ? `${res.target.general.name} 更加混亂了！`
         : `${res.caster.general.name} 施展「${sName}」，${res.target.general.name} 陷入混亂${extra}！`;
+      if (res.collapsed) {
+        msg += `\n${res.target.general.name}的部隊鬥志盡失，陷入混亂了！`;
+      }
       setDialogue(msg, '');
     }
   }
