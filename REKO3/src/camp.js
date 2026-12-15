@@ -168,7 +168,7 @@ export const CAMP_LAYOUT = {
   BTN_SAVE: { x: 586, y: 288, w: 36, h: 42 },   // 右下：功能
   // Authentic 1995 REKO3 Hidden Command Mode Border Hotspots (measured directly from frame_camp_hd.png!)
   CHEAT_PEARL: { x: 0, y: 0, w: 18, h: 16 },       // b. 左上邊框大珠：劉備全能力100、Lv.99、金10000
-  CHEAT_HOOK1: { x: 0, y: 16, w: 16, h: 14 },      // c. 左上邊框下第一金勾：除劉備外全角色Lv.1、全能力1
+  CHEAT_HOOK1: { x: 0, y: 16, w: 16, h: 14 },      // c. 左上邊框下第一金勾：除劉備外我軍全員Lv.99
   CHEAT_HOOK2: { x: 0, y: 30, w: 16, h: 14 },      // d. 左上邊框下第二金勾：開啟隱藏音樂模式
   CHEAT_SMALL_BEAD: { x: 0, y: 46, w: 16, h: 18 }, // e. 第二金勾下第二個小珠：神兵寶書極限強化（攻12382/防13930無敵）
 };
@@ -794,24 +794,17 @@ export class CampController {
         this.statusMsg = '【密技b】劉備全能力100、等級99、黃金10000！';
         return;
       }
-      // c. 左上邊框下第一金勾：除了劉備外全角色等級1、全能力1
+      // c. 左上邊框下第一金勾：除劉備外我軍已加入武將等級99、經驗歸0
       if (this.hit(p, CAMP_LAYOUT.CHEAT_HOOK1)) {
-        for (let i = 1; i < this.generals.length; i++) {
-          if (this.generals[i]) {
-            this.generals[i].war = 1;
-            this.generals[i].intel = 1;
-            this.generals[i].lead = 1;
-          }
-        }
         for (const gidStr of Object.keys(this.roster)) {
           const gid = Number(gidStr);
           if (gid !== 0) {
-            this.roster[gid].level = 1;
+            this.roster[gid].level = 99;
             this.roster[gid].exp = 0;
           }
         }
-        this.audio?.sfxConfuse();
-        this.statusMsg = '【密技c】除劉備外，全角色等級1、全能力1！';
+        this.audio?.sfxLevelUp();
+        this.statusMsg = '【密技c】除劉備外，我軍全員等級99！';
         return;
       }
       // d. 左上邊框下第二金勾：開啟隱藏音樂模式
