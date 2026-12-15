@@ -74,7 +74,7 @@ async function main() {
 
   const [
     maps, generals, allBattles, townData, storyCutscenes, musicTracks, opEdMusic,
-    tileset1, tileset2, unitSprites, battleFrame, campFrame,
+    tileset1, tileset2, unitSprites, specialSprites, battleFrame, campFrame,
     campMap0, campMap1, campMap2, campMap3, campMap4,
     campNpcs, worldMapImg, pmapLuoyang, pmapChenliuHall, pmapTavern, pmapAcademy, pmapAssembly, pmapGarden,
     cg03, cg04, cg05, cg06, cg07, cg08, cg09, cg10, cg11,
@@ -91,6 +91,7 @@ async function main() {
     loadImage('./assets/tiles/hexzchp_set1_hd.png').catch(() => loadImage('./assets/tiles/hexzchp_set1.png')),
     loadImage('./assets/tiles/hexzchp_set2_hd.png'),
     loadImage('./assets/sprites/units_hexzchr_hd.png').catch(() => loadImage('./assets/sprites/units_hexzchr.png')),
+    loadImage('./assets/sprites/hexz_specials.png').catch(() => null),
     loadImage('./assets/ui/frame_battle_hd.png'),
     loadImage('./assets/ui/frame_camp_hd.png'),
     loadImage('./assets/camp/pmap_chenliu_tent.png?v=3').catch(() => loadImage('./assets/camp/smap0_chenliu_hd.png')),
@@ -1917,7 +1918,7 @@ async function main() {
     const inspectedUnit = hoveredUnit || ui.selectedUnit || null;
 
     renderer.clear();
-    renderer.drawBattlefield(engine, tileset, unitSprites, ui.camX, ui.camY, ui);
+    renderer.drawBattlefield(engine, tileset, unitSprites, ui.camX, ui.camY, ui, specialSprites);
     renderer.drawBattleFrame(battleFrame);
     renderer.drawTopTitle(engine);
 
@@ -1932,7 +1933,7 @@ async function main() {
     ui.liveMinimapRect = renderer.drawLiveMinimap(engine, ui.camX, ui.camY, ui.tick, tileset);
 
     if (ui.spellFx) {
-      renderer.drawSpellEffect(ui.spellFx, ui.camX, ui.camY);
+      renderer.drawSpellEffect(ui.spellFx, ui.camX, ui.camY, specialSprites);
     }
     if (ui.duel) {
       renderer.drawDuelOverlay(ui.duel, getFace(ui.duel.leftFaceId), getFace(ui.duel.rightFaceId), combatAssets, ui.tick);

@@ -125,8 +125,14 @@ const PROLOGUE_STEPS = [
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '董卓',
     generalId: 3,
-    removeActors: ['dongzhuo', 'guard1', 'guard2'],
-    moveActor: { id: 'liru', toX: 56, toY: 288 }, // Li Ru & Dong Zhuo generals exit!
+    removeActors: ['dongzhuo'],
+    moveActors: [
+      { id: 'liru', toX: 56, toY: 288 },
+      { id: 'huzhen', toX: 56, toY: 288 },
+      { id: 'lisu', toX: 56, toY: 288 },
+      { id: 'lijue', toX: 56, toY: 288 },
+      { id: 'guosi', toX: 56, toY: 288 },
+    ],
     lines: ['哼！皇帝現在只是個裝飾品，我才是一國之主，哈哈！'],
   },
   {
@@ -134,7 +140,7 @@ const PROLOGUE_STEPS = [
     mapKey: 'luoyang',
     location: '洛陽',
     footer: '序章　群雄起兵討伐董卓',
-    speakerName: '大臣',
+    speakerName: '董承',
     generalId: null,
     removeActors: ['liru', 'huzhen', 'lisu', 'lijue', 'guosi'],
     lines: ['陛下，為了您著想，請不要頂撞董卓．'],
@@ -150,6 +156,15 @@ const PROLOGUE_STEPS = [
       '……嗯，朕絕不饒恕董卓．可是他大軍在握，朕無力抗拒他，',
       '難道國家就沒人能討伐董卓，重振漢室聲威？',
     ],
+  },
+  {
+    type: 'indoor',
+    mapKey: 'luoyang',
+    location: '洛陽',
+    footer: '序章　群雄起兵討伐董卓',
+    speakerName: '董承',
+    generalId: null,
+    lines: ['陛下，臣體諒陛下的心情，只是臣等力量不夠．'],
   },
   // Phase 2.5: 中原大地圖行軍過場 (洛陽 → 陳留，100% 還原原版黃土路 4 人行軍!)
   {
@@ -179,12 +194,15 @@ const PROLOGUE_STEPS = [
     speakerName: '曹操',
     generalId: 8,
     actors: [
-      // Exact SNR0D.R3 Scene 2: Cao Cao awaits; Yuan Shao & Yuan Shu walk in first!
+      // Exact SNR0D.R3 Scene 2: Cao Cao awaits; Yuan Shao & Yuan Shu walk in together!
       { id: 'caocao', spriteRow: 5, x: 376, y: 128, facing: 'DL' },     // 曹操 tile(23,7) dir=2
       { id: 'yuanshao', spriteRow: 13, x: 56, y: 288, facing: 'UR' },   // 袁紹 enters from tent door!
-      { id: 'yuanshu', spriteRow: 15, x: 184, y: 176, facing: 'DR' },   // 袁術 tile(11,10) dir=1
+      { id: 'yuanshu', spriteRow: 15, x: 76, y: 296, facing: 'UR' },    // 袁術 enters together!
     ],
-    moveActor: { id: 'yuanshao', toX: 248, toY: 144 },
+    moveActors: [
+      { id: 'yuanshao', toX: 248, toY: 144, endFacing: 'DR' },
+      { id: 'yuanshu', toX: 184, toY: 176, endFacing: 'DR' },
+    ],
     lines: ['袁紹，袁術，謝謝二位將軍響應檄文．'],
   },
   {
@@ -214,9 +232,12 @@ const PROLOGUE_STEPS = [
     generalId: 8,
     spawnActors: [
       { id: 'taoqian', spriteRow: 14, x: 56, y: 288, facing: 'UR' },    // 陶謙 enters!
-      { id: 'kongrong', spriteRow: 15, x: 280, y: 224, facing: 'UL' },  // 孔融 tile(17,13)
+      { id: 'kongrong', spriteRow: 15, x: 76, y: 296, facing: 'UR' },   // 孔融 enters together!
     ],
-    moveActor: { id: 'taoqian', toX: 344, toY: 192 },
+    moveActors: [
+      { id: 'taoqian', toX: 344, toY: 192, endFacing: 'UL' },
+      { id: 'kongrong', toX: 280, toY: 224, endFacing: 'UL' },
+    ],
     lines: ['噢，陶謙，孔融，歡迎你們．'],
   },
   {
@@ -292,8 +313,19 @@ const PROLOGUE_STEPS = [
     generalId: null,
     lines: [
       '發生黃巾之亂時，劉備欲拯救亂世，率義勇軍討伐黃巾賊．',
-      '劉備有兩個兄弟，一個是關羽字雲長，一個是張飛字翼德，',
-      '三人結拜為兄弟，關羽、張飛都稱劉備為大哥．',
+      '劉備有兩個兄弟，一個是關羽字雲長，一個是張飛字翼德，兩人都是出類拔萃的豪傑．',
+    ],
+  },
+  {
+    type: 'indoor',
+    mapKey: 'chenliu_tent',
+    location: '陳留',
+    footer: '序章　群雄起兵討伐董卓',
+    speakerName: null,
+    generalId: null,
+    lines: [
+      '劉備，關羽，張飛，此三人雖是偶然相遇，但相互被對方的志向所感動，結拜為兄弟，',
+      '雖然彼此不是親兄弟．但關羽，張飛都稱劉備為大哥．',
     ],
   },
   {
@@ -335,6 +367,7 @@ const PROLOGUE_STEPS = [
   // Phase 4: 洛陽董卓官邸議事廳 — PMAP[5] (Exact SNR0D.R3 Scene 3: 9 actors!)
   {
     type: 'indoor',
+    pmapId: 5,
     mapKey: 'academy',
     location: '洛陽',
     footer: '序章　群雄起兵討伐董卓',
@@ -355,6 +388,7 @@ const PROLOGUE_STEPS = [
   },
   {
     type: 'indoor',
+    pmapId: 5,
     mapKey: 'academy',
     location: '洛陽',
     footer: '序章　群雄起兵討伐董卓',
@@ -364,6 +398,7 @@ const PROLOGUE_STEPS = [
   },
   {
     type: 'indoor',
+    pmapId: 5,
     mapKey: 'academy',
     location: '洛陽',
     footer: '序章　群雄起兵討伐董卓',
@@ -374,6 +409,7 @@ const PROLOGUE_STEPS = [
   },
   {
     type: 'indoor',
+    pmapId: 5,
     mapKey: 'academy',
     location: '洛陽',
     footer: '序章　群雄起兵討伐董卓',
@@ -383,6 +419,7 @@ const PROLOGUE_STEPS = [
   },
   {
     type: 'indoor',
+    pmapId: 5,
     mapKey: 'academy',
     location: '洛陽',
     footer: '序章　群雄起兵討伐董卓',
@@ -392,6 +429,7 @@ const PROLOGUE_STEPS = [
   },
   {
     type: 'indoor',
+    pmapId: 5,
     mapKey: 'academy',
     location: '洛陽',
     footer: '序章　群雄起兵討伐董卓',
@@ -426,8 +464,8 @@ const PROLOGUE_STEPS = [
     footer: '序章　群雄起兵討伐董卓',
     spriteRow: 1,
     waitClick: true,
-    speakerName: '董卓',
-    generalId: 3,
+    speakerName: '呂布',
+    generalId: 4,
     staticUnits: [{ ...SISHUI_PT, spriteRow: 1 }],
     waypoints: [LUOYANG_PT, LUOYANG_PT],
     lines: ['他們能打敗華雄來到這裡嗎？打不過來吧．哈哈哈！！'],
@@ -601,10 +639,16 @@ const PROLOGUE_STEPS = [
       { id: 'shopkeeper', toX: 152, toY: 240, endFacing: 'UR' }, // 道具屋商人進場至 tile(9,14)
       { id: 'gongsun', toX: 248, toY: 176, endFacing: 'DR' },
     ],
-    lines: [
-      '好，就讓你們去，快去準備，你們可以充份調用軍需．喂，叫道具屋老闆來．',
-      '劉備，他是道具屋老闆，可提供軍需．出征前最好和別人打聲招呼，準備好就找關羽出征吧！',
-    ],
+    lines: ['好，就讓你們去，快去準備，你們可以充份調用軍需．喂，叫道具屋老闆來．'],
+  },
+  {
+    type: 'indoor',
+    mapKey: 'chenliu_tent',
+    location: '陳留',
+    footer: '序章　群雄起兵討伐董卓',
+    speakerName: '袁紹',
+    generalId: 9,
+    lines: ['劉備，他是道具屋老闆，可提供軍需．'],
   },
 ];
 

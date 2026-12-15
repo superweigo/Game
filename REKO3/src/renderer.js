@@ -96,7 +96,7 @@ export class Reko3Renderer {
     ctx.strokeRect(x + 4, y + 4, w - 8, h - 8);
   }
 
-  drawBattlefield(engine, tilesetImg, unitSpriteImg, camX, camY, uiState) {
+  drawBattlefield(engine, tilesetImg, unitSpriteImg, camX, camY, uiState, specialSpritesImg = null) {
     if (!engine || !engine.map || !tilesetImg) return;
     const vp = LAYOUT.MAP_VIEW;
     const { ctx } = this;
@@ -246,88 +246,42 @@ export class Reko3Renderer {
       const tick = uiState.tick || 0;
       const frameBase = animFrame === 0 ? 0 : 64;
       const sy = u.spriteRow * 16 * uScale;
-      // Authentic 1995 REKO3 Confused panic: rapid left-right turning wobble!
-      const panicFlip = u.confused && Math.floor(tick / 10) % 2 === 1;
-      const panicJitter = u.confused ? (Math.floor(tick / 5) % 2 === 0 ? -1 : 1) : 0;
 
       ctx.save();
-      if ((u.acted && u.faction === 'player') || u.paralyzed) {
-        ctx.filter = u.paralyzed ? 'brightness(0.78) saturate(0.55)' : 'brightness(0.55) saturate(0.45)';
+      if ((u.acted && u.faction === 'player' && !u.confused) || u.paralyzed) {
+        ctx.filter = u.paralyzed ? 'brightness(0.72) saturate(0.45)' : 'brightness(0.55) saturate(0.45)';
       } else if (u.ambushStance) {
         ctx.globalAlpha = 0.78;
       }
-      if (panicFlip) {
-        ctx.translate(dx + 32 + panicJitter, dy);
-        ctx.scale(-1, 1);
-        ctx.drawImage(unitSpriteImg, frameBase * uScale, sy, 32 * uScale, 16 * uScale, 0, 0, 32, 16);
-        ctx.drawImage(unitSpriteImg, (frameBase + 32) * uScale, sy, 32 * uScale, 16 * uScale, 0, 16, 32, 16);
+
+      // Authentic 1995 REKO3 HEXZCHR.R3 #43 (player/ally) & #44 (enemy) Confused dust-cloud tumbling sprite!
+      if (u.confused && specialSpritesImg) {
+        const cRow = u.faction === 'enemy' ? 6 : 5;
+        const cFrame = Math.floor(tick / 10) % 2;
+        ctx.drawImage(specialSpritesImg, cFrame * 32, cRow * 32, 32, 32, dx, dy, 32, 32);
+      } else if (
+        u.general.id === 0 &&
+        specialSpritesImg &&
+        (u.classKey === 'light_infantry' || u.classKey === 'heavy_infantry' || u.classKey === 'chariot')
+      ) {
+        // Authentic 1995 REKO3 Liu Bei exclusive HEXZCHR #38 (短兵) / #39 (長兵) / #40 (戰車)!
+        const lbRow = u.classKey === 'light_infantry' ? 0 : u.classKey === 'heavy_infantry' ? 1 : 2;
+        ctx.drawImage(specialSpritesImg, animFrame * 32, lbRow * 32, 32, 32, dx, dy, 32, 32);
       } else {
         // Top half (head & torso)
-        ctx.drawImage(unitSpriteImg, frameBase * uScale, sy, 32 * uScale, 16 * uScale, dx + panicJitter, dy, 32, 16);
+        ctx.drawImage(unitSpriteImg, frameBase * uScale, sy, 32 * uScale, 16 * uScale, dx, dy, 32, 16);
         // Bottom half (boots, legs & horse hooves!)
-        ctx.drawImage(unitSpriteImg, (frameBase + 32) * uScale, sy, 32 * uScale, 16 * uScale, dx + panicJitter, dy + 16, 32, 16);
+        ctx.drawImage(unitSpriteImg, (frameBase + 32) * uScale, sy, 32 * uScale, 16 * uScale, dx, dy + 16, 32, 16);
       }
       ctx.restore();
 
-      // Authentic 1995 REKO3 animated battlefield status visuals (ZERO modern text badges!)
-      if (u.confused) {
-        // Spinning dizzy ellipse + 3 orbiting 4-point pixel stars above head
-        const ang = tick * 0.18;
+      // Authentic 1995 REKO3 HEXZCHR #41 roaring pixel flames for burning units!
+      if ((u.burning || 0) > 0 && specialSpritesImg) {
+        const fFrame = Math.floor(tick / 6) % 2;
         ctx.save();
-        ctx.strokeStyle = 'rgba(255, 240, 120, 0.55)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.ellipse(dx + 16, dy + 4, 11, 3.5, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        for (let s = 0; s < 3; s++) {
-          const a = ang + (s * Math.PI * 2) / 3;
-          const sx = Math.round(dx + 16 + Math.cos(a) * 11);
-          const sy2 = Math.round(dy + 4 + Math.sin(a) * 3.5);
-          ctx.fillStyle = '#ffbb22';
-          ctx.fillRect(sx - 2, sy2, 5, 1);
-          ctx.fillRect(sx, sy2 - 2, 1, 5);
-          ctx.fillStyle = '#ffffaa';
-          ctx.fillRect(sx - 1, sy2 - 1, 2, 2);
-        }
+        ctx.globalAlpha = 0.88;
+        ctx.drawImage(specialSpritesImg, fFrame * 32, 3 * 32, 32, 32, dx, dy, 32, 32);
         ctx.restore();
-      }
-      if ((u.burning || 0) > 0) {
-        // Multi-layered flickering pixel flames dancing around the burning unit
-        ctx.save();
-        const phase = Math.floor(tick / 4);
-        const flames = [
-          { ox: 6, oy: 24, h: 10 },
-          { ox: 15, oy: 26, h: 12 },
-          { ox: 24, oy: 23, h: 9 },
-        ];
-        flames.forEach((f, idx) => {
-          const fh = f.h + ((phase + idx) % 3) * 2;
-          const fx = dx + f.ox + (((phase + idx) % 2) ? 1 : -1);
-          const fy = dy + f.oy;
-          ctx.fillStyle = 'rgba(220, 45, 10, 0.92)';
-          ctx.fillRect(fx - 3, fy - fh, 6, fh);
-          ctx.fillStyle = 'rgba(255, 130, 20, 0.94)';
-          ctx.fillRect(fx - 2, fy - Math.max(4, fh - 3), 4, Math.max(4, fh - 3));
-          ctx.fillStyle = '#ffee55';
-          ctx.fillRect(fx - 1, fy - Math.max(2, fh - 6), 2, Math.max(2, fh - 6));
-        });
-        ctx.restore();
-      }
-      if (u.paralyzed) {
-        // Crackling cyan/white zigzag lightning bolts across the paralyzed unit
-        if (Math.floor(tick / 4) % 3 !== 2) {
-          ctx.save();
-          ctx.strokeStyle = Math.floor(tick / 2) % 2 === 0 ? '#77eeff' : '#ffffff';
-          ctx.lineWidth = 1.5;
-          const off = (Math.floor(tick / 4) % 2) * 3;
-          ctx.beginPath();
-          ctx.moveTo(dx + 6 + off, dy + 4);
-          ctx.lineTo(dx + 14 + off, dy + 12);
-          ctx.lineTo(dx + 9 + off, dy + 17);
-          ctx.lineTo(dx + 22 + off, dy + 27);
-          ctx.stroke();
-          ctx.restore();
-        }
       }
     }
 
@@ -871,7 +825,7 @@ export class Reko3Renderer {
   /**
    * Animated strategy visual effect (supports single-tile & multi-tile AoE strategies simultaneously!).
    */
-  drawSpellEffect(fx, camX, camY) {
+  drawSpellEffect(fx, camX, camY, specialSpritesImg = null) {
     if (!fx) return;
     const vp = LAYOUT.MAP_VIEW;
     const { ctx } = this;
@@ -884,25 +838,37 @@ export class Reko3Renderer {
     ctx.clip();
 
     for (const pt of targets) {
-      const cx = vp.x + pt.hx * 32 - camX + 16;
-      const cy = vp.y + pt.hy * 32 - camY + 16;
+      const tx = vp.x + pt.hx * 32 - camX;
+      const ty = vp.y + pt.hy * 32 - camY;
+      const cx = tx + 16;
+      const cy = ty + 16;
       if (fx.element === 'fire') {
-        for (let i = 0; i < 10; i++) {
-          const ang = (i / 10) * Math.PI * 2 + fx.tick * 0.25;
-          const rad = 6 + Math.sin(t * Math.PI) * 18;
-          const px = cx + Math.cos(ang) * rad;
-          const py = cy + Math.sin(ang) * rad * 0.6 - t * 18;
-          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,90,20,0.9)' : 'rgba(255,220,60,0.92)';
-          ctx.fillRect(px - 4, py - 6, 8, 12);
+        if (specialSpritesImg) {
+          const fFr = Math.floor(fx.tick / 4) % 2;
+          ctx.drawImage(specialSpritesImg, fFr * 32, 3 * 32, 32, 32, tx, ty, 32, 32);
+        } else {
+          for (let i = 0; i < 10; i++) {
+            const ang = (i / 10) * Math.PI * 2 + fx.tick * 0.25;
+            const rad = 6 + Math.sin(t * Math.PI) * 18;
+            const px = cx + Math.cos(ang) * rad;
+            const py = cy + Math.sin(ang) * rad * 0.6 - t * 18;
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(255,90,20,0.9)' : 'rgba(255,220,60,0.92)';
+            ctx.fillRect(px - 4, py - 6, 8, 12);
+          }
         }
       } else if (fx.element === 'water') {
-        ctx.strokeStyle = 'rgba(70,190,255,0.92)';
-        ctx.lineWidth = 3;
-        for (let r = 0; r < 3; r++) {
-          const rad = ((fx.tick * 2 + r * 12) % 30) + 4;
-          ctx.beginPath();
-          ctx.ellipse(cx, cy + 4, rad, rad * 0.55, 0, 0, Math.PI * 2);
-          ctx.stroke();
+        if (specialSpritesImg) {
+          const wFr = Math.floor(fx.tick / 5) % 2;
+          ctx.drawImage(specialSpritesImg, wFr * 32, 4 * 32, 32, 32, tx, ty, 32, 32);
+        } else {
+          ctx.strokeStyle = 'rgba(70,190,255,0.92)';
+          ctx.lineWidth = 3;
+          for (let r = 0; r < 3; r++) {
+            const rad = ((fx.tick * 2 + r * 12) % 30) + 4;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + 4, rad, rad * 0.55, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
         }
       } else if (fx.element === 'rock') {
         for (let i = 0; i < 6; i++) {
