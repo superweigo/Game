@@ -264,6 +264,7 @@ const CHAPTER_TOWN_BUILDINGS = {
 export class CampController {
   constructor(generals, maps, allBattles, getFace, onStartStage, audio = null) {
     this.generals = generals;
+    this._origLiuBeiStats = generals?.[0] ? { war: generals[0].war, intel: generals[0].intel, lead: generals[0].lead } : null;
     this.maps = maps;
     this.allBattles = allBattles || [];
     this.getFace = getFace;
@@ -320,6 +321,54 @@ export class CampController {
     this.tick = 0;
   }
 
+  resetNewGame() {
+    this.stageIndex = 0;
+    this.rosterPage = 0;
+    this.gold = 500;
+    this.inventory = { ...DEFAULT_INVENTORY };
+    this.campaignFlags = {
+      pangTongSaved: false,
+      guanYuSaved: false,
+      taoqianJoinedSishui: false,
+      gongsunJoinedSishui: false,
+      superEquipCheat: false,
+      recruitedGenerals: [],
+      reputation: 50,
+      ambition: 50,
+      resolvedChoices: {},
+    };
+    if (this._origLiuBeiStats && this.generals?.[0]) {
+      this.generals[0].war = this._origLiuBeiStats.war;
+      this.generals[0].intel = this._origLiuBeiStats.intel;
+      this.generals[0].lead = this._origLiuBeiStats.lead;
+    }
+    this.roster = {
+      0: { level: 1, exp: 0, loyalty: 100, classKey: 'light_infantry', equipment: { weapon: null, horse: null, book: null }, bag: ['bean', 'wine'] },
+      1: { level: 1, exp: 0, loyalty: 100, classKey: 'light_cavalry', equipment: { weapon: 'qinglong_blade', horse: null, book: null }, bag: ['qinglong_blade', 'bean'] },
+      2: { level: 1, exp: 0, loyalty: 100, classKey: 'light_cavalry', equipment: { weapon: 'serpent_spear', horse: null, book: null }, bag: ['serpent_spear', 'fire_scroll'] },
+    };
+    this.deployOrder = [0, 1, 2];
+    this.deploySelected = new Set([0, 1, 2]);
+    this.subView = 'MAP';
+    this.indoorRoom = null;
+    this.indoorLiubeiWalk = null;
+    this.liubeiPos = null;
+    this.liubeiWalk = null;
+    this.selectedGeneralId = 0;
+    this.exchangeSecondGid = undefined;
+    this.exchangePending = null;
+    this.exchangeUseMode = false;
+    this.exchangeListScroll = 0;
+    this.generalListScroll = 0;
+    this.pendingLaunchAfterSave = false;
+    this.activeDialogue = null;
+    this.activeChapterCg = null;
+    this.seenChapters = new Set([0]);
+    this.liuBeiPortraitClicks = 0;
+    this.cheatModeUnlocked = false;
+    this.statusMsg = '點擊城內武將對話、點道具店補給，點關羽出征。';
+  }
+
   getTotalStages() {
     return Math.max(STAGES.length, this.allBattles.length);
   }
@@ -337,7 +386,7 @@ export class CampController {
   getStageConfigForIndex(idx) {
     if (idx < STAGES.length) return STAGES[idx];
     const b = this.allBattles[idx];
-    if (b) return buildStageFromExtracted(b, this.maps, this.roster);
+    if (b) return buildStageFromExtracted(b, this.maps, this.roster, this.generals);
     return STAGES[0];
   }
 
@@ -2073,19 +2122,60 @@ export class CampController {
         });
         ctx.restore();
       }
-      // Advance Liu Bei smooth walking animation in camp/town!
+      // Advance Liu Bei authentic 2:1 isometric right-angle walking animation in camp/town!
       if (this.liubeiWalk) {
-        this.liubeiWalk.step += 1;
-        const t = Math.min(1, this.liubeiWalk.step / this.liubeiWalk.totalSteps);
-        this.liubeiPos = {
-          x: Math.round(this.liubeiWalk.fromX + (this.liubeiWalk.toX - this.liubeiWalk.fromX) * t),
-          y: Math.round(this.liubeiWalk.fromY + (this.liubeiWalk.toY - this.liubeiWalk.fromY) * t),
-          facing: this.liubeiWalk.facing,
-        };
-        if (t >= 1) {
-          const cb = this.liubeiWalk.onArrive;
+        const w = this.liubeiWalk;
+        if (!w.legs) {
+          const dx = w.toX - w.fromX;
+          const dy = w.toY - w.fromY;
+          const a = (dx / 2 + dy) / 2;
+          const b = (dx / 2 - dy) / 2;
+          w.legs = [];
+          let cx = w.fromX;
+          let cy = w.fromY;
+          if (Math.abs(a) > 1.5) {
+            const nx = Math.abs(b) > 1.5 ? cx + 2 * a : w.toX;
+            const ny = Math.abs(b) > 1.5 ? cy + a : w.toY;
+            w.legs.push({ fromX: cx, fromY: cy, toX: nx, toY: ny, len: Math.hypot(nx - cx, ny - cy), facing: a >= 0 ? 'DR' : 'UL' });
+            cx = nx;
+            cy = ny;
+          }
+          if (Math.abs(b) > 1.5 || w.legs.length === 0) {
+            w.legs.push({ fromX: cx, fromY: cy, toX: w.toX, toY: w.toY, len: Math.hypot(w.toX - cx, w.toY - cy), facing: b >= 0 ? 'UR' : 'DL' });
+          }
+          w.legIdx = 0;
+          w.legDist = 0;
+          w.speed = 3.2;
+        }
+        const leg = w.legs[w.legIdx];
+        if (!leg) {
+          const cb = w.onArrive;
           this.liubeiWalk = null;
           if (cb) cb();
+        } else {
+          w.legDist += w.speed;
+          if (leg.len <= 0.01 || w.legDist >= leg.len) {
+            w.legIdx += 1;
+            w.legDist = 0;
+            const finished = w.legIdx >= w.legs.length;
+            this.liubeiPos = {
+              x: Math.round(leg.toX),
+              y: Math.round(leg.toY),
+              facing: finished ? w.facing : w.legs[w.legIdx].facing,
+            };
+            if (finished) {
+              const cb = w.onArrive;
+              this.liubeiWalk = null;
+              if (cb) cb();
+            }
+          } else {
+            const t = w.legDist / leg.len;
+            this.liubeiPos = {
+              x: Math.round(leg.fromX + (leg.toX - leg.fromX) * t),
+              y: Math.round(leg.fromY + (leg.toY - leg.fromY) * t),
+              facing: leg.facing,
+            };
+          }
         }
       }
       const idleFrame = Math.floor(this.tick / 28) % 2;
@@ -2776,17 +2866,87 @@ export class CampController {
       ctx.fillStyle = '#2c2016';
       ctx.fillRect(mv.x + 1, mv.y + 1, 512, 320);
     }
+    // HD-2D Atmospheric Lighting for ALL indoor rooms (warm flickering lanterns or sunlit garden motes!)
+    if (this.visualMode !== 'sharp') {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      if (this.indoorRoom.id === 'garden') {
+        for (let i = 0; i < 12; i++) {
+          const mx = mv.x + ((i * 47 + this.tick * 0.35) % 500) + 6;
+          const my = mv.y + ((i * 39 + Math.sin(this.tick * 0.04 + i) * 14 + 310) % 300) + 10;
+          const a = 0.18 + 0.16 * Math.sin(this.tick * 0.06 + i * 1.4);
+          ctx.fillStyle = `rgba(255, 245, 180, ${a.toFixed(2)})`;
+          ctx.fillRect(mx, my, 2.5, 2.5);
+        }
+      } else {
+        const lanterns = [
+          { x: 140, y: 98, r: 58 },
+          { x: 368, y: 108, r: 62 },
+          { x: 256, y: 176, r: 74 },
+        ];
+        lanterns.forEach((l, idx) => {
+          const pulse = 0.90 + 0.10 * Math.sin(this.tick * 0.12 + idx * 2.1);
+          const rad = l.r * pulse;
+          const g = ctx.createRadialGradient(mv.x + l.x, mv.y + l.y, 2, mv.x + l.x, mv.y + l.y, rad);
+          g.addColorStop(0, 'rgba(255, 215, 120, 0.24)');
+          g.addColorStop(0.55, 'rgba(255, 150, 55, 0.09)');
+          g.addColorStop(1, 'rgba(255, 100, 0, 0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(mv.x + l.x - rad, mv.y + l.y - rad, rad * 2, rad * 2);
+        });
+      }
+      ctx.restore();
+    }
     if (this.indoorLiubeiWalk) {
       const w = this.indoorLiubeiWalk;
-      w.step += 1;
-      const t = Math.min(1, w.step / w.totalSteps);
-      w.lbNpc.x = Math.round(w.fromX + (w.toX - w.fromX) * t);
-      w.lbNpc.y = Math.round(w.fromY + (w.toY - w.fromY) * t);
-      w.lbNpc.facing = w.facing;
-      if (t >= 1) {
+      if (!w.legs) {
+        const dx = w.toX - w.fromX;
+        const dy = w.toY - w.fromY;
+        const a = (dx / 2 + dy) / 2;
+        const b = (dx / 2 - dy) / 2;
+        w.legs = [];
+        let cx = w.fromX;
+        let cy = w.fromY;
+        if (Math.abs(a) > 1.5) {
+          const nx = Math.abs(b) > 1.5 ? cx + 2 * a : w.toX;
+          const ny = Math.abs(b) > 1.5 ? cy + a : w.toY;
+          w.legs.push({ fromX: cx, fromY: cy, toX: nx, toY: ny, len: Math.hypot(nx - cx, ny - cy), facing: a >= 0 ? 'DR' : 'UL' });
+          cx = nx;
+          cy = ny;
+        }
+        if (Math.abs(b) > 1.5 || w.legs.length === 0) {
+          w.legs.push({ fromX: cx, fromY: cy, toX: w.toX, toY: w.toY, len: Math.hypot(w.toX - cx, w.toY - cy), facing: b >= 0 ? 'UR' : 'DL' });
+        }
+        w.legIdx = 0;
+        w.legDist = 0;
+        w.speed = 3.2;
+      }
+      const leg = w.legs[w.legIdx];
+      if (!leg) {
         const cb = w.onArrive;
         this.indoorLiubeiWalk = null;
         if (cb) cb();
+      } else {
+        w.legDist += w.speed;
+        if (leg.len <= 0.01 || w.legDist >= leg.len) {
+          w.lbNpc.x = Math.round(leg.toX);
+          w.lbNpc.y = Math.round(leg.toY);
+          w.legIdx += 1;
+          w.legDist = 0;
+          if (w.legIdx >= w.legs.length) {
+            w.lbNpc.facing = w.facing;
+            const cb = w.onArrive;
+            this.indoorLiubeiWalk = null;
+            if (cb) cb();
+          } else {
+            w.lbNpc.facing = w.legs[w.legIdx].facing;
+          }
+        } else {
+          const t = w.legDist / leg.len;
+          w.lbNpc.x = Math.round(leg.fromX + (leg.toX - leg.fromX) * t);
+          w.lbNpc.y = Math.round(leg.fromY + (leg.toY - leg.fromY) * t);
+          w.lbNpc.facing = leg.facing;
+        }
       }
     }
     const idleFrame = Math.floor(this.tick / 28) % 2;

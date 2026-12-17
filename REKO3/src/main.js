@@ -101,10 +101,10 @@ async function main() {
     loadImage('./assets/camp/smap5_hd.png').catch(() => loadImage('./assets/camp/smap5.png')).catch(() => null),
     loadImage('./assets/camp/camp_npcs_hd.png?v=2').catch(() => loadImage('./assets/camp/camp_npcs.png')),
     loadImage('./assets/camp/world_map_hd.png?v=2').catch(() => loadImage('./assets/camp/world_map.png?v=2')).catch(() => null),
-    loadImage('./assets/camp/pmap0_luoyang_palace.png?v=2').catch(() => null),
-    loadImage('./assets/camp/pmap1_chenliu_hall.png?v=2').catch(() => null),
-    loadImage('./assets/camp/pmap_tavern.png?v=2').catch(() => null),
-    loadImage('./assets/camp/pmap_academy.png?v=2').catch(() => null),
+    loadImage('./assets/camp/pmap0_luoyang_palace.png?v=4').catch(() => null),
+    loadImage('./assets/camp/pmap1_chenliu_hall.png?v=4').catch(() => null),
+    loadImage('./assets/camp/pmap_tavern.png?v=4').catch(() => null),
+    loadImage('./assets/camp/pmap_academy.png?v=4').catch(() => null),
     loadImage('./assets/camp/pmap_assembly.png').catch(() => null),
     loadImage('./assets/camp/pmap_garden.png').catch(() => null),
     loadImage('./assets/cg/cg_03_hd.png').catch(() => loadImage('./assets/cg/cg_03.png')).catch(() => null),
@@ -161,7 +161,7 @@ async function main() {
     if (pmapId === null || pmapId === undefined) return null;
     if (pmapCache.has(pmapId)) return pmapCache.get(pmapId);
     pmapCache.set(pmapId, null);
-    loadImage(`./assets/camp/pmap_all/pmap_${pmapId}.png?v=3`)
+    loadImage(`./assets/camp/pmap_all/pmap_${pmapId}.png?v=4`)
       .then((img) => pmapCache.set(pmapId, img))
       .catch(() => {});
     return null;
@@ -1122,7 +1122,7 @@ async function main() {
     if (scene === 'TITLE') {
       titleEnding.handleClick(p, {
         onStartNewGame: () => {
-          camp.activeChapterCg = null; // Already watched Luoyang & Chenliu Prologue, enter Chenliu Camp directly!
+          camp.resetNewGame();
           scene = 'CAMP';
           audio.startBgm('camp');
         },

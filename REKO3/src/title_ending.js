@@ -909,14 +909,53 @@ export class TitleEndingController {
     for (const mv of moves) {
       const target = this.actors.find((a) => a.id === mv.id);
       if (target) {
+        const dx = mv.toX - target.x;
+        const dy = mv.toY - target.y;
+        // Authentic 1995 REKO3 2:1 isometric right-angle (L-shaped) walking decomposition!
+        // Axis A (+2,+1 DR / -2,-1 UL): a = (dx/2 + dy)/2
+        // Axis B (+2,-1 UR / -2,+1 DL): b = (dx/2 - dy)/2
+        const a = (dx / 2 + dy) / 2;
+        const b = (dx / 2 - dy) / 2;
+        const legs = [];
+        let cx = target.x;
+        let cy = target.y;
+        if (Math.abs(a) > 1.5) {
+          const nx = Math.abs(b) > 1.5 ? cx + 2 * a : mv.toX;
+          const ny = Math.abs(b) > 1.5 ? cy + a : mv.toY;
+          legs.push({
+            fromX: cx,
+            fromY: cy,
+            toX: nx,
+            toY: ny,
+            len: Math.hypot(nx - cx, ny - cy),
+            facing: a >= 0 ? 'DR' : 'UL',
+          });
+          cx = nx;
+          cy = ny;
+        }
+        if (Math.abs(b) > 1.5 || legs.length === 0) {
+          legs.push({
+            fromX: cx,
+            fromY: cy,
+            toX: mv.toX,
+            toY: mv.toY,
+            len: Math.hypot(mv.toX - cx, mv.toY - cy),
+            facing: b >= 0 ? 'UR' : 'DL',
+          });
+        }
         this.movingActors.push({
           actor: target,
           startX: target.x,
           startY: target.y,
           toX: mv.toX,
           toY: mv.toY,
+          legs,
+          legIdx: 0,
+          legDist: 0,
+          speed: 2.2,
           endFacing: mv.endFacing || null,
           progress: 0,
+          done: false,
         });
       }
     }
@@ -943,18 +982,32 @@ export class TitleEndingController {
       if (this.movingActors && this.movingActors.length > 0) {
         let anyWalking = false;
         for (const m of this.movingActors) {
-          if (m.progress >= 1) continue;
-          anyWalking = true;
-          m.progress = Math.min(1, m.progress + 0.025);
-          m.actor.x = m.startX + (m.toX - m.startX) * m.progress;
-          m.actor.y = m.startY + (m.toY - m.startY) * m.progress;
-          const dx = m.toX - m.startX;
-          const dy = m.toY - m.startY;
-          if (dx !== 0 || dy !== 0) {
-            m.actor.facing = dy < 0 ? (dx > 0 ? 'UR' : 'UL') : (dx > 0 ? 'DR' : 'DL');
+          if (m.done) continue;
+          const leg = m.legs[m.legIdx];
+          if (!leg) {
+            m.done = true;
+            m.progress = 1;
+            continue;
           }
-          if (m.progress >= 1 && m.endFacing) {
-            m.actor.facing = m.endFacing;
+          anyWalking = true;
+          m.actor.facing = leg.facing;
+          m.legDist += m.speed;
+          if (leg.len <= 0.01 || m.legDist >= leg.len) {
+            m.actor.x = leg.toX;
+            m.actor.y = leg.toY;
+            m.legIdx += 1;
+            m.legDist = 0;
+            if (m.legIdx >= m.legs.length) {
+              m.done = true;
+              m.progress = 1;
+              if (m.endFacing) m.actor.facing = m.endFacing;
+            } else {
+              m.actor.facing = m.legs[m.legIdx].facing;
+            }
+          } else {
+            const t = m.legDist / leg.len;
+            m.actor.x = leg.fromX + (leg.toX - leg.fromX) * t;
+            m.actor.y = leg.fromY + (leg.toY - leg.fromY) * t;
           }
         }
         if (anyWalking && this.tick % 12 === 0) {
@@ -1192,19 +1245,14 @@ export class TitleEndingController {
           const npcScale = campNpcsImg.width / 128;
           const sortedActors = [...this.actors].sort((a, b) => a.y - b.y);
           for (const a of sortedActors) {
-            const isWalking = Boolean(this.movingActors && this.movingActors.some((m) => m.actor === a && m.progress < 1));
+            const isWalking = Boolean(this.movingActors && this.movingActors.some((m) => m.actor === a && !m.done));
             let dir = a.facing || 'DL';
             if (dir === 'front') dir = 'DL';
             if (dir === 'back') dir = 'UL';
-            if (isWalking) {
-              const dy = this.movingActor.toY - this.movingActor.startY;
-              const dx = this.movingActor.toX - this.movingActor.startX;
-              dir = dy < 0 ? (dx > 0 ? 'UR' : 'UL') : (dx > 0 ? 'DR' : 'DL');
-            }
             const isBack = dir === 'UL' || dir === 'UR';
             const flipX = dir === 'DR' || dir === 'UR';
             const baseCol = isBack ? 2 : 0;
-            const fr = baseCol + (isWalking ? (Math.floor(this.tick / 6) % 2) : (Math.floor(this.tick / 32) % 2));
+            const fr = baseCol + (isWalking ? (Math.floor(this.tick / 7) % 2) : 0);
             const drawX = mv.x + Math.round(a.x) - 16;
             const drawY = mv.y + Math.round(a.y) - 36;
             ctx.save();
@@ -1331,11 +1379,11 @@ export class TitleEndingController {
       }
       renderer.drawBattleFrame(campFrameImg);
 
-      // Exact sidebar values (金 0 / 等級 1 / 現在地 洛陽 or 陳留) & bottom-left title
-      renderer.drawText('0', 596, 136, UI_COLORS.TEXT_WHITE, 12);
-      renderer.drawText('1', 596, 160, UI_COLORS.TEXT_WHITE, 12);
+      // Exact centered sidebar values inside frame_camp_hd.png blue boxes (matches camp.js!)
+      renderer.drawCenteredText('0', 592, 138, UI_COLORS.TEXT_YELLOW, 11);
+      renderer.drawCenteredText('1', 599, 162, UI_COLORS.TEXT_WHITE, 11);
       if (step.location) {
-        renderer.drawText(step.location, 580, 200, UI_COLORS.TEXT_CYAN, 12);
+        renderer.drawCenteredText(step.location, 592, 200, '#ffffff', 12);
       }
       renderer.drawText(step.footer || '序章　群雄起兵討伐董卓', 24, 360, UI_COLORS.TEXT_WHITE, 13);
       return;

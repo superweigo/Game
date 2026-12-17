@@ -27,7 +27,7 @@ export function mapReko3ClassId(classId) {
   }
 }
 
-export function buildStageFromExtracted(entry, maps, playerRoster) {
+export function buildStageFromExtracted(entry, maps, playerRoster, generals = null) {
   const map = maps[entry.mapId] || maps[0];
   const cols = Math.floor(map.w / 2);
   const rows = Math.floor(map.h / 2);
@@ -132,14 +132,22 @@ export function buildStageFromExtracted(entry, maps, playerRoster) {
     });
   }
 
-  // Also deploy any authentic fixed ally NPCs defined in SNR*D.R3 (e.g. 公孫瓚, 陶謙, 嚴綱)
+  // Also deploy any authentic fixed ally NPCs defined in SNR*D.R3 (e.g. 公孫瓚=輕騎兵, 陶謙=短兵)
+  const ALLY_CLASS_OVERRIDES = {
+    12: 'light_cavalry',  // 公孫瓚
+    15: 'light_infantry', // 陶謙
+  };
   for (const sp of allySpawns) {
     if (placedPlayerIds.has(sp.generalId)) continue;
     const pos = claimSpawn(sp.hx, sp.hy);
+    const gen = Array.isArray(generals) ? generals[sp.generalId] : null;
+    const allyClass =
+      ALLY_CLASS_OVERRIDES[sp.generalId] ||
+      (gen && gen.intel > gen.war + 12 ? 'mystic' : gen && gen.war >= 75 ? 'light_cavalry' : 'light_infantry');
     units.push({
       generalId: sp.generalId,
       faction: 'ally',
-      classKey: 'light_cavalry',
+      classKey: allyClass,
       level: Math.max(1, (entry.units[0]?.level || 2) - 1),
       hx: pos.hx,
       hy: pos.hy,

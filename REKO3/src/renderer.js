@@ -179,6 +179,48 @@ export class Reko3Renderer {
       }
     }
 
+    // HD-2D Advanced Battlefield Dynamic Environment (Water Shimmer, Fire Glow & Forest Sunspots!)
+    if (uiState.visualMode !== 'sharp') {
+      const t = uiState.tick || 0;
+      const startHx = Math.max(0, Math.floor(camX / 32));
+      const endHx = Math.min(engine.cols - 1, Math.ceil((camX + vp.w) / 32));
+      const startHy = Math.max(0, Math.floor(camY / 32));
+      const endHy = Math.min(engine.rows - 1, Math.ceil((camY + vp.h) / 32));
+      ctx.save();
+      for (let hy = startHy; hy <= endHy; hy++) {
+        for (let hx = startHx; hx <= endHx; hx++) {
+          const attr = engine.getTerrainAttr(hx, hy);
+          const dx = vp.x + hx * 32 - camX;
+          const dy = vp.y + hy * 32 - camY;
+          if (attr === 0x03 || attr === 0x13) {
+            // Animated water specular shimmer
+            const phase = (t * 0.08 + hx * 1.3 + hy * 0.9);
+            const sx1 = dx + 4 + ((Math.sin(phase) * 0.5 + 0.5) * 14);
+            const sx2 = dx + 6 + ((Math.cos(phase * 0.8 + 1.2) * 0.5 + 0.5) * 12);
+            ctx.fillStyle = `rgba(210, 245, 255, ${(0.22 + 0.16 * Math.sin(phase)).toFixed(2)})`;
+            ctx.fillRect(sx1, dy + 8, 8, 1.5);
+            ctx.fillRect(sx2, dy + 20, 6, 1.5);
+          } else if (attr === 0x01 && (engine.weather || '晴') === '晴') {
+            // Dappled sunlight & occasional drifting leaf on forest tiles
+            const a = 0.07 + 0.05 * Math.sin(t * 0.04 + hx * 2.1 + hy * 1.7);
+            ctx.fillStyle = `rgba(255, 245, 175, ${a.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(dx + 16, dy + 16, 11, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (attr === 0x12) {
+            // Dynamic flickering firelight halo on burning terrain
+            const rad = 24 + Math.sin(t * 0.25 + hx) * 4;
+            const g = ctx.createRadialGradient(dx + 16, dy + 16, 2, dx + 16, dy + 16, rad);
+            g.addColorStop(0, 'rgba(255, 200, 70, 0.36)');
+            g.addColorStop(1, 'rgba(255, 80, 0, 0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(dx - 12, dy - 12, 56, 56);
+          }
+        }
+      }
+      ctx.restore();
+    }
+
     // Highlight clicked enemy's red movement + attack threat range (classic SRPG range preview!)
     if (uiState.enemyPreview) {
       for (const node of uiState.enemyPreview.moveRange.values()) {
@@ -238,6 +280,16 @@ export class Reko3Renderer {
       const dx = Math.round(vp.x + rx * 32 - camX);
       const dy = Math.round(vp.y + ry * 32 - camY);
 
+      // HD-2D soft ground contact shadow beneath every unit so units pop off the terrain!
+      if (uiState.visualMode !== 'sharp') {
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+        ctx.beginPath();
+        ctx.ellipse(dx + 16, dy + 28, 11, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
       // Authentic 1995 REKO3: acted/paralyzed units stop stepping in place!
       const stepPeriod = u.isMoving ? 7 : 20;
       const isFrozen = (u.acted && !u.isMoving && !u.confused) || u.paralyzed;
@@ -293,10 +345,19 @@ export class Reko3Renderer {
       }
       ctx.restore();
 
-      // Authentic 1995 REKO3 HEXZCHR #41 roaring pixel flames for burning units!
+      // Authentic 1995 REKO3 HEXZCHR #41 roaring pixel flames + HD-2D ember glow for burning units!
       if ((u.burning || 0) > 0 && specialSpritesImg) {
         const fFrame = Math.floor(tick / 6) % 2;
         ctx.save();
+        if (uiState.visualMode !== 'sharp') {
+          ctx.globalCompositeOperation = 'lighter';
+          const fg = ctx.createRadialGradient(dx + 16, dy + 16, 2, dx + 16, dy + 16, 24);
+          fg.addColorStop(0, 'rgba(255, 190, 60, 0.42)');
+          fg.addColorStop(1, 'rgba(255, 70, 0, 0)');
+          ctx.fillStyle = fg;
+          ctx.fillRect(dx - 10, dy - 10, 52, 52);
+          ctx.globalCompositeOperation = 'source-over';
+        }
         ctx.globalAlpha = 0.88;
         ctx.drawImage(specialSpritesImg, fFrame * 32, 3 * 32, 32, 32, dx, dy, 32, 32);
         ctx.restore();
@@ -804,7 +865,11 @@ export class Reko3Renderer {
     const ah = 136;
     const duelBg = combatAssets?.bgs?.[duelState.bgIndex ?? 4] || combatAssets?.bgs?.[4] || combatAssets?.bgs?.[0];
     if (duelBg) {
+      // HD-2D Shallow Depth-of-Field on duel backdrop so foreground heroes pop sharply!
+      ctx.save();
+      ctx.filter = 'blur(0.75px) saturate(1.08)';
       ctx.drawImage(duelBg, 0, 0, duelBg.width, duelBg.height, ax, ay, aw, ah);
+      ctx.restore();
     } else {
       ctx.fillStyle = '#243a20';
       ctx.fillRect(ax, ay, aw, ah);
@@ -827,6 +892,15 @@ export class Reko3Renderer {
           : (5 + (Math.floor(tick / 8) % 3));
       const clashShift = duelState.rightDefeated ? 36 : clashing ? 138 : Math.round(18 + Math.sin(tick * 0.09) * 18);
 
+      // HD-2D ground shadows beneath both warhorses
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+      ctx.beginPath();
+      ctx.ellipse(ax + 46 + clashShift, ay + 112, 24, 6, 0, 0, Math.PI * 2);
+      ctx.ellipse(ax + aw - 46 - clashShift, ay + 112, 24, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
       const dCell = ds.width / 11;
       ctx.drawImage(ds, leftFr * dCell, leftRow * dCell, dCell, dCell, ax + 16 + clashShift, ay + 56, 60, 60);
 
@@ -836,20 +910,37 @@ export class Reko3Renderer {
       ctx.drawImage(ds, rightFr * dCell, rightRow * dCell, dCell, dCell, 0, 0, 60, 60);
       ctx.restore();
 
-      // Diagonal sword-clash spark during impact frames!
+      // HD-2D glowing twin-blade crescent clash arcs & radiating golden spark particles!
       if (clashing) {
+        const mx = ax + aw / 2;
+        const my = ay + 74;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const cg = ctx.createRadialGradient(mx, my, 2, mx, my, 42);
+        cg.addColorStop(0, 'rgba(255, 255, 220, 0.85)');
+        cg.addColorStop(0.5, 'rgba(255, 195, 60, 0.35)');
+        cg.addColorStop(1, 'rgba(255, 120, 0, 0)');
+        ctx.fillStyle = cg;
+        ctx.fillRect(mx - 44, my - 44, 88, 88);
+
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(ax + aw / 2 - 22, ay + 42);
-        ctx.lineTo(ax + aw / 2 + 22, ay + 96);
+        ctx.arc(mx - 8, my, 26, -0.9, 0.9);
         ctx.stroke();
         ctx.strokeStyle = '#ffee44';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.moveTo(ax + aw / 2 + 20, ay + 46);
-        ctx.lineTo(ax + aw / 2 - 20, ay + 92);
+        ctx.arc(mx + 8, my, 26, Math.PI - 0.9, Math.PI + 0.9);
         ctx.stroke();
+
+        for (let i = 0; i < 8; i++) {
+          const ang = (i / 8) * Math.PI * 2 + tick * 0.25;
+          const r0 = 8 + ((tick * 3 + i * 5) % 28);
+          ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#ffdd44';
+          ctx.fillRect(mx + Math.cos(ang) * r0 - 1.5, my + Math.sin(ang) * r0 - 1.5, 3, 3);
+        }
+        ctx.restore();
       }
     } else {
       this.drawText('VS', bx + bw / 2 - 12, by + 114, '#ff6644', 18);

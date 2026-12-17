@@ -93,10 +93,13 @@ export class CombatCloseupController {
     // Classic KOEI close-up frame
     renderer.drawKoeiPopup(x, y, w, h);
 
-    // Authentic HEXBMAP terrain backdrop (exact verified terrain mapping across all 61 battles!)
+    // Authentic HEXBMAP terrain backdrop with subtle HD-2D Shallow Depth-of-Field so squads pop!
     const bgImg = combatAssets?.bgs?.[a.bgIndex] || combatAssets?.bgs?.[4] || combatAssets?.bgs?.[0];
     if (bgImg) {
+      ctx.save();
+      ctx.filter = 'blur(0.7px) contrast(1.05)';
       ctx.drawImage(bgImg, 0, 0, bgImg.width, bgImg.height, x + 8, y + 8, w - 16, 160);
+      ctx.restore();
     } else {
       ctx.fillStyle = '#2d4c2b';
       ctx.fillRect(x + 8, y + 8, w - 16, 160);
@@ -170,6 +173,23 @@ export class CombatCloseupController {
 
     if (soldiersImg) {
       const sCell = soldiersImg.width / 8;
+      // Soft HD-2D ground shadows beneath both squads
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+      for (let i = 0; i < atkCount; i++) {
+        const off = squad6[i];
+        ctx.beginPath();
+        ctx.ellipse(x + 74 + off.dx + atkOffsetX, y + 115 + off.dy, 13, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let i = 0; i < defCount; i++) {
+        const off = squad6[i];
+        ctx.beginPath();
+        ctx.ellipse(x + 390 - off.dx + defOffsetX, y + 115 + off.dy, 13, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
       // Attacker squad (left)
       ctx.save();
       ctx.filter = factionFilter(a.attacker.faction);
@@ -247,16 +267,53 @@ export class CombatCloseupController {
       renderer.drawText(liveCaption, x + 22, y + 14, '#ffee66', 12);
     }
     if (flashTarget === 'def' && a.tick >= 16 && a.tick <= 28) {
-      if (!a.res.blocked && a.tick % 4 < 2) {
-        ctx.fillStyle = 'rgba(255,255,255,0.42)';
-        ctx.fillRect(x + 310, y + 52, 136, 102);
+      if (!a.res.blocked) {
+        if (a.tick % 4 < 2) {
+          ctx.fillStyle = 'rgba(255,255,255,0.34)';
+          ctx.fillRect(x + 310, y + 52, 136, 102);
+        }
+        // HD-2D crescent slash trail & impact spark particles!
+        const sx = x + 368;
+        const sy = y + 98;
+        const st = (a.tick - 16) / 12;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = `rgba(255, 245, 160, ${(1 - st).toFixed(2)})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 22 + st * 14, -1.1, 1.1);
+        ctx.stroke();
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2 + a.tick * 0.2;
+          const r = 6 + st * 28;
+          ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#ffdd55';
+          ctx.fillRect(sx + Math.cos(ang) * r - 1.5, sy + Math.sin(ang) * r - 1.5, 3, 3);
+        }
+        ctx.restore();
       }
     }
     if (flashTarget === 'atk' && a.tick >= 44 && a.tick <= 56) {
       if (a.tick % 4 < 2) {
-        ctx.fillStyle = 'rgba(255,255,255,0.42)';
+        ctx.fillStyle = 'rgba(255,255,255,0.34)';
         ctx.fillRect(x + 22, y + 52, 136, 102);
       }
+      const sx = x + 92;
+      const sy = y + 98;
+      const st = (a.tick - 44) / 12;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = `rgba(255, 220, 140, ${(1 - st).toFixed(2)})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 22 + st * 14, Math.PI - 1.1, Math.PI + 1.1);
+      ctx.stroke();
+      for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * Math.PI * 2 + a.tick * 0.2;
+        const r = 6 + st * 28;
+        ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#ffaa44';
+        ctx.fillRect(sx + Math.cos(ang) * r - 1.5, sy + Math.sin(ang) * r - 1.5, 3, 3);
+      }
+      ctx.restore();
     }
 
     // Authentic bottom status bar: HD portraits + general names + live animated HP bars
