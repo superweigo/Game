@@ -125,10 +125,10 @@ export const UNIT_CLASSES = {
     defMod: 1.28,
     baseHp: 500,
     hpPerLevel: 50,
-    spriteRow: { player: 14, ally: 14, enemy: 15 },
+    spriteRow: { player: 16, ally: 16, enemy: 17 },
   },
 
-  // === 中後期特殊兵種（完整賊兵三階／武道家／妖術師／軍樂隊／運輸隊／戰車／猛獸使） ===
+  // === 中後期特殊兵種（100% 對齊原版 HEXZCHR.R3 列號 classId*2 / classId*2+1） ===
   bandit: {
     name: '山賊',
     moveType: 'bandit', // Excels in mountains & forests!
@@ -141,7 +141,7 @@ export const UNIT_CLASSES = {
     hpPerLevel: 50,
     promoteTo: 'evil_bandit',
     promoteItem: 'bandit_cert1',
-    spriteRow: { player: 16, ally: 16, enemy: 17 },
+    spriteRow: { player: 18, ally: 18, enemy: 19 },
   },
   evil_bandit: {
     name: '惡賊',
@@ -155,7 +155,7 @@ export const UNIT_CLASSES = {
     hpPerLevel: 50,
     promoteTo: 'righteous_bandit',
     promoteItem: 'bandit_cert2',
-    spriteRow: { player: 16, ally: 16, enemy: 17 },
+    spriteRow: { player: 20, ally: 20, enemy: 21 },
   },
   righteous_bandit: {
     name: '義賊',
@@ -168,7 +168,7 @@ export const UNIT_CLASSES = {
     critBonus: 0.15,
     baseHp: 500,
     hpPerLevel: 50,
-    spriteRow: { player: 16, ally: 16, enemy: 17 },
+    spriteRow: { player: 22, ally: 22, enemy: 23 },
   },
   chariot: {
     name: '戰車隊',
@@ -180,7 +180,7 @@ export const UNIT_CLASSES = {
     defMod: 1.22,
     baseHp: 500,
     hpPerLevel: 50,
-    spriteRow: { player: 12, ally: 12, enemy: 13 },
+    spriteRow: { player: 4, ally: 4, enemy: 5 },
   },
   beast_tamer: {
     name: '猛獸使',
@@ -193,7 +193,7 @@ export const UNIT_CLASSES = {
     critBonus: 0.20,
     baseHp: 500,
     hpPerLevel: 50,
-    spriteRow: { player: 18, ally: 18, enemy: 19 },
+    spriteRow: { player: 26, ally: 26, enemy: 27 },
   },
   martial_artist: {
     name: '武道家',
@@ -206,7 +206,7 @@ export const UNIT_CLASSES = {
     critBonus: 0.25, // High critical hit rate
     baseHp: 500,
     hpPerLevel: 50,
-    spriteRow: { player: 18, ally: 18, enemy: 19 },
+    spriteRow: { player: 28, ally: 28, enemy: 29 },
   },
   mystic: {
     name: '妖術師',
@@ -219,7 +219,7 @@ export const UNIT_CLASSES = {
     mpBonus: 18, // Massive strategy pool
     baseHp: 450,
     hpPerLevel: 45,
-    spriteRow: { player: 20, ally: 20, enemy: 21 },
+    spriteRow: { player: 30, ally: 30, enemy: 31 },
   },
   drum_corps: {
     name: '軍樂隊',
@@ -232,7 +232,7 @@ export const UNIT_CLASSES = {
     auraMp: 4, // Restores +4 MP per turn to nearby allies
     baseHp: 450,
     hpPerLevel: 45,
-    spriteRow: { player: 22, ally: 22, enemy: 23 },
+    spriteRow: { player: 24, ally: 24, enemy: 25 },
   },
   supply_wagon: {
     name: '運輸隊',
@@ -245,7 +245,7 @@ export const UNIT_CLASSES = {
     auraHpRate: 0.15, // Restores 15% HP per turn to adjacent allies
     baseHp: 500,
     hpPerLevel: 50,
-    spriteRow: { player: 4, ally: 4, enemy: 5 },
+    spriteRow: { player: 36, ally: 36, enemy: 37 },
   },
   // === Authentic MAIN.EXE (0x37c45..0x37c65) Special & Story Classes ===
   beast_corps: {
@@ -258,7 +258,7 @@ export const UNIT_CLASSES = {
     defMod: 1.15,
     baseHp: 500,
     hpPerLevel: 50,
-    spriteRow: { player: 14, ally: 14, enemy: 15 },
+    spriteRow: { player: 26, ally: 26, enemy: 27 },
   },
   foreign_tribe: {
     name: '異民族',
@@ -270,7 +270,7 @@ export const UNIT_CLASSES = {
     defMod: 1.05,
     baseHp: 500,
     hpPerLevel: 50,
-    spriteRow: { player: 12, ally: 12, enemy: 13 },
+    spriteRow: { player: 32, ally: 32, enemy: 33 },
   },
   civilian: {
     name: '民眾',
@@ -282,6 +282,6 @@ export const UNIT_CLASSES = {
     defMod: 0.65,
     baseHp: 300,
     hpPerLevel: 30,
-    spriteRow: { player: 0, ally: 0, enemy: 1 },
+    spriteRow: { player: 34, ally: 34, enemy: 35 },
   },
 };

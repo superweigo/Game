@@ -79,7 +79,12 @@ export class BattleEngine {
         hx: u.hx,
         hy: u.hy,
         dir: u.faction === 'enemy' ? 'E' : 'W', // 4-way battlefield facing ('N'|'S'|'E'|'W') for flank/back attacks
-        spriteRow: cls.spriteRow[u.faction],
+        spriteRow:
+          u.generalId === 0
+            ? (classKey === 'chariot' ? 40 : classKey === 'heavy_infantry' || classKey === 'guard_infantry' ? 39 : 38)
+            : u.generalId === 4
+              ? 45
+              : cls.spriteRow[u.faction],
         acted: false,
         confused: false,
         paralyzed: false,
