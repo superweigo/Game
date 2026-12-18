@@ -368,7 +368,7 @@ const PROLOGUE_STEPS = [
   {
     type: 'indoor',
     pmapId: 5,
-    mapKey: 'academy',
+    mapKey: 'hall',
     location: '洛陽',
     footer: '序章　群雄起兵討伐董卓',
     speakerName: null,
@@ -389,7 +389,7 @@ const PROLOGUE_STEPS = [
   {
     type: 'indoor',
     pmapId: 5,
-    mapKey: 'academy',
+    mapKey: 'hall',
     location: '洛陽',
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '董卓',
@@ -399,7 +399,7 @@ const PROLOGUE_STEPS = [
   {
     type: 'indoor',
     pmapId: 5,
-    mapKey: 'academy',
+    mapKey: 'hall',
     location: '洛陽',
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '華雄',
@@ -410,7 +410,7 @@ const PROLOGUE_STEPS = [
   {
     type: 'indoor',
     pmapId: 5,
-    mapKey: 'academy',
+    mapKey: 'hall',
     location: '洛陽',
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '呂布',
@@ -420,7 +420,7 @@ const PROLOGUE_STEPS = [
   {
     type: 'indoor',
     pmapId: 5,
-    mapKey: 'academy',
+    mapKey: 'hall',
     location: '洛陽',
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '董卓',
@@ -430,7 +430,7 @@ const PROLOGUE_STEPS = [
   {
     type: 'indoor',
     pmapId: 5,
-    mapKey: 'academy',
+    mapKey: 'hall',
     location: '洛陽',
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '呂布',

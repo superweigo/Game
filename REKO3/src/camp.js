@@ -1976,10 +1976,34 @@ export class CampController {
     if (this.subView === 'INDOOR_ROOM') {
       if (this.indoorLiubeiWalk) return;
       const mv = CAMP_LAYOUT.MAIN_VIEW;
-      if (this.hit(p, { x: mv.x + mv.w - 92, y: mv.y + 12, w: 78, h: 28 })) {
-        this.indoorRoom = null;
-        this.indoorLiubeiWalk = null;
-        this.subView = 'MAP';
+      // Authentic 1995 REKO3: clicking the room's drawn doorway / stone steps walks Liu Bei to the exit and leaves!
+      const exitZones = [
+        { x: mv.x + 12, y: mv.y + 236, w: 112, h: 80, walkX: 76, walkY: 274 }, // Bottom-left stone steps / entrance
+        { x: mv.x + 48, y: mv.y + 82, w: 84, h: 68, walkX: 100, walkY: 152 },  // Upper-left lattice double doors
+      ];
+      const hitExit = exitZones.find((z) => this.hit(p, z));
+      if (hitExit) {
+        const lbNpc = this.indoorRoom?.npcs?.find((n) => n.id === 'liubei');
+        const leaveRoom = () => {
+          this.indoorRoom = null;
+          this.indoorLiubeiWalk = null;
+          this.subView = 'MAP';
+        };
+        if (lbNpc && Math.hypot(hitExit.walkX - lbNpc.x, hitExit.walkY - lbNpc.y) > 18) {
+          this.indoorLiubeiWalk = {
+            lbNpc,
+            fromX: lbNpc.x,
+            fromY: lbNpc.y,
+            toX: hitExit.walkX,
+            toY: hitExit.walkY,
+            facing: 'DL',
+            step: 0,
+            totalSteps: 14,
+            onArrive: leaveRoom,
+          };
+        } else {
+          leaveRoom();
+        }
         return;
       }
       if (this.indoorRoom) {
@@ -2252,7 +2276,7 @@ export class CampController {
           }
         }
       }
-      const idleFrame = Math.floor(this.tick / 28) % 2;
+      const idleFrame = 0;
       const walkFrame = Math.floor(this.tick / 6) % 2;
       const npcScale = campNpcsImg ? campNpcsImg.width / 128 : 1;
       // Apply live walked Liu Bei position when rendering & Y-sorting NPCs!
@@ -2839,7 +2863,7 @@ export class CampController {
         ctx.fillRect(mv.x + 1, mv.y + 1, 512, 320);
       }
       if (campNpcsImg) {
-        const idleFrame = Math.floor(this.tick / 28) % 2;
+        const idleFrame = 0;
         const npcScale = campNpcsImg.width / 128;
         const shopNpcs = [
           { spriteRow: 27, x: 288, y: 128, facing: 'DL' }, // 道具屋商人 standing behind counter
@@ -3078,7 +3102,7 @@ export class CampController {
         }
       }
     }
-    const idleFrame = Math.floor(this.tick / 28) % 2;
+    const idleFrame = 0;
     const walkFrame = Math.floor(this.tick / 6) % 2;
     const npcScale = campNpcsImg ? campNpcsImg.width / 128 : 1;
     const sortedIndoor = [...this.indoorRoom.npcs].sort((a, b) => a.y - b.y);
@@ -3100,9 +3124,15 @@ export class CampController {
         ctx.restore();
       }
     }
-    this.drawCornerBadge(renderer, mv, this.indoorRoom.title);
-    renderer.drawKoeiPopup(mv.x + mv.w - 92, mv.y + 12, 78, 28);
-    renderer.drawText('出　口', mv.x + mv.w - 72, mv.y + 19, UI_COLORS.TEXT_YELLOW, 13);
+    // Subtle authentic doorway exit signifier on bottom-left entrance step (classic 1995 REKO3 room exit!)
+    ctx.save();
+    ctx.fillStyle = 'rgba(10, 22, 48, 0.58)';
+    ctx.fillRect(mv.x + 14, mv.y + 294, 42, 18);
+    ctx.strokeStyle = 'rgba(216, 184, 108, 0.72)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(mv.x + 14.5, mv.y + 294.5, 41, 17);
+    renderer.drawCenteredText('出口', mv.x + 35, mv.y + 297, UI_COLORS.TEXT_YELLOW, 11);
+    ctx.restore();
   }
 
   // Authentic 1995 Hidden Music Room (密技 d: 25 original REKO3 tracks!)

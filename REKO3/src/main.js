@@ -166,6 +166,8 @@ async function main() {
       .catch(() => {});
     return null;
   }
+  // Preload key prologue & town indoor maps immediately so cutscenes never flash fallback rooms!
+  [2, 5, 9, 11, 15].forEach((id) => getPmapImage(id));
 
   const faceCache = new Map();
   function getFace(faceId) {
@@ -1680,6 +1682,18 @@ async function main() {
         ui.mode = 'MOVING';
         animateUnitMove(unit, path).then(() => {
           if (scene === 'BATTLE' && ui.selectedUnit === unit) {
+            // Authentic 1995 REKO3: moving adjacent to a scripted duel rival triggers the duel immediately!
+            const duelFoe = engine.units.find(
+              (e) =>
+                e.alive &&
+                e.faction === 'enemy' &&
+                Math.abs(e.hx - unit.hx) + Math.abs(e.hy - unit.hy) === 1 &&
+                engine.canTriggerStageDuel(unit, e)
+            );
+            if (duelFoe) {
+              startStageDuel(unit, duelFoe);
+              return;
+            }
             const amb = engine.checkAmbush ? engine.checkAmbush(unit) : null;
             if (amb) {
               audio.sfxConfuse();
