@@ -186,9 +186,9 @@ export class WorldMapController {
     this.tick = 0;
     this.active = true;
     this.onComplete = onComplete;
-    // Authentic constant marching speed (~2.0 px/frame) scaled cleanly by actual road distance!
+    // Authentic 1995 REKO3 uniform constant marching speed (1.8 px/frame) across ALL routes!
     const distPx = polylineLength(this.route.waypoints);
-    this.durationFrames = stageIndex === 1 ? 220 : Math.max(110, Math.min(260, Math.round(distPx / 2.0)));
+    this.durationFrames = Math.max(36, Math.round(distPx / 1.8));
   }
 
   skip() {

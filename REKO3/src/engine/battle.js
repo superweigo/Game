@@ -713,7 +713,7 @@ export class BattleEngine {
         };
       }
     }
-    const winGold = this.result === 'VICTORY' ? (this.stage.victoryGold || 0) : 0;
+    const winGold = this.result === 'VICTORY' ? (this.stageConfig?.victoryGold || 0) : 0;
     return { gold: this.gold + winGold, inventory: { ...this.inventory }, roster };
   }
 
@@ -1100,7 +1100,7 @@ export class BattleEngine {
       if (defender.faction === 'player' && defender.general.id > 2) {
         this.retreatedPlayerIds.add(defender.general.id);
       }
-      const rLine = this.stage.retreatLines?.[String(defender.general.id)];
+      const rLine = this.stageConfig?.retreatLines?.[String(defender.general.id)];
       if (rLine) this.log(`${defender.general.name}：「${rLine}」`);
       this.applyRetreatMoraleWave(defender, attacker, rng);
     } else {
@@ -1421,8 +1421,8 @@ export class BattleEngine {
       this.turn += 1;
       this.phase = 'PLAYER';
       // Authentic 1995 SNR*D.R3 0x0309 turn-triggered battlefield events!
-      if (Array.isArray(this.stage.turnEvents)) {
-        for (const te of this.stage.turnEvents) {
+      if (Array.isArray(this.stageConfig?.turnEvents)) {
+        for (const te of this.stageConfig.turnEvents) {
           if (te.turn === this.turn && !this.triggeredTurnEvents.has(te.turn)) {
             this.triggeredTurnEvents.add(te.turn);
             this.pendingTurnEventMsg = te.text;

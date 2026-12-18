@@ -969,7 +969,17 @@ export class TitleEndingController {
       const step = steps[this.prologueIdx];
       if (step && step.type === 'worldmap_cut') {
         if (step.waitClick) return;
-        this.mapCutProgress = Math.min(1, this.mapCutProgress + 0.01);
+        const pts = step.waypoints || (step.from && step.to ? [step.from, step.to] : null);
+        let totalDist = 180;
+        if (pts && pts.length >= 2) {
+          totalDist = 0;
+          for (let i = 1; i < pts.length; i++) {
+            totalDist += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+          }
+          totalDist = Math.max(40, totalDist);
+        }
+        // Uniform constant marching speed (1.8 px/frame) matching worldmap.js & 1995 REKO3!
+        this.mapCutProgress = Math.min(1, this.mapCutProgress + 1.8 / totalDist);
         if (this.tick % 14 === 0 && this.mapCutProgress < 0.96) {
           this.audio?.sfxStep();
         }
