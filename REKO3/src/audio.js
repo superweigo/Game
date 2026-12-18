@@ -284,6 +284,12 @@ export class Reko3Audio {
     this.playPluck(220, 0.14, 0.10, 0.03);
   }
 
+  sfxSlash() {
+    this.playWarDrum(0.16, 165, 48, 0.15);
+    this.playNoise(0.16, 0.17, 1650);
+    this.playLead(880.0, 0.09, 0.08, 2800);
+  }
+
   sfxDuelSlash() {
     this.playWarDrum(0.22, 180, 40, 0.22);
     this.playNoise(0.24, 0.22, 2200);

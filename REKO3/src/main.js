@@ -161,7 +161,7 @@ async function main() {
     if (pmapId === null || pmapId === undefined) return null;
     if (pmapCache.has(pmapId)) return pmapCache.get(pmapId);
     pmapCache.set(pmapId, null);
-    loadImage(`./assets/camp/pmap_all/pmap_${pmapId}.png?v=5`)
+    loadImage(`./assets/camp/pmap_all/pmap_${pmapId}.png?v=6`)
       .then((img) => pmapCache.set(pmapId, img))
       .catch(() => {});
     return null;
@@ -439,9 +439,14 @@ async function main() {
           const newS = u.lastLearnedStrategies?.length ? `（習得：${u.lastLearnedStrategies.join('、')}）` : '';
           return `${u.general.name} 升至 Lv.${u.level}！${newS}`;
         });
+        const winGold = currentStage.victoryGold || 0;
+        if (winGold > 0) {
+          leveledList.unshift(`繳獲了黃金 ${winGold}！`);
+        }
         ui.victorySummary = {
           title: currentStage.title,
           exp: bonus?.exp || 50,
+          gold: winGold,
           leveledList,
         };
         setDialogue('', '');

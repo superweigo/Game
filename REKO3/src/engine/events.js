@@ -122,15 +122,6 @@ export const RETREAT_LINES = {
  * Triggered on specific stageIndex + turn during player phase start.
  */
 export const MID_BATTLE_EVENTS = {
-  2: {
-    turn: 2,
-    generalId: 53,
-    text: '【歷史事件・界橋救援】\n趙雲：「常山趙子龍在此！公孫將軍與玄德公莫慌，我來助陣！」（趙雲援軍抵達戰場，我軍士氣大振！）',
-    effect: 'ally_heal',
-    reinforcements: [
-      { generalId: 53, faction: 'ally', classKey: 'light_cavalry', level: 5 },
-    ],
-  },
   18: {
     turn: 3,
     generalId: 125,

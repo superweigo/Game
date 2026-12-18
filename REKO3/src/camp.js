@@ -675,6 +675,7 @@ export class CampController {
     } else if (roomId === 'hall') {
       if (ch === 1) {
         // Exact SNR1D.R3 @ 0x0153 平原議事廳 (PMAP #2): 劉備(7,15), 關羽(12,11), 張飛(16,13), 簡雍(10,14)!
+        meta.mapKey = null;
         meta.pmapId = 2;
         if (this.getPmapImage) this.getPmapImage(2);
         meta.title = '平原議事廳';
@@ -684,13 +685,34 @@ export class CampController {
           { id: 'jianyong', generalId: 82, name: '簡雍', spriteRow: 13, x: 160, y: 224, facing: 'DL' },
           { id: 'liubei', generalId: 0, name: '劉備', spriteRow: 0, x: 112, y: 240, facing: 'UR' },
         ];
-      } else {
-        const advisorGid = this.roster[125] ? 125 : this.roster[53] ? 53 : 1;
-        const advisorName = this.generals[advisorGid]?.name || '關羽';
+      } else if (ch === 2) {
+        meta.title = '新野縣衙';
         npcs = [
-          { id: 'hall_advisor', generalId: advisorGid, name: advisorName, spriteRow: advisorGid === 125 ? 3 : advisorGid === 53 ? 5 : 1, x: 286, y: 132, facing: 'DL' },
-          { id: 'hall_clerk', generalId: null, name: '軍政長史', spriteRow: 13, x: 188, y: 146, facing: 'DR' },
-          { id: 'liubei', generalId: 0, name: '劉備', spriteRow: 0, x: 238, y: 204, facing: 'UR' },
+          { id: 'guanyu', generalId: 1, name: '關羽', spriteRow: 1, x: 286, y: 132, facing: 'DL' },
+          { id: 'zhangfei', generalId: 2, name: '張飛', spriteRow: 2, x: 226, y: 156, facing: 'DR' },
+          { id: 'hist_zhaoyun', generalId: 53, name: '趙雲', spriteRow: 5, x: 318, y: 174, facing: 'UL' },
+          { id: 'hist_sunqian', generalId: 63, name: '孫乾', spriteRow: 13, x: 176, y: 178, facing: 'DR' },
+          { id: 'liubei', generalId: 0, name: '劉備', spriteRow: 0, x: 238, y: 208, facing: 'UR' },
+        ];
+      } else if (ch === 3) {
+        meta.mapKey = 'luoyang';
+        meta.title = '蜀王宮殿';
+        npcs = [
+          { id: 'hist_zhuge', generalId: 125, name: '諸葛亮', spriteRow: 3, x: 292, y: 138, facing: 'DL' },
+          { id: 'hist_pangtong', generalId: 174, name: '龐統', spriteRow: 12, x: 224, y: 158, facing: 'DR' },
+          { id: 'guanyu', generalId: 1, name: '關羽', spriteRow: 1, x: 326, y: 178, facing: 'UL' },
+          { id: 'hist_zhaoyun', generalId: 53, name: '趙雲', spriteRow: 5, x: 178, y: 184, facing: 'DR' },
+          { id: 'liubei', generalId: 0, name: '劉備', spriteRow: 0, x: 244, y: 212, facing: 'UR' },
+        ];
+      } else {
+        meta.mapKey = 'luoyang';
+        meta.title = '北伐議事殿';
+        npcs = [
+          { id: 'hist_zhuge', generalId: 125, name: '諸葛亮', spriteRow: 3, x: 292, y: 138, facing: 'DL' },
+          { id: 'guanyu', generalId: 1, name: '關羽', spriteRow: 1, x: 224, y: 158, facing: 'DR' },
+          { id: 'hist_machao', generalId: 202, name: '馬超', spriteRow: 7, x: 326, y: 178, facing: 'UL' },
+          { id: 'hist_jiangwei', generalId: 243, name: '姜維', spriteRow: 6, x: 178, y: 184, facing: 'DR' },
+          { id: 'liubei', generalId: 0, name: '劉備', spriteRow: 0, x: 244, y: 212, facing: 'UR' },
         ];
       }
     } else if (roomId === 'tavern') {
@@ -707,14 +729,41 @@ export class CampController {
         { id: 'liubei', generalId: 0, name: '劉備', spriteRow: 0, x: 238, y: 210, facing: 'UR' },
       ];
     } else if (roomId === 'garden') {
+      const gNpc =
+        ch === 1
+          ? { id: 'hist_garden_1', generalId: 15, name: '陶謙使者', spriteRow: 14, x: 274, y: 148, facing: 'DL' }
+          : ch === 2
+            ? { id: 'hist_garden_2', generalId: null, name: '司馬徽', spriteRow: 15, x: 274, y: 148, facing: 'DL' }
+            : ch === 3
+              ? { id: 'hist_garden_3', generalId: 169, name: '黃忠', spriteRow: 10, x: 274, y: 148, facing: 'DL' }
+              : { id: 'hist_garden_4', generalId: 126, name: '關平', spriteRow: 5, x: 274, y: 148, facing: 'DL' };
       npcs = [
-        { id: 'garden', generalId: null, name: '庭園隱士', spriteRow: 15, x: 274, y: 148, facing: 'DL' },
+        gNpc,
         { id: 'liubei', generalId: 0, name: '劉備', spriteRow: 0, x: 214, y: 204, facing: 'UR' },
       ];
     } else {
+      const mList =
+        ch === 1
+          ? [
+              { id: 'hist_sunqian', generalId: 63, name: '孫乾', spriteRow: 13, x: 272, y: 144, facing: 'DL' },
+              { id: 'hist_mizhu', generalId: 64, name: '糜竺', spriteRow: 14, x: 188, y: 168, facing: 'DR' },
+            ]
+          : ch === 2
+            ? [
+                { id: 'hist_xushu', generalId: 113, name: '徐庶', spriteRow: 12, x: 272, y: 144, facing: 'DL' },
+                { id: 'hist_zhuge', generalId: 125, name: '諸葛亮', spriteRow: 3, x: 188, y: 168, facing: 'DR' },
+              ]
+            : ch === 3
+              ? [
+                  { id: 'hist_weiyan', generalId: 189, name: '魏延', spriteRow: 10, x: 272, y: 144, facing: 'DL' },
+                  { id: 'jianyong', generalId: 82, name: '簡雍', spriteRow: 13, x: 188, y: 168, facing: 'DR' },
+                ]
+              : [
+                  { id: 'hist_huangzhong', generalId: 169, name: '黃忠', spriteRow: 10, x: 272, y: 144, facing: 'DL' },
+                  { id: 'hist_weiyan', generalId: 189, name: '魏延', spriteRow: 9, x: 188, y: 168, facing: 'DR' },
+                ];
       npcs = [
-        { id: 'mansion', generalId: null, name: '地方名士', spriteRow: 15, x: 272, y: 144, facing: 'DL' },
-        { id: 'mansion_steward', generalId: null, name: '府中管家', spriteRow: 13, x: 188, y: 168, facing: 'DR' },
+        ...mList,
         { id: 'liubei', generalId: 0, name: '劉備', spriteRow: 0, x: 236, y: 206, facing: 'UR' },
       ];
     }
@@ -874,6 +923,25 @@ export class CampController {
         text: `${g?.name || '我軍武將'}：「末將目前為${cls?.name || '步兵'} Lv.${st?.level || 1}（武${g?.war ?? 70}/智${g?.intel ?? 70}/統${g?.lead ?? 70}），隨時聽候主公調遣！」`,
         askMarch: false,
       };
+    }
+    if (npcId.startsWith('hist_')) {
+      const histMap = {
+        hist_zhaoyun: { generalId: 53, text: '趙雲：「常山趙子龍隨時聽候主公差遣！凡遇強敵，請命子龍作先鋒！」' },
+        hist_sunqian: { generalId: 63, text: '孫乾：「公祐願竭盡所能替主公打理內政與外交，出征前別忘了添購恢復豆與酒。」' },
+        hist_mizhu: { generalId: 64, text: '糜竺：「徐州富庶，糜家願傾囊相助主公匡扶漢室，軍需補給請交給我！」' },
+        hist_xushu: { generalId: 113, text: '徐庶：「曹軍雖眾，只要善用地形與火水計謀，定能以寡擊眾．」' },
+        hist_zhuge: { generalId: 125, text: `諸葛亮：「亮觀天象與敵勢，${this.getNextBattleBrief()}」` },
+        hist_pangtong: { generalId: 174, text: '龐統：「入蜀之路山勢險峻，宜多攜帶山岳適性佳的步兵與賊兵，並提防敵軍伏兵．」' },
+        hist_weiyan: { generalId: 189, text: '魏延：「主公儘管下令，敵陣再堅固，我也一刀劈開！」' },
+        hist_huangzhong: { generalId: 169, text: '黃忠：「莫看老夫年邁，百步穿楊的箭術與寶刀可從未生鏽！」' },
+        hist_machao: { generalId: 202, text: '馬超：「西涼鐵騎願為主公衝鋒陷陣，誓斬曹賊以報父仇！」' },
+        hist_jiangwei: { generalId: 243, text: '姜維：「丞相授我兵法奧義，維定當竭力輔佐大漢北伐中原！」' },
+        hist_garden_1: { generalId: 15, text: '陶謙使者：「徐州百姓感念劉皇叔仁德，若曹軍來犯，懇請玄德公仗義相救！」' },
+        hist_garden_2: { generalId: null, text: '司馬徽（水鏡先生）：「臥龍、鳳雛，兩人得一，可安天下．主公切莫錯過臥龍先生啊！」' },
+        hist_garden_3: { generalId: 169, text: '黃忠：「養精蓄銳方能決勝千里，主公不妨在庭園稍作歇息再行出兵．」' },
+        hist_garden_4: { generalId: 126, text: '關平：「孩兒正隨父親勤練刀法，北伐大業定不負伯父所託！」' },
+      };
+      return { ...(histMap[npcId] || { generalId: 0, text: this.getNextBattleBrief() }), askMarch: false };
     }
     if (npcId === 'hall_advisor' || npcId === 'hall_clerk') {
       return { generalId: npcId === 'hall_advisor' ? (this.roster[125] ? 125 : 1) : 0, text: this.getNextBattleBrief(), askMarch: false };
@@ -1959,7 +2027,7 @@ export class CampController {
           const shopCfg = this.getStageShopConfig();
           const shopPmapId =
             this.shopType === 'APOTHECARY'
-              ? 10
+              ? 9
               : shopCfg?.shopPmapId ?? (this.getCurrentChapter() === 0 ? 14 : 11);
           if (this.getPmapImage && shopPmapId !== 14) this.getPmapImage(shopPmapId);
           this.subView = 'SHOP';

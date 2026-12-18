@@ -5,25 +5,28 @@ import { ITEMS } from './items.js';
  * directly into a playable BattleEngine stageConfig with full 14-class support & verbatim dialogues.
  */
 export function mapReko3ClassId(classId) {
+  // 100% Exact 1995 MAIN.EXE / SNR*D.R3 19-class table (0..18):
   switch (classId) {
-    case 0: return 'light_infantry';
-    case 1: return 'heavy_infantry';
-    case 2: return 'guard_infantry';
-    case 3: return 'archer';
-    case 4: return 'crossbow';
-    case 5: return 'catapult';
-    case 6: return 'light_cavalry';
-    case 7: return 'heavy_cavalry';
-    case 8: return 'royal_cavalry';
-    case 9: return 'bandit';
-    case 10: return 'martial_artist';
-    case 11: return 'mystic';
-    case 12: return 'drum_corps';
-    case 13: return 'supply_wagon';
-    default: {
-      const pool = ['heavy_infantry', 'crossbow', 'heavy_cavalry', 'bandit', 'martial_artist', 'mystic', 'catapult'];
-      return pool[classId % pool.length];
-    }
+    case 0: return 'light_infantry';    // 短兵
+    case 1: return 'heavy_infantry';    // 長兵
+    case 2: return 'chariot';           // 戰車
+    case 3: return 'archer';            // 弓兵
+    case 4: return 'crossbow';          // 連弩兵
+    case 5: return 'catapult';          // 發石車
+    case 6: return 'light_cavalry';     // 輕騎兵
+    case 7: return 'heavy_cavalry';     // 重騎兵
+    case 8: return 'royal_cavalry';     // 親衛隊
+    case 9: return 'bandit';            // 山賊
+    case 10: return 'evil_bandit';      // 惡賊
+    case 11: return 'righteous_bandit'; // 義賊
+    case 12: return 'drum_corps';       // 軍樂隊
+    case 13: return 'beast_tamer';      // 猛獸師
+    case 14: return 'martial_artist';   // 武術家
+    case 15: return 'mystic';           // 妖術師
+    case 16: return 'foreign_tribe';    // 異民族
+    case 17: return 'beast_corps';      // 猛獸隊
+    case 18: return 'supply_wagon';     // 運輸隊
+    default: return 'light_infantry';
   }
 }
 
