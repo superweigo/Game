@@ -37,6 +37,7 @@ export class BattleEngine {
     this.inventory = partyOverrides?.inventory ? { ...partyOverrides.inventory } : { ...DEFAULT_INVENTORY };
     this.lootedTiles = new Set();
     this.dynamicTerrains = new Map(); // "hx,hy" -> { attr, turnsLeft }
+    this.battleLogs = [];
     this.triggeredAmbushes = new Set();
     this.triggeredTurnEvents = new Set();
     this.pendingTurnEventMsg = null;
@@ -95,6 +96,12 @@ export class BattleEngine {
 
   inBounds(hx, hy) {
     return hx >= 0 && hx < this.cols && hy >= 0 && hy < this.rows;
+  }
+
+  log(msg) {
+    if (!msg) return;
+    if (!Array.isArray(this.battleLogs)) this.battleLogs = [];
+    this.battleLogs.push(msg);
   }
 
   getTerrainAttr(hx, hy) {
@@ -413,6 +420,28 @@ export class BattleEngine {
       if (strategy.targetType === 'friendly' && u.hp >= u.maxHp) return false;
       if (strategy.targetType === 'friendly_any' && this.isHostile(caster.faction, u.faction)) return false;
       if (strategy.validTerrains && !strategy.validTerrains.has(this.getTerrainAttr(u.hx, u.hy))) return false;
+      // Authentic 1995 REKO3 elemental terrain rules:
+      const tAttr = this.getTerrainAttr(u.hx, u.hy);
+      if (strategy.element === 'fire' && (tAttr === 0x03 || tAttr === 0x04 || tAttr === 0x13)) return false;
+      if (strategy.element === 'water') {
+        const isRain = this.weather === '雨' || this.weather === '豪雨';
+        const onOrNearWater =
+          tAttr === 0x03 || tAttr === 0x04 || tAttr === 0x13 ||
+          DIRS.some(({ dx, dy }) => {
+            const na = this.getTerrainAttr(u.hx + dx, u.hy + dy);
+            return na === 0x03 || na === 0x04 || na === 0x13;
+          });
+        if (!isRain && !onOrNearWater) return false;
+      }
+      if (strategy.element === 'rock') {
+        const onOrNearMountain =
+          tAttr === 0x02 || tAttr === 0x09 || tAttr === 0x0b || tAttr === 0x06 || tAttr === 0x0a || tAttr === 0x0d ||
+          DIRS.some(({ dx, dy }) => {
+            const na = this.getTerrainAttr(u.hx + dx, u.hy + dy);
+            return na === 0x02 || na === 0x09;
+          });
+        if (!onOrNearMountain) return false;
+      }
       return true;
     });
   }
@@ -1349,9 +1378,14 @@ export class BattleEngine {
       return this.result;
     }
 
-    // Victory: Enemy boss defeated (or occupying objectiveTile ONLY on explicit seize-tile stages)
+    // Victory: Enemy boss defeated, all enemies routed, or occupying objectiveTile / escape tile (0x14)
     const boss = this.units.find((u) => u.isBoss);
-    if (boss && !boss.alive) {
+    const anyEnemyAlive = this.units.some((u) => u.alive && u.faction === 'enemy');
+    if ((boss && !boss.alive) || !anyEnemyAlive) {
+      this.result = 'VICTORY';
+      return this.result;
+    }
+    if (this.getTerrainAttr(leader.hx, leader.hy) === 0x14) {
       this.result = 'VICTORY';
       return this.result;
     }

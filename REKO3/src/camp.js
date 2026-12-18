@@ -2368,6 +2368,11 @@ export class CampController {
     }
   }
 
+  addItemToArmy(itemId, qty = 1) {
+    if (!itemId || qty <= 0) return;
+    this.inventory[itemId] = (this.inventory[itemId] || 0) + qty;
+  }
+
   checkStoryBranchChoice(wonStageId) {
     const BRANCHES = {
       5: {

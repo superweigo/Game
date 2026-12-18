@@ -793,7 +793,8 @@ async function main() {
     ui.selectedUnit = null;
 
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-    engine.endCurrentPhase();
+    try {
+      engine.endCurrentPhase();
     while (scene === 'BATTLE' && engine.phase !== 'PLAYER' && !engine.result) {
       const faction = engine.phase === 'ALLY' ? 'ally' : 'enemy';
       ui.aiActiveUnit = null;
@@ -943,6 +944,14 @@ async function main() {
         }, 850);
       }
       ui.mode = 'IDLE';
+    }
+    } catch (err) {
+      console.error('AI phase error:', err);
+      ui.aiActiveUnit = null;
+      if (scene === 'BATTLE' && ui.mode === 'AI_TURN') {
+        engine.phase = 'PLAYER';
+        ui.mode = 'IDLE';
+      }
     }
   }
 
