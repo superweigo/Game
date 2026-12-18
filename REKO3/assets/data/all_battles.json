@@ -215,7 +215,9 @@
         "classId": 0,
         "level": 1
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {}
   },
   {
     "battleIndex": 1,
@@ -434,7 +436,10 @@
         "classId": 3,
         "level": 1
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {},
+    "victoryGold": 100
   },
   {
     "battleIndex": 2,
@@ -669,7 +674,9 @@
         "classId": 12,
         "level": 3
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {}
   },
   {
     "battleIndex": 3,
@@ -929,7 +936,10 @@
         "classId": 9,
         "level": 3
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {},
+    "victoryGold": 200
   },
   {
     "battleIndex": 4,
@@ -1268,7 +1278,11 @@
         "classId": 9,
         "level": 3
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {
+      "0": "繳獲了黃金２００！"
+    }
   },
   {
     "battleIndex": 5,
@@ -1663,7 +1677,10 @@
         "classId": 12,
         "level": 5
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {},
+    "victoryGold": 200
   },
   {
     "battleIndex": 6,
@@ -1966,7 +1983,10 @@
         "classId": 13,
         "level": 4
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {},
+    "victoryGold": 300
   },
   {
     "battleIndex": 7,
@@ -2307,7 +2327,11 @@
         "classId": 12,
         "level": 7
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {
+      "0": "得到黃金３００！"
+    }
   },
   {
     "battleIndex": 8,
@@ -2715,7 +2739,11 @@
         "classId": 18,
         "level": 9
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {
+      "0": "得到黃金３００．"
+    }
   },
   {
     "battleIndex": 9,
@@ -2978,7 +3006,10 @@
         "classId": 14,
         "level": 9
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {},
+    "victoryGold": 400
   },
   {
     "battleIndex": 10,
@@ -3235,7 +3266,10 @@
         "classId": 6,
         "level": 6
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {},
+    "victoryGold": 400
   },
   {
     "battleIndex": 11,
@@ -3491,7 +3525,10 @@
         "classId": 3,
         "level": 10
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {},
+    "victoryGold": 400
   },
   {
     "battleIndex": 12,
@@ -3926,7 +3963,11 @@
         "classId": 9,
         "level": 11
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {
+      "0": "劉備打破紀靈率領的袁術軍．"
+    }
   },
   {
     "battleIndex": 13,
@@ -4218,7 +4259,10 @@
         "classId": 6,
         "level": 10
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {},
+    "victoryGold": 500
   },
   {
     "battleIndex": 14,
@@ -4537,7 +4581,10 @@
         "classId": 12,
         "level": 12
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {},
+    "victoryGold": 500
   },
   {
     "battleIndex": 15,
@@ -5067,7 +5114,9 @@
         "classId": 9,
         "level": 14
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {}
   },
   {
     "battleIndex": 16,
@@ -5359,7 +5408,11 @@
         "classId": 12,
         "level": 13
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {
+      "0": "繳獲黃金６００．"
+    }
   },
   {
     "battleIndex": 17,
@@ -5791,7 +5844,9 @@
         "classId": 13,
         "level": 17
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {}
   },
   {
     "battleIndex": 18,
@@ -6264,7 +6319,11 @@
         "classId": 12,
         "level": 19
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {
+      "0": "繳獲黃金７００．"
+    }
   },
   {
     "battleIndex": 19,
@@ -6515,7 +6574,9 @@
         "classId": 14,
         "level": 17
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {}
   },
   {
     "battleIndex": 20,
@@ -6838,7 +6899,10 @@
         "classId": 14,
         "level": 20
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {},
+    "victoryGold": 700
   },
   {
     "battleIndex": 21,
@@ -7268,7 +7332,19 @@
         "classId": 14,
         "level": 20
       }
-    ]
+    ],
+    "turnEvents": [
+      {
+        "turn": 3,
+        "text": "孫乾出現！"
+      },
+      {
+        "turn": 4,
+        "text": "去求袁紹允許離開．"
+      }
+    ],
+    "retreatLines": {},
+    "victoryGold": 700
   },
   {
     "battleIndex": 22,
@@ -7726,7 +7802,15 @@
         "classId": 15,
         "level": 30
       }
-    ]
+    ],
+    "turnEvents": [
+      {
+        "turn": 4,
+        "text": "那個叫諸葛亮的傢伙有什麼了不起的地方嗎？"
+      }
+    ],
+    "retreatLines": {},
+    "victoryGold": 800
   },
   {
     "battleIndex": 23,
@@ -8191,7 +8275,11 @@
         "classId": 7,
         "level": 22
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {
+      "0": "在這裡，事件數據的構造上不能使用ＨＥＸ勝利．還有，一般遊戲玩到這裡時應該是出錯了．"
+    }
   },
   {
     "battleIndex": 24,
@@ -8585,7 +8673,16 @@
         "classId": 12,
         "level": 29
       }
-    ]
+    ],
+    "turnEvents": [
+      {
+        "turn": 10,
+        "text": "第二章　曹操南征"
+      }
+    ],
+    "retreatLines": {
+      "0": "繳獲了黃金９００！"
+    }
   },
   {
     "battleIndex": 25,
@@ -9058,7 +9155,10 @@
         "classId": 4,
         "level": 25
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {},
+    "victoryGold": 900
   },
   {
     "battleIndex": 26,
@@ -9404,7 +9504,11 @@
         "classId": 4,
         "level": 24
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {
+      "0": "繳獲了黃金９００！"
+    }
   },
   {
     "battleIndex": 27,
@@ -9889,7 +9993,9 @@
         "classId": 4,
         "level": 27
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {}
   },
   {
     "battleIndex": 28,
@@ -10255,7 +10361,9 @@
         "classId": 7,
         "level": 28
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {}
   },
   {
     "battleIndex": 29,
@@ -10604,7 +10712,12 @@
         "classId": 16,
         "level": 28
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {
+      "0": "劉備軍佔領了零陵．"
+    },
+    "victoryGold": 1000
   },
   {
     "battleIndex": 30,
@@ -10954,7 +11067,12 @@
         "classId": 13,
         "level": 26
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {
+      "0": "劉備軍佔領了武陵．"
+    },
+    "victoryGold": 1000
   },
   {
     "battleIndex": 31,
@@ -11318,7 +11436,12 @@
         "classId": 16,
         "level": 29
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {
+      "0": "劉備軍佔領了桂陽．"
+    },
+    "victoryGold": 1000
   },
   {
     "battleIndex": 32,
@@ -11789,7 +11912,12 @@
         "classId": 8,
         "level": 30
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {
+      "0": "劉備軍佔領了長沙．"
+    },
+    "victoryGold": 1000
   },
   {
     "battleIndex": 33,
@@ -12311,7 +12439,9 @@
         "classId": 16,
         "level": 36
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {}
   },
   {
     "battleIndex": 34,
@@ -12673,7 +12803,11 @@
         "classId": 4,
         "level": 37
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {
+      "0": "獲得黃金１２００！"
+    }
   },
   {
     "battleIndex": 35,
@@ -13077,7 +13211,9 @@
         "classId": 2,
         "level": 36
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {}
   },
   {
     "battleIndex": 36,
@@ -13470,7 +13606,14 @@
         "classId": 8,
         "level": 39
       }
-    ]
+    ],
+    "turnEvents": [
+      {
+        "turn": 3,
+        "text": "我……我要死在這裡了嗎？……事業未成……我死不瞑目……"
+      }
+    ],
+    "retreatLines": {}
   },
   {
     "battleIndex": 37,
@@ -14037,7 +14180,10 @@
         "classId": 16,
         "level": 36
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {},
+    "victoryGold": 1200
   },
   {
     "battleIndex": 38,
@@ -14393,7 +14539,9 @@
         "classId": 13,
         "level": 41
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {}
   },
   {
     "battleIndex": 39,
@@ -14884,7 +15032,12 @@
         "classId": 14,
         "level": 39
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {
+      "0": "劉備軍打敗了夏侯德率領的曹操軍．"
+    },
+    "victoryGold": 1300
   },
   {
     "battleIndex": 40,
@@ -15416,7 +15569,17 @@
         "classId": 5,
         "level": 39
       }
-    ]
+    ],
+    "turnEvents": [
+      {
+        "turn": 8,
+        "text": "我殺死了敵將夏侯淵．"
+      }
+    ],
+    "retreatLines": {
+      "0": "劉備軍佔領了定軍山．"
+    },
+    "victoryGold": 1300
   },
   {
     "battleIndex": 41,
@@ -15779,7 +15942,11 @@
         "classId": 8,
         "level": 45
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {
+      "0": "劉備軍打敗了夏侯德率領的曹操軍．"
+    }
   },
   {
     "battleIndex": 42,
@@ -16299,7 +16466,11 @@
         "classId": 8,
         "level": 46
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {
+      "0": "劉備軍佔領了天蕩山．"
+    }
   },
   {
     "battleIndex": 43,
@@ -16835,7 +17006,9 @@
         "classId": 8,
         "level": 47
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {}
   },
   {
     "battleIndex": 44,
@@ -17367,7 +17540,10 @@
         "classId": 18,
         "level": 44
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {},
+    "victoryGold": 1300
   },
   {
     "battleIndex": 45,
@@ -17687,7 +17863,9 @@
         "classId": 8,
         "level": 44
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {}
   },
   {
     "battleIndex": 46,
@@ -18130,7 +18308,10 @@
         "classId": 18,
         "level": 43
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {},
+    "victoryGold": 1400
   },
   {
     "battleIndex": 47,
@@ -18694,7 +18875,16 @@
         "classId": 8,
         "level": 48
       }
-    ]
+    ],
+    "turnEvents": [
+      {
+        "turn": 5,
+        "text": "最近年輕人生龍活虎，屢立戰功，難道我老了，不中用了……"
+      }
+    ],
+    "retreatLines": {
+      "0": "繳獲了黃金１４００！"
+    }
   },
   {
     "battleIndex": 48,
@@ -19185,7 +19375,9 @@
         "classId": 5,
         "level": 47
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {}
   },
   {
     "battleIndex": 49,
@@ -19620,7 +19812,10 @@
         "classId": 8,
         "level": 50
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {},
+    "victoryGold": 1500
   },
   {
     "battleIndex": 50,
@@ -20048,7 +20243,23 @@
         "classId": 8,
         "level": 48
       }
-    ]
+    ],
+    "turnEvents": [
+      {
+        "turn": 10,
+        "text": "第四章　奪回荊州"
+      },
+      {
+        "turn": 12,
+        "text": "我如果把你編排在部隊裡，當然要去打仗．你不願意嗎？"
+      },
+      {
+        "turn": 13,
+        "text": "我如果把你編排在部隊裡，當然要去打仗．你不願意嗎？"
+      }
+    ],
+    "retreatLines": {},
+    "victoryGold": 1500
   },
   {
     "battleIndex": 51,
@@ -20512,7 +20723,10 @@
         "classId": 8,
         "level": 50
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {},
+    "victoryGold": 1500
   },
   {
     "battleIndex": 52,
@@ -21004,7 +21218,10 @@
         "classId": 5,
         "level": 50
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {},
+    "victoryGold": 1500
   },
   {
     "battleIndex": 53,
@@ -21612,7 +21829,15 @@
         "classId": 5,
         "level": 47
       }
-    ]
+    ],
+    "turnEvents": [
+      {
+        "turn": 30,
+        "text": "此戰關係到魏國的命運，決不能輸！"
+      }
+    ],
+    "retreatLines": {},
+    "victoryGold": 1600
   },
   {
     "battleIndex": 54,
@@ -22095,7 +22320,11 @@
         "classId": 14,
         "level": 47
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {
+      "0": "得到黃金１６００！"
+    }
   },
   {
     "battleIndex": 55,
@@ -22561,7 +22790,11 @@
         "classId": 8,
         "level": 53
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {
+      "0": "得到黃金１６００！"
+    }
   },
   {
     "battleIndex": 56,
@@ -23001,7 +23234,10 @@
         "classId": 8,
         "level": 54
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {},
+    "victoryGold": 1600
   },
   {
     "battleIndex": 57,
@@ -23481,7 +23717,9 @@
         "classId": 5,
         "level": 52
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {}
   },
   {
     "battleIndex": 58,
@@ -24107,7 +24345,9 @@
         "classId": 8,
         "level": 57
       }
-    ]
+    ],
+    "turnEvents": [],
+    "retreatLines": {}
   },
   {
     "battleIndex": 59,
@@ -24635,7 +24875,20 @@
         "classId": 8,
         "level": 59
       }
-    ]
+    ],
+    "turnEvents": [
+      {
+        "turn": 20,
+        "text": "究竟怎麼回事？"
+      },
+      {
+        "turn": 24,
+        "text": "別那麼傷心．現在，我感覺很清爽，為了我所效忠的君主……而死．士為知己者死，這是我的夢想……沒想到現在實現了．"
+      }
+    ],
+    "retreatLines": {
+      "0": "不知道．能說的就是，大戰還沒結束．進攻城內吧！"
+    }
   },
   {
     "battleIndex": 60,
@@ -25306,6 +25559,17 @@
         "classId": 8,
         "level": 61
       }
-    ]
+    ],
+    "turnEvents": [
+      {
+        "turn": 18,
+        "text": "別那麼傷心．現在，我感覺很清爽，為了我所效忠的君主……而死．士為知己者死，這是我的夢想……沒想到現在實現了．"
+      },
+      {
+        "turn": 24,
+        "text": "究竟怎麼回事？"
+      }
+    ],
+    "retreatLines": {}
   }
 ]

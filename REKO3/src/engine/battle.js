@@ -38,6 +38,9 @@ export class BattleEngine {
     this.lootedTiles = new Set();
     this.dynamicTerrains = new Map(); // "hx,hy" -> { attr, turnsLeft }
     this.triggeredAmbushes = new Set();
+    this.triggeredTurnEvents = new Set();
+    this.pendingTurnEventMsg = null;
+    this.retreatedPlayerIds = new Set();
     this.duelTriggered = false;
     this.triggeredDuels = new Set();
     this.activeDuelCfg = null;
@@ -681,7 +684,8 @@ export class BattleEngine {
         };
       }
     }
-    return { gold: this.gold, inventory: { ...this.inventory }, roster };
+    const winGold = this.result === 'VICTORY' ? (this.stage.victoryGold || 0) : 0;
+    return { gold: this.gold + winGold, inventory: { ...this.inventory }, roster };
   }
 
   /**
@@ -1064,6 +1068,11 @@ export class BattleEngine {
     let defMoraleCollapsed = false;
     if (defenderDefeated) {
       defender.alive = false;
+      if (defender.faction === 'player' && defender.general.id > 2) {
+        this.retreatedPlayerIds.add(defender.general.id);
+      }
+      const rLine = this.stage.retreatLines?.[String(defender.general.id)];
+      if (rLine) this.log(`${defender.general.name}：「${rLine}」`);
       this.applyRetreatMoraleWave(defender, attacker, rng);
     } else {
       // Authentic 1995 REKO3: physical combat damage ALSO lowers defender's morale!
@@ -1377,6 +1386,16 @@ export class BattleEngine {
     } else {
       this.turn += 1;
       this.phase = 'PLAYER';
+      // Authentic 1995 SNR*D.R3 0x0309 turn-triggered battlefield events!
+      if (Array.isArray(this.stage.turnEvents)) {
+        for (const te of this.stage.turnEvents) {
+          if (te.turn === this.turn && !this.triggeredTurnEvents.has(te.turn)) {
+            this.triggeredTurnEvents.add(te.turn);
+            this.pendingTurnEventMsg = te.text;
+            this.log(te.text);
+          }
+        }
+      }
       // Authentic REKO3 Markov weather progression (晴 ↔ 陰 ↔ 雨 ↔ 豪雨 — gradual transitions, never 晴 -> 豪雨!)
       const wr = Math.random();
       const prevW = this.weather || '晴';

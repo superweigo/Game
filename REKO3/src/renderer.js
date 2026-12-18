@@ -864,54 +864,103 @@ export class Reko3Renderer {
     const aw = bw - 24;
     const ah = 136;
     const duelBg = combatAssets?.bgs?.[duelState.bgIndex ?? 4] || combatAssets?.bgs?.[4] || combatAssets?.bgs?.[0];
+    const introTick = duelState.introTick ?? 46;
+    const introP = Math.min(1, introTick / 46);
+    const clashTick = duelState.clashTick || 0;
+    const inClashImpact = clashTick >= 14 && clashTick <= 25;
+    // Authentic 1995 REKO3 horizontal scrolling backdrop during gallop-in & high-speed charge!
+    const duelScroll = Math.round(introP * 320 + (clashTick > 0 && clashTick < 15 ? clashTick * 7 : 0));
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(ax, ay, aw, ah);
+    ctx.clip();
+
     if (duelBg) {
-      // HD-2D Shallow Depth-of-Field on duel backdrop so foreground heroes pop sharply!
       ctx.save();
-      ctx.filter = 'blur(0.75px) saturate(1.08)';
-      ctx.drawImage(duelBg, 0, 0, duelBg.width, duelBg.height, ax, ay, aw, ah);
+      ctx.filter = 'blur(0.7px) saturate(1.08)';
+      const bgShift = duelScroll % aw;
+      ctx.drawImage(duelBg, 0, 0, duelBg.width, duelBg.height, ax - bgShift, ay, aw, ah);
+      if (bgShift > 0) {
+        ctx.drawImage(duelBg, 0, 0, duelBg.width, duelBg.height, ax + aw - bgShift, ay, aw, ah);
+      }
       ctx.restore();
     } else {
       ctx.fillStyle = '#243a20';
       ctx.fillRect(ax, ay, aw, ah);
     }
-    ctx.strokeStyle = '#c8a454';
-    ctx.strokeRect(ax, ay, aw, ah);
 
     if (combatAssets?.duelists) {
       const ds = combatAssets.duelists;
       const isGuanYu = duelState.leftName === '關羽';
       const leftRow = isGuanYu ? 2 : 0;
       const rightRow = 1;
-      // duelists_hd.png Row 0 & Row 2: cols 0=idle, 1..3=gallop, 4..7=slash
-      // duelists_hd.png Row 1: cols 0..3=FALLING OFF HORSE defeat sequence, cols 4=idle, 5..7=enemy gallop, 8..10=enemy slash!
-      const leftFr = clashing ? (4 + (Math.floor(tick / 3) % 4)) : (1 + (Math.floor(tick / 8) % 3));
-      const rightFr = duelState.rightDefeated
-        ? Math.min(3, Math.floor((duelState.defeatTick || 0) / 5))
-        : clashing
-          ? (8 + (Math.floor(tick / 3) % 3))
-          : (5 + (Math.floor(tick / 8) % 3));
-      const clashShift = duelState.rightDefeated ? 36 : clashing ? 138 : Math.round(18 + Math.sin(tick * 0.09) * 18);
+      // Compute authentic positions:
+      // 1) Intro gallop (introTick 0..46): left hero gallops in first, enemy rides in from off-screen right!
+      // 2) Standoff dialogue: steady idle posture facing each other
+      // 3) Charge & clash (clashTick 1..38): accelerate to center -> clash sparks -> recoil/defeat!
+      let leftX = ax + 44;
+      let rightX = ax + aw - 104;
+      let leftFr = 0; // idle
+      let rightFr = 4; // enemy idle
+
+      if (introTick < 46) {
+        const lp = Math.min(1, introTick / 26);
+        const rp = Math.max(0, Math.min(1, (introTick - 14) / 32));
+        leftX = ax - 24 + lp * 68;
+        rightX = ax + aw + 110 - rp * 214;
+        leftFr = lp < 1 ? (1 + (Math.floor(tick / 4) % 3)) : 0;
+        rightFr = rp < 1 ? (5 + (Math.floor(tick / 4) % 3)) : 4;
+      } else if (clashTick > 0) {
+        if (clashTick < 14) {
+          const ct = Math.pow(clashTick / 14, 1.4);
+          leftX = ax + 44 + ct * 138;
+          rightX = ax + aw - 104 - ct * 138;
+          leftFr = 1 + (Math.floor(tick / 3) % 3);
+          rightFr = 5 + (Math.floor(tick / 3) % 3);
+        } else if (clashTick <= 25) {
+          leftX = ax + 182;
+          rightX = ax + aw - 242;
+          leftFr = 4 + (Math.floor((clashTick - 14) / 3) % 4);
+          rightFr = duelState.rightDefeated
+            ? Math.min(3, Math.floor((duelState.defeatTick || 0) / 4))
+            : (8 + (Math.floor((clashTick - 14) / 3) % 3));
+        } else {
+          const rt = (clashTick - 25) / 13;
+          leftX = ax + 182 - rt * (duelState.rightDefeated ? 32 : 138);
+          rightX = duelState.rightDefeated ? (ax + aw - 242 + rt * 44) : (ax + aw - 242 + rt * 138);
+          leftFr = duelState.rightDefeated ? 0 : (1 + (Math.floor(tick / 4) % 3));
+          rightFr = duelState.rightDefeated
+            ? Math.min(3, Math.floor((duelState.defeatTick || 0) / 4))
+            : (5 + (Math.floor(tick / 4) % 3));
+        }
+      } else if (duelState.rightDefeated) {
+        leftX = ax + 150;
+        rightX = ax + aw - 198;
+        leftFr = 0;
+        rightFr = Math.min(3, Math.floor((duelState.defeatTick || 0) / 4));
+      }
 
       // HD-2D ground shadows beneath both warhorses
       ctx.save();
       ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
       ctx.beginPath();
-      ctx.ellipse(ax + 46 + clashShift, ay + 112, 24, 6, 0, 0, Math.PI * 2);
-      ctx.ellipse(ax + aw - 46 - clashShift, ay + 112, 24, 6, 0, 0, Math.PI * 2);
+      ctx.ellipse(leftX + 30, ay + 112, 24, 6, 0, 0, Math.PI * 2);
+      ctx.ellipse(rightX + 30, ay + 112, 24, 6, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
       const dCell = ds.width / 11;
-      ctx.drawImage(ds, leftFr * dCell, leftRow * dCell, dCell, dCell, ax + 16 + clashShift, ay + 56, 60, 60);
+      ctx.drawImage(ds, leftFr * dCell, leftRow * dCell, dCell, dCell, Math.round(leftX), ay + 56, 60, 60);
 
       ctx.save();
-      ctx.translate(ax + aw - 16 - clashShift, ay + 56);
+      ctx.translate(Math.round(rightX) + 60, ay + 56);
       ctx.scale(-1, 1);
       ctx.drawImage(ds, rightFr * dCell, rightRow * dCell, dCell, dCell, 0, 0, 60, 60);
       ctx.restore();
 
-      // HD-2D glowing twin-blade crescent clash arcs & radiating golden spark particles!
-      if (clashing) {
+      // HD-2D glowing twin-blade crescent clash arcs & radiating golden spark particles on exact blade contact!
+      if (inClashImpact) {
         const mx = ax + aw / 2;
         const my = ay + 74;
         ctx.save();
@@ -945,6 +994,9 @@ export class Reko3Renderer {
     } else {
       this.drawText('VS', bx + bw / 2 - 12, by + 114, '#ff6644', 18);
     }
+    ctx.restore();
+    ctx.strokeStyle = '#c8a454';
+    ctx.strokeRect(ax, ay, aw, ah);
     ctx.restore();
   }
 

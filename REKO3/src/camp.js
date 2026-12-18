@@ -1355,6 +1355,19 @@ export class CampController {
           return;
         }
         return;
+      } else if (this.activeDialogue.askStoryBranch) {
+        const br = this.activeDialogue.askStoryBranch;
+        if (this.hit(p, { x: 256, y: 214, w: 56, h: 24 })) {
+          this.activeDialogue = null;
+          if (br.onYes) br.onYes();
+          return;
+        }
+        if (this.hit(p, { x: 320, y: 214, w: 56, h: 24 })) {
+          this.activeDialogue = null;
+          if (br.onNo) br.onNo();
+          return;
+        }
+        return;
       } else if (this.activeDialogue.askPreMarchSave) {
         if (this.hit(p, { x: 256, y: 214, w: 56, h: 24 })) {
           this.activeDialogue = null;
@@ -1857,12 +1870,15 @@ export class CampController {
     // === Authentic 1995 6-Slot Save / Load Menu (第 1 號 ~ 第 6 號) ===
     if (this.subView === 'SAVE_MENU') {
       const mv = CAMP_LAYOUT.MAIN_VIEW;
-      // Mode toggle tabs (儲存 / 載入)
-      if (this.hit(p, { x: mv.x + 34, y: mv.y + 18, w: 86, h: 24 })) { this.saveMenuMode = 'SAVE'; return; }
-      if (this.hit(p, { x: mv.x + 128, y: mv.y + 18, w: 86, h: 24 })) { this.saveMenuMode = 'LOAD'; return; }
+      const wx = mv.x + 28;
+      const wy = mv.y + 18;
+      const ww = mv.w - 56;
+      // Classic 1995 KOEI mode tabs (儲存 / 載入)
+      if (this.hit(p, { x: wx + ww - 128, y: wy + 8, w: 56, h: 20 })) { this.saveMenuMode = 'SAVE'; return; }
+      if (this.hit(p, { x: wx + ww - 66, y: wy + 8, w: 56, h: 20 })) { this.saveMenuMode = 'LOAD'; return; }
       for (let slot = 1; slot <= 6; slot++) {
-        const y = mv.y + 48 + (slot - 1) * 35;
-        if (this.hit(p, { x: mv.x + 24, y, w: mv.w - 48, h: 31 })) {
+        const ry = wy + 54 + (slot - 1) * 32;
+        if (this.hit(p, { x: wx + 12, y: ry, w: ww - 24, h: 30 })) {
           if (this.saveMenuMode === 'SAVE') {
             this.saveGame(slot);
             if (this.pendingLaunchAfterSave) {
@@ -1877,18 +1893,8 @@ export class CampController {
           return;
         }
       }
-      if (this.hit(p, { x: mv.x + 24, y: mv.y + 268, w: 146, h: 30 })) {
-        const n = saveStore.exportAllToFile();
-        this.statusMsg = n > 0 ? `已匯出 ${n} 筆存檔備份檔 (.json)！` : '目前沒有可匯出的存檔。';
-        return;
-      }
-      if (this.hit(p, { x: mv.x + 182, y: mv.y + 268, w: 146, h: 30 })) {
-        saveStore.importFromFile((ok, msg) => {
-          this.statusMsg = msg;
-        });
-        return;
-      }
-      if (this.hit(p, { x: mv.x + 340, y: mv.y + 268, w: 148, h: 30 })) {
+      // Classic 1995 「終止」 button
+      if (this.hit(p, { x: wx + ww - 86, y: wy + 252, w: 72, h: 22 })) {
         this.subView = 'MAP';
         if (this.pendingLaunchAfterSave) {
           this.pendingLaunchAfterSave = false;
@@ -2294,6 +2300,56 @@ export class CampController {
     }
   }
 
+  checkStoryBranchChoice(wonStageId) {
+    const BRANCHES = {
+      5: {
+        text: '陶謙遣使求援，曹操大軍正圍攻徐州．\n是否立刻發兵救援徐州？（是：人望＋、獲軍資）',
+        onYes: () => {
+          this.campaignFlags.reputation = (this.campaignFlags.reputation || 0) + 15;
+          this.campaignFlags.savedTaoQian = true;
+          this.gold += 300;
+          this.activeDialogue = { generalId: 0, text: '陶謙忠厚長者，備豈能見死不救！立刻起兵救援徐州！（獲得軍資黃金 300）' };
+        },
+        onNo: () => {
+          this.campaignFlags.ambition = (this.campaignFlags.ambition || 0) + 10;
+          this.activeDialogue = { generalId: 0, text: '先整頓軍備再作打算，但徐州危急終究不能坐視……' };
+        },
+      },
+      8: {
+        text: '陶謙三讓徐州牧之位予玄德公．\n是否答應接掌徐州？（是：野心＋、獲孫子兵法）',
+        onYes: () => {
+          this.campaignFlags.ambition = (this.campaignFlags.ambition || 0) + 15;
+          this.campaignFlags.acceptedXuzhou = true;
+          this.addItemToArmy('sunzi_book', 1);
+          this.activeDialogue = { generalId: 0, text: '既然民心所向，備便暫領徐州牧，以安百姓！（獲得「孫子兵法」）' };
+        },
+        onNo: () => {
+          this.campaignFlags.reputation = (this.campaignFlags.reputation || 0) + 15;
+          this.gold += 500;
+          this.activeDialogue = { generalId: 0, text: '備豈敢乘人之危！陶公既苦勸，唯有勉力協守徐州！（人望提升、獲黃金 500）' };
+        },
+      },
+      21: {
+        text: '荊州群龍無首，眾將勸諫順勢接管荊州．\n是否趁機奪取荊州？（是：野心＋ / 否：人望＋）',
+        onYes: () => {
+          this.campaignFlags.ambition = (this.campaignFlags.ambition || 0) + 20;
+          this.gold += 600;
+          this.activeDialogue = { generalId: 0, text: '亂世之中唯有先據險要，方能匡扶漢室！（野心提升、獲軍資 600）' };
+        },
+        onNo: () => {
+          this.campaignFlags.reputation = (this.campaignFlags.reputation || 0) + 20;
+          this.addItemToArmy('rice', 1);
+          this.activeDialogue = { generalId: 0, text: '景升兄臨終託孤，備寧死不為不義之事！（人望大幅提升、百姓獻上「恢復米」）' };
+        },
+      },
+    };
+    const br = BRANCHES[wonStageId];
+    if (!br) return false;
+    this.dialogueAlpha = 0;
+    this.activeDialogue = { generalId: null, text: br.text, askStoryBranch: br };
+    return true;
+  }
+
   promptPreMarchSave(customText = null) {
     this.dialogueAlpha = 0;
     this.activeDialogue = {
@@ -2313,7 +2369,7 @@ export class CampController {
     this.dialogueAlpha = Math.min(1, (this.dialogueAlpha ?? 0) + 0.14);
     ctx.save();
     ctx.globalAlpha = this.dialogueAlpha;
-    if (d.askCheat || d.askPreMarchSave) {
+    if (d.askCheat || d.askPreMarchSave || d.askStoryBranch) {
       const bx = mv.x + 128;
       const by = mv.y + 104;
       const bw = 258;
@@ -2993,34 +3049,63 @@ export class CampController {
     renderer.drawText('返回', mv.x + 365, mv.y + 195, UI_COLORS.TEXT_YELLOW, 12);
   }
 
-  // Authentic 1995 6-Slot Save / Load Screen (將檔案儲存在哪裡？ / 請選擇將載入的檔案)
+  // Authentic 1995 KOEI Classic Blue-Lattice Save / Load Screen (將檔案儲存在哪裡？ / 請選擇將載入的檔案)
   renderSaveMenu(renderer, mv) {
+    const { ctx } = renderer;
     const isSave = this.saveMenuMode === 'SAVE';
-    const syncLabel = saveStore.serverOnline ? '伺服器同步' : '本機存檔';
-    renderer.drawKoeiPopup(mv.x + 34, mv.y + 18, 86, 24);
-    renderer.drawText('儲　存', mv.x + 56, mv.y + 24, isSave ? UI_COLORS.TEXT_YELLOW : '#8899bb', 13);
-    renderer.drawKoeiPopup(mv.x + 128, mv.y + 18, 86, 24);
-    renderer.drawText('載　入', mv.x + 150, mv.y + 24, !isSave ? UI_COLORS.TEXT_YELLOW : '#8899bb', 13);
+    const wx = mv.x + 28;
+    const wy = mv.y + 18;
+    const ww = mv.w - 56;
+    const wh = 282;
+
+    renderer.drawKoeiPopup(wx, wy, ww, wh);
     renderer.drawText(
-      isSave ? `將檔案儲存在哪裡？（${syncLabel}）` : `請選擇將載入的檔案（${syncLabel}）`,
-      mv.x + 224,
-      mv.y + 23,
-      UI_COLORS.TEXT_CYAN,
-      12
+      isSave ? '將檔案儲存在哪裡？' : '請選擇將載入的檔案．',
+      wx + 16,
+      wy + 11,
+      UI_COLORS.TEXT_WHITE,
+      13
     );
 
+    // Subtle classic mode switch (儲 存 / 載 入)
+    ctx.strokeStyle = isSave ? '#f0d060' : '#4a6890';
+    ctx.strokeRect(wx + ww - 128, wy + 8, 56, 20);
+    renderer.drawCenteredText('儲 存', wx + ww - 100, wy + 12, isSave ? UI_COLORS.TEXT_YELLOW : '#90a4c0', 11);
+    ctx.strokeStyle = !isSave ? '#f0d060' : '#4a6890';
+    ctx.strokeRect(wx + ww - 66, wy + 8, 56, 20);
+    renderer.drawCenteredText('載 入', wx + ww - 38, wy + 12, !isSave ? UI_COLORS.TEXT_YELLOW : '#90a4c0', 11);
+
+    // Classic column header & divider
+    ctx.strokeStyle = '#6890c0';
+    ctx.beginPath();
+    ctx.moveTo(wx + 12, wy + 34);
+    ctx.lineTo(wx + ww - 12, wy + 34);
+    ctx.stroke();
+    renderer.drawText('檔 案', wx + 20, wy + 38, UI_COLORS.TEXT_CYAN, 11);
+    renderer.drawText('現在地・戰役進度・等級・金', wx + 86, wy + 38, UI_COLORS.TEXT_CYAN, 11);
+    ctx.beginPath();
+    ctx.moveTo(wx + 12, wy + 52);
+    ctx.lineTo(wx + ww - 12, wy + 52);
+    ctx.stroke();
+
     for (let slot = 1; slot <= 6; slot++) {
-      const y = mv.y + 48 + (slot - 1) * 35;
-      renderer.drawKoeiPopup(mv.x + 24, y, mv.w - 48, 31);
-      renderer.drawText(`第 ${slot} 號`, mv.x + 38, y + 9, UI_COLORS.TEXT_YELLOW, 13);
-      renderer.drawText(this.getSlotSummary(slot), mv.x + 104, y + 9, '#ffffff', 12);
-      renderer.drawText(isSave ? '[儲存]' : '[載入]', mv.x + mv.w - 78, y + 9, isSave ? UI_COLORS.TEXT_CYAN : UI_COLORS.TEXT_GREEN, 12);
+      const ry = wy + 54 + (slot - 1) * 32;
+      if (slot > 1) {
+        ctx.strokeStyle = 'rgba(110, 150, 200, 0.35)';
+        ctx.beginPath();
+        ctx.moveTo(wx + 14, ry);
+        ctx.lineTo(wx + ww - 14, ry);
+        ctx.stroke();
+      }
+      const summary = this.getSlotSummary(slot);
+      const isEmpty = summary.includes('空白');
+      renderer.drawText(`檔案 ${slot}`, wx + 20, ry + 9, UI_COLORS.TEXT_YELLOW, 12);
+      renderer.drawText(summary, wx + 86, ry + 9, isEmpty ? '#8899b4' : UI_COLORS.TEXT_WHITE, 12);
     }
-    renderer.drawKoeiPopup(mv.x + 24, mv.y + 268, 146, 30);
-    renderer.drawText('匯出備份(.json)', mv.x + 42, mv.y + 276, UI_COLORS.TEXT_GREEN, 12);
-    renderer.drawKoeiPopup(mv.x + 182, mv.y + 268, 146, 30);
-    renderer.drawText('匯入備份(.json)', mv.x + 200, mv.y + 276, UI_COLORS.TEXT_CYAN, 12);
-    renderer.drawKoeiPopup(mv.x + 340, mv.y + 268, 148, 30);
-    renderer.drawText('返 回 城 內', mv.x + 378, mv.y + 276, UI_COLORS.TEXT_WHITE, 13);
+
+    // Classic bottom 「終 止」 button
+    ctx.strokeStyle = '#99b8dc';
+    ctx.strokeRect(wx + ww - 86, wy + 252, 72, 22);
+    renderer.drawCenteredText('終　止', wx + ww - 50, wy + 256, UI_COLORS.TEXT_WHITE, 12);
   }
 }

@@ -733,8 +733,12 @@ async function main() {
       rightFaceId: boss.general.faceId,
       script: dCfg.script,
       stepIdx: 0,
+      introTick: 0,
+      clashTick: 0,
+      clashMax: 38,
       flashFrames: 0,
       rightDefeated: false,
+      pendingDefeatRight: false,
     };
     advanceDuelStep();
   }
@@ -750,10 +754,12 @@ async function main() {
     }
     const step = ui.duel.script[ui.duel.stepIdx];
     if (step.flash) {
-      ui.duel.flashFrames = 14;
-      audio.sfxDuelSlash();
+      ui.duel.clashTick = 1;
+      ui.duel.flashFrames = 38;
+      ui.duel.pendingDefeatRight = Boolean(step.defeatRight);
+    } else if (step.defeatRight) {
+      ui.duel.rightDefeated = true;
     }
-    if (step.defeatRight) ui.duel.rightDefeated = true;
     setDialogue(step.text, `▼ (${ui.duel.stepIdx + 1}/${ui.duel.script.length})`, step.generalId);
     ui.duel.stepIdx += 1;
   }
@@ -918,6 +924,10 @@ async function main() {
           engine.spawnReinforcements(ev.reinforcements);
         }
         setDialogue(ev.text, '▼ 繼續戰鬥', ev.generalId);
+      } else if (engine.pendingTurnEventMsg) {
+        const tev = engine.pendingTurnEventMsg;
+        engine.pendingTurnEventMsg = null;
+        setDialogue(tev, '▼ 繼續戰鬥', null);
       } else {
         const turnMsg = `第 ${engine.turn} 回合　我軍行動階段`;
         setDialogue(turnMsg, '');
@@ -1212,12 +1222,14 @@ async function main() {
         if (Array.isArray(postSteps) && postSteps.length > 0) {
           titleEnding.startCutscene(postSteps, () => {
             scene = 'CAMP';
+            camp.checkStoryBranchChoice(wonStageId);
             audio.startBgm('camp');
           });
           scene = 'TITLE';
           audio.startBgm('camp');
           return;
         }
+        camp.checkStoryBranchChoice(wonStageId);
       } else {
         // Authentic 1995 REKO3: Liu Bei defeated or turns exhausted -> True Game Over back to Title!
         // (Voluntary "全軍撤退" in Function Menu still preserves levels/EXP via Retreat Leveling Trick!)
@@ -1986,6 +1998,20 @@ async function main() {
         clampCamera();
       }
       if (ui.duel) {
+        if ((ui.duel.introTick || 0) < 46) {
+          ui.duel.introTick = (ui.duel.introTick || 0) + 1;
+          if (ui.duel.introTick === 10 || ui.duel.introTick === 24) audio.sfxStep?.();
+        }
+        if (ui.duel.clashTick > 0) {
+          ui.duel.clashTick += 1;
+          if (ui.duel.clashTick === 15) {
+            audio.sfxDuelSlash();
+            if (ui.duel.pendingDefeatRight) ui.duel.rightDefeated = true;
+          }
+          if (ui.duel.clashTick >= (ui.duel.clashMax || 38)) {
+            ui.duel.clashTick = 0;
+          }
+        }
         if (ui.duel.flashFrames > 0) ui.duel.flashFrames -= 1;
         if (ui.duel.rightDefeated) ui.duel.defeatTick = (ui.duel.defeatTick || 0) + 1;
       }
