@@ -2452,10 +2452,10 @@ export class CampController {
 
     ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
     // Pixel-exact measured blue boxes on frame_camp_hd.png (640x400):
-    // 金: x=568..615 (cx=592, y=136..150), 等級: x=584..614 (cx=599, y=160..174), 現在地: x=568..616 (cx=592, y=198..214)
-    renderer.drawCenteredText(String(this.gold), 592, 138, UI_COLORS.TEXT_YELLOW, 11);
-    renderer.drawCenteredText(String(this.roster[0].level), 599, 162, UI_COLORS.TEXT_WHITE, 11);
-    renderer.drawCenteredText(this.getLocationName(), 592, 200, '#ffffff', 12);
+    // 金: x=568.5..613.5 (cx=591, y=136..151), 等級: x=585.5..614 (cx=600, y=160..175), 現在地: x=571.5..613 (cx=592, y=198.5..215)
+    renderer.drawCenteredText(String(this.gold), 591, 138, UI_COLORS.TEXT_YELLOW, 11);
+    renderer.drawCenteredText(String(this.roster[0].level), 600, 162, UI_COLORS.TEXT_WHITE, 11);
+    renderer.drawCenteredText(this.getLocationName(), 592, 201, '#ffffff', 12);
 
     // Exact 1995 DOSBox bottom-left box: ALWAYS shows Chapter Title (e.g., 序章　群雄起兵討伐董卓)!
     const chTitles = [
@@ -2777,8 +2777,11 @@ export class CampController {
       if (eqId && !bagList.includes(eqId)) bagList.unshift(eqId);
     }
     bagList.filter(Boolean).slice(0, 8).forEach((id, idx) => {
-      const name = ITEMS[id]?.name || id;
-      renderer.drawText(name, px + 124, py + 137 + idx * 16, '#ffffff', 12);
+      const it = ITEMS[id];
+      const name = it?.name || id;
+      const iy = py + 137 + idx * 16;
+      renderer.drawItemIcon(it || id, px + 121, iy, 12);
+      renderer.drawText(name, px + 136, iy, '#ffffff', 12);
     });
 
     // Right scrollable General Name List with authentic ▲ / ▼ arrows (Screenshot #4!)
@@ -2906,7 +2909,8 @@ export class CampController {
         const it = itemId ? ITEMS[itemId] : null;
         if (it) {
           const col = it.category === 'equip' ? '#88eeff' : (it.category === 'promote' || it.category === 'class_change') ? '#ffee66' : '#ffffff';
-          renderer.drawText(`${i + 1}. ${it.name}`, bx + 12, sy + 2, col, 12);
+          renderer.drawItemIcon(it, bx + 10, sy + 2, 13);
+          renderer.drawText(`${i + 1}. ${it.name}`, bx + 26, sy + 2, col, 12);
         } else {
           renderer.drawText(`${i + 1}. ──────`, bx + 12, sy + 2, '#556680', 11);
         }
@@ -3018,8 +3022,9 @@ export class CampController {
           renderer.ctx.fillRect(lx + 8, iy - 2, 192, 20);
         }
         const label = isBuy ? item.name : `${entry.ownerName.slice(0, 2)}·${item.name}`;
-        renderer.drawText(label, lx + 14, iy, canAct ? '#ffffff' : '#778899', 12);
-        renderer.drawText(`${price}金`, lx + 148, iy, canAct ? '#ffee66' : '#aa6655', 12);
+        renderer.drawItemIcon(item, lx + 11, iy, 13);
+        renderer.drawText(label, lx + 27, iy, canAct ? '#ffffff' : '#778899', 12);
+        renderer.drawText(`${price}金`, lx + 150, iy, canAct ? '#ffee66' : '#aa6655', 12);
       });
     }
 
@@ -3042,7 +3047,8 @@ export class CampController {
       const sel = selId ? ITEMS[selId] : null;
       renderer.drawKoeiPopup(lx + 216, ly, 178, 134);
       if (sel) {
-        renderer.drawText(sel.name, lx + 230, ly + 14, UI_COLORS.TEXT_YELLOW, 14);
+        renderer.drawItemIcon(sel, lx + 226, ly + 14, 15);
+        renderer.drawText(sel.name, lx + 245, ly + 14, UI_COLORS.TEXT_YELLOW, 14);
         renderer.drawText(`持有數：${this.inventory[selId] || 0}`, lx + 230, ly + 38, UI_COLORS.TEXT_CYAN, 12);
         renderer.drawWrappedText(sel.desc, lx + 230, ly + 62, 152, 18, '#ffffff', 12, 3);
       } else {

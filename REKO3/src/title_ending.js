@@ -1390,10 +1390,10 @@ export class TitleEndingController {
       renderer.drawBattleFrame(campFrameImg);
 
       // Exact centered sidebar values inside frame_camp_hd.png blue boxes (matches camp.js!)
-      renderer.drawCenteredText('0', 592, 138, UI_COLORS.TEXT_YELLOW, 11);
-      renderer.drawCenteredText('1', 599, 162, UI_COLORS.TEXT_WHITE, 11);
+      renderer.drawCenteredText('0', 591, 138, UI_COLORS.TEXT_YELLOW, 11);
+      renderer.drawCenteredText('1', 600, 162, UI_COLORS.TEXT_WHITE, 11);
       if (step.location) {
-        renderer.drawCenteredText(step.location, 592, 200, '#ffffff', 12);
+        renderer.drawCenteredText(step.location, 592, 201, '#ffffff', 12);
       }
       renderer.drawText(step.footer || '序章　群雄起兵討伐董卓', 24, 360, UI_COLORS.TEXT_WHITE, 13);
       return;

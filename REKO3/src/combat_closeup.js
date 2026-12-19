@@ -243,9 +243,11 @@ export class CombatCloseupController {
     const groundH = viewH - skyH;
 
     if (bgImg) {
-      // Seamless mirror-tiled horizontal scrolling for sky & distant hills (ZERO seam!)
+      // Seamless mirror-tiled scrolling with 8px edge-trim so ZERO vertical border artifact ever appears!
       ctx.save();
       ctx.filter = 'blur(0.5px) contrast(1.05)';
+      const trim = 8;
+      const srcW = Math.max(16, bgImg.width - trim * 2);
       const tileSpan = viewW * 2;
       const sMod = ((Math.round(scrollPx * 0.65) % tileSpan) + tileSpan) % tileSpan;
       for (let k = -1; k <= 2; k++) {
@@ -255,10 +257,10 @@ export class CombatCloseupController {
           ctx.save();
           ctx.translate(dx + viewW, viewY);
           ctx.scale(-1, 1);
-          ctx.drawImage(bgImg, 0, 0, bgImg.width, bgImg.height, 0, 0, viewW, skyH + 6);
+          ctx.drawImage(bgImg, trim, 0, srcW, bgImg.height, 0, 0, viewW + 1, skyH + 10);
           ctx.restore();
         } else {
-          ctx.drawImage(bgImg, 0, 0, bgImg.width, bgImg.height, dx, viewY, viewW, skyH + 6);
+          ctx.drawImage(bgImg, trim, 0, srcW, bgImg.height, dx, viewY, viewW + 1, skyH + 10);
         }
       }
       ctx.restore();
@@ -267,7 +269,7 @@ export class CombatCloseupController {
       ctx.fillRect(viewX, viewY, viewW, skyH);
     }
 
-    // Terrain-matched scrolling ground plane so ALL 8 soldiers stand firmly on the earth (NEVER floating in sky!)
+    // Terrain-matched seamless HD-2D hand-painted scrolling ground texture + soft horizon blend!
     const groundPalettes = [
       ['#9c8358', '#7a633e', '#655030'], // 0: 山地土路
       ['#6d8f58', '#527342', '#3d5c32'], // 1: 河岸草坡
@@ -276,21 +278,45 @@ export class CombatCloseupController {
       ['#78a248', '#5f8737', '#4b6e2a'], // 4: 平原草地
     ];
     const gp = groundPalettes[a.bgIndex] || groundPalettes[4];
-    const grd = ctx.createLinearGradient(0, groundY, 0, viewY + viewH);
-    grd.addColorStop(0, gp[0]);
-    grd.addColorStop(0.55, gp[1]);
-    grd.addColorStop(1, gp[2]);
-    ctx.fillStyle = grd;
-    ctx.fillRect(viewX, groundY, viewW, groundH);
-    // Subtle scrolling ground grass tufts / stone seams synced to march speed
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
-    const gStep = 36;
-    const gShift = ((scrollPx % gStep) + gStep) % gStep;
-    for (let gx = viewX - gShift; gx < viewX + viewW + gStep; gx += gStep) {
-      ctx.fillRect(gx, groundY + 14, 10, 2);
-      ctx.fillRect(gx + 16, groundY + 38, 12, 2);
-      ctx.fillRect(gx + 6, groundY + 62, 14, 2);
+    const groundsImg = combatAssets?.grounds;
+    if (groundsImg && groundsImg.width > 32 && groundsImg.height >= 500) {
+      const bandIdx = Math.max(0, Math.min(4, a.bgIndex ?? 4));
+      const bandH = groundsImg.height / 5;
+      const sy = Math.round(bandIdx * bandH) + 3;
+      const sh = Math.round(bandH) - 6;
+      const gTrim = 8;
+      const gSrcW = Math.max(16, groundsImg.width - gTrim * 2);
+      const gTileW = viewW;
+      const gSpan = gTileW * 2;
+      const gMod = ((scrollPx % gSpan) + gSpan) % gSpan;
+      for (let k = -1; k <= 2; k++) {
+        const dx = viewX + k * gTileW - gMod;
+        if (dx + gTileW < viewX || dx > viewX + viewW) continue;
+        if (((k % 2) + 2) % 2 === 1) {
+          ctx.save();
+          ctx.translate(dx + gTileW, groundY);
+          ctx.scale(-1, 1);
+          ctx.drawImage(groundsImg, gTrim, sy, gSrcW, sh, 0, 0, gTileW + 1, groundH + 2);
+          ctx.restore();
+        } else {
+          ctx.drawImage(groundsImg, gTrim, sy, gSrcW, sh, dx, groundY, gTileW + 1, groundH + 2);
+        }
+      }
+    } else {
+      const grd = ctx.createLinearGradient(0, groundY, 0, viewY + viewH);
+      grd.addColorStop(0, gp[0]);
+      grd.addColorStop(0.55, gp[1]);
+      grd.addColorStop(1, gp[2]);
+      ctx.fillStyle = grd;
+      ctx.fillRect(viewX, groundY, viewW, groundH);
     }
+    // Soft 18px atmospheric blend across the horizon line so distant hills melt smoothly into the hand-painted ground
+    const hBlend = ctx.createLinearGradient(0, groundY - 10, 0, groundY + 10);
+    hBlend.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    hBlend.addColorStop(0.55, gp[0]);
+    hBlend.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = hBlend;
+    ctx.fillRect(viewX, groundY - 10, viewW, 20);
 
     // Authentic 1995 REKO3 8-soldier formation (2 columns x 4 rows) planted firmly on ground plane!
     const defT = a.tick < a.hitTick ? 0 : Math.min(1, (a.tick - a.hitTick) / 10);

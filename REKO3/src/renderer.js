@@ -365,18 +365,52 @@ export class Reko3Renderer {
       }
     }
 
-    // Authentic 1995 REKO3 retreating unit flicker & fade-out ghosts!
+    // Authentic 1995 REKO3 retreating/defeated unit rapid flicker + rising white-smoke puff vanish!
     if (uiState.retreatGhosts && uiState.retreatGhosts.length > 0) {
       for (const gh of uiState.retreatGhosts) {
-        if (Math.floor(gh.tick / 2) % 2 === 0) continue;
         const gdx = Math.round(vp.x + gh.hx * 32 - camX);
         const gdy = Math.round(vp.y + gh.hy * 32 - camY);
-        const gsy = gh.spriteRow * 16 * uScale;
-        ctx.save();
-        ctx.globalAlpha = Math.max(0.15, 1 - gh.tick / gh.maxTick);
-        ctx.drawImage(unitSpriteImg, 0, gsy, 32 * uScale, 16 * uScale, gdx, gdy, 32, 16);
-        ctx.drawImage(unitSpriteImg, 32 * uScale, gsy, 32 * uScale, 16 * uScale, gdx, gdy + 16, 32, 16);
-        ctx.restore();
+        const p = Math.min(1, gh.tick / Math.max(1, gh.maxTick));
+        // Rapid sprite flicker during first 60% of vanish
+        if (p < 0.62 && Math.floor(gh.tick / 2) % 2 === 1) {
+          const gsy = gh.spriteRow * 16 * uScale;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0.2, 1 - p * 1.35);
+          ctx.drawImage(unitSpriteImg, 0, gsy, 32 * uScale, 16 * uScale, gdx, gdy, 32, 16);
+          ctx.drawImage(unitSpriteImg, 32 * uScale, gsy, 32 * uScale, 16 * uScale, gdx, gdy + 16, 32, 16);
+          ctx.restore();
+        }
+        // Billowing rising white-silver smoke puffs (1995 KOEI vanish cloud)
+        if (gh.tick >= 2) {
+          ctx.save();
+          const puffs = [
+            { ox: 16, oy: 20, r0: 4, r1: 11, vy: -14, delay: 0.0 },
+            { ox: 9, oy: 24, r0: 3, r1: 9, vy: -11, delay: 0.08 },
+            { ox: 23, oy: 23, r0: 3, r1: 9, vy: -12, delay: 0.12 },
+            { ox: 13, oy: 14, r0: 3, r1: 10, vy: -16, delay: 0.18 },
+            { ox: 20, oy: 15, r0: 3, r1: 8, vy: -15, delay: 0.24 },
+          ];
+          for (const pf of puffs) {
+            const lp = Math.max(0, Math.min(1, (p - pf.delay) / Math.max(0.1, 1 - pf.delay)));
+            if (lp <= 0) continue;
+            const px = gdx + pf.ox + Math.sin(lp * Math.PI * 2 + pf.ox) * 2;
+            const py = gdy + pf.oy + pf.vy * lp;
+            const rad = pf.r0 + (pf.r1 - pf.r0) * Math.sin(lp * Math.PI * 0.75);
+            const alpha = Math.sin(lp * Math.PI) * 0.88;
+            ctx.globalAlpha = Math.max(0, alpha);
+            // Soft outer silver-gray puff shadow
+            ctx.fillStyle = '#c8d4e0';
+            ctx.beginPath();
+            ctx.arc(px + 1, py + 1, rad, 0, Math.PI * 2);
+            ctx.fill();
+            // Bright white puff core
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(px, py, rad * 0.82, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
       }
     }
 
@@ -737,7 +771,12 @@ export class Reko3Renderer {
           this.ctx.fillRect(x + 6, iy - 2, w - 12, 20);
         }
         const color = item.disabled ? '#667788' : idx === hoverIdx ? UI_COLORS.TEXT_YELLOW : UI_COLORS.TEXT_WHITE;
-        this.drawText(item.label, x + 16, iy, color, 13);
+        if (item.iconItem) {
+          this.drawItemIcon(item.iconItem, x + 10, iy, 13);
+          this.drawText(item.label, x + 26, iy, color, 13);
+        } else {
+          this.drawText(item.label, x + 16, iy, color, 13);
+        }
       }
     });
   }
@@ -888,9 +927,11 @@ export class Reko3Renderer {
     const duelGroundY = ay + duelSkyH;
     const duelGroundH = ah - duelSkyH;
     if (duelBg) {
-      // Seamless mirror-tiled horizontal scrolling for sky & distant hills (upper 56%)
+      // Seamless mirror-tiled scrolling with 8px edge-trim so ZERO vertical border artifact ever appears!
       ctx.save();
       ctx.filter = 'blur(0.55px) saturate(1.06)';
+      const trim = 8;
+      const srcW = Math.max(16, duelBg.width - trim * 2);
       const tileSpan = aw * 2;
       const sMod = ((Math.round(duelScroll * 0.65) % tileSpan) + tileSpan) % tileSpan;
       for (let k = -1; k <= 2; k++) {
@@ -900,10 +941,10 @@ export class Reko3Renderer {
           ctx.save();
           ctx.translate(dx + aw, ay);
           ctx.scale(-1, 1);
-          ctx.drawImage(duelBg, 0, 0, duelBg.width, duelBg.height, 0, 0, aw, duelSkyH + 6);
+          ctx.drawImage(duelBg, trim, 0, srcW, duelBg.height, 0, 0, aw + 1, duelSkyH + 10);
           ctx.restore();
         } else {
-          ctx.drawImage(duelBg, 0, 0, duelBg.width, duelBg.height, dx, ay, aw, duelSkyH + 6);
+          ctx.drawImage(duelBg, trim, 0, srcW, duelBg.height, dx, ay, aw + 1, duelSkyH + 10);
         }
       }
       ctx.restore();
@@ -911,7 +952,7 @@ export class Reko3Renderer {
       ctx.fillStyle = '#4a88cc';
       ctx.fillRect(ax, ay, aw, duelSkyH);
     }
-    // Solid scrolling duel ground plane (lower 44%) so warhorses gallop firmly on earth!
+    // Seamless HD-2D hand-painted scrolling duel ground texture + soft horizon blend!
     const dGroundPal = [
       ['#9c8358', '#78603c'],
       ['#6d8f58', '#4f6e3e'],
@@ -919,18 +960,42 @@ export class Reko3Renderer {
       ['#467a3e', '#2e5728'],
       ['#78a248', '#567c31'],
     ][duelState.bgIndex ?? 4] || ['#78a248', '#567c31'];
-    const dg = ctx.createLinearGradient(0, duelGroundY, 0, ay + ah);
-    dg.addColorStop(0, dGroundPal[0]);
-    dg.addColorStop(1, dGroundPal[1]);
-    ctx.fillStyle = dg;
-    ctx.fillRect(ax, duelGroundY, aw, duelGroundH);
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
-    const dStep = 40;
-    const dShift = ((duelScroll % dStep) + dStep) % dStep;
-    for (let gx = ax - dShift; gx < ax + aw + dStep; gx += dStep) {
-      ctx.fillRect(gx, duelGroundY + 14, 14, 2);
-      ctx.fillRect(gx + 18, duelGroundY + 38, 16, 2);
+    const dGroundsImg = combatAssets?.grounds;
+    if (dGroundsImg && dGroundsImg.width > 32 && dGroundsImg.height >= 500) {
+      const bandIdx = Math.max(0, Math.min(4, duelState.bgIndex ?? 4));
+      const bandH = dGroundsImg.height / 5;
+      const sy = Math.round(bandIdx * bandH) + 3;
+      const sh = Math.round(bandH) - 6;
+      const gTrim = 8;
+      const gSrcW = Math.max(16, dGroundsImg.width - gTrim * 2);
+      const gSpan = aw * 2;
+      const gMod = ((duelScroll % gSpan) + gSpan) % gSpan;
+      for (let k = -1; k <= 2; k++) {
+        const dx = ax + k * aw - gMod;
+        if (dx + aw < ax || dx > ax + aw) continue;
+        if (((k % 2) + 2) % 2 === 1) {
+          ctx.save();
+          ctx.translate(dx + aw, duelGroundY);
+          ctx.scale(-1, 1);
+          ctx.drawImage(dGroundsImg, gTrim, sy, gSrcW, sh, 0, 0, aw + 1, duelGroundH + 2);
+          ctx.restore();
+        } else {
+          ctx.drawImage(dGroundsImg, gTrim, sy, gSrcW, sh, dx, duelGroundY, aw + 1, duelGroundH + 2);
+        }
+      }
+    } else {
+      const dg = ctx.createLinearGradient(0, duelGroundY, 0, ay + ah);
+      dg.addColorStop(0, dGroundPal[0]);
+      dg.addColorStop(1, dGroundPal[1]);
+      ctx.fillStyle = dg;
+      ctx.fillRect(ax, duelGroundY, aw, duelGroundH);
     }
+    const dhBlend = ctx.createLinearGradient(0, duelGroundY - 10, 0, duelGroundY + 10);
+    dhBlend.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    dhBlend.addColorStop(0.55, dGroundPal[0]);
+    dhBlend.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = dhBlend;
+    ctx.fillRect(ax, duelGroundY - 10, aw, 20);
 
     if (combatAssets?.duelists) {
       const ds = combatAssets.duelists;
@@ -1048,10 +1113,125 @@ export class Reko3Renderer {
   drawCenteredText(text, centerX, y, color = UI_COLORS.TEXT_WHITE, size = 12) {
     const { ctx } = this;
     ctx.save();
-    ctx.font = `bold ${size}px "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif`;
-    const w = ctx.measureText(String(text)).width;
+    ctx.font = `${size}px "PMingLiU", "MingLiU", "Noto Serif TC", serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    const str = String(text);
+    ctx.fillStyle = '#000000';
+    ctx.fillText(str, Math.round(centerX) + 1, Math.round(y) + 1);
+    ctx.fillStyle = color;
+    ctx.fillText(str, Math.round(centerX), Math.round(y));
     ctx.restore();
-    this.drawText(String(text), Math.round(centerX - w / 2), y, color, size);
+  }
+
+  /**
+   * Authentic 1995 REKO3 14x14 Pixel-Art Item & Treasure Icon renderer (武器/名馬/兵書/卷軸/藥草/酒/糧/印綬).
+   */
+  drawItemIcon(item, x, y, size = 13) {
+    if (!item) return;
+    const { ctx } = this;
+    const id = typeof item === 'string' ? item : (item.id || '');
+    const cat = typeof item === 'object' ? (item.category || '') : '';
+    const name = typeof item === 'object' ? (item.name || '') : '';
+    const s = size / 14;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    ctx.scale(s, s);
+    // Subtle dark backing plate so icons pop cleanly on navy KOEI lattice
+    ctx.fillStyle = 'rgba(8, 16, 40, 0.72)';
+    ctx.fillRect(0, 0, 14, 14);
+    ctx.strokeStyle = 'rgba(180, 160, 100, 0.55)';
+    ctx.lineWidth = 0.8;
+    ctx.strokeRect(0.4, 0.4, 13.2, 13.2);
+
+    if (id === 'bean' || id === 'wheat' || id === 'rice') {
+      // Grain sack / rice bowl
+      ctx.fillStyle = id === 'rice' ? '#f4f4ee' : id === 'wheat' ? '#e8c454' : '#c89b52';
+      ctx.fillRect(3, 5, 8, 7);
+      ctx.fillStyle = '#8b5a2b';
+      ctx.fillRect(4, 3, 6, 2);
+      ctx.fillStyle = id === 'bean' ? '#5ea844' : '#ffffff';
+      ctx.fillRect(5, 7, 4, 2);
+    } else if (cat === 'heal') {
+      // Medicine gourd / herb / tea
+      ctx.fillStyle = id === 'tea' ? '#66ccaa' : '#58b858';
+      ctx.beginPath();
+      ctx.arc(7, 9, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#d8e8a0';
+      ctx.fillRect(5.5, 2.5, 3, 3.5);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(6, 7.5, 2, 3);
+      ctx.fillRect(5.5, 8.5, 3, 1);
+    } else if (cat === 'morale' && !id.includes('scroll')) {
+      // Ceramic wine jug
+      ctx.fillStyle = id === 'nectar' ? '#66e0d0' : id === 'old_wine' ? '#d8a840' : '#c46a38';
+      ctx.fillRect(4, 5, 6, 7);
+      ctx.fillRect(5, 2.5, 4, 2.5);
+      ctx.fillStyle = '#f8e8c0';
+      ctx.fillRect(5, 7, 4, 2.5);
+    } else if (cat === 'scroll' || cat === 'class_change' || id.includes('scroll')) {
+      // Tied elemental / class-change scroll
+      const seal =
+        id.includes('fire') ? '#ee4422'
+          : id.includes('water') || id.includes('flood') || id.includes('rain') ? '#3399ff'
+            : id.includes('rock') || id.includes('landslide') ? '#b88040'
+              : cat === 'class_change' ? '#f0c840' : '#44cc77';
+      ctx.fillStyle = '#e8dcb8';
+      ctx.fillRect(3, 2.5, 8, 9);
+      ctx.fillStyle = '#996633';
+      ctx.fillRect(2, 2, 10, 1.8);
+      ctx.fillRect(2, 10.5, 10, 1.8);
+      ctx.fillStyle = seal;
+      ctx.fillRect(5.5, 5.5, 3, 3);
+    } else if (cat === 'bomb') {
+      // Black iron bomb with glowing fuse
+      ctx.fillStyle = '#303440';
+      ctx.beginPath();
+      ctx.arc(7, 8.5, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ff6622';
+      ctx.fillRect(8, 2, 3, 2.5);
+      ctx.fillStyle = '#ffee55';
+      ctx.fillRect(9, 2.5, 1.5, 1.5);
+    } else if (cat === 'promote') {
+      // Golden promotion badge / weapon cert
+      ctx.fillStyle = '#d8a430';
+      ctx.fillRect(3, 3, 8, 8);
+      ctx.fillStyle = '#fff0a0';
+      ctx.fillRect(5, 5, 4, 4);
+      ctx.fillStyle = '#cc3322';
+      ctx.fillRect(6, 10.5, 2, 2.5);
+    } else if (name.includes('馬') || name.includes('盧') || name.includes('電') || name.includes('影') || id.includes('horse')) {
+      // Warhorse icon (red/white/gold)
+      ctx.fillStyle = name.includes('赤兔') ? '#d83828' : name.includes('的盧') ? '#f0f2f8' : '#e0b850';
+      ctx.fillRect(3, 6, 7, 4);
+      ctx.fillRect(8, 3, 3.5, 4);
+      ctx.fillRect(3.5, 10, 1.6, 3);
+      ctx.fillRect(8.5, 10, 1.6, 3);
+    } else if (name.includes('書') || name.includes('兵法') || name.includes('經') || name.includes('璽') || id.includes('book') || id.includes('seal')) {
+      // Classic military manual / jade seal
+      ctx.fillStyle = name.includes('璽') ? '#55ddaa' : '#3366bb';
+      ctx.fillRect(3, 2.5, 8, 9);
+      ctx.fillStyle = '#ffee88';
+      ctx.fillRect(4.5, 4, 5, 2);
+      ctx.fillRect(4.5, 7.5, 5, 1.2);
+    } else {
+      // Legendary blade / sword / spear
+      ctx.strokeStyle = '#ddeeff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(3, 11);
+      ctx.lineTo(11, 3);
+      ctx.stroke();
+      ctx.strokeStyle = '#e8b840';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(4, 7.5);
+      ctx.lineTo(6.5, 10);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   /**

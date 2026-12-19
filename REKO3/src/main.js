@@ -79,7 +79,7 @@ async function main() {
     campNpcs, worldMapImg, pmapLuoyang, pmapChenliuHall, pmapTavern, pmapAcademy, pmapAssembly, pmapGarden,
     cg03, cg04, cg05, cg06, cg07, cg08, cg09, cg10, cg11,
     opSunrise, opZhuojun, opZhangFei, opTavern, opPeach, end1Scene, endScene1, endScene2,
-    combatBg0, combatBg1, combatBg2, combatBg3, combatBg4, combatSoldiers, combatDuelists,
+    combatBg0, combatBg1, combatBg2, combatBg3, combatBg4, combatSoldiers, combatDuelists, combatGrounds,
   ] = await Promise.all([
     fetch('./assets/data/maps.json').then((r) => r.json()),
     fetch('./assets/data/generals.json').then((r) => r.json()),
@@ -88,9 +88,9 @@ async function main() {
     fetch('./assets/data/story_cutscenes.json').then((r) => r.json()).catch(() => null),
     fetch('./assets/data/music_tracks.json').then((r) => r.json()).catch(() => null),
     fetch('./assets/data/op_ed_music.json').then((r) => r.json()).catch(() => null),
-    loadImage('./assets/tiles/hexzchp_set1_hd.png').catch(() => loadImage('./assets/tiles/hexzchp_set1.png')),
-    loadImage('./assets/tiles/hexzchp_set2_hd.png'),
-    loadImage('./assets/sprites/units_hexzchr_hd.png').catch(() => loadImage('./assets/sprites/units_hexzchr.png')),
+    loadImage('./assets/tiles/hexzchp_set1_hd.png?v=7').catch(() => loadImage('./assets/tiles/hexzchp_set1.png')),
+    loadImage('./assets/tiles/hexzchp_set2_hd.png?v=7'),
+    loadImage('./assets/sprites/units_hexzchr_hd.png?v=7').catch(() => loadImage('./assets/sprites/units_hexzchr.png')),
     loadImage('./assets/sprites/hexz_specials.png').catch(() => null),
     loadImage('./assets/ui/frame_battle_hd.png'),
     loadImage('./assets/ui/frame_camp_hd.png'),
@@ -131,6 +131,7 @@ async function main() {
     loadImage('./assets/combat/bg_4_hd.png').catch(() => loadImage('./assets/combat/bg_4.png')).catch(() => null),
     loadImage('./assets/combat/soldiers_hd.png').catch(() => loadImage('./assets/combat/soldiers.png')).catch(() => null),
     loadImage('./assets/combat/duelists_hd.png').catch(() => loadImage('./assets/combat/duelists.png')).catch(() => null),
+    loadImage('./assets/combat/combat_grounds_hd.png?v=1').catch(() => null),
   ]);
   const campMaps = [campMap0, campMap1, campMap2, campMap3, campMap4];
   const indoorMaps = {
@@ -152,6 +153,7 @@ async function main() {
     bgs: [combatBg0, combatBg1, combatBg2, combatBg3, combatBg4],
     soldiers: combatSoldiers,
     duelists: combatDuelists,
+    grounds: combatGrounds,
   };
 
   const pmapCache = new Map([
@@ -547,11 +549,12 @@ async function main() {
 
   function openItemMenu(unit) {
     const usableItems = engine.getUsableBattleItems(unit);
-    const w = 122;
+    const w = 138;
     const h = 16 + (usableItems.length + 1) * 22;
     const pos = positionPopupNear(unit, w, h);
     const items = usableItems.map((entry) => ({
       id: entry.item.id,
+      iconItem: entry.item,
       label: `${entry.item.name} x${entry.count}`,
       disabled: false, // Always clickable so player can Use, Give (交給), or Discard (丟掉)!
       item: entry.item,
@@ -633,11 +636,11 @@ async function main() {
     }
     if (res.defenderDefeated && res.defender) {
       if (!ui.retreatGhosts) ui.retreatGhosts = [];
-      ui.retreatGhosts.push({ hx: res.defender.hx, hy: res.defender.hy, spriteRow: res.defender.spriteRow, tick: 0, maxTick: 24 });
+      ui.retreatGhosts.push({ hx: res.defender.hx, hy: res.defender.hy, spriteRow: res.defender.spriteRow, tick: 0, maxTick: 32 });
     }
     if (res.attackerDefeated && res.attacker) {
       if (!ui.retreatGhosts) ui.retreatGhosts = [];
-      ui.retreatGhosts.push({ hx: res.attacker.hx, hy: res.attacker.hy, spriteRow: res.attacker.spriteRow, tick: 0, maxTick: 24 });
+      ui.retreatGhosts.push({ hx: res.attacker.hx, hy: res.attacker.hy, spriteRow: res.attacker.spriteRow, tick: 0, maxTick: 32 });
     }
     const lines = [atkLine];
     if (res.blocked) {
@@ -710,6 +713,10 @@ async function main() {
       const hits = res.aoeHits && res.aoeHits.length > 0 ? res.aoeHits : [{ unit: res.target, dmg: res.amount, defeated: res.defeated }];
       for (const h of hits) {
         addFloatText(h.unit.hx, h.unit.hy, `-${h.dmg}`, el === 'water' ? '#66ccff' : '#ff9944');
+        if (h.defeated || !h.unit.alive) {
+          if (!ui.retreatGhosts) ui.retreatGhosts = [];
+          ui.retreatGhosts.push({ hx: h.unit.hx, hy: h.unit.hy, spriteRow: h.unit.spriteRow, tick: 0, maxTick: 32 });
+        }
       }
       const lines =
         hits.length > 1
@@ -1850,7 +1857,13 @@ async function main() {
         if (res) {
           audio.sfxFire();
           const hits = res.aoeHits && res.aoeHits.length > 0 ? res.aoeHits : [{ unit: target, dmg: res.amount }];
-          for (const h of hits) addFloatText(h.unit.hx, h.unit.hy, `-${h.dmg}`, '#ff9944');
+          for (const h of hits) {
+            addFloatText(h.unit.hx, h.unit.hy, `-${h.dmg}`, '#ff9944');
+            if (!h.unit.alive) {
+              if (!ui.retreatGhosts) ui.retreatGhosts = [];
+              ui.retreatGhosts.push({ hx: h.unit.hx, hy: h.unit.hy, spriteRow: h.unit.spriteRow, tick: 0, maxTick: 32 });
+            }
+          }
           const lines =
             hits.length > 1
               ? [`${ui.selectedUnit.general.name} 投擲「${ui.activeItem.name}」，波及 ${hits.length} 支敵軍，對 ${target.general.name} 造成 ${res.amount} 點傷害！`]

@@ -114,13 +114,26 @@ function getMarchRoute(stageIndex, stageTitle) {
   else if (stageIndex <= 5) base = ROAD_ROUTES.ch1_xindu || ROAD_ROUTES.ch1_early;
   else if (stageIndex <= 10) base = ROAD_ROUTES.ch1_xuzhou || ROAD_ROUTES.ch1_mid;
   else if (stageIndex <= 17) base = ROAD_ROUTES.ch1_xiapi || ROAD_ROUTES.ch1_late;
-  else if (stageIndex <= 21) base = ROAD_ROUTES.ch2_bowang || ROAD_ROUTES.ch2;
-  else if (stageIndex <= 24) base = ROAD_ROUTES.ch2_changban || ROAD_ROUTES.ch2;
-  else if (stageIndex <= 27) base = ROAD_ROUTES.ch2_jiangling || ROAD_ROUTES.ch2;
-  else if (stageIndex <= 32) base = ROAD_ROUTES.ch3_changsha || ROAD_ROUTES.ch3;
-  else if (stageIndex <= 38) base = ROAD_ROUTES.ch3_chengdu || ROAD_ROUTES.ch3;
+  // Chapter 2: Guandu -> Xinye -> Bowang -> Changban
+  else if (stageIndex <= 20) base = ROAD_ROUTES.ch2_guandu || ROAD_ROUTES.ch2;
+  else if (stageIndex <= 22) base = ROAD_ROUTES.ch2_xinye || ROAD_ROUTES.ch2;
+  else if (stageIndex <= 25) base = ROAD_ROUTES.ch2_bowang || ROAD_ROUTES.ch2;
+  else if (stageIndex <= 27) base = ROAD_ROUTES.ch2_changban || ROAD_ROUTES.ch2;
+  // Chapter 3: Jiangling -> Lingling -> Wuling -> Guiyang -> Changsha -> Jingzhou -> Chengdu -> Hanzhong -> Yiling
+  else if (stageIndex === 28) base = ROAD_ROUTES.ch2_jiangling || ROAD_ROUTES.ch3;
+  else if (stageIndex === 29) base = ROAD_ROUTES.ch3_lingling || ROAD_ROUTES.ch3;
+  else if (stageIndex === 30) base = ROAD_ROUTES.ch3_wuling || ROAD_ROUTES.ch3;
+  else if (stageIndex === 31) base = ROAD_ROUTES.ch3_guiyang || ROAD_ROUTES.ch3;
+  else if (stageIndex === 32) base = ROAD_ROUTES.ch3_changsha || ROAD_ROUTES.ch3;
+  else if (stageIndex === 33) base = ROAD_ROUTES.ch3_jingzhou || ROAD_ROUTES.ch3;
+  else if (stageIndex <= 37) base = ROAD_ROUTES.ch3_chengdu || ROAD_ROUTES.ch3;
   else if (stageIndex <= 44) base = ROAD_ROUTES.ch3_hanzhong || ROAD_ROUTES.ch3;
-  else if (stageIndex <= 52) base = ROAD_ROUTES.ch4_xuchang || ROAD_ROUTES.ch4;
+  else if (stageIndex <= 47) base = ROAD_ROUTES.ch3_yiling || ROAD_ROUTES.ch3;
+  // Chapter 4: Retake Jingzhou -> Xiangyang -> Luoyang / Xuchang -> Yecheng
+  else if (stageIndex <= 50) base = ROAD_ROUTES.ch4_jingzhou || ROAD_ROUTES.ch4;
+  else if (stageIndex <= 52) base = ROAD_ROUTES.ch4_xiangyang || ROAD_ROUTES.ch4;
+  else if (stageIndex <= 54) base = ROAD_ROUTES.ch4_luoyang || ROAD_ROUTES.ch4_xuchang;
+  else if (stageIndex <= 57) base = ROAD_ROUTES.ch4_xuchang || ROAD_ROUTES.ch4;
   else base = ROAD_ROUTES.ch4_yecheng || ROAD_ROUTES.ch4;
   return { ...base, label: stageTitle };
 }
