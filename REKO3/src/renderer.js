@@ -317,20 +317,6 @@ export class Reko3Renderer {
         const cRow = u.faction === 'enemy' ? 6 : 5;
         const cFrame = Math.floor(tick / 10) % 2;
         ctx.drawImage(specialSpritesImg, cFrame * 32, cRow * 32, 32, 32, dx, drawY, 32, 32);
-      } else if (
-        u.general.id === 0 &&
-        specialSpritesImg &&
-        (u.classKey === 'light_infantry' || u.classKey === 'heavy_infantry' || u.classKey === 'chariot')
-      ) {
-        // Authentic 1995 REKO3 Liu Bei exclusive HEXZCHR #38 (短兵) / #39 (長兵) / #40 (戰車)!
-        const lbRow = u.classKey === 'light_infantry' ? 0 : u.classKey === 'heavy_infantry' ? 1 : 2;
-        if (flipWest) {
-          ctx.translate(dx + 32, drawY);
-          ctx.scale(-1, 1);
-          ctx.drawImage(specialSpritesImg, animFrame * 32, lbRow * 32, 32, 32, 0, 0, 32, 32);
-        } else {
-          ctx.drawImage(specialSpritesImg, animFrame * 32, lbRow * 32, 32, 32, dx, drawY, 32, 32);
-        }
       } else {
         if (flipWest) {
           ctx.translate(dx + 32, drawY);

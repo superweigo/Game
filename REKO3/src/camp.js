@@ -1241,15 +1241,36 @@ export class CampController {
     return slot === 1 ? SAVE_KEY : `${SAVE_KEY}_slot_${slot}`;
   }
 
-  getSlotSummary(slot = 1) {
+  getSlotMeta(slot = 1) {
     try {
       const raw = localStorage.getItem(this.getSlotKey(slot));
-      if (!raw) return '（空白記錄）';
+      if (!raw) return { empty: true };
       const d = JSON.parse(raw);
-      return `第${(d.stageIndex ?? 0) + 1}關・金${d.gold ?? 0}・Lv.${d.roster?.[0]?.level ?? 1}`;
+      const stIdx = d.stageIndex ?? 0;
+      const ch = stIdx <= 1 ? 0 : stIdx <= 17 ? 1 : stIdx <= 27 ? 2 : stIdx <= 47 ? 3 : 4;
+      const chNames = ['序章', '第一章', '第二章', '第三章', '第四章'];
+      const locs = ['陳留', '平原', '新野', '江陵', '許昌'];
+      const b = this.allBattles?.[stIdx];
+      const stageTitle = b?.title || `第${stIdx + 1}戰`;
+      return {
+        empty: false,
+        stageIndex: stIdx,
+        chapterName: chNames[ch] || '序章',
+        location: locs[ch] || '陳留',
+        stageTitle: stageTitle.replace(/^第\d+關[：:]?\s*/, ''),
+        level: d.roster?.[0]?.level ?? 1,
+        gold: d.gold ?? 0,
+      };
     } catch {
-      return '（損毀）';
+      return { empty: true, corrupt: true };
     }
+  }
+
+  getSlotSummary(slot = 1) {
+    const m = this.getSlotMeta(slot);
+    if (m.corrupt) return '（損毀）';
+    if (m.empty) return '（空白記錄）';
+    return `${m.chapterName}・${m.location}・等級${m.level}・金${m.gold}`;
   }
 
   saveGame(slot = 1) {
@@ -1344,7 +1365,22 @@ export class CampController {
         }
       }
       this.hoverLabel = null;
+    } else if (this.subView === 'SAVE_MENU') {
+      const mv = CAMP_LAYOUT.MAIN_VIEW;
+      const wx = mv.x + 22;
+      const wy = mv.y + 46;
+      const ww = mv.w - 44;
+      this.saveHoverSlot = 0;
+      for (let slot = 1; slot <= 6; slot++) {
+        const ry = wy + 10 + (slot - 1) * 34;
+        if (this.hit(p, { x: wx + 12, y: ry, w: ww - 24, h: 30 })) {
+          this.saveHoverSlot = slot;
+          break;
+        }
+      }
+      this.hoverLabel = null;
     } else {
+      this.saveHoverSlot = 0;
       this.hoverLabel = null;
     }
   }
@@ -1989,18 +2025,20 @@ export class CampController {
       return;
     }
 
-    // === Authentic 1995 6-Slot Save / Load Menu (第 1 號 ~ 第 6 號) ===
+    // === Authentic 1995 6-Slot Save / Load Menu (第 1 號 ~ 第 6 號 + 是/否確認框) ===
     if (this.subView === 'SAVE_MENU') {
       const mv = CAMP_LAYOUT.MAIN_VIEW;
-      const wx = mv.x + 28;
-      const wy = mv.y + 18;
-      const ww = mv.w - 56;
-      // Classic 1995 KOEI mode tabs (儲存 / 載入)
-      if (this.hit(p, { x: wx + ww - 128, y: wy + 8, w: 56, h: 20 })) { this.saveMenuMode = 'SAVE'; return; }
-      if (this.hit(p, { x: wx + ww - 66, y: wy + 8, w: 56, h: 20 })) { this.saveMenuMode = 'LOAD'; return; }
-      for (let slot = 1; slot <= 6; slot++) {
-        const ry = wy + 54 + (slot - 1) * 32;
-        if (this.hit(p, { x: wx + 12, y: ry, w: ww - 24, h: 30 })) {
+      const wx = mv.x + 22;
+      const wy = mv.y + 46;
+      const ww = mv.w - 44;
+      // If authentic 1995 confirmation popup ("儲存在第N號，可以嗎？" / "載入在第N進度，可以嗎？") is open
+      if (this.saveConfirmSlot) {
+        const slot = this.saveConfirmSlot;
+        const cx = mv.x + 112;
+        const cy = mv.y + 114;
+        // 「是」 button
+        if (this.hit(p, { x: cx + 48, y: cy + 56, w: 68, h: 24 })) {
+          this.saveConfirmSlot = null;
           if (this.saveMenuMode === 'SAVE') {
             this.saveGame(slot);
             if (this.pendingLaunchAfterSave) {
@@ -2014,9 +2052,43 @@ export class CampController {
           }
           return;
         }
+        // 「否」 button or outside click
+        if (this.hit(p, { x: cx + 148, y: cy + 56, w: 68, h: 24 }) || !this.hit(p, { x: cx, y: cy, w: 264, h: 92 })) {
+          this.saveConfirmSlot = null;
+          this.audio?.sfxCancel?.();
+          return;
+        }
+        return;
       }
-      // Classic 1995 「終止」 button
-      if (this.hit(p, { x: wx + ww - 86, y: wy + 252, w: 72, h: 22 })) {
+      // Top prompt bar mode switch (儲 存 / 載 入)
+      if (this.hit(p, { x: wx + ww - 130, y: mv.y + 13, w: 56, h: 22 })) {
+        this.saveMenuMode = 'SAVE';
+        this.audio?.sfxSelect?.();
+        return;
+      }
+      if (this.hit(p, { x: wx + ww - 68, y: mv.y + 13, w: 56, h: 22 })) {
+        this.saveMenuMode = 'LOAD';
+        this.audio?.sfxSelect?.();
+        return;
+      }
+      // 6 recessed navy slot bars
+      for (let slot = 1; slot <= 6; slot++) {
+        const ry = wy + 10 + (slot - 1) * 34;
+        if (this.hit(p, { x: wx + 12, y: ry, w: ww - 24, h: 30 })) {
+          const meta = this.getSlotMeta(slot);
+          if (this.saveMenuMode === 'LOAD' && meta.empty) {
+            this.statusMsg = `第 ${slot} 號檔案為空白，無法載入。`;
+            this.audio?.sfxCancel?.();
+            return;
+          }
+          this.saveConfirmSlot = slot;
+          this.audio?.sfxSelect?.();
+          return;
+        }
+      }
+      // Bottom-right classic 「終 止」 button
+      if (this.hit(p, { x: wx + ww - 84, y: wy + 220, w: 72, h: 24 })) {
+        this.saveConfirmSlot = null;
         this.subView = 'MAP';
         if (this.pendingLaunchAfterSave) {
           this.pendingLaunchAfterSave = false;
@@ -3252,63 +3324,154 @@ export class CampController {
     renderer.drawText('返回', mv.x + 365, mv.y + 195, UI_COLORS.TEXT_YELLOW, 12);
   }
 
-  // Authentic 1995 KOEI Classic Blue-Lattice Save / Load Screen (將檔案儲存在哪裡？ / 請選擇將載入的檔案)
+  // Authentic 1995 DOS REKO3 Save / Load Screen (頂部提示框 + 仿古青綠底6格藍紋凹槽 + 是/否確認視窗)
   renderSaveMenu(renderer, mv) {
     const { ctx } = renderer;
     const isSave = this.saveMenuMode === 'SAVE';
-    const wx = mv.x + 28;
-    const wy = mv.y + 18;
-    const ww = mv.w - 56;
-    const wh = 282;
+    const wx = mv.x + 22;
+    const wy = mv.y + 46;
+    const ww = mv.w - 44;
+    const wh = 254;
 
-    renderer.drawKoeiPopup(wx, wy, ww, wh);
+    const drawBevelBtn = (x, y, w, h, label, active = false) => {
+      ctx.fillStyle = active ? '#8f9e64' : '#6c7c4c';
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = active ? '#ffee77' : '#d6dfb4';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x + 0.5, y + h - 0.5);
+      ctx.lineTo(x + 0.5, y + 0.5);
+      ctx.lineTo(x + w - 0.5, y + 0.5);
+      ctx.stroke();
+      ctx.strokeStyle = '#2d381e';
+      ctx.beginPath();
+      ctx.moveTo(x + w - 0.5, y + 0.5);
+      ctx.lineTo(x + w - 0.5, y + h - 0.5);
+      ctx.lineTo(x + 0.5, y + h - 0.5);
+      ctx.stroke();
+      renderer.drawCenteredText(label, x + w / 2, y + 5, active ? '#ffee66' : '#ffffff', 12);
+    };
+
+    // 1) Top separate 1995 KOEI prompt bar
+    renderer.drawKoeiPopup(wx, mv.y + 8, ww, 32);
     renderer.drawText(
       isSave ? '將檔案儲存在哪裡？' : '請選擇將載入的檔案．',
-      wx + 16,
-      wy + 11,
+      wx + 14,
+      mv.y + 17,
       UI_COLORS.TEXT_WHITE,
       13
     );
+    drawBevelBtn(wx + ww - 130, mv.y + 13, 56, 22, '儲 存', isSave);
+    drawBevelBtn(wx + ww - 68, mv.y + 13, 56, 22, '載 入', !isSave);
 
-    // Subtle classic mode switch (儲 存 / 載 入)
-    ctx.strokeStyle = isSave ? '#f0d060' : '#4a6890';
-    ctx.strokeRect(wx + ww - 128, wy + 8, 56, 20);
-    renderer.drawCenteredText('儲 存', wx + ww - 100, wy + 12, isSave ? UI_COLORS.TEXT_YELLOW : '#90a4c0', 11);
-    ctx.strokeStyle = !isSave ? '#f0d060' : '#4a6890';
-    ctx.strokeRect(wx + ww - 66, wy + 8, 56, 20);
-    renderer.drawCenteredText('載 入', wx + ww - 38, wy + 12, !isSave ? UI_COLORS.TEXT_YELLOW : '#90a4c0', 11);
+    // 2) Main 1995 KOEI green-parchment & gold-double-bordered panel (matches frame_camp_hd.png!)
+    ctx.save();
+    ctx.fillStyle = '#9db47a';
+    ctx.fillRect(wx, wy, ww, wh);
+    // Subtle woven brocade cross-hatch matching frame_camp_hd.png right panel
+    ctx.strokeStyle = 'rgba(72, 96, 48, 0.22)';
+    ctx.lineWidth = 1;
+    for (let gx = wx + 8; gx < wx + ww; gx += 12) {
+      ctx.beginPath();
+      ctx.moveTo(gx, wy + 4);
+      ctx.lineTo(gx, wy + wh - 4);
+      ctx.stroke();
+    }
+    for (let gy = wy + 8; gy < wy + wh; gy += 12) {
+      ctx.beginPath();
+      ctx.moveTo(wx + 4, gy);
+      ctx.lineTo(wx + ww - 4, gy);
+      ctx.stroke();
+    }
+    // Ornate 1995 KOEI gold-bronze outer double frame
+    ctx.strokeStyle = '#3a240e';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(wx + 1, wy + 1, ww - 2, wh - 2);
+    ctx.strokeStyle = '#e4c268';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(wx + 3, wy + 3, ww - 6, wh - 6);
+    ctx.strokeStyle = '#5a421c';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(wx + 5.5, wy + 5.5, ww - 11, wh - 11);
 
-    // Classic column header & divider
-    ctx.strokeStyle = '#6890c0';
-    ctx.beginPath();
-    ctx.moveTo(wx + 12, wy + 34);
-    ctx.lineTo(wx + ww - 12, wy + 34);
-    ctx.stroke();
-    renderer.drawText('檔 案', wx + 20, wy + 38, UI_COLORS.TEXT_CYAN, 11);
-    renderer.drawText('現在地・戰役進度・等級・金', wx + 86, wy + 38, UI_COLORS.TEXT_CYAN, 11);
-    ctx.beginPath();
-    ctx.moveTo(wx + 12, wy + 52);
-    ctx.lineTo(wx + ww - 12, wy + 52);
-    ctx.stroke();
-
+    // 3) 6 individual recessed dark-navy KOEI lattice slot boxes (1~6)
+    const fullNums = ['１', '２', '３', '４', '５', '６'];
     for (let slot = 1; slot <= 6; slot++) {
-      const ry = wy + 54 + (slot - 1) * 32;
-      if (slot > 1) {
-        ctx.strokeStyle = 'rgba(110, 150, 200, 0.35)';
+      const rx = wx + 12;
+      const ry = wy + 10 + (slot - 1) * 34;
+      const rw = ww - 24;
+      const rh = 29;
+      const isHover = !this.saveConfirmSlot && this.saveHoverSlot === slot;
+      const meta = this.getSlotMeta(slot);
+
+      // Recessed navy lattice box
+      ctx.fillStyle = renderer._getKoeiBluePattern ? renderer._getKoeiBluePattern() : '#0f2056';
+      ctx.fillRect(rx, ry, rw, rh);
+      if (isHover) {
+        ctx.fillStyle = 'rgba(130, 195, 255, 0.24)';
+        ctx.fillRect(rx + 1, ry + 1, rw - 2, rh - 2);
+      }
+      // 3D recessed border (or bright gold border on hover!)
+      ctx.strokeStyle = isHover ? '#ffee66' : '#081230';
+      ctx.lineWidth = isHover ? 1.8 : 1.2;
+      ctx.strokeRect(rx + 0.5, ry + 0.5, rw - 1, rh - 1);
+      if (!isHover) {
+        ctx.strokeStyle = '#c8d8a8';
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(wx + 14, ry);
-        ctx.lineTo(wx + ww - 14, ry);
+        ctx.moveTo(rx + 1, ry + rh - 0.5);
+        ctx.lineTo(rx + rw - 0.5, ry + rh - 0.5);
+        ctx.lineTo(rx + rw - 0.5, ry + 1);
         ctx.stroke();
       }
-      const summary = this.getSlotSummary(slot);
-      const isEmpty = summary.includes('空白');
-      renderer.drawText(`檔案 ${slot}`, wx + 20, ry + 9, UI_COLORS.TEXT_YELLOW, 12);
-      renderer.drawText(summary, wx + 86, ry + 9, isEmpty ? '#8899b4' : UI_COLORS.TEXT_WHITE, 12);
+
+      // Left golden slot number badge
+      ctx.fillStyle = isHover ? '#584418' : '#182b66';
+      ctx.fillRect(rx + 3, ry + 3, 24, rh - 6);
+      renderer.drawCenteredText(fullNums[slot - 1], rx + 15, ry + 8, '#ffee66', 12);
+
+      if (meta.empty) {
+        renderer.drawCenteredText(
+          meta.corrupt ? '（檔案資料損毀）' : '──────　空白記錄　──────',
+          rx + rw / 2 + 12,
+          ry + 8,
+          '#7a90b8',
+          12
+        );
+      } else {
+        renderer.drawText(`${meta.chapterName}　${meta.location}`, rx + 34, ry + 8, '#ffffff', 12);
+        renderer.drawText(`第${meta.stageIndex + 1}戰`, rx + 132, ry + 8, '#99ddff', 12);
+        renderer.drawText(`等級 ${String(meta.level).padStart(2, ' ')}`, rx + 198, ry + 8, '#ffffff', 12);
+        renderer.drawText(`金 ${String(meta.gold).padStart(5, ' ')}`, rx + 270, ry + 8, '#ffee66', 12);
+        const stShort = (meta.stageTitle || '').slice(0, 6);
+        if (stShort) {
+          renderer.drawText(stShort, rx + 350, ry + 8, '#b8d4f8', 11);
+        }
+      }
     }
 
-    // Classic bottom 「終 止」 button
-    ctx.strokeStyle = '#99b8dc';
-    ctx.strokeRect(wx + ww - 86, wy + 252, 72, 22);
-    renderer.drawCenteredText('終　止', wx + ww - 50, wy + 256, UI_COLORS.TEXT_WHITE, 12);
+    // Bottom hint & classic 「終 止」 olive-gold button
+    renderer.drawText(
+      saveStore.serverOnline ? '雲端與本機自動同步中' : '本機瀏覽器記錄檔（第 1～6 號）',
+      wx + 14,
+      wy + 226,
+      '#283418',
+      11
+    );
+    drawBevelBtn(wx + ww - 84, wy + 220, 72, 24, '終　止', false);
+    ctx.restore();
+
+    // 4) Authentic 1995 REKO3 Confirmation Dialog ("儲存在第N號，可以嗎？" / "載入在第N進度，可以嗎？")
+    if (this.saveConfirmSlot) {
+      const cx = mv.x + 112;
+      const cy = mv.y + 114;
+      renderer.drawKoeiPopup(cx, cy, 264, 92);
+      const msg = isSave
+        ? MAIN_CAMP_STRINGS.saveConfirm(this.saveConfirmSlot)
+        : MAIN_CAMP_STRINGS.loadConfirm(this.saveConfirmSlot);
+      renderer.drawCenteredText(msg, cx + 132, cy + 18, UI_COLORS.TEXT_WHITE, 13);
+      drawBevelBtn(cx + 48, cy + 56, 68, 24, '　是　', true);
+      drawBevelBtn(cx + 148, cy + 56, 68, 24, '　否　', false);
+    }
   }
 }
