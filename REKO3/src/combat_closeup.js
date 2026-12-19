@@ -64,6 +64,31 @@ export class CombatCloseupController {
     };
   }
 
+  /**
+   * Authentic 1995 REKO3 Offensive Elemental Strategy Close-Up Animation (火計 / 水計 / 落石近景戰鬥動畫!).
+   */
+  startStrategy(caster, target, strategy, res, onDone, terrainAttr = 0x0a) {
+    const el = strategy?.element || 'fire';
+    const tier = (strategy?.mpCost || 0) >= 16 ? 3 : (strategy?.mpCost || 0) >= 8 ? 2 : 1;
+    const defBefore = Math.min(target.maxHp, target.hp + (res.amount || 0));
+    this.active = {
+      mode: 'strategy',
+      attacker: caster,
+      defender: target,
+      strategy,
+      element: el,
+      tier,
+      res,
+      onDone,
+      bgIndex: el === 'water' ? 1 : el === 'rock' ? 0 : terrainToBgIndex(terrainAttr),
+      tick: 0,
+      hitTick: 18,
+      maxTicks: 76,
+      sfxPlayed: false,
+      defHpBefore: defBefore,
+    };
+  }
+
   skip() {
     if (!this.active) return;
     const cb = this.active.onDone;
@@ -75,6 +100,16 @@ export class CombatCloseupController {
     if (!this.active) return;
     const a = this.active;
     a.tick++;
+    if (a.mode === 'strategy') {
+      if (a.tick === a.hitTick && !a.sfxPlayed) {
+        a.sfxPlayed = true;
+        this.audio?.sfxFire?.();
+      }
+      if (a.tick >= a.maxTicks) {
+        this.skip();
+      }
+      return;
+    }
     if (!a.atkRanged && (a.tick === 8 || a.tick === 20)) {
       this.audio?.sfxStep?.();
     }
@@ -93,6 +128,10 @@ export class CombatCloseupController {
 
   render(renderer, combatAssets) {
     if (!this.active) return;
+    if (this.active.mode === 'strategy') {
+      this.renderStrategy(renderer, combatAssets);
+      return;
+    }
     const { ctx } = renderer;
     const a = this.active;
     const vp = LAYOUT.MAP_VIEW;
@@ -529,6 +568,247 @@ export class CombatCloseupController {
     ctx.fillRect(viewX + 4, viewY + 4, 134, 20);
     ctx.fillRect(viewX + viewW - 138, viewY + 4, 134, 20);
     renderer.drawText(`${a.attacker.general.name}  ${atkHpShown}`, viewX + 10, viewY + 8, atkCol, 12);
+    renderer.drawText(`${a.defender.general.name}  ${defHpShown}`, viewX + viewW - 132, viewY + 8, defCol, 12);
+  }
+
+  /**
+   * Authentic 1995 REKO3 Fire / Water / Rock Close-Up Disaster Scene (焦熱・火龍・漩渦・海嘯・落石・山崩特寫!).
+   */
+  renderStrategy(renderer, combatAssets) {
+    const { ctx } = renderer;
+    const a = this.active;
+    const vp = LAYOUT.MAP_VIEW;
+    const w = 468;
+    const h = 192;
+    const x = vp.x + Math.floor((vp.w - w) / 2);
+    const y = vp.y + Math.floor((vp.h - h) / 2);
+    const viewX = x + 8;
+    const viewY = y + 8;
+    const viewW = w - 16;
+    const viewH = h - 16;
+
+    const shake =
+      a.tick >= a.hitTick && a.tick <= a.hitTick + 36
+        ? Math.round(Math.sin(a.tick * 1.9) * (a.element === 'rock' ? 3.5 : 2.2))
+        : 0;
+
+    renderer.drawKoeiPopup(x, y, w, h);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(viewX, viewY, viewW, viewH);
+    ctx.clip();
+    ctx.translate(shake, Math.round(shake * 0.5));
+
+    const skyH = Math.round(viewH * 0.54);
+    const groundY = viewY + skyH;
+    const groundH = viewH - skyH;
+    const bgImg = combatAssets?.bgs?.[a.bgIndex] || combatAssets?.bgs?.[4];
+    if (bgImg) {
+      const trim = 8;
+      const srcW = Math.max(16, bgImg.width - trim * 2);
+      ctx.drawImage(bgImg, trim, 0, srcW, bgImg.height, viewX, viewY, viewW + 2, skyH + 10);
+    } else {
+      ctx.fillStyle = '#4a88cc';
+      ctx.fillRect(viewX, viewY, viewW, skyH);
+    }
+
+    const gp = [
+      ['#9c8358', '#7a633e'],
+      ['#6d8f58', '#527342'],
+      ['#9e9788', '#837c6e'],
+      ['#467a3e', '#34602e'],
+      ['#78a248', '#5f8737'],
+    ][a.bgIndex] || ['#78a248', '#5f8737'];
+    const groundsImg = combatAssets?.grounds;
+    if (groundsImg && groundsImg.width > 32 && groundsImg.height >= 500) {
+      const bandIdx = Math.max(0, Math.min(4, a.bgIndex ?? 4));
+      const bandH = groundsImg.height / 5;
+      ctx.drawImage(groundsImg, 8, Math.round(bandIdx * bandH) + 3, groundsImg.width - 16, Math.round(bandH) - 6, viewX, groundY, viewW + 2, groundH + 2);
+    } else {
+      const grd = ctx.createLinearGradient(0, groundY, 0, viewY + viewH);
+      grd.addColorStop(0, gp[0]);
+      grd.addColorStop(1, gp[1]);
+      ctx.fillStyle = grd;
+      ctx.fillRect(viewX, groundY, viewW, groundH);
+    }
+    const hBlend = ctx.createLinearGradient(0, groundY - 10, 0, groundY + 10);
+    hBlend.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    hBlend.addColorStop(0.55, gp[0]);
+    hBlend.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = hBlend;
+    ctx.fillRect(viewX, groundY - 10, viewW, 20);
+
+    // Draw defending 8-soldier squad on the right-center ground plane
+    const dmgT = a.tick < a.hitTick + 6 ? 0 : Math.min(1, (a.tick - (a.hitTick + 6)) / 24);
+    const defHpShown = Math.round(a.defHpBefore - (a.defHpBefore - a.defender.hp) * dmgT);
+    const defCount = defHpShown <= 0 ? 0 : Math.max(1, Math.min(8, Math.ceil((defHpShown / Math.max(1, a.defender.maxHp)) * 8)));
+    const soldiersImg = combatAssets?.soldiers;
+    const defBaseX = viewX + viewW - 168;
+    const baseFeetY = groundY + 16;
+    const sprSz = 40;
+    const squad8 = [
+      { dx: -24, dy: 0 }, { dx: 14, dy: 2 },
+      { dx: -30, dy: 18 }, { dx: 8, dy: 20 },
+      { dx: -24, dy: 36 }, { dx: 14, dy: 38 },
+      { dx: -18, dy: 52 }, { dx: 20, dy: 54 },
+    ];
+    const inImpact = a.tick >= a.hitTick + 4 && a.tick <= a.hitTick + 38;
+    const defFr = inImpact ? (a.tick % 6 < 3 ? 6 : 7) : Math.floor(a.tick / 12) % 2;
+    const recoilX = inImpact ? ((a.tick % 4 < 2) ? 4 : -2) : 0;
+
+    if (soldiersImg) {
+      const sCell = soldiersImg.width / 8;
+      const defRow = classToSoldierRow(a.defender.classKey);
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+      for (let i = 0; i < defCount; i++) {
+        const off = squad8[i];
+        ctx.beginPath();
+        ctx.ellipse(defBaseX + 20 + off.dx + recoilX, baseFeetY + off.dy, 13, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.save();
+      if (a.defender.faction === 'enemy') ctx.filter = 'hue-rotate(195deg) saturate(1.25)';
+      else if (a.defender.faction === 'ally') ctx.filter = 'hue-rotate(48deg) saturate(1.2)';
+      for (let i = 0; i < defCount; i++) {
+        const off = squad8[i];
+        const dx = defBaseX + off.dx + recoilX;
+        const dy = baseFeetY + off.dy - sprSz + 4;
+        ctx.save();
+        ctx.translate(dx + sprSz, dy);
+        ctx.scale(-1, 1);
+        ctx.drawImage(soldiersImg, defFr * sCell, defRow * sCell, sCell, sCell, 0, 0, sprSz, sprSz);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // === Authentic 1995 REKO3 Full-Scene Elemental Disaster Effects ===
+    if (a.tick >= a.hitTick - 4) {
+      const p = Math.min(1, (a.tick - (a.hitTick - 4)) / 46);
+      const env = Math.sin(p * Math.PI);
+      if (a.element === 'fire') {
+        // Warm inferno atmospheric glow
+        ctx.save();
+        ctx.fillStyle = `rgba(255, 70, 10, ${(0.28 * env).toFixed(2)})`;
+        ctx.fillRect(viewX, viewY, viewW, viewH);
+        // 14 roaring layered flame pillars across the battlefield ground!
+        const pillars = 10 + a.tier * 3;
+        for (let i = 0; i < pillars; i++) {
+          const fx = viewX + 22 + (i / (pillars - 1)) * (viewW - 44) + Math.sin(a.tick * 0.4 + i) * 5;
+          const baseY = groundY + 18 + (i % 3) * 20;
+          const fh = (34 + (i % 4) * 14 + a.tier * 10) * Math.min(1, env * 1.4) * (0.85 + 0.15 * Math.sin(a.tick * 0.7 + i * 2));
+          const fw = 22 + (i % 3) * 8;
+          // Outer crimson flame
+          ctx.fillStyle = `rgba(235, 55, 10, ${(0.82 * env).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.moveTo(fx - fw * 0.5, baseY);
+          ctx.quadraticCurveTo(fx - fw * 0.25, baseY - fh * 0.65, fx, baseY - fh);
+          ctx.quadraticCurveTo(fx + fw * 0.25, baseY - fh * 0.65, fx + fw * 0.5, baseY);
+          ctx.fill();
+          // Mid orange-gold flame
+          ctx.fillStyle = `rgba(255, 160, 20, ${(0.9 * env).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.moveTo(fx - fw * 0.34, baseY);
+          ctx.quadraticCurveTo(fx, baseY - fh * 0.78, fx + fw * 0.34, baseY);
+          ctx.fill();
+          // Bright yellow-white core
+          ctx.fillStyle = `rgba(255, 245, 150, ${(0.92 * env).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.moveTo(fx - fw * 0.16, baseY);
+          ctx.quadraticCurveTo(fx, baseY - fh * 0.48, fx + fw * 0.16, baseY);
+          ctx.fill();
+        }
+        // Rising glowing embers
+        for (let e = 0; e < 24; e++) {
+          const ex = viewX + ((e * 37 + a.tick * 3) % viewW);
+          const ey = viewY + viewH - ((a.tick * 4 + e * 19) % viewH);
+          ctx.fillStyle = e % 2 === 0 ? '#ffee66' : '#ff6622';
+          ctx.fillRect(ex, ey, 3, 3);
+        }
+        ctx.restore();
+      } else if (a.element === 'water') {
+        // Massive surging blue-cyan flood wave sweeping across the arena!
+        ctx.save();
+        ctx.fillStyle = `rgba(15, 70, 165, ${(0.28 * env).toFixed(2)})`;
+        ctx.fillRect(viewX, viewY, viewW, viewH);
+        const waveFront = viewX - 60 + p * (viewW + 180);
+        // Main surging torrent body
+        const wg = ctx.createLinearGradient(waveFront - 180, 0, waveFront + 20, 0);
+        wg.addColorStop(0, 'rgba(18, 95, 205, 0.15)');
+        wg.addColorStop(0.65, 'rgba(35, 145, 245, 0.78)');
+        wg.addColorStop(0.92, 'rgba(160, 230, 255, 0.90)');
+        wg.addColorStop(1, 'rgba(255, 255, 255, 0.95)');
+        ctx.fillStyle = wg;
+        ctx.fillRect(Math.max(viewX, waveFront - 210), groundY - 28, 225, groundH + 30);
+        // White foaming crest curls & splashing droplets
+        ctx.fillStyle = 'rgba(240, 252, 255, 0.92)';
+        for (let c = 0; c < 12; c++) {
+          const cy = groundY - 22 + c * 9;
+          const cx = waveFront - (c % 3) * 14 + Math.sin(a.tick * 0.6 + c) * 6;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 8 + (c % 3) * 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Horizontal current streaks
+        ctx.fillStyle = 'rgba(210, 245, 255, 0.65)';
+        for (let s = 0; s < 14; s++) {
+          const sx = waveFront - 20 - ((s * 29 + a.tick * 5) % 180);
+          const sy = groundY - 12 + (s * 13) % (groundH + 8);
+          ctx.fillRect(sx, sy, 22, 2.5);
+        }
+        ctx.restore();
+      } else if (a.element === 'rock') {
+        // Tumbling mountain boulders raining from top-right onto the enemy squad!
+        ctx.save();
+        const rocks = 8 + a.tier * 3;
+        for (let i = 0; i < rocks; i++) {
+          const rp = Math.max(0, Math.min(1, p * 1.65 - (i % 5) * 0.13));
+          if (rp <= 0) continue;
+          const startX = viewX + viewW - 20 - (i * 27) % 140;
+          const startY = viewY - 18 - (i % 3) * 16;
+          const endX = defBaseX - 36 + (i * 31) % 120;
+          const endY = groundY + 16 + (i * 19) % 52;
+          const rx = startX + (endX - startX) * rp;
+          const ry = startY + (endY - startY) * (rp * rp);
+          const rad = 8 + (i % 3) * 4;
+          // Craggy boulder
+          ctx.fillStyle = '#5c4b3a';
+          ctx.beginPath();
+          ctx.arc(rx, ry, rad, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#8b7660';
+          ctx.beginPath();
+          ctx.arc(rx - rad * 0.25, ry - rad * 0.25, rad * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#2d2218';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          // Impact dust puff when landing
+          if (rp > 0.85) {
+            ctx.fillStyle = `rgba(215, 195, 160, ${((1 - rp) * 5).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(endX, endY, 14 + (rp - 0.85) * 60, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    ctx.restore();
+
+    // Compact top-corner Caster + Strategy Name (left) & Target Name + HP (right)
+    const sNm = (a.strategy?.name || '').replace(/\s/g, '');
+    const atkCol = a.attacker.faction === 'player' ? '#77ddff' : a.attacker.faction === 'ally' ? '#ffee66' : '#ff8877';
+    const defCol = a.defender.faction === 'player' ? '#77ddff' : a.defender.faction === 'ally' ? '#ffee66' : '#ff8877';
+    ctx.fillStyle = 'rgba(8, 18, 42, 0.78)';
+    ctx.fillRect(viewX + 4, viewY + 4, 152, 20);
+    ctx.fillRect(viewX + viewW - 138, viewY + 4, 134, 20);
+    renderer.drawText(`${a.attacker.general.name}・${sNm}`, viewX + 10, viewY + 8, atkCol, 12);
     renderer.drawText(`${a.defender.general.name}  ${defHpShown}`, viewX + viewW - 132, viewY + 8, defCol, 12);
   }
 }
