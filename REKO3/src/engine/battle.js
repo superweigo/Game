@@ -2,7 +2,7 @@ import { getTerrain } from './terrain.js';
 import { UNIT_CLASSES } from './classes.js';
 import { STRATEGIES, CLASS_STRATEGY_LEVELS, canClassLearnStrategy, getLearnedStrategies } from './strategies.js';
 import { ITEMS, DEFAULT_INVENTORY } from './items.js';
-import { RETREAT_LINES } from './events.js';
+import { RETREAT_LINES, HISTORICAL_PERSUASIONS } from './events.js';
 
 const DIRS = [
   { dx: 1, dy: 0 },
@@ -364,8 +364,15 @@ export class BattleEngine {
 
     const atkDisp = this.getDisplayAtkDef(attacker).atk;
     const defDisp = this.getDisplayAtkDef(defender).def;
-    const effAtk = atkDisp * classAdv * angleMod * atkApt * atkRatio * atkMorale;
-    const effDef = defDisp * defApt * (1 + defTerrain.defBonus) * burnDefMod * defMorale;
+    let effAtk = atkDisp * classAdv * angleMod * atkApt * atkRatio * atkMorale;
+    let effDef = defDisp * defApt * (1 + defTerrain.defBonus) * burnDefMod * defMorale;
+    // Authentic 1995 REKO3 Class Primary Specialties:
+    // 妖術 (mystic) pierces 30% defense; 猛獸 (beast_tamer/beast_corps) gains +25% burst on natural terrain!
+    if (attacker.classKey === 'mystic') {
+      effDef *= 0.70;
+    } else if ((attacker.classKey === 'beast_tamer' || attacker.classKey === 'beast_corps') && atkApt >= 1.0) {
+      effAtk *= 1.25;
+    }
 
     const variance = 0.95 + rng() * 0.1;
     let dmg = Math.round(Math.max(1, (effAtk - effDef * 0.5) * 0.42) * variance);
@@ -583,7 +590,10 @@ export class BattleEngine {
     }
 
     const hitBonus = strategy.hitBonus || 0;
-    const rate = Math.max(40, Math.min(95, 65 + hitBonus + (this.getEffectiveIntel(caster) - this.getEffectiveIntel(target)) * 0.8));
+    const castDist = manhattan(caster.hx, caster.hy, target.hx, target.hy);
+    // Authentic 1995 REKO3 distance falloff (-6% per hex beyond adjacent range 1)
+    const distPenalty = Math.max(0, (castDist - 1) * 6);
+    const rate = Math.max(35, Math.min(95, 65 + hitBonus - distPenalty + (this.getEffectiveIntel(caster) - this.getEffectiveIntel(target)) * 0.8));
     const success = rng() * 100 < rate;
     if (!success) {
       this.grantExp(caster, 6);
@@ -595,8 +605,15 @@ export class BattleEngine {
       if (strategy.element === 'fire' && this.weather === '晴') pwr *= 1.15;
       if (strategy.element === 'water' && (this.weather === '雨' || this.weather === '豪雨')) pwr *= 1.35;
 
+      // Authentic 1995 REKO3 AoE Shapes: Tier-1 Great (大焦熱/大漩渦/大落石) = Cross-5; Tier-2 Great (大火龍/大濁流/大山崩) = 3x3!
+      const isBox3x3 = strategy.id === 'great_dragon' || strategy.id === 'great_torrent' || strategy.id === 'great_slide';
       const hitList = strategy.aoeRadius
-        ? this.units.filter((u) => u.alive && this.isHostile(caster.faction, u.faction) && manhattan(target.hx, target.hy, u.hx, u.hy) <= strategy.aoeRadius)
+        ? this.units.filter((u) => {
+            if (!u.alive || !this.isHostile(caster.faction, u.faction)) return false;
+            const dx = Math.abs(target.hx - u.hx);
+            const dy = Math.abs(target.hy - u.hy);
+            return isBox3x3 ? Math.max(dx, dy) <= 1 : (dx + dy) <= strategy.aoeRadius;
+          })
         : [target];
 
       let primaryDmg = 0;
@@ -1113,9 +1130,16 @@ export class BattleEngine {
       // Authentic 1995 REKO3: physical combat damage ALSO lowers defender's morale!
       if (dmg > 0) {
         const beforeM = defender.morale ?? 100;
-        defMoraleLoss = Math.max(2, Math.round((dmg / Math.max(1, defender.maxHp)) * 28) + (isCrit ? 10 : 0) + (angle === 'back' ? 6 : angle === 'side' ? 3 : 0));
+        const specialMorale =
+          attacker.classKey === 'mystic' ? 16 : (attacker.classKey === 'beast_tamer' || attacker.classKey === 'beast_corps') ? 14 : 0;
+        defMoraleLoss = Math.max(2, Math.round((dmg / Math.max(1, defender.maxHp)) * 28) + (isCrit ? 10 : 0) + (angle === 'back' ? 6 : angle === 'side' ? 3 : 0) + specialMorale);
         defender.morale = Math.max(0, beforeM - defMoraleLoss);
         if (defender.morale === 0 && beforeM > 0) {
+          defender.confused = true;
+          defender.confusedTurns = Math.max(defender.confusedTurns || 0, 2);
+          defMoraleCollapsed = true;
+        } else if (attacker.classKey === 'mystic' && !defender.confused && rng() < 0.35) {
+          // Authentic 1995 REKO3 Mystic 「妖術」: chance to confuse target directly!
           defender.confused = true;
           defender.confusedTurns = Math.max(defender.confusedTurns || 0, 2);
           defMoraleCollapsed = true;
@@ -1828,14 +1852,10 @@ export class BattleEngine {
    */
   getPersuadeTargets(unit) {
     if (unit.faction !== 'player') return [];
-    const scriptedPairs = new Set([
-      '0:53', '0:169', '0:126', '0:189', '0:125', '0:132',
-      '2:168', '1:130', '1:131', '125:190',
-    ]);
     return this.units.filter((t) => {
       if (!t.alive || t.faction !== 'enemy' || t.isBoss) return false;
       if (manhattan(unit.hx, unit.hy, t.hx, t.hy) !== 1) return false;
-      if (scriptedPairs.has(`${unit.general.id}:${t.general.id}`)) return true;
+      if (HISTORICAL_PERSUASIONS[`${unit.general.id}:${t.general.id}`]) return true;
       // Tactical persuasion: Liu Bei (0) or Zhuge Liang (125) can persuade weakened non-boss enemies (<=55% HP)
       return (unit.general.id === 0 || unit.general.id === 125) && t.hp <= t.maxHp * 0.55;
     });
@@ -1849,11 +1869,12 @@ export class BattleEngine {
     target.hp = Math.min(target.maxHp, target.hp + Math.round(target.maxHp * 0.3));
     const leveled = this.grantExp(persuader, 30);
     this.checkVictoryOrDefeat();
+    const customLine = HISTORICAL_PERSUASIONS[`${persuader.general.id}:${target.general.id}`];
     return {
       persuader,
       target,
       leveled,
-      line: `${target.general.name}：「感念${persuader.general.name}仁義大德，願歸順劉備軍效力！」`,
+      line: customLine || `${target.general.name}：「感念${persuader.general.name}仁義大德，願歸順劉備軍效力！」`,
     };
   }
 

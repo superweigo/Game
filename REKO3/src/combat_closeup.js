@@ -318,6 +318,45 @@ export class CombatCloseupController {
     ctx.fillStyle = hBlend;
     ctx.fillRect(viewX, groundY - 10, viewW, 20);
 
+    // Authentic 1995 REKO3 Siege Battlement Wall (攻城／關隘戰右側城牆垛口掩體) when fighting on castle/gate!
+    if (a.bgIndex === 2) {
+      const wallX = Math.round(viewX + viewW - 142 + Math.max(0, defOffsetX));
+      if (wallX < viewX + viewW) {
+        ctx.save();
+        // Main weathered grey Han stone fortress wall behind defending garrison
+        const wallY = viewY + 34;
+        const wallH = groundY - wallY + 8;
+        ctx.fillStyle = '#6c6860';
+        ctx.fillRect(wallX, wallY, viewW, wallH);
+        // Stone brick courses
+        ctx.strokeStyle = 'rgba(30, 28, 24, 0.45)';
+        ctx.lineWidth = 1;
+        for (let by = wallY + 10; by < wallY + wallH; by += 10) {
+          ctx.beginPath();
+          ctx.moveTo(wallX, by);
+          ctx.lineTo(viewX + viewW, by);
+          ctx.stroke();
+        }
+        // Crenellations (垛口 merlons) along top edge
+        ctx.fillStyle = '#858078';
+        for (let mx = wallX; mx < viewX + viewW; mx += 22) {
+          ctx.fillRect(mx, wallY - 10, 14, 12);
+          ctx.strokeStyle = '#3a3630';
+          ctx.strokeRect(mx + 0.5, wallY - 9.5, 13, 11);
+        }
+        // Dark timber city gate arch
+        ctx.fillStyle = '#3c2614';
+        ctx.fillRect(wallX + 44, wallY + 26, 36, wallH - 26);
+        ctx.strokeStyle = '#8a6a3c';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(wallX + 44, wallY + 26, 36, wallH - 26);
+        // Vertical left edge shadow
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.fillRect(wallX - 4, wallY, 4, wallH);
+        ctx.restore();
+      }
+    }
+
     // Authentic 1995 REKO3 8-soldier formation (2 columns x 4 rows) planted firmly on ground plane!
     const defT = a.tick < a.hitTick ? 0 : Math.min(1, (a.tick - a.hitTick) / 10);
     const atkT = !a.hasCounter || a.tick < a.counterHitTick ? 0 : Math.min(1, (a.tick - a.counterHitTick) / 10);

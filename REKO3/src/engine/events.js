@@ -122,23 +122,41 @@ export const RETREAT_LINES = {
  * Triggered on specific stageIndex + turn during player phase start.
  */
 export const MID_BATTLE_EVENTS = {
+  3: {
+    turn: 3,
+    generalId: 53,
+    text: '【歷史事件・界橋趙雲馳援】\n趙雲：「常山趙子龍奉公孫將軍之命前來助陣！」（我軍全體士氣大振！）',
+    effect: 'ally_heal',
+  },
+  11: {
+    turn: 3,
+    generalId: 4,
+    text: '【歷史事件・呂布奇襲】\n呂布：「劉備！趁你出征之際，徐州已是我的囊中之物了！」',
+    effect: 'none',
+  },
   18: {
+    turn: 3,
+    generalId: 125,
+    text: '【歷史事件・官渡伏兵】\n劉備：「敵軍陣形已亂，全軍趁勢突破！」（我軍全體回復兵力與士氣！）',
+    effect: 'ally_heal',
+  },
+  23: {
     turn: 3,
     generalId: 125,
     text: '【歷史事件・火燒博望坡】\n諸葛亮：「敵軍已入伏擊圈！放火！」（熊熊烈火席捲敵陣，全體敵軍兵力大減！）',
     effect: 'enemy_fire',
   },
-  21: {
+  27: {
     turn: 3,
-    generalId: 53,
-    text: '【歷史事件・長坂坡救阿斗】\n趙雲：「幸不辱命，終於護住少主殺出重圍！」（曹軍伏兵現身，我軍全體士氣昂揚！）',
+    generalId: 2,
+    text: '【歷史事件・長坂橋一喝】\n張飛：「燕人張翼德在此！誰敢來決一死戰！」（我軍全體士氣昂揚，曹軍伏兵現身！）',
     effect: 'ally_heal',
     reinforcements: [
-      { generalId: 256, faction: 'enemy', classKey: 'light_cavalry', level: 12 },
-      { generalId: 257, faction: 'enemy', classKey: 'light_cavalry', level: 12 },
+      { generalId: 256, faction: 'enemy', classKey: 'light_cavalry', level: 14 },
+      { generalId: 257, faction: 'enemy', classKey: 'light_cavalry', level: 14 },
     ],
   },
-  24: {
+  28: {
     turn: 2,
     generalId: 125,
     text: '【歷史事件・借東風火攻】\n諸葛亮：「東南風已起，火攻正逢其時！」（天候轉晴，全體敵軍遭火計重創！）',
@@ -147,16 +165,22 @@ export const MID_BATTLE_EVENTS = {
   31: {
     turn: 2,
     generalId: 0,
+    text: '【關鍵分支・桂陽智取】\n劉備：「切記以仁義服人，不可濫殺無辜！」（我軍士氣全滿！）',
+    effect: 'ally_heal',
+  },
+  35: {
+    turn: 2,
+    generalId: 0,
     text: '【關鍵分支・落鳳坡救龐統】\n劉備：「士元切莫輕進落鳳坡！快退回本陣！」\n龐統聽從勸諫避開埋伏，成功保住性命！（歷史分支已記錄）',
     effect: 'save_pangtong',
   },
-  38: {
+  40: {
     turn: 3,
     generalId: 169,
-    text: '【歷史事件・定軍山奇襲】\n黃忠：「敵軍大意失守，隨老夫居高臨下衝殺！」（我軍全體回復兵力與策略值！）',
+    text: '【歷史事件・定軍山奇襲】\n黃忠：「夏侯淵大意失守，隨老夫居高臨下衝殺！」（我軍全體回復兵力與策略值！）',
     effect: 'ally_heal',
   },
-  42: {
+  45: {
     turn: 2,
     generalId: 1,
     text: '【關鍵分支・麥城救援關羽】\n劉備與諸葛亮火速派援軍趕到麥城！\n關羽：「多謝大哥與軍師相救，關某定斬敵將！」（援軍抵達戰場，歷史分支已記錄）',
@@ -165,6 +189,18 @@ export const MID_BATTLE_EVENTS = {
       { generalId: 130, faction: 'ally', classKey: 'heavy_cavalry', level: 28 },
     ],
   },
+  47: {
+    turn: 3,
+    generalId: 0,
+    text: '【歷史事件・夷陵連營警戒】\n諸葛亮急信傳來：「陸遜善用火攻，切記穩守反擊！」（我軍士氣回穩！）',
+    effect: 'ally_heal',
+  },
+  56: {
+    turn: 3,
+    generalId: 125,
+    text: '【歷史事件・中原對峙司馬懿】\n諸葛亮：「司馬懿老謀深算，諸將務必步步為營！」（我軍全體回復策略值與士氣！）',
+    effect: 'ally_heal',
+  },
   60: {
     turn: 3,
     generalId: 0,
@@ -172,3 +208,26 @@ export const MID_BATTLE_EVENTS = {
     effect: 'ally_heal',
   },
 };
+
+/**
+ * Authentic 1995 REKO3 Historical Persuasion (說得 / 勸降) dialogue table.
+ */
+export const HISTORICAL_PERSUASIONS = {
+  '0:53': '趙雲：「久聞玄德公仁德布於四海，雲願終身追隨左右！」',
+  '0:169': '黃忠：「劉皇叔寬厚仁義，老夫黃漢升願效犬馬之勞！」',
+  '0:126': '魏延：「韓玄昏庸無道，延願獻城歸降劉皇叔！」',
+  '0:189': '馬超：「孟起久仰仁義之名，今願歸順共討國賊曹操！」',
+  '0:125': '諸葛亮：「亮感明公三顧之恩，願竭股肱之力！」',
+  '0:132': '龐統：「既蒙皇叔禮賢下士，統自當竭智盡忠！」',
+  '2:168': '嚴顏：「張將軍義薄雲天，老夫甘心歸服劉皇叔！」',
+  '1:130': '關平：「孩兒願隨義父征戰沙場，萬死不辭！」',
+  '1:131': '周倉：「終於找到關將軍了！周倉願為將軍扛刀效命！」',
+  '125:190': '姜維：「丞相神機妙算，維深感佩服，願歸順蜀漢！」',
+  '1:10': '張遼：「關兄忠義雙全，今日既見玄德公之仁，遼願助一臂之力！」',
+  '0:58': '張郃：「明公禮賢下士，郃願棄暗投明，歸順仁義之師！」',
+};
+
+/**
+ * Authentic 1995 REKO3 Story Retreat-Allowed Battles (撤退不判定 Game Over，保留經驗回營帳).
+ */
+export const RETREAT_ALLOWED_STAGES = new Set([11, 21, 26, 27, 45, 46, 47]);

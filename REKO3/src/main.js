@@ -2,7 +2,7 @@ import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js';
 import { Reko3Renderer } from './renderer.js';
 import { BattleEngine } from './engine/battle.js';
 import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js';
-import { MID_BATTLE_EVENTS } from './engine/events.js';
+import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js';
 import { STAGES } from './engine/stages.js';
 import { CampController } from './camp.js';
 import { WorldMapController } from './worldmap.js';
@@ -90,7 +90,7 @@ async function main() {
     fetch('./assets/data/op_ed_music.json').then((r) => r.json()).catch(() => null),
     loadImage('./assets/tiles/hexzchp_set1_hd.png?v=7').catch(() => loadImage('./assets/tiles/hexzchp_set1.png')),
     loadImage('./assets/tiles/hexzchp_set2_hd.png?v=7'),
-    loadImage('./assets/sprites/units_hexzchr_hd.png?v=9').catch(() => loadImage('./assets/sprites/units_hexzchr.png')),
+    loadImage('./assets/sprites/units_hexzchr_hd.png?v=10').catch(() => loadImage('./assets/sprites/units_hexzchr.png')),
     loadImage('./assets/sprites/hexz_specials.png').catch(() => null),
     loadImage('./assets/ui/frame_battle_hd.png'),
     loadImage('./assets/ui/frame_camp_hd.png'),
@@ -832,10 +832,14 @@ async function main() {
     while (scene === 'BATTLE' && engine.phase !== 'PLAYER' && !engine.result) {
       const faction = engine.phase === 'ALLY' ? 'ally' : 'enemy';
       ui.aiActiveUnit = null;
-      setDialogue(faction === 'ally' ? '友軍階段' : '敵軍階段', '');
-      await sleep(360);
-      // Immediately clear phase banner before any unit moves so enemy movement is 100% unobstructed!
       setDialogue('', '');
+      ui.phaseBanner = {
+        text: faction === 'ally' ? '友軍行動' : '敵軍行動',
+        color: faction === 'ally' ? '#88ffaa' : '#ff9988',
+        tick: 0,
+        maxTick: 34,
+      };
+      await sleep(520);
 
       const activeUnits = engine.units.filter((u) => u.alive && u.faction === faction && !u.acted);
       for (const u of activeUnits) {
@@ -869,7 +873,8 @@ async function main() {
               tier,
               casterHx: u.hx,
               casterHy: u.hy,
-              chantText: `${u.general.name}使用${sNm}計`,
+              casterFaceId: u.general.faceId,
+              chantText: `${u.general.name}：「${sNm}！」`,
               hx: action.target.hx,
               hy: action.target.hy,
               targets: res.aoeHits?.length ? res.aoeHits.map((h) => ({ hx: h.unit.hx, hy: h.unit.hy })) : [{ hx: action.target.hx, hy: action.target.hy }],
@@ -931,6 +936,14 @@ async function main() {
     if (scene !== 'BATTLE') return;
     if (engine.result) clearSelection();
     else {
+      if (engine.phase === 'PLAYER' && !engine.result) {
+        ui.phaseBanner = {
+          text: `第 ${engine.turn} 回合　劉備軍`,
+          color: '#ffee66',
+          tick: 0,
+          maxTick: 34,
+        };
+      }
       // Check authentic mid-battle historical events & story branches
       const ev = MID_BATTLE_EVENTS[currentStage?.id];
       if (ev && ev.turn === engine.turn && !engine._triggeredTurnEvents?.has(ev.turn)) {
@@ -1288,8 +1301,15 @@ async function main() {
         }
         camp.checkStoryBranchChoice(wonStageId);
       } else {
-        // Authentic 1995 REKO3: Liu Bei defeated or turns exhausted -> True Game Over back to Title!
-        // (Voluntary "全軍撤退" in Function Menu still preserves levels/EXP via Retreat Leveling Trick!)
+        // Authentic 1995 REKO3: Story retreat-allowed battles (長坂坡/徐州/夷陵等) preserve EXP/items & return to camp!
+        if (RETREAT_ALLOWED_STAGES.has(currentStage?.id)) {
+          camp.applyRetreatProgress(engine.exportPartyProgress());
+          camp.statusMsg = '暫時退兵休整（已保留本戰獲得的等級、經驗與道具）！';
+          scene = 'CAMP';
+          audio.startBgm('camp');
+          return;
+        }
+        // Standard battles: Liu Bei defeated or turns exhausted -> True Game Over back to Title!
         audio.stopBgm();
         titleEnding.mode = 'TITLE';
         titleEnding.refreshSaveStatus();
@@ -1829,7 +1849,8 @@ async function main() {
           hy: target.hy,
           casterHx: ui.selectedUnit.hx,
           casterHy: ui.selectedUnit.hy,
-          chantText: `${ui.selectedUnit.general.name}使用${sNm}計`,
+          casterFaceId: ui.selectedUnit.general.faceId,
+          chantText: `${ui.selectedUnit.general.name}：「${sNm}！」`,
           tier,
           targets: fxTargets,
           element: ui.activeStrategy.element,
@@ -2109,6 +2130,10 @@ async function main() {
         ui.spellFx.tick += 1;
         if (ui.spellFx.tick >= ui.spellFx.maxTick) ui.spellFx = null;
       }
+      if (ui.phaseBanner) {
+        ui.phaseBanner.tick += 1;
+        if (ui.phaseBanner.tick >= ui.phaseBanner.maxTick) ui.phaseBanner = null;
+      }
       if (ui.clashFx) {
         ui.clashFx.tick += 1;
         if (ui.clashFx.tick >= ui.clashFx.maxTick) ui.clashFx = null;
@@ -2160,7 +2185,17 @@ async function main() {
     ui.liveMinimapRect = renderer.drawLiveMinimap(engine, ui.camX, ui.camY, ui.tick, tileset);
 
     if (ui.spellFx) {
-      renderer.drawSpellEffect(ui.spellFx, ui.camX, ui.camY, specialSprites, unitSprites);
+      renderer.drawSpellEffect(
+        ui.spellFx,
+        ui.camX,
+        ui.camY,
+        specialSprites,
+        unitSprites,
+        ui.spellFx.casterFaceId !== undefined ? getFace(ui.spellFx.casterFaceId) : null
+      );
+    }
+    if (ui.phaseBanner) {
+      renderer.drawPhaseBanner(ui.phaseBanner);
     }
     if (ui.clashFx) {
       renderer.drawClashEffect(ui.clashFx, ui.camX, ui.camY);

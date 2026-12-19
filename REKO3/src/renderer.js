@@ -1343,7 +1343,7 @@ export class Reko3Renderer {
   /**
    * Animated strategy visual effect (supports single-tile & multi-tile AoE strategies simultaneously!).
    */
-  drawSpellEffect(fx, camX, camY, specialSpritesImg = null, unitSpriteImg = null) {
+  drawSpellEffect(fx, camX, camY, specialSpritesImg = null, unitSpriteImg = null, casterFaceImg = null) {
     if (!fx) return;
     const vp = LAYOUT.MAP_VIEW;
     const { ctx } = this;
@@ -1355,6 +1355,28 @@ export class Reko3Renderer {
     ctx.beginPath();
     ctx.rect(vp.x, vp.y, vp.w, vp.h);
     ctx.clip();
+
+    // Authentic 1995 REKO3 Pre-Spell Caster Portrait + Strategy Name Callout Box!
+    if (fx.chantText && fx.tick < 28) {
+      const cw = casterFaceImg ? 206 : 168;
+      const ch = casterFaceImg ? 50 : 30;
+      const cbx = vp.x + Math.round((vp.w - cw) / 2);
+      const cby = vp.y + 10;
+      const cAlpha = fx.tick < 4 ? fx.tick / 4 : fx.tick > 22 ? (28 - fx.tick) / 6 : 1;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, cAlpha));
+      this.drawKoeiPopup(cbx, cby, cw, ch);
+      if (casterFaceImg) {
+        ctx.drawImage(casterFaceImg, cbx + 7, cby + 5, 34, 40);
+        ctx.strokeStyle = '#d8b454';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(cbx + 7, cby + 5, 34, 40);
+        this.drawText(fx.chantText, cbx + 48, cby + 18, UI_COLORS.TEXT_YELLOW, 13);
+      } else {
+        this.drawCenteredText(fx.chantText, cbx + cw / 2, cby + 8, UI_COLORS.TEXT_YELLOW, 13);
+      }
+      ctx.restore();
+    }
 
     // Subtle caster golden flash during initial chant phase (first 10 frames)
     if (fx.casterHx !== undefined && fx.tick < 10) {
@@ -1621,6 +1643,28 @@ export class Reko3Renderer {
     );
 
     return { ox, oy, mw, mh, cell };
+  }
+
+  /**
+   * Authentic 1995 REKO3 Centered Phase Transition Banner (劉備軍 / 友軍行動 / 敵軍行動) with smooth fade!
+   */
+  drawPhaseBanner(banner) {
+    if (!banner) return;
+    const vp = LAYOUT.MAP_VIEW;
+    const { ctx } = this;
+    const t = banner.tick;
+    const maxT = banner.maxTick || 36;
+    const alpha = t < 6 ? t / 6 : t > maxT - 8 ? (maxT - t) / 8 : 1;
+    if (alpha <= 0.01) return;
+    const bw = 186;
+    const bh = 36;
+    const bx = vp.x + Math.round((vp.w - bw) / 2);
+    const by = vp.y + Math.round((vp.h - bh) / 2) - 10;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    this.drawKoeiPopup(bx, by, bw, bh);
+    this.drawCenteredText(banner.text, bx + bw / 2, by + 11, banner.color || UI_COLORS.TEXT_YELLOW, 14);
+    ctx.restore();
   }
 
   /**
