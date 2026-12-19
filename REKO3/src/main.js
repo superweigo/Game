@@ -473,6 +473,16 @@ async function main() {
     return { x: mx, y: my };
   }
 
+  function getClassAttackLabel(classKey) {
+    // Exact 1995 MAIN.EXE @ 0x3a3cf class-specific primary combat labels
+    if (classKey === 'archer' || classKey === 'crossbow' || classKey === 'catapult') return '射　擊';
+    if (classKey === 'light_cavalry' || classKey === 'heavy_cavalry' || classKey === 'royal_cavalry' || classKey === 'chariot') return '突　擊';
+    if (classKey === 'bandit' || classKey === 'evil_bandit' || classKey === 'righteous_bandit' || classKey === 'martial_artist') return '奇　襲';
+    if (classKey === 'beast_tamer' || classKey === 'beast_corps') return '猛　獸';
+    if (classKey === 'mystic') return '妖　術';
+    return '攻　擊';
+  }
+
   function openActionMenu(unit) {
     const targets = engine.getAttackTargets(unit);
     ui.attackTargets = targets;
@@ -480,10 +490,19 @@ async function main() {
     const usableItems = engine.getUsableBattleItems(unit);
     const anyItemUsable = usableItems.some((x) => !x.disabled);
     const items = [
-      { id: 'attack', label: '攻　擊', disabled: targets.length === 0 },
+      { id: 'attack', label: getClassAttackLabel(unit.classKey), disabled: targets.length === 0 },
+    ];
+    // Authentic 1995 REKO3 Drum Corps active 「演 奏」 command!
+    if (unit.classKey === 'drum_corps') {
+      const hasNearbyAlly = engine.units.some(
+        (a) => a.alive && a.uid !== unit.uid && !engine.isHostile(unit.faction, a.faction) && Math.abs(a.hx - unit.hx) + Math.abs(a.hy - unit.hy) <= 2
+      );
+      items.push({ id: 'drum_perform', label: '演　奏', disabled: !hasNearbyAlly });
+    }
+    items.push(
       { id: 'strategy', label: '策　略', disabled: !anyStrategyUsable },
       { id: 'item', label: '道　具', disabled: !anyItemUsable },
-    ];
+    );
     // Authentic MAIN.EXE special battlefield actions (開門 / 決口 / 放火 / 撤離 / 奇襲)
     const specials = engine.getSpecialActions ? engine.getSpecialActions(unit) : [];
     for (const sp of specials) {
@@ -649,7 +668,13 @@ async function main() {
       const learned = res.attacker.lastLearnedStrategies?.length ? `學會${res.attacker.lastLearnedStrategies.join('、')}了．` : '';
       lines.push(`${res.attacker.general.name} 的等級成為 ${res.attacker.level}！${learned}`);
     }
-    setDialogue(lines.join('\n'), '');
+    const portraitGid =
+      res.defenderDefeated && res.defender?.general
+        ? res.defender.general.id
+        : res.attackerDefeated && res.attacker?.general
+          ? res.attacker.general.id
+          : null;
+    setDialogue(lines.join('\n'), '', portraitGid);
   }
 
   function showStrategyLog(res) {
@@ -936,6 +961,15 @@ async function main() {
         const tev = engine.pendingTurnEventMsg;
         engine.pendingTurnEventMsg = null;
         setDialogue(tev, '▼ 繼續戰鬥', null);
+      } else if (engine.pendingWeatherMsg) {
+        const wMsg = engine.pendingWeatherMsg;
+        engine.pendingWeatherMsg = null;
+        setDialogue(`第 ${engine.turn} 回合　${wMsg}`, '');
+        setTimeout(() => {
+          if (scene === 'BATTLE' && ui.mode === 'IDLE' && ui.messageText.includes(wMsg)) {
+            setDialogue('', '');
+          }
+        }, 1250);
       } else {
         const turnMsg = `第 ${engine.turn} 回合　我軍行動階段`;
         setDialogue(turnMsg, '');
@@ -1425,6 +1459,16 @@ async function main() {
           if (item.id === 'attack') {
             ui.popupMenu = null;
             ui.mode = 'TARGET_SELECT';
+          } else if (item.id === 'drum_perform') {
+            const pRes = engine.executeDrumPerform(ui.selectedUnit);
+            audio.sfxHeal();
+            for (const al of pRes.affected) {
+              addFloatText(al.hx, al.hy, 'MP+6', '#88eeff');
+            }
+            addFloatText(ui.selectedUnit.hx, ui.selectedUnit.hy, `EXP+${pRes.exp}`, '#ffe866');
+            setDialogue(pRes.msg, '');
+            clearSelection();
+            checkAutoEndPlayerPhase();
           } else if (item.id === 'persuade') {
             ui.attackTargets = engine.getPersuadeTargets(ui.selectedUnit);
             ui.popupMenu = null;
@@ -2103,7 +2147,7 @@ async function main() {
     ui.liveMinimapRect = renderer.drawLiveMinimap(engine, ui.camX, ui.camY, ui.tick, tileset);
 
     if (ui.spellFx) {
-      renderer.drawSpellEffect(ui.spellFx, ui.camX, ui.camY, specialSprites);
+      renderer.drawSpellEffect(ui.spellFx, ui.camX, ui.camY, specialSprites, unitSprites);
     }
     if (ui.clashFx) {
       renderer.drawClashEffect(ui.clashFx, ui.camX, ui.camY);

@@ -41,6 +41,7 @@ export class BattleEngine {
     this.triggeredAmbushes = new Set();
     this.triggeredTurnEvents = new Set();
     this.pendingTurnEventMsg = null;
+    this.pendingWeatherMsg = null;
     this.retreatedPlayerIds = new Set();
     this.duelTriggered = false;
     this.triggeredDuels = new Set();
@@ -1181,6 +1182,48 @@ export class BattleEngine {
   /**
    * Authentic MAIN.EXE battlefield special terrain actions (開門 / 決口 / 放火 / 撤離).
    */
+  /**
+   * Authentic 1995 REKO3 Drum Corps active 「演 奏」 command:
+   * Restores MP & morale + cures confusion for nearby allies (range <= 2) and grants support EXP!
+   */
+  executeDrumPerform(unit) {
+    const affected = [];
+    for (const ally of this.units) {
+      if (ally.alive && ally.uid !== unit.uid && !this.isHostile(unit.faction, ally.faction) && manhattan(unit.hx, unit.hy, ally.hx, ally.hy) <= 2) {
+        ally.mp = Math.min(ally.maxMp, ally.mp + 6);
+        ally.morale = Math.min(100, (ally.morale ?? 100) + 20);
+        if (ally.confused) ally.confused = false;
+        affected.push(ally);
+      }
+    }
+    const leveled = this.grantExp(unit, 16);
+    unit.acted = true;
+    return { affected, exp: 16, leveled, msg: `${unit.general.name} 吹奏軍樂鼓舞全軍！周圍友軍策略值與士氣上升！（EXP+16）` };
+  }
+
+  /**
+   * Authentic 1995 REKO3 battlefield item handover (交換) to adjacent ally & drop (丟棄).
+   */
+  giveBattleItem(unit, itemId, targetAlly) {
+    if (!unit?.bag || !targetAlly?.bag) return { ok: false, msg: '無法交給該部隊．' };
+    if (targetAlly.bag.length >= 8) return { ok: false, msg: `${targetAlly.general.name} 的行囊已滿（8格）！` };
+    const idx = unit.bag.indexOf(itemId);
+    if (idx === -1) return { ok: false, msg: '找不到該道具．' };
+    unit.bag.splice(idx, 1);
+    targetAlly.bag.push(itemId);
+    const it = ITEMS[itemId];
+    return { ok: true, msg: `${unit.general.name} 將「${it?.name || itemId}」交給了 ${targetAlly.general.name}．` };
+  }
+
+  dropBattleItem(unit, itemId) {
+    if (!unit?.bag) return { ok: false, msg: '找不到該道具．' };
+    const idx = unit.bag.indexOf(itemId);
+    if (idx === -1) return { ok: false, msg: '找不到該道具．' };
+    unit.bag.splice(idx, 1);
+    const it = ITEMS[itemId];
+    return { ok: true, msg: `${unit.general.name} 丟棄了「${it?.name || itemId}」．` };
+  }
+
   getSpecialActions(unit) {
     const actions = [];
     const curAttr = this.getTerrainAttr(unit.hx, unit.hy);
@@ -1442,6 +1485,15 @@ export class BattleEngine {
       else if (prevW === '陰') this.weather = wr < 0.45 ? '陰' : wr < 0.75 ? '晴' : '雨';
       else if (prevW === '雨') this.weather = wr < 0.45 ? '雨' : wr < 0.75 ? '陰' : wr < 0.90 ? '豪雨' : '晴';
       else this.weather = wr < 0.40 ? '豪雨' : wr < 0.85 ? '雨' : '陰';
+      if (this.weather !== prevW) {
+        const wMsgs = {
+          '晴': prevW === '雨' || prevW === '豪雨' ? '雨停了，天氣放晴了．' : '天氣放晴了．',
+          '陰': '天空轉陰了．',
+          '雨': '開始下雨了．',
+          '豪雨': '下起豪雨了！',
+        };
+        this.pendingWeatherMsg = wMsgs[this.weather] || `天候轉為「${this.weather}」．`;
+      }
       for (const [k, dt] of Array.from(this.dynamicTerrains.entries())) {
         if (dt.turnsLeft < 90) {
           dt.turnsLeft -= 1;

@@ -1132,7 +1132,7 @@ export class Reko3Renderer {
   /**
    * Animated strategy visual effect (supports single-tile & multi-tile AoE strategies simultaneously!).
    */
-  drawSpellEffect(fx, camX, camY, specialSpritesImg = null) {
+  drawSpellEffect(fx, camX, camY, specialSpritesImg = null, unitSpriteImg = null) {
     if (!fx) return;
     const vp = LAYOUT.MAP_VIEW;
     const { ctx } = this;
@@ -1164,33 +1164,50 @@ export class Reko3Renderer {
 
       if (fx.element === 'fire') {
         const shakeX = tier >= 2 ? Math.round(Math.sin(fx.tick * 1.8) * tier) : 0;
-        if (specialSpritesImg) {
-          const fFr = Math.floor(fx.tick / 4) % 2;
-          const sc = tier >= 3 ? 1.25 : tier === 2 ? 1.12 : 1.0;
-          const sz = Math.round(32 * sc);
-          const off = Math.round((sz - 32) / 2);
-          ctx.drawImage(specialSpritesImg, fFr * 32, 3 * 32, 32, 32, tx - off + shakeX, ty - off, sz, sz);
-          if (tier >= 2) {
-            for (let i = 0; i < 4 + tier * 2; i++) {
-              const ex = cx + Math.sin(fx.tick * 0.35 + i * 1.7) * (10 + tier * 3);
-              const ey = ty + 28 - ((fx.tick * 2 + i * 7) % 34);
-              ctx.fillStyle = i % 2 === 0 ? '#ffee66' : '#ff6622';
-              ctx.fillRect(ex - 1, ey - 1, 3, 3);
-            }
-          }
-        } else {
-          for (let i = 0; i < 8 + tier * 3; i++) {
-            const ang = (i / (8 + tier * 3)) * Math.PI * 2 + fx.tick * 0.25;
-            const rad = 6 + Math.sin(t * Math.PI) * (14 + tier * 4);
-            ctx.fillStyle = i % 2 === 0 ? 'rgba(255,90,20,0.9)' : 'rgba(255,220,60,0.92)';
-            ctx.fillRect(cx + Math.cos(ang) * rad - 4, cy + Math.sin(ang) * rad * 0.6 - t * 18 - 6, 8, 12);
-          }
-        }
-      } else if (fx.element === 'water') {
-        const sc = tier >= 3 ? 1.22 : tier === 2 ? 1.1 : 1.0;
+        const sc = tier >= 3 ? 1.32 : tier === 2 ? 1.18 : 1.05;
         const sz = Math.round(32 * sc);
         const off = Math.round((sz - 32) / 2);
-        if (specialSpritesImg) {
+        // Authentic 1995 REKO3 Row 41 4K blazing fire frames from units_hexzchr_hd.png!
+        if (unitSpriteImg) {
+          const uScale = unitSpriteImg.width / 128;
+          const fFr = Math.floor(fx.tick / 4) % 2;
+          const fb = fFr * 64;
+          const sy = 41 * 16 * uScale;
+          ctx.drawImage(unitSpriteImg, fb * uScale, sy, 32 * uScale, 16 * uScale, tx - off + shakeX, ty - off, sz, Math.round(sz / 2));
+          ctx.drawImage(unitSpriteImg, (fb + 32) * uScale, sy, 32 * uScale, 16 * uScale, tx - off + shakeX, ty - off + Math.round(sz / 2), sz, Math.round(sz / 2));
+        } else if (specialSpritesImg) {
+          const fFr = Math.floor(fx.tick / 4) % 2;
+          ctx.drawImage(specialSpritesImg, fFr * 32, 3 * 32, 32, 32, tx - off + shakeX, ty - off, sz, sz);
+        }
+        // Rising embers & warm fire glow
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const fg = ctx.createRadialGradient(cx, cy, 2, cx, cy, 18 + tier * 6);
+        fg.addColorStop(0, 'rgba(255, 220, 90, 0.55)');
+        fg.addColorStop(0.6, 'rgba(255, 95, 20, 0.25)');
+        fg.addColorStop(1, 'rgba(255, 40, 0, 0)');
+        ctx.fillStyle = fg;
+        ctx.fillRect(cx - 28, cy - 28, 56, 56);
+        for (let i = 0; i < 4 + tier * 2; i++) {
+          const ex = cx + Math.sin(fx.tick * 0.35 + i * 1.7) * (10 + tier * 3);
+          const ey = ty + 28 - ((fx.tick * 2 + i * 7) % 34);
+          ctx.fillStyle = i % 2 === 0 ? '#ffee66' : '#ff6622';
+          ctx.fillRect(ex - 1, ey - 1, 3, 3);
+        }
+        ctx.restore();
+      } else if (fx.element === 'water') {
+        const sc = tier >= 3 ? 1.3 : tier === 2 ? 1.15 : 1.05;
+        const sz = Math.round(32 * sc);
+        const off = Math.round((sz - 32) / 2);
+        // Authentic 1995 REKO3 Row 42 4K surging flood wave frames from units_hexzchr_hd.png!
+        if (unitSpriteImg) {
+          const uScale = unitSpriteImg.width / 128;
+          const wFr = Math.floor(fx.tick / 4) % 2;
+          const fb = wFr * 64;
+          const sy = 42 * 16 * uScale;
+          ctx.drawImage(unitSpriteImg, fb * uScale, sy, 32 * uScale, 16 * uScale, tx - off, ty - off, sz, Math.round(sz / 2));
+          ctx.drawImage(unitSpriteImg, (fb + 32) * uScale, sy, 32 * uScale, 16 * uScale, tx - off, ty - off + Math.round(sz / 2), sz, Math.round(sz / 2));
+        } else if (specialSpritesImg) {
           const wFr = Math.floor(fx.tick / 5) % 2;
           ctx.drawImage(specialSpritesImg, wFr * 32, 4 * 32, 32, 32, tx - off, ty - off, sz, sz);
         }
@@ -1506,8 +1523,12 @@ export class Reko3Renderer {
         y += 20;
         continue;
       }
-      const nameColor = u.faction === 'player' ? '#ffffff' : u.faction === 'ally' ? '#88ffaa' : '#99ccff';
+      const baseNameCol = u.faction === 'player' ? '#ffffff' : u.faction === 'ally' ? '#88ffaa' : '#99ccff';
+      const nameColor = u.acted ? '#7d8fa8' : baseNameCol;
       this.drawText(u.general.name, r.x + 8, y, nameColor, 13);
+      if (u.acted) {
+        this.drawText('完', r.x + 54, y + 2, '#99a8be', 10);
+      }
       const barX = r.x + 68;
       const barW = 92;
       const ratio = Math.max(0, Math.min(1, u.hp / u.maxHp));

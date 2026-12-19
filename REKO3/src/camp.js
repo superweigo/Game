@@ -649,6 +649,18 @@ export class CampController {
           { id: 'mansion_visit', label: '拜訪名士' },
         ],
       },
+      shopkeeper: {
+        title: '道具屋',
+        mapKey: null,
+        pmapId: 11,
+        actions: [],
+      },
+      apothecary: {
+        title: '藥　舖',
+        mapKey: null,
+        pmapId: 9,
+        actions: [],
+      },
     };
     const meta = metaMap[roomId] || metaMap.tavern;
     if (this.getPmapImage) this.getPmapImage(meta.pmapId);
@@ -727,6 +739,16 @@ export class CampController {
         { id: 'academy', generalId: null, name: '學堂先生', spriteRow: 14, x: 268, y: 142, facing: 'DL' },
         { id: 'academy_student', generalId: null, name: '兵法學徒', spriteRow: 13, x: 184, y: 178, facing: 'DR' },
         { id: 'liubei', generalId: 0, name: '劉備', spriteRow: 0, x: 238, y: 210, facing: 'UR' },
+      ];
+    } else if (roomId === 'shopkeeper') {
+      npcs = [
+        { id: 'open_shop_item', generalId: null, name: '道具屋老闆', spriteRow: 12, x: 278, y: 148, facing: 'DL' },
+        { id: 'liubei', generalId: 0, name: '劉備', spriteRow: 0, x: 168, y: 222, facing: 'UR' },
+      ];
+    } else if (roomId === 'apothecary') {
+      npcs = [
+        { id: 'open_shop_apoth', generalId: null, name: '藥舖老闆', spriteRow: 14, x: 274, y: 146, facing: 'DL' },
+        { id: 'liubei', generalId: 0, name: '劉備', spriteRow: 0, x: 168, y: 222, facing: 'UR' },
       ];
     } else if (roomId === 'garden') {
       const gNpc =
@@ -1423,6 +1445,23 @@ export class CampController {
           return;
         }
         return;
+      } else if (this.activeDialogue.askShopGreeting) {
+        const sg = this.activeDialogue.askShopGreeting;
+        if (this.hit(p, { x: 204, y: 214, w: 60, h: 24 })) {
+          this.activeDialogue = null;
+          sg.openMode('BUY');
+          return;
+        }
+        if (this.hit(p, { x: 274, y: 214, w: 60, h: 24 })) {
+          this.activeDialogue = null;
+          sg.openMode('SELL');
+          return;
+        }
+        if (this.hit(p, { x: 344, y: 214, w: 60, h: 24 })) {
+          this.activeDialogue = null;
+          return;
+        }
+        return;
       } else if (this.activeDialogue.askStoryBranch) {
         const br = this.activeDialogue.askStoryBranch;
         if (this.hit(p, { x: 256, y: 214, w: 56, h: 24 })) {
@@ -1988,6 +2027,7 @@ export class CampController {
           this.indoorRoom = null;
           this.indoorLiubeiWalk = null;
           this.subView = 'MAP';
+          this.roomFadeAlpha = 1;
         };
         if (lbNpc && Math.hypot(hitExit.walkX - lbNpc.x, hitExit.walkY - lbNpc.y) > 18) {
           this.indoorLiubeiWalk = {
@@ -2010,6 +2050,33 @@ export class CampController {
         for (const npc of this.indoorRoom.npcs) {
           if (this.hit(p, this.getNpcRect(npc))) {
             const lbNpc = this.indoorRoom.npcs.find((n) => n.id === 'liubei');
+            const openNpcShopOrTalk = () => {
+              if (npc.id === 'open_shop_item' || npc.id === 'open_shop_apoth') {
+                const isApoth = npc.id === 'open_shop_apoth';
+                const openMode = (mode) => {
+                  this.shopType = isApoth ? 'APOTHECARY' : 'SHOP';
+                  const shopPmapId = isApoth ? 9 : 11;
+                  if (this.getPmapImage) this.getPmapImage(shopPmapId);
+                  this.subView = 'SHOP';
+                  this.roomFadeAlpha = 1;
+                  this.shopMode = mode;
+                  this.shopPage = 0;
+                  this.shopSelectedIdx = 0;
+                  this.shopPendingItemId = null;
+                  this.statusMsg = mode === 'BUY' ? MAIN_CAMP_STRINGS.shopBuyAsk : '要賣掉什麼道具呢？';
+                };
+                this.dialogueAlpha = 0;
+                this.activeDialogue = {
+                  generalId: null,
+                  text: isApoth
+                    ? '藥舖老闆：「歡迎光臨藥舖！需要買藥還是賣出？」'
+                    : '道具屋老闆：「歡迎光臨！今天需要買什麼道具嗎？」',
+                  askShopGreeting: { openMode },
+                };
+                return;
+              }
+              this.activeDialogue = { ...this.getNpcLine(npc.id), anchorY: npc.y };
+            };
             if (lbNpc && npc.id !== 'liubei') {
               const dx = npc.x - lbNpc.x;
               const dy = npc.y - lbNpc.y;
@@ -2027,15 +2094,13 @@ export class CampController {
                   facing: faceDir,
                   step: 0,
                   totalSteps: Math.max(8, Math.min(20, Math.round(dist / 7))),
-                  onArrive: () => {
-                    this.activeDialogue = { ...this.getNpcLine(npc.id), anchorY: npc.y };
-                  },
+                  onArrive: openNpcShopOrTalk,
                 };
                 return;
               }
               lbNpc.facing = faceDir;
             }
-            this.activeDialogue = { ...this.getNpcLine(npc.id), anchorY: npc.y };
+            openNpcShopOrTalk();
             return;
           }
         }
@@ -2046,6 +2111,13 @@ export class CampController {
     if (this.subView === 'MAP') {
       if (this.liubeiWalk) return;
       const triggerLocation = (locId, anchorY = 160) => {
+        if ((locId === 'shopkeeper' || locId === 'apothecary') && this.getCurrentChapter() >= 1) {
+          // Authentic 1995 REKO3: enter the shop room first; player walks to the shopkeeper to buy/sell!
+          this.indoorRoom = this.buildIndoorRoom(locId, null);
+          this.subView = 'INDOOR_ROOM';
+          this.roomFadeAlpha = 1;
+          return;
+        }
         if (locId === 'shopkeeper' || locId === 'apothecary') {
           this.shopType = locId === 'apothecary' ? 'APOTHECARY' : 'SHOP';
           const shopCfg = this.getStageShopConfig();
@@ -2070,6 +2142,7 @@ export class CampController {
         ) {
           this.indoorRoom = this.buildIndoorRoom(locId, null);
           this.subView = 'INDOOR_ROOM';
+          this.roomFadeAlpha = 1;
         } else {
           this.activeDialogue = { ...this.getNpcLine(locId), anchorY };
         }
@@ -2360,6 +2433,13 @@ export class CampController {
         this.renderSaveMenu(renderer, mv);
       }
     }
+    if ((this.roomFadeAlpha || 0) > 0) {
+      this.roomFadeAlpha = Math.max(0, this.roomFadeAlpha - 0.085);
+      ctx.save();
+      ctx.fillStyle = `rgba(0, 0, 0, ${this.roomFadeAlpha.toFixed(2)})`;
+      ctx.fillRect(mv.x, mv.y, mv.w, mv.h);
+      ctx.restore();
+    }
 
     const pb = CAMP_LAYOUT.PORTRAIT_BOX;
     const liuBeiFace = this.getFace(this.generals[0].faceId);
@@ -2466,6 +2546,28 @@ export class CampController {
     this.dialogueAlpha = Math.min(1, (this.dialogueAlpha ?? 0) + 0.14);
     ctx.save();
     ctx.globalAlpha = this.dialogueAlpha;
+    if (d.askShopGreeting) {
+      const bx = mv.x + 114;
+      const by = mv.y + 104;
+      const bw = 286;
+      const bh = 128;
+      renderer.drawKoeiPopup(bx, by, bw, bh);
+      renderer.drawWrappedText(d.text, bx + 16, by + 16, bw - 32, 20, UI_COLORS.TEXT_WHITE, 13, 3);
+      const btns = [
+        { x: 204, label: '買　入' },
+        { x: 274, label: '賣　出' },
+        { x: 344, label: '算　了' },
+      ];
+      for (const b of btns) {
+        ctx.fillStyle = '#5c7c78';
+        ctx.fillRect(b.x, 214, 60, 24);
+        ctx.strokeStyle = '#c8c090';
+        ctx.strokeRect(b.x + 0.5, 214.5, 59, 23);
+        renderer.drawCenteredText(b.label, b.x + 30, 219, UI_COLORS.TEXT_WHITE, 12);
+      }
+      ctx.restore();
+      return;
+    }
     if (d.askCheat || d.askPreMarchSave || d.askStoryBranch) {
       const bx = mv.x + 128;
       const by = mv.y + 104;
@@ -2853,7 +2955,7 @@ export class CampController {
     const { ctx } = renderer;
     const isApothecary = this.shopType === 'APOTHECARY';
     const shopCfg = this.getStageShopConfig();
-    const shopPmapId = isApothecary ? 10 : (shopCfg?.shopPmapId ?? (this.getCurrentChapter() === 0 ? 14 : 11));
+    const shopPmapId = isApothecary ? 9 : (shopCfg?.shopPmapId ?? (this.getCurrentChapter() === 0 ? 14 : 11));
     if (shopPmapId !== 14 && this.getPmapImage) {
       const shopBg = this.getPmapImage(shopPmapId);
       if (shopBg) {
