@@ -51,28 +51,14 @@ const CHAPTER_INTROS = {
 };
 
 // Authentic historical story recruitments aligned with BAKDATA.R3 @ 0x3080 (exact classes & levels!)
+// Authentic 1995 REKO3: Battlefield-joined story generals (while town-hall/mansion/garden generals like 簡雍/孫乾/糜竺/諸葛亮/龐統/黃忠/魏延/馬超/姜維 join when visited & spoken to inside town rooms!)
 const STORY_RECRUITS = {
-  2:  [{ gid: 82,  level: 3,  classKey: 'archer',        msg: '平原同鄉簡雍（憲和，弓兵 Lv.3）前來投效劉備軍！' }],
   3:  [{ gid: 53,  level: 11, classKey: 'light_cavalry', msg: '常山趙雲（子龍，輕騎兵 Lv.11）於界橋戰後加入劉備軍！' }],
-  6:  [
-    { gid: 63, level: 9,  classKey: 'supply_wagon',   msg: '孫乾（公祐，運輸隊 Lv.9）加入劉備軍！' },
-    { gid: 64, level: 10, classKey: 'drum_corps',     msg: '糜竺（子仲，軍樂隊 Lv.10）加入劉備軍！' },
-    { gid: 81, level: 9,  classKey: 'light_infantry', msg: '糜芳（子方，短兵 Lv.9）加入劉備軍！' },
-  ],
+  6:  [{ gid: 81,  level: 9,  classKey: 'light_infantry', msg: '糜芳（子方，短兵 Lv.9）加入劉備軍！' }],
   12: [
     { gid: 127, level: 22, classKey: 'heavy_cavalry', msg: '關平（重騎兵 Lv.22）隨關羽前來效力！' },
     { gid: 154, level: 22, classKey: 'evil_bandit',   msg: '周倉（惡賊 Lv.22）慕名加入劉備軍！' },
   ],
-  18: [
-    { gid: 125, level: 30, classKey: 'mystic', msg: '臥龍諸葛亮（孔明，妖術師 Lv.30）加入劉備軍！' },
-    { gid: 132, level: 34, classKey: 'mystic', msg: '鳳雛龐統（士元，妖術師 Lv.34）加入劉備軍！' },
-  ],
-  28: [
-    { gid: 169, level: 35, classKey: 'crossbow',      msg: '老將黃忠（漢升，連弩兵 Lv.35）加入劉備軍！' },
-    { gid: 126, level: 34, classKey: 'heavy_cavalry', msg: '猛將魏延（文長，重騎兵 Lv.34）加入劉備軍！' },
-  ],
-  38: [{ gid: 189, level: 38, classKey: 'heavy_cavalry', msg: '錦馬超（孟起，重騎兵 Lv.38）加入劉備軍！' }],
-  45: [{ gid: 243, level: 40, classKey: 'royal_cavalry', msg: '天水麒麟兒姜維（伯約，近衛隊 Lv.40）歸順劉備軍！' }],
 };
 
 // Exact 640x400 logical hitboxes measured from frame_camp_hd.png (1280x800)
@@ -945,6 +931,35 @@ export class CampController {
         text: `${g?.name || '我軍武將'}：「末將目前為${cls?.name || '步兵'} Lv.${st?.level || 1}（武${g?.war ?? 70}/智${g?.intel ?? 70}/統${g?.lead ?? 70}），隨時聽候主公調遣！」`,
         askMarch: false,
       };
+    }
+    // Authentic 1995 REKO3: Visiting & speaking to historical generals inside town rooms recruits them!
+    const TOWN_RECRUIT_NPCS = {
+      jianyong:        { gid: 82,  level: 3,  classKey: 'archer',        msg: '簡雍：「憲和願追隨玄德公左右！」\n（簡雍［弓兵 Lv.3］加入了我軍！）' },
+      hist_sunqian:    { gid: 63,  level: 9,  classKey: 'supply_wagon',  msg: '孫乾：「公祐願替主公打理軍需補給！」\n（孫乾［運輸隊 Lv.9］加入了我軍！）' },
+      hist_mizhu:      { gid: 64,  level: 10, classKey: 'drum_corps',    msg: '糜竺：「糜家願傾囊相助主公匡扶漢室！」\n（糜竺［軍樂隊 Lv.10］加入了我軍！）' },
+      hist_zhaoyun:    { gid: 53,  level: 11, classKey: 'light_cavalry', msg: '趙雲：「常山趙子龍願為主公效犬馬之勞！」\n（趙雲［輕騎兵 Lv.11］加入了我軍！）' },
+      hist_zhuge:      { gid: 125, level: 30, classKey: 'mystic',        msg: '諸葛亮：「蒙明公三顧茅廬，亮願竭愚忠！」\n（諸葛亮［妖術師 Lv.30］加入了我軍！）' },
+      hist_pangtong:   { gid: 132, level: 34, classKey: 'mystic',        msg: '龐統：「鳳雛願助皇叔平定西川！」\n（龐統［妖術師 Lv.34］加入了我軍！）' },
+      hist_huangzhong: { gid: 169, level: 35, classKey: 'crossbow',      msg: '黃忠：「老夫雖老，尚能挽強弓！」\n（黃忠［連弩兵 Lv.35］加入了我軍！）' },
+      hist_garden_3:   { gid: 169, level: 35, classKey: 'crossbow',      msg: '黃忠：「老夫願隨玄德公征戰四方！」\n（黃忠［連弩兵 Lv.35］加入了我軍！）' },
+      hist_weiyan:     { gid: 126, level: 34, classKey: 'heavy_cavalry', msg: '魏延：「主公儘管吩咐，延願為先鋒！」\n（魏延［重騎兵 Lv.34］加入了我軍！）' },
+      hist_machao:     { gid: 189, level: 38, classKey: 'heavy_cavalry', msg: '馬超：「西涼馬孟起願助皇叔討伐曹賊！」\n（馬超［重騎兵 Lv.38］加入了我軍！）' },
+      hist_jiangwei:   { gid: 243, level: 40, classKey: 'royal_cavalry', msg: '姜維：「伯約願承丞相遺志，北伐中原！」\n（姜維［親衛隊 Lv.40］加入了我軍！）' },
+    };
+    const tr = TOWN_RECRUIT_NPCS[npcId];
+    if (tr && !this.roster[tr.gid]) {
+      this.roster[tr.gid] = {
+        level: tr.level,
+        exp: 0,
+        loyalty: 90,
+        classKey: tr.classKey,
+        equipment: { weapon: null, horse: null, book: null },
+        bag: ['bean'],
+      };
+      if (this.deploySelected.size < 8) this.deploySelected.add(tr.gid);
+      if (this.deployOrder && !this.deployOrder.includes(tr.gid)) this.deployOrder.push(tr.gid);
+      this.audio?.sfxLevelUp();
+      return { generalId: tr.gid, text: tr.msg, askMarch: false };
     }
     if (npcId.startsWith('hist_')) {
       const histMap = {
@@ -2377,31 +2392,17 @@ export class CampController {
           }
           ctx.restore();
         }
-        if (this.subView === 'MAP' && this.hoverNpcId === npc.id) {
+        if (false && this.subView === 'MAP' && this.hoverNpcId === npc.id) {
           ctx.strokeStyle = UI_COLORS.CURSOR_YELLOW;
           ctx.lineWidth = 1.5;
           ctx.strokeRect(r.x - 1, r.y - 1, r.w + 2, r.h + 2);
         }
       }
 
-      // Authentic 1995 Town Building Hover Highlight & Nameplate (Chapters 1-4 real SMAP doorways!)
+      // Authentic 1995 REKO3: NO yellow wireframe box or floating popup over town buildings!
       if (this.subView === 'MAP' && this.hoverBuildingId) {
         const hb = this.getActiveTownBuildings().find((b) => b.id === this.hoverBuildingId);
-        if (hb) {
-          const br = this.getBuildingRect(hb);
-          ctx.save();
-          ctx.strokeStyle = UI_COLORS.CURSOR_YELLOW;
-          ctx.lineWidth = 1.5;
-          ctx.strokeRect(br.x + 1, br.y + 1, br.w - 2, br.h - 2);
-          ctx.fillStyle = 'rgba(255, 232, 96, 0.14)';
-          ctx.fillRect(br.x + 1, br.y + 1, br.w - 2, br.h - 2);
-          const tagW = Math.max(54, hb.label.length * 13 + 12);
-          const tagX = Math.max(mv.x + 4, Math.min(mv.x + mv.w - tagW - 4, br.x + Math.floor((br.w - tagW) / 2)));
-          const tagY = Math.max(mv.y + 4, br.y - 22);
-          renderer.drawKoeiPopup(tagX, tagY, tagW, 20);
-          renderer.drawText(hb.label, tagX + 6, tagY + 4, UI_COLORS.TEXT_YELLOW, 11);
-          ctx.restore();
-        }
+        if (hb) this.hoverLabel = hb.label;
       }
 
       if (this.subView === 'MAP' && this.activeDialogue) {
@@ -2968,8 +2969,8 @@ export class CampController {
         const idleFrame = 0;
         const npcScale = campNpcsImg.width / 128;
         const shopNpcs = [
-          { spriteRow: 27, x: 288, y: 128, facing: 'DL' }, // 道具屋商人 standing behind counter
-          { spriteRow: 0, x: 244, y: 172, facing: 'UR' },  // 劉備 facing merchant
+          { spriteRow: isApothecary ? 14 : 12, x: 56, y: 120, facing: 'DR' }, // 店舖老闆 visible on left!
+          { spriteRow: 0, x: 24, y: 162, facing: 'UR' },                      // 劉備 facing merchant
         ];
         for (const npc of shopNpcs) {
           const rx = mv.x + npc.x;
@@ -2989,7 +2990,6 @@ export class CampController {
         }
       }
     }
-    this.drawCornerBadge(renderer, mv, `${this.getLocationName()}${isApothecary ? '藥舖' : '道具屋'}`);
     const lx = mv.x + 96;
     const ly = mv.y + 44;
 
@@ -3226,15 +3226,7 @@ export class CampController {
         ctx.restore();
       }
     }
-    // Subtle authentic doorway exit signifier on bottom-left entrance step (classic 1995 REKO3 room exit!)
-    ctx.save();
-    ctx.fillStyle = 'rgba(10, 22, 48, 0.58)';
-    ctx.fillRect(mv.x + 14, mv.y + 294, 42, 18);
-    ctx.strokeStyle = 'rgba(216, 184, 108, 0.72)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(mv.x + 14.5, mv.y + 294.5, 41, 17);
-    renderer.drawCenteredText('出口', mv.x + 35, mv.y + 297, UI_COLORS.TEXT_YELLOW, 11);
-    ctx.restore();
+    // Authentic 1995 REKO3: NO yellow '出口' box overlay — clicking the room's drawn doorway exits!
   }
 
   // Authentic 1995 Hidden Music Room (密技 d: 25 original REKO3 tracks!)

@@ -1249,13 +1249,8 @@ export class BattleEngine {
         canFire = { hx: nx, hy: ny };
       }
     }
-    // Authentic MAIN.EXE (0x3a3dc) active Drum Corps "演奏" & Supply Wagon "補給" commands!
-    if (unit.classDef.auraMp) {
-      actions.push({ id: 'perform', label: '演　奏', hx: unit.hx, hy: unit.hy });
-    }
-    if (unit.classDef.auraHpRate) {
-      actions.push({ id: 'resupply', label: '補　給', hx: unit.hx, hy: unit.hy });
-    }
+    // Authentic 1995 MAIN.EXE @ 0x3a67f: NO extra 補給/演奏 entries here!
+    // (Supply Wagon's 援助/補給/救濟 are inside 策略; Drum Corps's 演奏 is its primary action in main.js!)
     if (canGate) actions.push({ id: 'open_gate', label: '開　門', ...canGate });
     if (canDam) actions.push({ id: 'breach_dam', label: '決　口', ...canDam });
     if (canFire) actions.push({ id: 'set_fire', label: '放　火', ...canFire });

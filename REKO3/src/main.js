@@ -489,15 +489,15 @@ async function main() {
     const anyStrategyUsable = getLearnedStrategies(unit.classKey, unit.level).some((s) => engine.getStrategyTargets(unit, s).length > 0);
     const usableItems = engine.getUsableBattleItems(unit);
     const anyItemUsable = usableItems.some((x) => !x.disabled);
-    const items = [
-      { id: 'attack', label: getClassAttackLabel(unit.classKey), disabled: targets.length === 0 },
-    ];
-    // Authentic 1995 REKO3 Drum Corps active 「演 奏」 command!
+    // Authentic 1995 MAIN.EXE: Drum Corps primary command IS 「演 奏」 (replaces 攻 擊, never an extra 5th button!)
+    const items = [];
     if (unit.classKey === 'drum_corps') {
       const hasNearbyAlly = engine.units.some(
         (a) => a.alive && a.uid !== unit.uid && !engine.isHostile(unit.faction, a.faction) && Math.abs(a.hx - unit.hx) + Math.abs(a.hy - unit.hy) <= 2
       );
       items.push({ id: 'drum_perform', label: '演　奏', disabled: !hasNearbyAlly });
+    } else {
+      items.push({ id: 'attack', label: getClassAttackLabel(unit.classKey), disabled: targets.length === 0 });
     }
     items.push(
       { id: 'strategy', label: '策　略', disabled: !anyStrategyUsable },

@@ -1,5 +1,6 @@
 import { LOGICAL_W, LOGICAL_H, SCALE, LAYOUT, UI_COLORS } from './constants.js';
 import { ITEMS } from './engine/items.js';
+import { getLearnedStrategies } from './engine/strategies.js';
 
 /**
  * Pure Canvas 2D renderer reproducing the authentic 640x400 (1280x800 HD) REKO3 battle screen.
@@ -657,6 +658,13 @@ export class Reko3Renderer {
 
       this.drawText('經驗值', lx, y, '#ffffff', 13);
       this._drawStatBar(bx, y, bw, bh, (inspectedUnit.exp % 100) / 100, '#e8c440', String(inspectedUnit.exp));
+      // Compact learned strategies readout (原版武將已學會策略一覽!)
+      const learned = getLearnedStrategies(inspectedUnit.classKey, inspectedUnit.level);
+      if (learned.length > 0) {
+        const sNames = learned.slice(0, 4).map((s) => s.name.replace(/\s/g, '')).join('・');
+        const more = learned.length > 4 ? `等${learned.length}項` : '';
+        this.drawText(`策略：${sNames}${more}`, lx, y + 18, '#88ddff', 10);
+      }
     } else {
       const defPct = Math.round(terrain.defBonus * 100);
       this.drawText(`現在回數 ${engine.turn}／${engine.maxTurns || 30}`, r.x + 12, r.y + 12, UI_COLORS.TEXT_CYAN, 13);
@@ -876,18 +884,52 @@ export class Reko3Renderer {
     ctx.rect(ax, ay, aw, ah);
     ctx.clip();
 
+    const duelSkyH = Math.round(ah * 0.56);
+    const duelGroundY = ay + duelSkyH;
+    const duelGroundH = ah - duelSkyH;
     if (duelBg) {
+      // Seamless mirror-tiled horizontal scrolling for sky & distant hills (upper 56%)
       ctx.save();
-      ctx.filter = 'blur(0.7px) saturate(1.08)';
-      const bgShift = duelScroll % aw;
-      ctx.drawImage(duelBg, 0, 0, duelBg.width, duelBg.height, ax - bgShift, ay, aw, ah);
-      if (bgShift > 0) {
-        ctx.drawImage(duelBg, 0, 0, duelBg.width, duelBg.height, ax + aw - bgShift, ay, aw, ah);
+      ctx.filter = 'blur(0.55px) saturate(1.06)';
+      const tileSpan = aw * 2;
+      const sMod = ((Math.round(duelScroll * 0.65) % tileSpan) + tileSpan) % tileSpan;
+      for (let k = -1; k <= 2; k++) {
+        const dx = ax + k * aw - sMod;
+        if (dx + aw < ax || dx > ax + aw) continue;
+        if (((k % 2) + 2) % 2 === 1) {
+          ctx.save();
+          ctx.translate(dx + aw, ay);
+          ctx.scale(-1, 1);
+          ctx.drawImage(duelBg, 0, 0, duelBg.width, duelBg.height, 0, 0, aw, duelSkyH + 6);
+          ctx.restore();
+        } else {
+          ctx.drawImage(duelBg, 0, 0, duelBg.width, duelBg.height, dx, ay, aw, duelSkyH + 6);
+        }
       }
       ctx.restore();
     } else {
-      ctx.fillStyle = '#243a20';
-      ctx.fillRect(ax, ay, aw, ah);
+      ctx.fillStyle = '#4a88cc';
+      ctx.fillRect(ax, ay, aw, duelSkyH);
+    }
+    // Solid scrolling duel ground plane (lower 44%) so warhorses gallop firmly on earth!
+    const dGroundPal = [
+      ['#9c8358', '#78603c'],
+      ['#6d8f58', '#4f6e3e'],
+      ['#9e9788', '#7d7668'],
+      ['#467a3e', '#2e5728'],
+      ['#78a248', '#567c31'],
+    ][duelState.bgIndex ?? 4] || ['#78a248', '#567c31'];
+    const dg = ctx.createLinearGradient(0, duelGroundY, 0, ay + ah);
+    dg.addColorStop(0, dGroundPal[0]);
+    dg.addColorStop(1, dGroundPal[1]);
+    ctx.fillStyle = dg;
+    ctx.fillRect(ax, duelGroundY, aw, duelGroundH);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+    const dStep = 40;
+    const dShift = ((duelScroll % dStep) + dStep) % dStep;
+    for (let gx = ax - dShift; gx < ax + aw + dStep; gx += dStep) {
+      ctx.fillRect(gx, duelGroundY + 14, 14, 2);
+      ctx.fillRect(gx + 18, duelGroundY + 38, 16, 2);
     }
 
     if (combatAssets?.duelists) {
@@ -941,22 +983,25 @@ export class Reko3Renderer {
         rightFr = Math.min(3, Math.floor((duelState.defeatTick || 0) / 4));
       }
 
-      // HD-2D ground shadows beneath both warhorses
+      // Grounded warhorse shadows & heroic 68x68 duelists planted firmly on the lower ground plane!
+      const duelSz = 68;
+      const duelTopY = ay + ah - duelSz - 6;
+      const duelFeetY = ay + ah - 12;
       ctx.save();
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.40)';
       ctx.beginPath();
-      ctx.ellipse(leftX + 30, ay + 112, 24, 6, 0, 0, Math.PI * 2);
-      ctx.ellipse(rightX + 30, ay + 112, 24, 6, 0, 0, Math.PI * 2);
+      ctx.ellipse(leftX + duelSz / 2, duelFeetY, 26, 6, 0, 0, Math.PI * 2);
+      ctx.ellipse(rightX + duelSz / 2, duelFeetY, 26, 6, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
       const dCell = ds.width / 11;
-      ctx.drawImage(ds, leftFr * dCell, leftRow * dCell, dCell, dCell, Math.round(leftX), ay + 56, 60, 60);
+      ctx.drawImage(ds, leftFr * dCell, leftRow * dCell, dCell, dCell, Math.round(leftX), duelTopY, duelSz, duelSz);
 
       ctx.save();
-      ctx.translate(Math.round(rightX) + 60, ay + 56);
+      ctx.translate(Math.round(rightX) + duelSz, duelTopY);
       ctx.scale(-1, 1);
-      ctx.drawImage(ds, rightFr * dCell, rightRow * dCell, dCell, dCell, 0, 0, 60, 60);
+      ctx.drawImage(ds, rightFr * dCell, rightRow * dCell, dCell, dCell, 0, 0, duelSz, duelSz);
       ctx.restore();
 
       // HD-2D glowing twin-blade crescent clash arcs & radiating golden spark particles on exact blade contact!

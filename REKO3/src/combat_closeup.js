@@ -237,21 +237,62 @@ export class CombatCloseupController {
     ctx.clip();
 
     const bgImg = combatAssets?.bgs?.[a.bgIndex] || combatAssets?.bgs?.[4] || combatAssets?.bgs?.[0];
+    // Authentic 1995 REKO3 split: Upper 54% = sky & distant hills backdrop, Lower 46% = solid scrolling ground plane!
+    const skyH = Math.round(viewH * 0.54);
+    const groundY = viewY + skyH;
+    const groundH = viewH - skyH;
+
     if (bgImg) {
+      // Seamless mirror-tiled horizontal scrolling for sky & distant hills (ZERO seam!)
       ctx.save();
-      ctx.filter = 'blur(0.6px) contrast(1.05)';
-      const bgShift = ((scrollPx % viewW) + viewW) % viewW;
-      ctx.drawImage(bgImg, 0, 0, bgImg.width, bgImg.height, viewX - bgShift, viewY, viewW, viewH);
-      if (bgShift > 0) {
-        ctx.drawImage(bgImg, 0, 0, bgImg.width, bgImg.height, viewX + viewW - bgShift, viewY, viewW, viewH);
+      ctx.filter = 'blur(0.5px) contrast(1.05)';
+      const tileSpan = viewW * 2;
+      const sMod = ((Math.round(scrollPx * 0.65) % tileSpan) + tileSpan) % tileSpan;
+      for (let k = -1; k <= 2; k++) {
+        const dx = viewX + k * viewW - sMod;
+        if (dx + viewW < viewX || dx > viewX + viewW) continue;
+        if (((k % 2) + 2) % 2 === 1) {
+          ctx.save();
+          ctx.translate(dx + viewW, viewY);
+          ctx.scale(-1, 1);
+          ctx.drawImage(bgImg, 0, 0, bgImg.width, bgImg.height, 0, 0, viewW, skyH + 6);
+          ctx.restore();
+        } else {
+          ctx.drawImage(bgImg, 0, 0, bgImg.width, bgImg.height, dx, viewY, viewW, skyH + 6);
+        }
       }
       ctx.restore();
     } else {
-      ctx.fillStyle = '#2d4c2b';
-      ctx.fillRect(viewX, viewY, viewW, viewH);
+      ctx.fillStyle = '#4a88cc';
+      ctx.fillRect(viewX, viewY, viewW, skyH);
     }
 
-    // Authentic 1995 REKO3 8-soldier formation (2 columns x 4 rows) with smooth HP countdown!
+    // Terrain-matched scrolling ground plane so ALL 8 soldiers stand firmly on the earth (NEVER floating in sky!)
+    const groundPalettes = [
+      ['#9c8358', '#7a633e', '#655030'], // 0: 山地土路
+      ['#6d8f58', '#527342', '#3d5c32'], // 1: 河岸草坡
+      ['#9e9788', '#837c6e', '#6e685c'], // 2: 城內石板
+      ['#467a3e', '#34602e', '#264b22'], // 3: 森林林地
+      ['#78a248', '#5f8737', '#4b6e2a'], // 4: 平原草地
+    ];
+    const gp = groundPalettes[a.bgIndex] || groundPalettes[4];
+    const grd = ctx.createLinearGradient(0, groundY, 0, viewY + viewH);
+    grd.addColorStop(0, gp[0]);
+    grd.addColorStop(0.55, gp[1]);
+    grd.addColorStop(1, gp[2]);
+    ctx.fillStyle = grd;
+    ctx.fillRect(viewX, groundY, viewW, groundH);
+    // Subtle scrolling ground grass tufts / stone seams synced to march speed
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+    const gStep = 36;
+    const gShift = ((scrollPx % gStep) + gStep) % gStep;
+    for (let gx = viewX - gShift; gx < viewX + viewW + gStep; gx += gStep) {
+      ctx.fillRect(gx, groundY + 14, 10, 2);
+      ctx.fillRect(gx + 16, groundY + 38, 12, 2);
+      ctx.fillRect(gx + 6, groundY + 62, 14, 2);
+    }
+
+    // Authentic 1995 REKO3 8-soldier formation (2 columns x 4 rows) planted firmly on ground plane!
     const defT = a.tick < a.hitTick ? 0 : Math.min(1, (a.tick - a.hitTick) / 10);
     const atkT = !a.hasCounter || a.tick < a.counterHitTick ? 0 : Math.min(1, (a.tick - a.counterHitTick) / 10);
     const defHpShown = Math.round(a.defHpBefore - (a.defHpBefore - a.defender.hp) * defT);
@@ -261,15 +302,18 @@ export class CombatCloseupController {
     const atkCount = atkHpShown <= 0 ? 0 : Math.max(1, Math.min(8, Math.ceil((atkHpShown / Math.max(1, a.attacker.maxHp)) * 8)));
     const defCount = defHpShown <= 0 ? 0 : Math.max(1, Math.min(8, Math.ceil((defHpShown / Math.max(1, a.defender.maxHp)) * 8)));
 
+    // Feet strictly planted on groundY + 14 .. viewY + viewH - 6!
+    const sprSz = 40;
+    const baseFeetY = groundY + 16;
     const squad8 = [
-      { dx: 22, dy: -26 },
-      { dx: -12, dy: -30 },
-      { dx: 28, dy: -4 },
-      { dx: -8, dy: -8 },
-      { dx: 24, dy: 18 },
-      { dx: -12, dy: 14 },
-      { dx: 18, dy: 40 },
-      { dx: -18, dy: 36 },
+      { dx: 24, dy: 0 },
+      { dx: -14, dy: 2 },
+      { dx: 30, dy: 18 },
+      { dx: -8, dy: 20 },
+      { dx: 24, dy: 36 },
+      { dx: -14, dy: 38 },
+      { dx: 18, dy: 52 },
+      { dx: -20, dy: 54 },
     ];
     const unitVisualFilter = (unit) => {
       const f = unit.faction;
@@ -283,24 +327,24 @@ export class CombatCloseupController {
 
     if (soldiersImg) {
       const sCell = soldiersImg.width / 8;
-      // Soft HD-2D ground shadows beneath all 8 soldiers per side
+      // Ground shadows strictly under boots on the earth plane
       ctx.save();
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
       for (let i = 0; i < atkCount; i++) {
         const off = squad8[i];
         ctx.beginPath();
-        ctx.ellipse(atkBaseX + 16 + off.dx + atkOffsetX, y + 114 + off.dy, 12, 3.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(atkBaseX + 20 + off.dx + atkOffsetX, baseFeetY + off.dy, 13, 3.5, 0, 0, Math.PI * 2);
         ctx.fill();
       }
       for (let i = 0; i < defCount; i++) {
         const off = squad8[i];
         ctx.beginPath();
-        ctx.ellipse(defBaseX + 16 - off.dx + defOffsetX, y + 114 + off.dy, 12, 3.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(defBaseX + 20 - off.dx + defOffsetX, baseFeetY + off.dy, 13, 3.5, 0, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
 
-      // Attacker 8-soldier squad (left) + collapsing animation
+      // Attacker 8-soldier squad (left) planted firmly on ground
       ctx.save();
       ctx.filter = unitVisualFilter(a.attacker);
       for (let i = 0; i < atkCountBefore; i++) {
@@ -308,18 +352,19 @@ export class CombatCloseupController {
         const isFallen = i >= atkCount;
         if (isFallen && (!a.hasCounter || a.tick > a.counterHitTick + 14)) continue;
         const fallT = isFallen ? Math.min(1, Math.max(0, (a.tick - a.counterHitTick) / 12)) : 0;
+        const drawY = baseFeetY + off.dy - sprSz + 4;
         ctx.save();
         if (isFallen) {
           ctx.globalAlpha = Math.max(0, 1 - fallT);
-          ctx.drawImage(soldiersImg, 7 * sCell, atkRow * sCell, sCell, sCell, atkBaseX + off.dx + atkOffsetX - fallT * 10, y + 82 + off.dy + fallT * 8, 34, 34);
+          ctx.drawImage(soldiersImg, 7 * sCell, atkRow * sCell, sCell, sCell, atkBaseX + off.dx + atkOffsetX - fallT * 10, drawY + fallT * 6, sprSz, sprSz);
         } else {
-          ctx.drawImage(soldiersImg, atkFrame * sCell, atkRow * sCell, sCell, sCell, atkBaseX + off.dx + atkOffsetX, y + 82 + off.dy, 34, 34);
+          ctx.drawImage(soldiersImg, atkFrame * sCell, atkRow * sCell, sCell, sCell, atkBaseX + off.dx + atkOffsetX, drawY, sprSz, sprSz);
         }
         ctx.restore();
       }
       ctx.restore();
 
-      // Defender 8-soldier squad (right, mirrored facing left) + collapsing animation
+      // Defender 8-soldier squad (right, mirrored facing left) planted firmly on ground
       ctx.save();
       ctx.filter = unitVisualFilter(a.defender);
       for (let i = 0; i < defCountBefore; i++) {
@@ -328,12 +373,12 @@ export class CombatCloseupController {
         if (isFallen && a.tick > a.hitTick + 15) continue;
         const fallT = isFallen ? Math.min(1, Math.max(0, (a.tick - a.hitTick) / 14)) : 0;
         const dx = defBaseX - off.dx + defOffsetX + (isFallen ? fallT * 12 : 0);
-        const dy = y + 82 + off.dy + (isFallen ? fallT * 8 : 0);
+        const dy = baseFeetY + off.dy - sprSz + 4 + (isFallen ? fallT * 6 : 0);
         ctx.save();
         if (isFallen) ctx.globalAlpha = Math.max(0, 1 - fallT);
-        ctx.translate(dx + 34, dy);
+        ctx.translate(dx + sprSz, dy);
         ctx.scale(-1, 1);
-        ctx.drawImage(soldiersImg, (isFallen ? 7 : defFrame) * sCell, defRow * sCell, sCell, sCell, 0, 0, 34, 34);
+        ctx.drawImage(soldiersImg, (isFallen ? 7 : defFrame) * sCell, defRow * sCell, sCell, sCell, 0, 0, sprSz, sprSz);
         ctx.restore();
       }
       ctx.restore();
