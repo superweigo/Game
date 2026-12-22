@@ -533,7 +533,7 @@ export class Reko3Renderer {
     ctx.restore();
   }
 
-  drawTopTitle(engine) {
+  drawTopTitle(engine, weatherIconsImg = null) {
     const { ctx } = this;
     const t = LAYOUT.TITLE_BAR;
     // Exact 1995 centered stage title (e.g. "汜水關之戰")
@@ -547,11 +547,15 @@ export class Reko3Renderer {
     const phaseColor = engine.phase === 'PLAYER' ? '#ffffff' : engine.phase === 'ALLY' ? UI_COLORS.TEXT_GREEN : '#ff8877';
     this.drawText(phaseLabel, rt.x + 18, rt.y + 7, phaseColor, 14);
 
-    // Exact 1995 Weather Icon box (top-right next to 敵軍)
+    // Exact 1995 Weather Icon box (top-right next to 敵軍) — 4K HD-2D 4-weather icon strip!
     const wb = LAYOUT.WEATHER_BOX || { x: 593, y: 34, w: 30, h: 28 };
     const weather = engine.weather || '晴';
     ctx.save();
-    if (weather === '晴') {
+    if (weatherIconsImg && weatherIconsImg.width >= 256) {
+      const wIdx = weather === '晴' ? 0 : weather === '陰' ? 1 : weather === '雨' ? 2 : 3;
+      const cell = weatherIconsImg.width / 4;
+      ctx.drawImage(weatherIconsImg, wIdx * cell, 0, cell, weatherIconsImg.height, wb.x + 1, wb.y + 1, wb.w - 2, wb.h - 2);
+    } else if (weather === '晴') {
       ctx.fillStyle = '#58b8f8';
       ctx.fillRect(wb.x + 1, wb.y + 1, wb.w - 2, wb.h - 2);
       // White fluffy cloud
@@ -600,7 +604,7 @@ export class Reko3Renderer {
     this.drawText(text, tx, y, '#ffffff', 13);
   }
 
-  drawRightPanel(engine, inspectedUnit, cursorTile, portraitImg = null) {
+  drawRightPanel(engine, inspectedUnit, cursorTile, portraitImg = null, isSelected = false) {
     const r = LAYOUT.RIGHT_PANEL;
     const { ctx } = this;
     const terrain = engine.getTerrainInfo(cursorTile.hx, cursorTile.hy);
@@ -613,7 +617,6 @@ export class Reko3Renderer {
       const g = inspectedUnit.general;
       const effWar = engine.getEffectiveWar ? engine.getEffectiveWar(inspectedUnit) : g.war;
       const effIntel = engine.getEffectiveIntel ? engine.getEffectiveIntel(inspectedUnit) : g.intel;
-      const effMove = engine.getEffectiveMove ? engine.getEffectiveMove(inspectedUnit) : (inspectedUnit.classDef.move || 4);
       const cls = inspectedUnit.classDef;
       const morale = inspectedUnit.morale ?? 100;
       const statsDisp = engine.getDisplayAtkDef
@@ -624,9 +627,25 @@ export class Reko3Renderer {
           };
       const dispAtk = statsDisp.atk;
       const dispDef = statsDisp.def;
-
-      // Exact 1995 DOSBox Right Sidebar Unit Panel (100% match to DOSBox screenshot: Name/Class/Lv + 武智統 + 6 stat bars!)
       const lx = r.x + 8;
+
+      // Authentic 1995 REKO3: hovering over a unit shows clean compact info (武將名 / 等級 / 職業 / 兵力);
+      // clicking/selecting a unit expands the full 6-bar status readout!
+      if (!isSelected) {
+        this.drawText(g.name, lx, r.y + 12, '#ffffff', 14);
+        this.drawText(`等級 ${inspectedUnit.level}`, r.x + 92, r.y + 13, '#ffee66', 13);
+        this.drawText(cls.name, lx, r.y + 38, '#99ddff', 13);
+        if (inspectedUnit.confused || inspectedUnit.paralyzed || (inspectedUnit.burning || 0) > 0) {
+          const statusTag = inspectedUnit.confused ? '混亂' : inspectedUnit.paralyzed ? '麻痺' : '著火';
+          const statusCol = inspectedUnit.confused ? '#ff77ff' : inspectedUnit.paralyzed ? '#66eeff' : '#ff7733';
+          this.drawText(statusTag, r.x + r.w - 36, r.y + 38, statusCol, 12);
+        }
+        this.drawText('兵　力', lx, r.y + 66, '#ffffff', 13);
+        this._drawStatBar(r.x + 62, r.y + 66, 104, 10, inspectedUnit.hp / Math.max(1, inspectedUnit.maxHp), '#28cc78', `${inspectedUnit.hp}/${inspectedUnit.maxHp}`);
+        return;
+      }
+
+      // Selected unit: Full 1995 DOSBox Right Sidebar Unit Panel (Name/Class/Lv + 武智統 + 6 stat bars)
       this.drawText(`${g.name}　${cls.name}　等級 ${inspectedUnit.level}`, lx, r.y + 8, '#ffffff', 13);
       if (inspectedUnit.confused || inspectedUnit.paralyzed || (inspectedUnit.burning || 0) > 0) {
         const statusTag = inspectedUnit.confused ? '混亂' : inspectedUnit.paralyzed ? '麻痺' : '著火';
@@ -1287,19 +1306,13 @@ export class Reko3Renderer {
     const vp = LAYOUT.MAP_VIEW;
     const { ctx } = this;
     const terrain = engine.getTerrainInfo(popup.hx, popup.hy);
-    const attr = engine.getTerrainAttr(popup.hx, popup.hy);
     const defPct = 100 + Math.round((terrain.defBonus || 0) * 100);
-    const healPct = Math.round((terrain.healRate || 0) * 100);
-    const fireOk = new Set([0x00, 0x01, 0x06, 0x07, 0x08, 0x0a, 0x0d, 0x0e, 0x0f, 0x10, 0x11]).has(attr);
-    const waterOk = new Set([0x03, 0x04, 0x13]).has(attr);
-    const rockOk = new Set([0x02, 0x06, 0x0a, 0x0b, 0x0d]).has(attr);
-    const c = terrain.cost || {};
-    const fmt = (v) => (v >= 99 ? '×' : String(v));
 
-    const bw = 152;
-    const bh = 88;
+    // Authentic 1995 DOS REKO3 compact translucent terrain box: ONLY Terrain Name + Defense Effect!
+    const bw = 114;
+    const bh = 46;
     let bx = vp.x + popup.hx * 32 - camX + 36;
-    let by = vp.y + popup.hy * 32 - camY - 12;
+    let by = vp.y + popup.hy * 32 - camY - 8;
     if (bx + bw > vp.x + vp.w - 6) bx = vp.x + popup.hx * 32 - camX - bw - 4;
     if (bx < vp.x + 6) bx = vp.x + 6;
     if (by + bh > vp.y + vp.h - 6) by = vp.y + vp.h - bh - 6;
@@ -1311,10 +1324,8 @@ export class Reko3Renderer {
     ctx.strokeStyle = 'rgba(170, 215, 255, 0.88)';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
-    this.drawText(`【${terrain.name}】(${popup.hx},${popup.hy})`, bx + 8, by + 7, UI_COLORS.TEXT_YELLOW, 12);
-    this.drawText(`防禦 ${defPct}%  恢復 ${healPct > 0 ? `+${healPct}%` : '無'}`, bx + 8, by + 26, '#ffffff', 11);
-    this.drawText(`計策：${fireOk ? '火○' : '火×'} ${waterOk ? '水○' : '水×'} ${rockOk ? '石○' : '石×'}`, bx + 8, by + 44, '#ffd870', 11);
-    this.drawText(`步${fmt(c.infantry)} 騎${fmt(c.cavalry)} 弓${fmt(c.archer)} 賊${fmt(c.bandit)} 車${fmt(c.vehicle ?? c.infantry)}`, bx + 8, by + 63, '#aaddff', 10);
+    this.drawText(terrain.name, bx + 10, by + 6, UI_COLORS.TEXT_YELLOW, 12);
+    this.drawText(`防禦效果 ${defPct}%`, bx + 10, by + 24, '#ffffff', 12);
     ctx.restore();
   }
 
