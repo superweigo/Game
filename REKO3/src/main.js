@@ -1,15 +1,15 @@
-import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=17';
-import { Reko3Renderer } from './renderer.js?v=17';
-import { BattleEngine } from './engine/battle.js?v=17';
-import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=17';
-import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=17';
-import { STAGES } from './engine/stages.js?v=17';
-import { CampController } from './camp.js?v=17';
-import { WorldMapController } from './worldmap.js?v=17';
-import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=17';
-import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=17';
-import { Reko3Audio } from './audio.js?v=17';
-import { saveStore } from './save_store.js?v=17';
+import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=19';
+import { Reko3Renderer } from './renderer.js?v=19';
+import { BattleEngine } from './engine/battle.js?v=19';
+import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=19';
+import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=19';
+import { STAGES } from './engine/stages.js?v=19';
+import { CampController } from './camp.js?v=19';
+import { WorldMapController } from './worldmap.js?v=19';
+import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=19';
+import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=19';
+import { Reko3Audio } from './audio.js?v=19';
+import { saveStore } from './save_store.js?v=19';
 
 // Verbatim MAIN.EXE battle system message table (0x37ef4..0x3b08d)
 const MAIN_BATTLE_TEXT = {
@@ -403,17 +403,18 @@ async function main() {
   function showIntroStep() {
     const script = currentStage.introScript || [];
     if (ui.introIndex >= script.length) {
-      // Authentic 1995 REKO3: show Victory / Defeat Conditions confirmation before Turn 1 starts!
+      // Authentic 1995 DOS REKO3 Start-of-Battle Victory Conditions Modal (Screenshot #3!)
       centerCameraOn(engine.units[0].hx, engine.units[0].hy);
-      ui.pendingConfirmAction = 'start_battle';
-      const obj = currentStage.objectiveText || '擊破敵軍主將';
-      const turns = currentStage.maxTurns || 30;
-      setDialogue(`【勝利條件】${obj}\n【敗北條件】劉備部隊撤退或超過 ${turns} 回合`, '');
-      ui.popupMenu = {
-        x: 204, y: 122, w: 108, h: 38, hoverIdx: 0, oliveStyle: true,
-        items: [{ id: 'yes', label: '開始戰鬥', disabled: false }],
+      setDialogue('', '');
+      const chIdx = currentStage.chapter ?? (currentStage.id <= 1 ? 0 : currentStage.id <= 17 ? 1 : currentStage.id <= 27 ? 2 : currentStage.id <= 47 ? 3 : 4);
+      const chNames = ['序章', '第一章', '第二章', '第三章', '第四章'];
+      ui.victoryConditionModal = {
+        chapterTitle: chNames[chIdx] || '序章',
+        stageTitle: currentStage.title || engine.title || '',
+        objectiveText: currentStage.objectiveText || '擊破敵軍主將．',
+        maxTurns: currentStage.maxTurns || engine.maxTurns || 30,
       };
-      ui.mode = 'CONFIRM_MENU';
+      ui.mode = 'VICTORY_COND_MODAL';
       return;
     }
     const step = script[ui.introIndex];
@@ -883,11 +884,7 @@ async function main() {
               tick: 0,
               maxTick: 32,
             };
-            const el = action.strategy.element;
-            if (ui.combatAnimEnabled && res.success && (el === 'fire' || el === 'water' || el === 'rock')) {
-              const tAttr = engine.getTerrainAttr(action.target.hx, action.target.hy);
-              await new Promise((resolve) => combatCloseup.startStrategy(u, action.target, action.strategy, res, resolve, tAttr));
-            }
+            // Authentic 1995 DOS REKO3: All strategies play directly on the tactical battlefield map (no close-up cut)!
             showStrategyLog(res);
             const dwellMs = [960, 820, 680, 520, 360][Math.max(0, Math.min(4, (ui.moveSpeedLevel || 3) - 1))];
             await sleep(dwellMs);
@@ -1114,7 +1111,12 @@ async function main() {
       return;
     }
     if (ui.terrainPopup && ui.mode === 'IDLE') {
-      renderer.drawTerrainPopup(engine, ui.terrainPopup, ui.camX, ui.camY);
+      renderer.drawTerrainPopup(engine, ui.terrainPopup, ui.camX, ui.camY, tileset, ui.tick);
+    } else if (ui.mode === 'IDLE' && hoveredUnit && !ui.popupMenu && !ui.messageText && !combatCloseup.active) {
+      renderer.drawUnitHoverPopup(hoveredUnit, ui.camX, ui.camY);
+    }
+    if (ui.victoryConditionModal) {
+      renderer.drawVictoryConditionModal(ui.victoryConditionModal);
     }
     if (ui.popupMenu) {
       const m = ui.popupMenu;
@@ -1328,6 +1330,13 @@ async function main() {
       return;
     }
 
+    if (ui.mode === 'VICTORY_COND_MODAL' && ui.victoryConditionModal) {
+      ui.victoryConditionModal = null;
+      ui.mode = 'IDLE';
+      audio.sfxSelect();
+      return;
+    }
+
     if (ui.mode === 'INTRO') {
       ui.introIndex += 1;
       showIntroStep();
@@ -1340,7 +1349,12 @@ async function main() {
     }
 
     if (ui.terrainPopup && ui.mode === 'IDLE') {
-      renderer.drawTerrainPopup(engine, ui.terrainPopup, ui.camX, ui.camY);
+      renderer.drawTerrainPopup(engine, ui.terrainPopup, ui.camX, ui.camY, tileset, ui.tick);
+    } else if (ui.mode === 'IDLE' && hoveredUnit && !ui.popupMenu && !ui.messageText && !combatCloseup.active) {
+      renderer.drawUnitHoverPopup(hoveredUnit, ui.camX, ui.camY);
+    }
+    if (ui.victoryConditionModal) {
+      renderer.drawVictoryConditionModal(ui.victoryConditionModal);
     }
     if (ui.popupMenu) {
       const m = ui.popupMenu;
@@ -1864,22 +1878,10 @@ async function main() {
           tick: 0,
           maxTick: 36,
         };
-        const el = ui.activeStrategy.element;
-        const stratUsed = ui.activeStrategy;
-        const casterUnit = ui.selectedUnit;
-        if (ui.combatAnimEnabled && res.success && (el === 'fire' || el === 'water' || el === 'rock')) {
-          const tAttr = engine.getTerrainAttr(target.hx, target.hy);
-          ui.mode = 'ANIMATING';
-          combatCloseup.startStrategy(casterUnit, target, stratUsed, res, () => {
-            showStrategyLog(res);
-            clearSelection();
-            checkAutoEndPlayerPhase();
-          }, tAttr);
-        } else {
-          showStrategyLog(res);
-          clearSelection();
-          checkAutoEndPlayerPhase();
-        }
+        // Authentic 1995 DOS REKO3: All strategies play directly on the tactical battlefield map (no close-up cut)!
+        showStrategyLog(res);
+        clearSelection();
+        checkAutoEndPlayerPhase();
       } else {
         cancelCurrentAction();
       }
@@ -2034,7 +2036,14 @@ async function main() {
     }
     if (scene !== 'BATTLE') return;
     if (e.key === 'Escape') {
-      if (ui.mode === 'INTRO') {
+      if (ui.mode === 'VICTORY_COND_MODAL' && ui.victoryConditionModal) {
+      ui.victoryConditionModal = null;
+      ui.mode = 'IDLE';
+      audio.sfxSelect();
+      return;
+    }
+
+    if (ui.mode === 'INTRO') {
         ui.introIndex = (currentStage.introScript || []).length;
         showIntroStep();
       } else {
@@ -2066,7 +2075,14 @@ async function main() {
         bubbles: true,
       }));
     } else if (e.key === 'Enter' || e.key === ' ') {
-      if (ui.mode === 'INTRO') {
+      if (ui.mode === 'VICTORY_COND_MODAL' && ui.victoryConditionModal) {
+      ui.victoryConditionModal = null;
+      ui.mode = 'IDLE';
+      audio.sfxSelect();
+      return;
+    }
+
+    if (ui.mode === 'INTRO') {
         ui.introIndex += 1;
         showIntroStep();
       } else if (ui.mode === 'DUEL') {
@@ -2236,7 +2252,12 @@ async function main() {
       ui.unitListRect = renderer.drawUnitListOverlay(engine, 0);
     }
     if (ui.terrainPopup && ui.mode === 'IDLE') {
-      renderer.drawTerrainPopup(engine, ui.terrainPopup, ui.camX, ui.camY);
+      renderer.drawTerrainPopup(engine, ui.terrainPopup, ui.camX, ui.camY, tileset, ui.tick);
+    } else if (ui.mode === 'IDLE' && hoveredUnit && !ui.popupMenu && !ui.messageText && !combatCloseup.active) {
+      renderer.drawUnitHoverPopup(hoveredUnit, ui.camX, ui.camY);
+    }
+    if (ui.victoryConditionModal) {
+      renderer.drawVictoryConditionModal(ui.victoryConditionModal);
     }
     if (ui.popupMenu) {
       renderer.drawPopupMenu(ui.popupMenu);

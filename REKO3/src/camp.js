@@ -1248,7 +1248,7 @@ export class CampController {
       const d = JSON.parse(raw);
       const stIdx = d.stageIndex ?? 0;
       const ch = stIdx <= 1 ? 0 : stIdx <= 17 ? 1 : stIdx <= 27 ? 2 : stIdx <= 47 ? 3 : 4;
-      const chNames = ['序章', '第一章', '第二章', '第三章', '第四章'];
+      const chNames = ['序章　群雄起兵討伐董卓', '第一章界橋之戰', '第二章臥龍出世', '第三章赤壁入蜀', '第四章漢室中興'];
       const locs = ['陳留', '平原', '新野', '江陵', '許昌'];
       const b = this.allBattles?.[stIdx];
       const stageTitle = b?.title || `第${stIdx + 1}戰`;
@@ -1260,6 +1260,7 @@ export class CampController {
         stageTitle: stageTitle.replace(/^第\d+關[：:]?\s*/, ''),
         level: d.roster?.[0]?.level ?? 1,
         gold: d.gold ?? 0,
+        savedAt: d.savedAt || '95/05/05  11:00',
       };
     } catch {
       return { empty: true, corrupt: true };
@@ -1269,18 +1270,22 @@ export class CampController {
   getSlotSummary(slot = 1) {
     const m = this.getSlotMeta(slot);
     if (m.corrupt) return '（損毀）';
-    if (m.empty) return '（空白記錄）';
-    return `${m.chapterName}・${m.location}・等級${m.level}・金${m.gold}`;
+    if (m.empty) return '未使用檔案';
+    return `${m.chapterName}`;
   }
 
   saveGame(slot = 1) {
     try {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const savedAt = `${pad(now.getFullYear() % 100)}/${pad(now.getMonth() + 1)}/${pad(now.getDate())}  ${pad(now.getHours())}:${pad(now.getMinutes())}`;
       const payload = {
         stageIndex: this.stageIndex,
         gold: this.gold,
         inventory: this.inventory,
         campaignFlags: this.campaignFlags,
         roster: this.roster,
+        savedAt,
       };
       saveStore.save(this.getSlotKey(slot), payload);
       const syncTag = saveStore.serverOnline ? '（已同步伺服器）' : '（本機瀏覽器）';
@@ -1367,17 +1372,33 @@ export class CampController {
       this.hoverLabel = null;
     } else if (this.subView === 'SAVE_MENU') {
       const mv = CAMP_LAYOUT.MAIN_VIEW;
-      const wx = mv.x + 22;
-      const wy = mv.y + 46;
-      const ww = mv.w - 44;
+      const wx = mv.x + 16;
+      const wy = mv.y + 92;
+      const ww = mv.w - 32;
       this.saveHoverSlot = 0;
       for (let slot = 1; slot <= 6; slot++) {
-        const ry = wy + 10 + (slot - 1) * 34;
-        if (this.hit(p, { x: wx + 12, y: ry, w: ww - 24, h: 30 })) {
+        const ry = wy + 8 + (slot - 1) * 25;
+        if (this.hit(p, { x: wx + 6, y: ry, w: ww - 12, h: 23 })) {
           this.saveHoverSlot = slot;
           break;
         }
       }
+      this.hoverLabel = null;
+    } else if (this.subView === 'DEPLOY') {
+      const mv = CAMP_LAYOUT.MAIN_VIEW;
+      const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
+      const page = this.deployPage || 0;
+      const slice = ids.slice(page * 6, page * 6 + 6);
+      this.deployHoverGid = null;
+      slice.forEach((gid, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const cx = mv.x + 16 + col * 124;
+        const cy = mv.y + 52 + row * 68;
+        if (this.hit(p, { x: cx, y: cy, w: 118, h: 60 })) {
+          this.deployHoverGid = gid;
+        }
+      });
       this.hoverLabel = null;
     } else {
       this.saveHoverSlot = 0;
@@ -1663,40 +1684,43 @@ export class CampController {
     if (this.subView === 'DEPLOY') {
       const mv = CAMP_LAYOUT.MAIN_VIEW;
       const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
-      // Confirm deploy button -> Authentic 1995 REKO3 pre-battle item exchange prompt ("要交換道具嗎？")
-      if (this.hit(p, { x: mv.x + mv.w - 196, y: mv.y + 12, w: 96, h: 24 })) {
+      const totalPages = Math.max(1, Math.ceil(ids.length / 6));
+      const page = Math.max(0, Math.min(totalPages - 1, this.deployPage || 0));
+      this.deployPage = page;
+      // Bottom-left 「結束」 button (Screenshot #6) -> proceed to pre-battle item exchange prompt!
+      if (this.hit(p, { x: mv.x + 216, y: mv.y + 266, w: 50, h: 24 })) {
         this.subView = 'MAP';
         this.promptPreBattleExchange();
         return;
       }
-      // Cancel button
-      if (this.hit(p, { x: mv.x + mv.w - 92, y: mv.y + 12, w: 76, h: 24 })) {
-        this.subView = 'MAP';
+      // Page up / down arrows (Screenshot #6)
+      if (this.hit(p, { x: mv.x + 102, y: mv.y + 264, w: 22, h: 14 })) {
+        this.deployPage = Math.max(0, page - 1);
+        this.audio?.sfxSelect?.();
         return;
       }
-      ids.forEach((gid, idx) => {
+      if (this.hit(p, { x: mv.x + 102, y: mv.y + 278, w: 22, h: 14 })) {
+        this.deployPage = Math.min(totalPages - 1, page + 1);
+        this.audio?.sfxSelect?.();
+        return;
+      }
+      // Left 2x3 general cells
+      const slice = ids.slice(page * 6, page * 6 + 6);
+      for (let idx = 0; idx < slice.length; idx++) {
+        const gid = slice[idx];
         const col = idx % 2;
         const row = Math.floor(idx / 2);
-        const bx = mv.x + 18 + col * 242;
-        const by = mv.y + 52 + row * 56;
-        if (this.hit(p, { x: bx, y: by, w: 232, h: 48 })) {
+        const cx = mv.x + 16 + col * 124;
+        const cy = mv.y + 52 + row * 68;
+        if (this.hit(p, { x: cx, y: cy, w: 118, h: 60 })) {
+          this.deployHoverGid = gid;
           if (gid === 0) {
             this.statusMsg = '主將劉備必須出陣！';
             return;
           }
           if (this.deploySelected.has(gid)) {
-            // Clicking right-half of a selected non-leader card moves them earlier in deployment order!
-            if (p.x >= bx + 150) {
-              if (!this.deployOrder) this.deployOrder = Array.from(this.deploySelected);
-              const pos = this.deployOrder.indexOf(gid);
-              if (pos > 1) {
-                [this.deployOrder[pos - 1], this.deployOrder[pos]] = [this.deployOrder[pos], this.deployOrder[pos - 1]];
-                this.statusMsg = `已將 ${this.generals[gid].name} 調至第 ${pos} 號出陣順位！`;
-              }
-            } else {
-              this.deploySelected.delete(gid);
-              if (this.deployOrder) this.deployOrder = this.deployOrder.filter((x) => x !== gid);
-            }
+            this.deploySelected.delete(gid);
+            if (this.deployOrder) this.deployOrder = this.deployOrder.filter((x) => x !== gid);
           } else if (this.deploySelected.size < 8) {
             this.deploySelected.add(gid);
             if (!this.deployOrder) this.deployOrder = Array.from(this.deploySelected);
@@ -1704,8 +1728,10 @@ export class CampController {
           } else {
             this.statusMsg = '現在是可以參戰的最大人數（8 名）！';
           }
+          this.audio?.sfxSelect?.();
+          return;
         }
-      });
+      }
       return;
     }
 
@@ -1881,7 +1907,7 @@ export class CampController {
       return;
     }
 
-    // === Authentic 1995 "交換道具": Side-by-side 武將１ (8-slot) ↔ 武將２ (8-slot) + scrollable general picker! ===
+    // === Authentic 1995 DOS "交換道具" (Screenshot #5: Top Liu Bei box + Symmetric Portraits + <=> Arrow!) ===
     if (this.subView === 'EXCHANGE') {
       const mv = CAMP_LAYOUT.MAIN_VIEW;
       const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
@@ -1897,50 +1923,30 @@ export class CampController {
       this.syncEquipmentFromBag(st1);
       this.syncEquipmentFromBag(st2);
 
-      // 1. Right panel: Scrollable General list (sets 武將１ or 武將２ depending on active slot!)
-      const lx = mv.x + 382;
-      const ly = mv.y + 44;
-      const maxExScroll = Math.max(0, ids.length - 8);
-      this.exchangeListScroll = Math.max(0, Math.min(maxExScroll, this.exchangeListScroll || 0));
-      if (this.hit(p, { x: lx, y: ly, w: 118, h: 204 })) {
-        if (maxExScroll > 0 && p.x >= lx + 98) {
-          if (p.y < ly + 102) this.exchangeListScroll = Math.max(0, this.exchangeListScroll - 1);
-          else this.exchangeListScroll = Math.min(maxExScroll, this.exchangeListScroll + 1);
-          return;
-        }
-        const idx = Math.floor((p.y - (ly + 26)) / 21);
-        const picked = ids[this.exchangeListScroll + idx];
-        if (picked !== undefined) {
-          if (this.exchangePickSlot === 2) {
-            if (picked !== gid1) this.exchangeSecondGid = picked;
-            this.exchangePickSlot = 1;
-          } else {
-            this.selectedGeneralId = picked;
-            if (this.exchangeSecondGid === picked) {
-              this.exchangeSecondGid = ids.find((x) => x !== picked) ?? picked;
-            }
-          }
-          this.exchangePending = null;
+      const by = mv.y + 132;
+      if (this.hit(p, { x: mv.x + 36, y: by, w: 68, h: 126 })) {
+        if (ids.length > 1) {
+          const curIdx = ids.indexOf(gid1);
+          let nextGid = ids[(curIdx + 1) % ids.length];
+          if (nextGid === gid2 && ids.length > 2) nextGid = ids[(curIdx + 2) % ids.length];
+          this.selectedGeneralId = nextGid;
+          this.audio?.sfxSelect?.();
         }
         return;
       }
-
-      // 2. Left column: 武將１ 8-slot bag (click promote/class_change item when in USE mode, or hand item to 武將２!)
-      const c1x = mv.x + 14;
-      const c2x = mv.x + 198;
-      const cy = mv.y + 44;
-      if (this.hit(p, { x: c1x, y: cy, w: 176, h: 204 })) {
-        if (p.y < cy + 28) { this.exchangePickSlot = 1; return; }
-        const i = Math.floor((p.y - (cy + 30)) / 21);
+      if (this.hit(p, { x: mv.x + 266, y: by, w: 68, h: 126 })) {
+        if (ids.length > 1) {
+          const curIdx = ids.indexOf(gid2);
+          let nextGid = ids[(curIdx + 1) % ids.length];
+          if (nextGid === gid1 && ids.length > 2) nextGid = ids[(curIdx + 2) % ids.length];
+          this.exchangeSecondGid = nextGid;
+          this.audio?.sfxSelect?.();
+        }
+        return;
+      }
+      if (this.hit(p, { x: mv.x + 110, y: by, w: 112, h: 146 })) {
+        const i = Math.floor((p.y - (by + 8)) / 17);
         if (i >= 0 && i < 8 && st1.bag[i]) {
-          const clickedId = st1.bag[i];
-          const clickedIt = ITEMS[clickedId];
-          if (this.exchangeUseMode && (clickedIt?.category === 'promote' || clickedIt?.category === 'class_change')) {
-            if (clickedIt.category === 'promote') this.tryPromote(gid1);
-            else this.tryClassChange(gid1, clickedId);
-            this.exchangeUseMode = false;
-            return;
-          }
           if (gid1 === gid2) {
             this.statusMsg = '沒有其他武將可交換道具．';
           } else if (st2.bag.length >= 8) {
@@ -1952,16 +1958,13 @@ export class CampController {
             this.syncEquipmentFromBag(st1);
             this.syncEquipmentFromBag(st2);
             this.audio?.sfxGold();
-            this.statusMsg = `已將「${ITEMS[moved]?.name || moved}」交給 ${this.generals[gid2].name}！`;
+            this.statusMsg = `將「${ITEMS[moved]?.name || moved}」交給了 ${this.generals[gid2].name}．`;
           }
         }
         return;
       }
-
-      // 3. Middle column: 武將２ 8-slot bag (click header to change 武將２, click item -> hand back to 武將１!)
-      if (this.hit(p, { x: c2x, y: cy, w: 176, h: 204 })) {
-        if (p.y < cy + 28) { this.exchangePickSlot = 2; this.statusMsg = '請從右側名單點選「武將２」．'; return; }
-        const i = Math.floor((p.y - (cy + 30)) / 21);
+      if (this.hit(p, { x: mv.x + 340, y: by, w: 112, h: 146 })) {
+        const i = Math.floor((p.y - (by + 8)) / 17);
         if (i >= 0 && i < 8 && st2.bag[i]) {
           if (gid1 === gid2) return;
           if (st1.bag.length >= 8) {
@@ -1973,33 +1976,11 @@ export class CampController {
             this.syncEquipmentFromBag(st1);
             this.syncEquipmentFromBag(st2);
             this.audio?.sfxGold();
-            this.statusMsg = `已將「${ITEMS[moved]?.name || moved}」交給 ${this.generals[gid1].name}！`;
+            this.statusMsg = `將「${ITEMS[moved]?.name || moved}」交給了 ${this.generals[gid1].name}．`;
           }
         }
         return;
       }
-
-      // 4. Bottom buttons: 更換武將２ / 使用轉職道具 / 返回
-      if (this.hit(p, { x: mv.x + 14, y: mv.y + 260, w: 148, h: 28 })) {
-        this.exchangePickSlot = this.exchangePickSlot === 2 ? 1 : 2;
-        this.statusMsg = this.exchangePickSlot === 2 ? '請從右側名單點選「武將２」．' : '請從右側名單點選「武將１」．';
-        return;
-      }
-      if (this.hit(p, { x: mv.x + 174, y: mv.y + 260, w: 148, h: 28 })) {
-        this.exchangeUseMode = !this.exchangeUseMode;
-        this.statusMsg = this.exchangeUseMode ? '請點擊武將１背包內的轉職道具以使用．' : '已切換回道具交換模式．';
-        return;
-      }
-      if (this.hit(p, { x: mv.x + 334, y: mv.y + 260, w: 166, h: 28 })) {
-        this.exchangePending = null;
-        this.exchangePickSlot = 1;
-        this.exchangeUseMode = false;
-        this.subView = 'MAP';
-        return;
-      }
-      this.exchangePending = null;
-      this.exchangePickSlot = 1;
-      this.exchangeUseMode = false;
       this.subView = 'MAP';
       return;
     }
@@ -2112,18 +2093,17 @@ export class CampController {
       return;
     }
 
-    // === Authentic 1995 6-Slot Save / Load Menu (第 1 號 ~ 第 6 號 + 是/否確認框) ===
+    // === Authentic 1995 DOS Save / Load Menu (Screenshot #3: Olive-green strips inside navy frame!) ===
     if (this.subView === 'SAVE_MENU') {
       const mv = CAMP_LAYOUT.MAIN_VIEW;
-      const wx = mv.x + 22;
-      const wy = mv.y + 46;
-      const ww = mv.w - 44;
-      // If authentic 1995 confirmation popup ("儲存在第N號，可以嗎？" / "載入在第N進度，可以嗎？") is open
+      const wx = mv.x + 16;
+      const wy = mv.y + 92;
+      const ww = mv.w - 32;
+      const wh = 166;
       if (this.saveConfirmSlot) {
         const slot = this.saveConfirmSlot;
         const cx = mv.x + 112;
         const cy = mv.y + 114;
-        // 「是」 button
         if (this.hit(p, { x: cx + 48, y: cy + 56, w: 68, h: 24 })) {
           this.saveConfirmSlot = null;
           if (this.saveMenuMode === 'SAVE') {
@@ -2139,7 +2119,6 @@ export class CampController {
           }
           return;
         }
-        // 「否」 button or outside click
         if (this.hit(p, { x: cx + 148, y: cy + 56, w: 68, h: 24 }) || !this.hit(p, { x: cx, y: cy, w: 264, h: 92 })) {
           this.saveConfirmSlot = null;
           this.audio?.sfxCancel?.();
@@ -2147,24 +2126,12 @@ export class CampController {
         }
         return;
       }
-      // Top prompt bar mode switch (儲 存 / 載 入)
-      if (this.hit(p, { x: wx + ww - 130, y: mv.y + 13, w: 56, h: 22 })) {
-        this.saveMenuMode = 'SAVE';
-        this.audio?.sfxSelect?.();
-        return;
-      }
-      if (this.hit(p, { x: wx + ww - 68, y: mv.y + 13, w: 56, h: 22 })) {
-        this.saveMenuMode = 'LOAD';
-        this.audio?.sfxSelect?.();
-        return;
-      }
-      // 6 recessed navy slot bars
       for (let slot = 1; slot <= 6; slot++) {
-        const ry = wy + 10 + (slot - 1) * 34;
-        if (this.hit(p, { x: wx + 12, y: ry, w: ww - 24, h: 30 })) {
+        const ry = wy + 8 + (slot - 1) * 25;
+        if (this.hit(p, { x: wx + 6, y: ry, w: ww - 12, h: 23 })) {
           const meta = this.getSlotMeta(slot);
           if (this.saveMenuMode === 'LOAD' && meta.empty) {
-            this.statusMsg = `第 ${slot} 號檔案為空白，無法載入。`;
+            this.statusMsg = `第 ${slot} 號為未使用檔案。`;
             this.audio?.sfxCancel?.();
             return;
           }
@@ -2173,15 +2140,13 @@ export class CampController {
           return;
         }
       }
-      // Bottom-right classic 「終 止」 button
-      if (this.hit(p, { x: wx + ww - 84, y: wy + 220, w: 72, h: 24 })) {
+      if (!this.hit(p, { x: wx, y: wy, w: ww, h: wh })) {
         this.saveConfirmSlot = null;
         this.subView = 'MAP';
         if (this.pendingLaunchAfterSave) {
           this.pendingLaunchAfterSave = false;
           this.launchSelectedBattle();
         }
-        return;
       }
       return;
     }
@@ -2588,7 +2553,7 @@ export class CampController {
       } else if (this.subView === 'SHOP') {
         this.renderShop(renderer, mv, campNpcsImg);
       } else if (this.subView === 'DEPLOY') {
-        this.renderDeployPicker(renderer, mv);
+        this.renderDeployPicker(renderer, mv, unitSpritesImg, worldMapImg);
       } else if (this.subView === 'PRE_BATTLE_EXCHANGE') {
         this.renderPreBattleExchange(renderer, mv);
       } else if (this.subView === 'SAVE_MENU') {
@@ -2905,7 +2870,11 @@ export class CampController {
     renderer.drawText(g.name, px + 18, py + 16, '#ffffff', 16);
     if (unitSpritesImg) {
       const uScale = Math.max(1, Math.round(unitSpritesImg.width / 128));
-      const sy = cls.spriteRow.player * 16 * uScale;
+      const row =
+        gid === 0
+          ? (st.classKey === 'chariot' ? 40 : (st.classKey === 'heavy_infantry' || st.classKey === 'guard_infantry') ? 39 : 38)
+          : cls.spriteRow.player;
+      const sy = row * 16 * uScale;
       ctx.fillStyle = '#081230';
       ctx.fillRect(px + 108, py + 10, 36, 36);
       ctx.strokeStyle = '#88ccff';
@@ -3050,7 +3019,7 @@ export class CampController {
     renderer.drawText(`現在地：${this.getLocationName()}（點擊任意處返回）`, mv.x + 132, mv.y + 288, '#ffffff', 12);
   }
 
-  // Authentic 1995 "交換道具": Side-by-side 武將１ (8-slot) ↔ 武將２ (8-slot) + scrollable general selector!
+  // Authentic 1995 DOS "交換道具" (100% match to DOSBox Screenshot #5: Top Liu Bei box + Symmetric Portraits + <=> Arrow!)
   renderExchange(renderer, mv) {
     const { ctx } = renderer;
     this.drawCornerBadge(renderer, mv, '交換道具');
@@ -3067,65 +3036,77 @@ export class CampController {
     this.syncEquipmentFromBag(st1);
     this.syncEquipmentFromBag(st2);
 
-    const drawBagCol = (bx, by, titleTag, gid, st, isActivePick) => {
-      renderer.drawKoeiPopup(bx, by, 176, 204);
-      renderer.drawText(
-        `${titleTag} ${this.generals[gid]?.name || ''} (${st.bag.length}/8)`,
-        bx + 10,
-        by + 8,
-        isActivePick ? '#ffee55' : UI_COLORS.TEXT_CYAN,
-        12
-      );
+    // 1) Top wide Liu Bei dialogue box (Screenshot #5!)
+    const dx = mv.x + 104;
+    const dy = mv.y + 12;
+    const dw = mv.w - 116;
+    const dh = 86;
+    renderer.drawKoeiPopup(dx, dy, dw, dh);
+    const lbFace = this.getFace(this.generals[0].faceId);
+    if (lbFace) {
+      ctx.drawImage(lbFace, 0, 0, lbFace.width, lbFace.height, dx + 12, dy + 8, 56, 70);
+      ctx.strokeStyle = '#d8b454';
+      ctx.strokeRect(dx + 12, dy + 8, 56, 70);
+    }
+    renderer.drawText('劉備', dx + 82, dy + 12, UI_COLORS.TEXT_YELLOW, 13);
+    renderer.drawWrappedText(this.statusMsg || '交換道具．', dx + 82, dy + 32, dw - 96, 18, '#ffffff', 13, 2);
+
+    // Helper for symmetric general portrait + name box + 8-slot diagonal-weave bag
+    const drawSide = (sx, tag, gid, st) => {
+      const by = mv.y + 132;
+      // Top olive-grey label tag ("武將 1" / "武將 2")
+      ctx.fillStyle = '#7c8a62';
+      ctx.fillRect(sx + 2, by - 20, 48, 17);
+      ctx.strokeStyle = '#d4dcb8';
+      ctx.strokeRect(sx + 2.5, by - 19.5, 47, 16);
+      renderer.drawCenteredText(tag, sx + 26, by - 17, '#ffffff', 11);
+
+      // Left: Portrait frame + separate Name box directly below
+      renderer.drawKoeiPopup(sx, by, 68, 84);
+      const face = this.getFace(this.generals[gid]?.faceId ?? 0);
+      if (face) {
+        ctx.drawImage(face, 0, 0, face.width, face.height, sx + 6, by + 6, 56, 72);
+      }
+      renderer.drawKoeiPopup(sx, by + 86, 68, 40);
+      renderer.drawCenteredText(this.generals[gid]?.name || '', sx + 34, by + 100, '#ffffff', 13);
+
+      // Right: Deep navy 8-slot bag panel
+      renderer.drawKoeiPopup(sx + 74, by, 112, 146);
       for (let i = 0; i < 8; i++) {
-        const sy = by + 30 + i * 21;
+        const iy = by + 8 + i * 17;
         const itemId = st.bag[i];
         const it = itemId ? ITEMS[itemId] : null;
         if (it) {
-          const col = it.category === 'equip' ? '#88eeff' : (it.category === 'promote' || it.category === 'class_change') ? '#ffee66' : '#ffffff';
-          renderer.drawItemIcon(it, bx + 10, sy + 2, 13);
-          renderer.drawText(`${i + 1}. ${it.name}`, bx + 26, sy + 2, col, 12);
-        } else {
-          renderer.drawText(`${i + 1}. ──────`, bx + 12, sy + 2, '#556680', 11);
+          renderer.drawText(it.name, sx + 82, iy, '#ffffff', 12);
         }
       }
     };
 
-    const cy = mv.y + 44;
-    drawBagCol(mv.x + 14, cy, '武將１', gid1, st1, this.exchangePickSlot !== 2);
-    drawBagCol(mv.x + 198, cy, '武將２', gid2, st2, this.exchangePickSlot === 2);
+    drawSide(mv.x + 36, '武將 1', gid1, st1);
+    drawSide(mv.x + 266, '武將 2', gid2, st2);
 
-    // Right Panel: Scrollable General List (▲ / ▼ arrows for >8 generals)
-    const lx = mv.x + 382;
-    const ly = cy;
-    renderer.drawKoeiPopup(lx, ly, 118, 204);
-    renderer.drawText(this.exchangePickSlot === 2 ? '點選武將２' : '點選武將１', lx + 10, ly + 8, '#ffee55', 11);
-    const maxExScroll = Math.max(0, ids.length - 8);
-    const exScroll = Math.max(0, Math.min(maxExScroll, this.exchangeListScroll || 0));
-    ids.slice(exScroll, exScroll + 8).forEach((id, idx) => {
-      const iy = ly + 26 + idx * 21;
-      const rowW = maxExScroll > 0 ? 86 : 102;
-      if (id === gid1 || id === gid2) {
-        ctx.fillStyle = id === gid1 ? 'rgba(100, 180, 255, 0.34)' : 'rgba(255, 210, 90, 0.28)';
-        ctx.fillRect(lx + 8, iy, rowW, 18);
-        ctx.strokeStyle = id === gid1 ? '#88ddff' : '#ffee66';
-        ctx.strokeRect(lx + 8, iy, rowW, 18);
-      }
-      renderer.drawText(this.generals[id].name, lx + 14, iy + 2, '#ffffff', 12);
-    });
-    if (maxExScroll > 0) {
-      ctx.fillStyle = '#305088';
-      ctx.fillRect(lx + 98, ly + 26, 14, 168);
-      renderer.drawText('▲', lx + 100, ly + 28, exScroll > 0 ? '#ffffff' : '#6688aa', 10);
-      renderer.drawText('▼', lx + 100, ly + 178, exScroll < maxExScroll ? '#ffffff' : '#6688aa', 10);
-    }
-
-    // Bottom buttons
-    renderer.drawKoeiPopup(mv.x + 14, mv.y + 260, 148, 28);
-    renderer.drawText(this.exchangePickSlot === 2 ? '改選武將１' : '更換武將２', mv.x + 48, mv.y + 267, UI_COLORS.TEXT_YELLOW, 12);
-    renderer.drawKoeiPopup(mv.x + 174, mv.y + 260, 148, 28);
-    renderer.drawText(this.exchangeUseMode ? '點道具使用中' : '使用道具', mv.x + (this.exchangeUseMode ? 202 : 216), mv.y + 267, this.exchangeUseMode ? '#ffee55' : UI_COLORS.TEXT_CYAN, 12);
-    renderer.drawKoeiPopup(mv.x + 334, mv.y + 260, 166, 28);
-    renderer.drawText('返　　回', mv.x + 390, mv.y + 267, '#ffffff', 12);
+    // Center metallic blue-silver double-headed arrow (<=>) (Screenshot #5!)
+    const ax = mv.x + 244;
+    const ay = mv.y + 206;
+    ctx.save();
+    ctx.fillStyle = '#88c8f8';
+    ctx.strokeStyle = '#182850';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(ax - 16, ay);
+    ctx.lineTo(ax - 6, ay - 9);
+    ctx.lineTo(ax - 6, ay - 4);
+    ctx.lineTo(ax + 6, ay - 4);
+    ctx.lineTo(ax + 6, ay - 9);
+    ctx.lineTo(ax + 16, ay);
+    ctx.lineTo(ax + 6, ay + 9);
+    ctx.lineTo(ax + 6, ay + 4);
+    ctx.lineTo(ax - 6, ay + 4);
+    ctx.lineTo(ax - 6, ay + 9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
   }
 
   // Classic 1995 "道具屋" (PMAP #11 / Ch0 PMAP #14) & "藥舖" (PMAP #10) interior + blue-lattice menu!
@@ -3237,54 +3218,182 @@ export class CampController {
     }
   }
 
-  renderDeployPicker(renderer, mv) {
+  // Authentic 1995 DOS Deployment Picker (100% match to DOSBox Screenshot #6: Map Watermark + 2x3 Sprites + Right Live Preview!)
+  renderDeployPicker(renderer, mv, unitSpritesImg = null, worldMapImg = null) {
     const { ctx } = renderer;
     const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
-    const chIntro = CHAPTER_INTROS[this.getCurrentChapter()] || CHAPTER_INTROS[0];
-    renderer.drawText(`${chIntro.title.slice(0, 10)}｜出陣編制（${this.deploySelected.size}/8 人｜全${ids.length}將）`, mv.x + 14, mv.y + 16, UI_COLORS.TEXT_YELLOW, 12);
-    renderer.drawKoeiPopup(mv.x + mv.w - 186, mv.y + 10, 92, 24);
-    renderer.drawText('確定出征！', mv.x + mv.w - 174, mv.y + 16, UI_COLORS.TEXT_YELLOW, 12);
-    renderer.drawKoeiPopup(mv.x + mv.w - 88, mv.y + 10, 74, 24);
-    renderer.drawText('返　回', mv.x + mv.w - 72, mv.y + 16, UI_COLORS.TEXT_WHITE, 12);
+    const totalPages = Math.max(1, Math.ceil(ids.length / 6));
+    const page = Math.max(0, Math.min(totalPages - 1, this.deployPage || 0));
+    const slice = ids.slice(page * 6, page * 6 + 6);
+    const previewGid = this.deployHoverGid !== null && this.deployHoverGid !== undefined && this.roster[this.deployHoverGid]
+      ? this.deployHoverGid
+      : (slice[0] ?? 0);
 
-    ids.slice(0, 8).forEach((gid, idx) => {
+    // 1) Full pale olive-grey world-map watermark background (Screenshot #6!)
+    ctx.save();
+    ctx.fillStyle = '#8b9674';
+    ctx.fillRect(mv.x, mv.y, mv.w, mv.h);
+    if (worldMapImg) {
+      ctx.save();
+      ctx.globalAlpha = 0.20;
+      ctx.filter = 'saturate(0.35) brightness(1.05)';
+      ctx.drawImage(worldMapImg, 240, 420, 960, 620, mv.x, mv.y, mv.w, mv.h);
+      ctx.restore();
+    }
+    // Outer bronze-dark border & vertical divider between left list and right preview
+    ctx.strokeStyle = '#3c3e28';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(mv.x + 2, mv.y + 2, mv.w - 4, mv.h - 4);
+    ctx.strokeStyle = '#c4cc9e';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(mv.x + 276, mv.y + 8);
+    ctx.lineTo(mv.x + 276, mv.y + mv.h - 8);
+    ctx.stroke();
+
+    // 2) Top-left dark-olive prompt bar ("讓哪名武將參加戰鬥？")
+    ctx.fillStyle = '#404824';
+    ctx.fillRect(mv.x + 12, mv.y + 10, 256, 30);
+    ctx.strokeStyle = '#d4dcb0';
+    ctx.strokeRect(mv.x + 12.5, mv.y + 10.5, 255, 29);
+    renderer.drawText('讓哪名武將參加戰鬥？', mv.x + 20, mv.y + 18, '#ffffff', 13);
+
+    // 3) Left 2 cols × 3 rows general cells with battlefield mini-sprite, Lv, 兵力, Name (orange if selected!)
+    slice.forEach((gid, idx) => {
       const g = this.generals[gid];
       const st = this.roster[gid];
       const cls = UNIT_CLASSES[st.classKey] || UNIT_CLASSES.light_infantry;
       const maxHp = cls.baseHp + (st.level - 1) * cls.hpPerLevel;
-      const maxMp = Math.max(6, Math.floor(g.intel / 4) + st.level * 2 + (cls.mpBonus || 0));
       const selected = gid === 0 || this.deploySelected.has(gid);
       const col = idx % 2;
       const row = Math.floor(idx / 2);
-      const bx = mv.x + 18 + col * 242;
-      const by = mv.y + 52 + row * 56;
-      renderer.drawKoeiPopup(bx, by, 232, 48);
-      if (selected) {
-        ctx.strokeStyle = UI_COLORS.CURSOR_YELLOW;
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(bx + 2, by + 2, 228, 44);
+      const cx = mv.x + 16 + col * 124;
+      const cy = mv.y + 52 + row * 68;
+
+      // Mini battlefield sprite box (left) + Lv
+      ctx.fillStyle = '#242814';
+      ctx.fillRect(cx, cy, 34, 48);
+      ctx.strokeStyle = gid === previewGid ? '#ffee66' : '#c0c898';
+      ctx.strokeRect(cx + 0.5, cy + 0.5, 33, 47);
+      if (unitSpritesImg) {
+        const uScale = Math.max(1, Math.round(unitSpritesImg.width / 128));
+        const sRow =
+          gid === 0
+            ? (st.classKey === 'chariot' ? 40 : (st.classKey === 'heavy_infantry' || st.classKey === 'guard_infantry') ? 39 : 38)
+            : cls.spriteRow.player;
+        const sy = sRow * 16 * uScale;
+        ctx.drawImage(unitSpritesImg, 0, sy, 32 * uScale, 16 * uScale, cx + 1, cy + 2, 32, 16);
+        ctx.drawImage(unitSpritesImg, 32 * uScale, sy, 32 * uScale, 16 * uScale, cx + 1, cy + 18, 32, 16);
       }
-      const face = this.getFace(g.faceId);
-      if (face) {
-        ctx.drawImage(face, 0, 0, face.width, face.height, bx + 6, by + 5, 30, 38);
-        ctx.strokeStyle = '#c8a862';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(bx + 6, by + 5, 30, 38);
-      }
-      const slotNum = selected ? Math.max(1, (this.deployOrder || [0, 1, 2]).indexOf(gid) + 1) : 0;
-      renderer.drawText(
-        `${gid === 0 ? '[1主將]' : selected ? `[${slotNum}出陣]` : '[待機]'} ${g.name}`,
-        bx + 42,
-        by + 6,
-        selected ? UI_COLORS.TEXT_YELLOW : '#7a8899',
-        12
-      );
-      renderer.drawText(`${cls.name} Lv.${st.level} 忠${st.loyalty ?? (gid <= 2 ? 100 : 85)}`, bx + 42, by + 21, UI_COLORS.TEXT_WHITE, 10);
-      renderer.drawText(`HP:${maxHp} MP:${maxMp}`, bx + 42, by + 34, '#88ffaa', 10);
-      if (selected && gid !== 0) {
-        renderer.drawText('[▲調前]', bx + 174, by + 34, '#88eeff', 10);
-      }
+      renderer.drawCenteredText(`Lv${String(st.level).padStart(2, ' ')}`, cx + 17, cy + 35, '#ffffff', 10);
+
+      // Right top: grey 「兵力」 tag + dark HP box
+      ctx.fillStyle = '#6c8070';
+      ctx.fillRect(cx + 38, cy + 2, 34, 16);
+      ctx.strokeStyle = '#c8d8c8';
+      ctx.strokeRect(cx + 38.5, cy + 2.5, 33, 15);
+      renderer.drawCenteredText('兵力', cx + 55, cy + 4, '#ffffff', 10);
+      ctx.fillStyle = '#384020';
+      ctx.fillRect(cx + 74, cy + 2, 42, 16);
+      renderer.drawCenteredText(String(maxHp), cx + 95, cy + 4, '#ffffff', 11);
+
+      // Right bottom: dark name box (orange-red if selected, white if unselected!)
+      ctx.fillStyle = '#384020';
+      ctx.fillRect(cx + 38, cy + 24, 78, 22);
+      ctx.strokeStyle = selected ? '#ff7744' : '#788458';
+      ctx.strokeRect(cx + 38.5, cy + 24.5, 77, 21);
+      renderer.drawCenteredText(g.name, cx + 77, cy + 29, selected ? '#ff6633' : '#ffffff', 13);
     });
+
+    // 4) Bottom-left controls: 頁 1/1 ▲▼ | 剩餘 X人 | 結束
+    renderer.drawText('頁', mv.x + 28, mv.y + 271, '#ffffff', 12);
+    ctx.fillStyle = '#384020';
+    ctx.fillRect(mv.x + 48, mv.y + 266, 50, 22);
+    renderer.drawCenteredText(`${page + 1} / ${totalPages}`, mv.x + 73, mv.y + 271, '#ffffff', 12);
+    renderer.drawGreyButton(mv.x + 102, mv.y + 264, 22, 13, '▲', false, page <= 0);
+    renderer.drawGreyButton(mv.x + 102, mv.y + 278, 22, 13, '▼', false, page >= totalPages - 1);
+
+    const remaining = Math.max(0, 8 - this.deploySelected.size);
+    renderer.drawText('剩餘', mv.x + 132, mv.y + 271, '#ffffff', 12);
+    ctx.fillStyle = '#384020';
+    ctx.fillRect(mv.x + 164, mv.y + 266, 44, 22);
+    renderer.drawCenteredText(`${remaining}人`, mv.x + 186, mv.y + 271, '#ffffff', 12);
+    renderer.drawGreyButton(mv.x + 216, mv.y + 266, 50, 24, '結束', false, false);
+
+    // 5) Right side live preview (Screenshot #6!)
+    const pg = this.generals[previewGid];
+    const pst = this.roster[previewGid];
+    const pcls = UNIT_CLASSES[pst?.classKey] || UNIT_CLASSES.light_infantry;
+    const rx = mv.x + 286;
+    // Ornate Portrait Box
+    ctx.fillStyle = '#141810';
+    ctx.fillRect(rx, mv.y + 12, 68, 84);
+    ctx.strokeStyle = '#d4bc74';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(rx + 1, mv.y + 13, 66, 82);
+    const pFace = pg ? this.getFace(pg.faceId) : null;
+    if (pFace) {
+      ctx.drawImage(pFace, 0, 0, pFace.width, pFace.height, rx + 4, mv.y + 16, 60, 76);
+    }
+    // Class/Name box under portrait
+    ctx.fillStyle = '#384020';
+    ctx.fillRect(rx, mv.y + 102, 68, 26);
+    ctx.strokeStyle = '#b8c090';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(rx + 0.5, mv.y + 102.5, 67, 25);
+    if (pg) {
+      renderer.drawCenteredText(`${pg.name}`, rx + 34, mv.y + 108, '#ffee66', 12);
+    }
+
+    // 4 stat rows to the right of portrait: 部隊等級 / 統御力 / 武力 / 智力
+    const sx = rx + 76;
+    ctx.fillStyle = '#384020';
+    ctx.fillRect(sx, mv.y + 12, 134, 18);
+    renderer.drawCenteredText(pcls.name, sx + 67, mv.y + 15, '#ffffff', 12);
+    const statRows = [
+      { label: '部隊等級', val: pst?.level ?? 1 },
+      { label: '統御力', val: pg?.lead ?? 0 },
+      { label: '武力', val: pg?.war ?? 0 },
+      { label: '智力', val: pg?.intel ?? 0 },
+    ];
+    statRows.forEach((sr, i) => {
+      const sy = mv.y + 38 + i * 24;
+      ctx.fillStyle = '#6c8070';
+      ctx.fillRect(sx, sy, 76, 18);
+      ctx.strokeStyle = '#c8d8c8';
+      ctx.strokeRect(sx + 0.5, sy + 0.5, 75, 17);
+      renderer.drawText(sr.label, sx + 6, sy + 3, '#ffffff', 11);
+      ctx.fillStyle = '#384020';
+      ctx.fillRect(sx + 80, sy, 54, 18);
+      renderer.drawCenteredText(String(sr.val), sx + 107, sy + 3, '#ffffff', 12);
+    });
+
+    // Bottom-right dark-olive fine-grid 8-slot item box
+    const bx = rx;
+    const by = mv.y + 140;
+    const bw = 212;
+    const bh = 152;
+    ctx.fillStyle = '#283018';
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeStyle = 'rgba(130, 148, 96, 0.25)';
+    for (let gx = bx + 8; gx < bx + bw; gx += 8) {
+      ctx.beginPath(); ctx.moveTo(gx, by); ctx.lineTo(gx, by + bh); ctx.stroke();
+    }
+    for (let gy = by + 8; gy < by + bh; gy += 8) {
+      ctx.beginPath(); ctx.moveTo(bx, gy); ctx.lineTo(bx + bw, gy); ctx.stroke();
+    }
+    ctx.strokeStyle = '#d4dcb0';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+    const pBag = pst?.bag || [];
+    for (let i = 0; i < Math.min(8, pBag.length); i++) {
+      const it = ITEMS[pBag[i]];
+      if (!it) continue;
+      const iy = by + 8 + i * 17;
+      renderer.drawItemIcon(it, bx + 8, iy, 12);
+      renderer.drawText(it.name, bx + 24, iy, '#ffffff', 12);
+    }
+    ctx.restore();
   }
 
   // Authentic 1995 Indoor Building Room using REAL unpacked PMAP.R3 maps (酒館 / 學堂 / 集會所 / 庭園)
@@ -3425,144 +3534,66 @@ export class CampController {
     renderer.drawText('返回', mv.x + 365, mv.y + 195, UI_COLORS.TEXT_YELLOW, 12);
   }
 
-  // Authentic 1995 DOS REKO3 Save / Load Screen (頂部提示框 + 仿古青綠底6格藍紋凹槽 + 是/否確認視窗)
+  // Authentic 1995 DOS Save / Load Screen (100% match to DOSBox Screenshot #3: Navy outer frame + Olive-green woven strips + Timestamps!)
   renderSaveMenu(renderer, mv) {
     const { ctx } = renderer;
     const isSave = this.saveMenuMode === 'SAVE';
-    const wx = mv.x + 22;
-    const wy = mv.y + 46;
-    const ww = mv.w - 44;
-    const wh = 254;
 
-    const drawBevelBtn = (x, y, w, h, label, active = false) => {
-      ctx.fillStyle = active ? '#8f9e64' : '#6c7c4c';
-      ctx.fillRect(x, y, w, h);
-      ctx.strokeStyle = active ? '#ffee77' : '#d6dfb4';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(x + 0.5, y + h - 0.5);
-      ctx.lineTo(x + 0.5, y + 0.5);
-      ctx.lineTo(x + w - 0.5, y + 0.5);
-      ctx.stroke();
-      ctx.strokeStyle = '#2d381e';
-      ctx.beginPath();
-      ctx.moveTo(x + w - 0.5, y + 0.5);
-      ctx.lineTo(x + w - 0.5, y + h - 0.5);
-      ctx.lineTo(x + 0.5, y + h - 0.5);
-      ctx.stroke();
-      renderer.drawCenteredText(label, x + w / 2, y + 5, active ? '#ffee66' : '#ffffff', 12);
-    };
-
-    // 1) Top separate 1995 KOEI prompt bar
-    renderer.drawKoeiPopup(wx, mv.y + 8, ww, 32);
-    renderer.drawText(
-      isSave ? '將檔案儲存在哪裡？' : '請選擇將載入的檔案．',
-      wx + 14,
-      mv.y + 17,
-      UI_COLORS.TEXT_WHITE,
+    // 1) Top floating narrow navy-lattice prompt box (Screenshot #3!)
+    const tx = mv.x + 112;
+    const ty = mv.y + 38;
+    const tw = 166;
+    const th = 40;
+    renderer.drawKoeiPopup(tx, ty, tw, th);
+    renderer.drawCenteredText(
+      isSave ? '將檔案儲存在哪裡？' : '請選擇將載入的檔案',
+      tx + tw / 2,
+      ty + 13,
+      '#ffffff',
       13
     );
-    drawBevelBtn(wx + ww - 130, mv.y + 13, 56, 22, '儲 存', isSave);
-    drawBevelBtn(wx + ww - 68, mv.y + 13, 56, 22, '載 入', !isSave);
 
-    // 2) Main 1995 KOEI green-parchment & gold-double-bordered panel (matches frame_camp_hd.png!)
+    // 2) Main wide dark-navy outer frame containing 6 tightly stacked olive-green woven strips!
+    const wx = mv.x + 16;
+    const wy = mv.y + 92;
+    const ww = mv.w - 32;
+    const wh = 166;
+    renderer.drawKoeiPopup(wx, wy, ww, wh);
+
     ctx.save();
-    ctx.fillStyle = '#9db47a';
-    ctx.fillRect(wx, wy, ww, wh);
-    // Subtle woven brocade cross-hatch matching frame_camp_hd.png right panel
-    ctx.strokeStyle = 'rgba(72, 96, 48, 0.22)';
-    ctx.lineWidth = 1;
-    for (let gx = wx + 8; gx < wx + ww; gx += 12) {
-      ctx.beginPath();
-      ctx.moveTo(gx, wy + 4);
-      ctx.lineTo(gx, wy + wh - 4);
-      ctx.stroke();
-    }
-    for (let gy = wy + 8; gy < wy + wh; gy += 12) {
-      ctx.beginPath();
-      ctx.moveTo(wx + 4, gy);
-      ctx.lineTo(wx + ww - 4, gy);
-      ctx.stroke();
-    }
-    // Ornate 1995 KOEI gold-bronze outer double frame
-    ctx.strokeStyle = '#3a240e';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(wx + 1, wy + 1, ww - 2, wh - 2);
-    ctx.strokeStyle = '#e4c268';
-    ctx.lineWidth = 1.6;
-    ctx.strokeRect(wx + 3, wy + 3, ww - 6, wh - 6);
-    ctx.strokeStyle = '#5a421c';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(wx + 5.5, wy + 5.5, ww - 11, wh - 11);
-
-    // 3) 6 individual recessed dark-navy KOEI lattice slot boxes (1~6)
-    const fullNums = ['１', '２', '３', '４', '５', '６'];
     for (let slot = 1; slot <= 6; slot++) {
-      const rx = wx + 12;
-      const ry = wy + 10 + (slot - 1) * 34;
-      const rw = ww - 24;
-      const rh = 29;
+      const rx = wx + 6;
+      const ry = wy + 8 + (slot - 1) * 25;
+      const rw = ww - 12;
+      const rh = 23;
       const isHover = !this.saveConfirmSlot && this.saveHoverSlot === slot;
       const meta = this.getSlotMeta(slot);
 
-      // Recessed navy lattice box
-      ctx.fillStyle = renderer._getKoeiBluePattern ? renderer._getKoeiBluePattern() : '#0f2056';
+      // Authentic 1995 olive-green woven strip (#8a9c64)
+      ctx.fillStyle = isHover ? '#a4b878' : '#8a9c64';
       ctx.fillRect(rx, ry, rw, rh);
-      if (isHover) {
-        ctx.fillStyle = 'rgba(130, 195, 255, 0.24)';
-        ctx.fillRect(rx + 1, ry + 1, rw - 2, rh - 2);
+      // Subtle woven horizontal texture lines
+      ctx.strokeStyle = 'rgba(58, 74, 38, 0.25)';
+      ctx.lineWidth = 1;
+      for (let gx = rx + 6; gx < rx + rw; gx += 10) {
+        ctx.beginPath(); ctx.moveTo(gx, ry + 1); ctx.lineTo(gx, ry + rh - 1); ctx.stroke();
       }
-      // 3D recessed border (or bright gold border on hover!)
-      ctx.strokeStyle = isHover ? '#ffee66' : '#081230';
-      ctx.lineWidth = isHover ? 1.8 : 1.2;
+      // Crisp 3D bevel border (gold on hover)
+      ctx.strokeStyle = isHover ? '#ffee66' : '#d6e0b4';
+      ctx.lineWidth = isHover ? 1.5 : 1;
       ctx.strokeRect(rx + 0.5, ry + 0.5, rw - 1, rh - 1);
-      if (!isHover) {
-        ctx.strokeStyle = '#c8d8a8';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(rx + 1, ry + rh - 0.5);
-        ctx.lineTo(rx + rw - 0.5, ry + rh - 0.5);
-        ctx.lineTo(rx + rw - 0.5, ry + 1);
-        ctx.stroke();
-      }
-
-      // Left golden slot number badge
-      ctx.fillStyle = isHover ? '#584418' : '#182b66';
-      ctx.fillRect(rx + 3, ry + 3, 24, rh - 6);
-      renderer.drawCenteredText(fullNums[slot - 1], rx + 15, ry + 8, '#ffee66', 12);
 
       if (meta.empty) {
-        renderer.drawCenteredText(
-          meta.corrupt ? '（檔案資料損毀）' : '──────　空白記錄　──────',
-          rx + rw / 2 + 12,
-          ry + 8,
-          '#7a90b8',
-          12
-        );
+        renderer.drawText(`${slot}.`, rx + 10, ry + 5, '#e86828', 13);
+        renderer.drawCenteredText(meta.corrupt ? '損毀檔案' : '未使用檔案', rx + rw / 2, ry + 5, '#e86828', 13);
       } else {
-        renderer.drawText(`${meta.chapterName}　${meta.location}`, rx + 34, ry + 8, '#ffffff', 12);
-        renderer.drawText(`第${meta.stageIndex + 1}戰`, rx + 132, ry + 8, '#99ddff', 12);
-        renderer.drawText(`等級 ${String(meta.level).padStart(2, ' ')}`, rx + 198, ry + 8, '#ffffff', 12);
-        renderer.drawText(`金 ${String(meta.gold).padStart(5, ' ')}`, rx + 270, ry + 8, '#ffee66', 12);
-        const stShort = (meta.stageTitle || '').slice(0, 6);
-        if (stShort) {
-          renderer.drawText(stShort, rx + 350, ry + 8, '#b8d4f8', 11);
-        }
+        renderer.drawText(`${slot}.  ${meta.chapterName}`, rx + 10, ry + 5, '#ffffff', 13);
+        renderer.drawText(meta.savedAt || '', rx + rw - 126, ry + 5, '#ffffff', 13);
       }
     }
-
-    // Bottom hint & classic 「終 止」 olive-gold button
-    renderer.drawText(
-      saveStore.serverOnline ? '雲端與本機自動同步中' : '本機瀏覽器記錄檔（第 1～6 號）',
-      wx + 14,
-      wy + 226,
-      '#283418',
-      11
-    );
-    drawBevelBtn(wx + ww - 84, wy + 220, 72, 24, '終　止', false);
     ctx.restore();
 
-    // 4) Authentic 1995 REKO3 Confirmation Dialog ("儲存在第N號，可以嗎？" / "載入在第N進度，可以嗎？")
+    // 3) Authentic 1995 Confirmation Dialog with stone-grey Yes/No buttons
     if (this.saveConfirmSlot) {
       const cx = mv.x + 112;
       const cy = mv.y + 114;

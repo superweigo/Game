@@ -51,6 +51,7 @@ export class CombatCloseupController {
       onDone,
       atkRanged,
       defRanged: isRanged(defender.classKey),
+      terrainAttr,
       bgIndex: terrainToBgIndex(terrainAttr),
       tick: 0,
       hasCounter,
@@ -80,6 +81,7 @@ export class CombatCloseupController {
       tier,
       res,
       onDone,
+      terrainAttr,
       bgIndex: el === 'water' ? 1 : el === 'rock' ? 0 : terrainToBgIndex(terrainAttr),
       tick: 0,
       hitTick: 18,
@@ -566,54 +568,138 @@ export class CombatCloseupController {
   }
 
   /**
-   * Authentic 1995 DOS REKO3 Dual Bottom General Info Panels (Portrait + Name + Class + Lv + HP Bar + Morale).
+   * Authentic 1995 DOS REKO3 Mirrored Dual Bottom General Info Panels (100% match to DOSBox Screenshot #2!):
+   * - Left (Attacker): Portrait+NameBox on far-left | 5 rows: 等級/兵種, 攻擊(紅條), 兵力(黃條), 士氣(綠條), 經驗(橘條)
+   * - Right (Defender, MIRRORED): 5 rows: 等級/兵種, 防禦(紅條), 兵力(藍條), 士氣(綠條), 地形 +XX% | Portrait+NameBox on far-right
    */
   drawBottomInfoPanels(renderer, vp, panelY, leftUnit, rightUnit, leftHp, rightHp, strategyLabel = '') {
     const { ctx } = renderer;
-    const panelH = Math.max(82, vp.y + vp.h - panelY - 2);
+    const a = this.active;
+    const panelH = Math.max(88, vp.y + vp.h - panelY - 2);
     const gap = 4;
     const halfW = Math.floor((vp.w - 4 - gap) / 2);
     const leftX = vp.x + 2;
     const rightX = leftX + halfW + gap;
 
-    const drawSide = (px, unit, hpShown, isLeft) => {
-      renderer.drawKoeiPopup(px, panelY, halfW, panelH);
-      const face = this.getFace ? this.getFace(unit.general.faceId) : null;
-      const fx = px + 8;
-      const fy = panelY + Math.floor((panelH - 64) / 2);
-      if (face) {
-        ctx.drawImage(face, 0, 0, face.width, face.height, fx, fy, 52, 64);
-        ctx.strokeStyle = '#d8b454';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(fx, fy, 52, 64);
+    const estAtk = (u) => {
+      const w = u.general?.war ?? 60;
+      const mod = u.classDef?.atkMod ?? 1.0;
+      return Math.round((w * 2.5 + 88 + ((u.level || 1) - 1) * 32.1428) * mod);
+    };
+    const estDef = (u) => {
+      const ld = u.general?.lead ?? 60;
+      const mod = u.classDef?.defMod ?? 1.0;
+      return Math.round((ld * 2.4 + 61 + ((u.level || 1) - 1) * 35.062) * mod);
+    };
+    const terrainDefMap = {
+      0x00: 0, 0x01: 15, 0x02: 20, 0x03: -10, 0x04: 0, 0x05: 25, 0x06: 25,
+      0x07: 0, 0x08: 20, 0x09: 20, 0x0a: 30, 0x0b: 5, 0x0c: 20, 0x0d: 25,
+      0x0e: 20, 0x0f: 20, 0x10: 20, 0x11: 15, 0x12: 0, 0x13: -10, 0x14: 0,
+    };
+    const defTerrainPct = terrainDefMap[a?.terrainAttr ?? 0x00] ?? 0;
+
+    const drawMiniBar = (bx, by, bw, ratio, col) => {
+      ctx.fillStyle = '#0c1838';
+      ctx.fillRect(bx, by, bw, 7);
+      const fillW = Math.max(0, Math.min(bw, Math.round(bw * Math.max(0, Math.min(1, ratio)))));
+      if (fillW > 0) {
+        ctx.fillStyle = col;
+        ctx.fillRect(bx, by, fillW, 7);
       }
-      const tx = px + 68;
-      const nameCol = unit.faction === 'player' ? '#77ddff' : unit.faction === 'ally' ? '#ffee66' : '#ff9988';
-      const clsName = unit.classDef?.name || '';
-      renderer.drawText(unit.general.name, tx, panelY + 9, nameCol, 13);
-      renderer.drawText(`${clsName} Lv.${unit.level}`, tx + 54, panelY + 10, '#ffffff', 11);
-      if (isLeft && strategyLabel) {
-        renderer.drawText(`【${strategyLabel}】`, tx, panelY + 28, '#ffee66', 11);
-      } else {
-        renderer.drawText(`士氣 ${String(unit.morale ?? 100).padStart(3, ' ')}`, tx, panelY + 28, '#a8e4ff', 11);
-      }
-      // Classic HP bar + numeric readout
-      const barX = tx;
-      const barY = panelY + 46;
-      const barW = halfW - 78;
-      const ratio = Math.max(0, Math.min(1, hpShown / Math.max(1, unit.maxHp)));
-      ctx.fillStyle = '#122044';
-      ctx.fillRect(barX, barY, barW, 12);
-      ctx.fillStyle = unit.faction === 'enemy' ? '#3388dd' : '#28c878';
-      ctx.fillRect(barX, barY, Math.round(barW * ratio), 12);
-      ctx.strokeStyle = '#88aad8';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(barX + 0.5, barY + 0.5, barW - 1, 11);
-      renderer.drawText(`兵力 ${hpShown}/${unit.maxHp}`, barX, panelY + 62, '#ffffff', 11);
     };
 
-    drawSide(leftX, leftUnit, leftHp, true);
-    drawSide(rightX, rightUnit, rightHp, false);
+    const drawPortraitAndName = (fx, unit) => {
+      const fy = panelY + 6;
+      const fw = 50;
+      const fh = 56;
+      const face = this.getFace ? this.getFace(unit.general.faceId) : null;
+      if (face) {
+        ctx.drawImage(face, 0, 0, face.width, face.height, fx, fy, fw, fh);
+      } else {
+        ctx.fillStyle = '#142654';
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      ctx.strokeStyle = '#d8b454';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(fx + 0.5, fy + 0.5, fw - 1, fh - 1);
+      // Separate Name Box directly under portrait (Screenshot #2!)
+      const ny = fy + fh + 2;
+      const nh = Math.max(16, panelH - (ny - panelY) - 6);
+      ctx.fillStyle = '#0e2258';
+      ctx.fillRect(fx, ny, fw, nh);
+      ctx.strokeStyle = '#88b4e8';
+      ctx.strokeRect(fx + 0.5, ny + 0.5, fw - 1, nh - 1);
+      renderer.drawCenteredText(unit.general.name, fx + fw / 2, ny + 3, '#ffffff', 11);
+    };
+
+    // === LEFT PANEL (Attacker / 我方): Portrait far-left, 5 stat rows on right ===
+    renderer.drawKoeiPopup(leftX, panelY, halfW, panelH);
+    drawPortraitAndName(leftX + 6, leftUnit);
+    {
+      const tx = leftX + 62;
+      const barX = tx + 32;
+      const barW = Math.max(76, halfW - 102);
+      const rStep = 15;
+      const y0 = panelY + 7;
+      const clsName = leftUnit.classDef?.name || '';
+      const atkV = estAtk(leftUnit);
+      const mor = leftUnit.morale ?? 100;
+      const exp = leftUnit.exp ?? 0;
+
+      renderer.drawText(`等級 ${String(leftUnit.level || 1).padStart(2, ' ')} ${clsName}`, tx, y0, '#ffffff', 11);
+      // Row 2: 攻擊 (red bar) or Strategy label
+      renderer.drawText(strategyLabel ? '策略' : '攻擊', tx, y0 + rStep, '#ffffff', 11);
+      if (strategyLabel) {
+        renderer.drawText(strategyLabel, barX + 4, y0 + rStep, '#ffee66', 11);
+      } else {
+        drawMiniBar(barX, y0 + rStep + 3, barW, atkV / 1600, '#e85a20');
+        renderer.drawText(String(atkV), barX + barW - 28, y0 + rStep, '#ffffff', 11);
+      }
+      // Row 3: 兵力 (yellow bar)
+      renderer.drawText('兵力', tx, y0 + rStep * 2, '#ffffff', 11);
+      drawMiniBar(barX, y0 + rStep * 2 + 3, barW, leftHp / Math.max(1, leftUnit.maxHp), '#e8c838');
+      renderer.drawText(`${String(leftHp).padStart(4, ' ')}/${leftUnit.maxHp}`, barX + 6, y0 + rStep * 2, '#ffffff', 11);
+      // Row 4: 士氣 (green bar)
+      renderer.drawText('士氣', tx, y0 + rStep * 3, '#ffffff', 11);
+      drawMiniBar(barX, y0 + rStep * 3 + 3, barW, mor / 100, '#28cc78');
+      renderer.drawText(String(mor), barX + barW - 22, y0 + rStep * 3, '#ffffff', 11);
+      // Row 5: 經驗 (orange bar)
+      renderer.drawText('經驗', tx, y0 + rStep * 4, '#ffffff', 11);
+      drawMiniBar(barX, y0 + rStep * 4 + 3, barW, (exp % 100) / 100, '#e88828');
+      renderer.drawText(String(exp % 100), barX + barW - 22, y0 + rStep * 4, '#ffffff', 11);
+    }
+
+    // === RIGHT PANEL (Defender / 敵方 — MIRRORED): 5 stat rows on left, Portrait far-right ===
+    renderer.drawKoeiPopup(rightX, panelY, halfW, panelH);
+    drawPortraitAndName(rightX + halfW - 56, rightUnit);
+    {
+      const tx = rightX + 8;
+      const barX = tx + 32;
+      const barW = Math.max(76, halfW - 102);
+      const rStep = 15;
+      const y0 = panelY + 7;
+      const clsName = rightUnit.classDef?.name || '';
+      const defV = estDef(rightUnit);
+      const mor = rightUnit.morale ?? 100;
+
+      renderer.drawText(`等級 ${String(rightUnit.level || 1).padStart(2, ' ')} ${clsName}`, tx, y0, '#ffffff', 11);
+      // Row 2: 防禦 (red bar)
+      renderer.drawText('防禦', tx, y0 + rStep, '#ffffff', 11);
+      drawMiniBar(barX, y0 + rStep + 3, barW, defV / 1600, '#e85a20');
+      renderer.drawText(String(defV), barX + barW - 28, y0 + rStep, '#ffffff', 11);
+      // Row 3: 兵力 (cyan-blue bar)
+      renderer.drawText('兵力', tx, y0 + rStep * 2, '#ffffff', 11);
+      drawMiniBar(barX, y0 + rStep * 2 + 3, barW, rightHp / Math.max(1, rightUnit.maxHp), '#38a8e8');
+      renderer.drawText(`${String(rightHp).padStart(4, ' ')}/${rightUnit.maxHp}`, barX + 6, y0 + rStep * 2, '#ffffff', 11);
+      // Row 4: 士氣 (green bar)
+      renderer.drawText('士氣', tx, y0 + rStep * 3, '#ffffff', 11);
+      drawMiniBar(barX, y0 + rStep * 3 + 3, barW, mor / 100, '#28cc78');
+      renderer.drawText(String(mor), barX + barW - 22, y0 + rStep * 3, '#ffffff', 11);
+      // Row 5: 地形 +XX%
+      renderer.drawText('地形', tx, y0 + rStep * 4, '#ffffff', 11);
+      const sign = defTerrainPct >= 0 ? '+' : '';
+      renderer.drawText(`${sign}${String(defTerrainPct).padStart(2, ' ')}%`, barX + 24, y0 + rStep * 4, '#ffffff', 11);
+    }
   }
 
   /**

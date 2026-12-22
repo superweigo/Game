@@ -629,23 +629,7 @@ export class Reko3Renderer {
       const dispDef = statsDisp.def;
       const lx = r.x + 8;
 
-      // Authentic 1995 REKO3: hovering over a unit shows clean compact info (武將名 / 等級 / 職業 / 兵力);
-      // clicking/selecting a unit expands the full 6-bar status readout!
-      if (!isSelected) {
-        this.drawText(g.name, lx, r.y + 12, '#ffffff', 14);
-        this.drawText(`等級 ${inspectedUnit.level}`, r.x + 92, r.y + 13, '#ffee66', 13);
-        this.drawText(cls.name, lx, r.y + 38, '#99ddff', 13);
-        if (inspectedUnit.confused || inspectedUnit.paralyzed || (inspectedUnit.burning || 0) > 0) {
-          const statusTag = inspectedUnit.confused ? '混亂' : inspectedUnit.paralyzed ? '麻痺' : '著火';
-          const statusCol = inspectedUnit.confused ? '#ff77ff' : inspectedUnit.paralyzed ? '#66eeff' : '#ff7733';
-          this.drawText(statusTag, r.x + r.w - 36, r.y + 38, statusCol, 12);
-        }
-        this.drawText('兵　力', lx, r.y + 66, '#ffffff', 13);
-        this._drawStatBar(r.x + 62, r.y + 66, 104, 10, inspectedUnit.hp / Math.max(1, inspectedUnit.maxHp), '#28cc78', `${inspectedUnit.hp}/${inspectedUnit.maxHp}`);
-        return;
-      }
-
-      // Selected unit: Full 1995 DOSBox Right Sidebar Unit Panel (Name/Class/Lv + 武智統 + 6 stat bars)
+      // Always show full 1995 DOSBox Right Sidebar Unit Panel (Screenshot #1: Name/Class/Lv + 武智統 + 6 stat bars!)
       this.drawText(`${g.name}　${cls.name}　等級 ${inspectedUnit.level}`, lx, r.y + 8, '#ffffff', 13);
       if (inspectedUnit.confused || inspectedUnit.paralyzed || (inspectedUnit.burning || 0) > 0) {
         const statusTag = inspectedUnit.confused ? '混亂' : inspectedUnit.paralyzed ? '麻痺' : '著火';
@@ -1299,34 +1283,143 @@ export class Reko3Renderer {
   }
 
   /**
-   * Authentic 1995 REKO3 Translucent Floating Terrain Info Box (appears when clicking an empty tile!).
+   * Authentic 1995 DOS REKO3 On-Map Unit Hover Translucent Box (Screenshot #1: 3 lines next to hovered unit!).
    */
-  drawTerrainPopup(engine, popup, camX, camY) {
+  drawUnitHoverPopup(unit, camX, camY) {
+    if (!unit || !unit.alive) return;
+    const vp = LAYOUT.MAP_VIEW;
+    const { ctx } = this;
+    const bw = 96;
+    const bh = 54;
+    let bx = vp.x + unit.hx * 32 - camX - bw - 4;
+    let by = vp.y + unit.hy * 32 - camY - 6;
+    if (bx < vp.x + 6) bx = vp.x + unit.hx * 32 - camX + 36;
+    if (bx + bw > vp.x + vp.w - 6) bx = vp.x + vp.w - bw - 6;
+    if (by < vp.y + 6) by = vp.y + 6;
+    if (by + bh > vp.y + vp.h - 6) by = vp.y + vp.h - bh - 6;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.56)';
+    ctx.fillRect(bx, by, bw, bh);
+    const nameCol = unit.faction === 'player' ? '#99ddff' : unit.faction === 'ally' ? '#ffee66' : '#ff9988';
+    this.drawText(unit.general.name, bx + 6, by + 4, nameCol, 12);
+    this.drawText(`等級${unit.level}`, bx + 52, by + 4, '#ffffff', 12);
+    this.drawText(unit.classDef?.name || '', bx + 6, by + 21, '#ffffff', 12);
+    this.drawText(`${unit.hp}/${unit.maxHp}`, bx + 6, by + 37, '#ffffff', 12);
+    ctx.restore();
+  }
+
+  /**
+   * Authentic 1995 DOS REKO3 Translucent Floating Terrain Info Box (Screenshot #2: tile preview + name + bonus %!).
+   */
+  drawTerrainPopup(engine, popup, camX, camY, tilesetImg = null, tick = 0) {
     if (!popup) return;
     const vp = LAYOUT.MAP_VIEW;
     const { ctx } = this;
     const terrain = engine.getTerrainInfo(popup.hx, popup.hy);
-    const defPct = 100 + Math.round((terrain.defBonus || 0) * 100);
+    const bonusPct = Math.round((terrain.defBonus || 0) * 100);
 
-    // Authentic 1995 DOS REKO3 compact translucent terrain box: ONLY Terrain Name + Defense Effect!
     const bw = 114;
-    const bh = 46;
-    let bx = vp.x + popup.hx * 32 - camX + 36;
-    let by = vp.y + popup.hy * 32 - camY - 8;
-    if (bx + bw > vp.x + vp.w - 6) bx = vp.x + popup.hx * 32 - camX - bw - 4;
+    const bh = 62;
+    const tileScreenX = vp.x + popup.hx * 32 - camX;
+    const tileScreenY = vp.y + popup.hy * 32 - camY;
+    let bx = tileScreenX + 34;
+    let by = tileScreenY - 32;
+    if (bx + bw > vp.x + vp.w - 6) bx = tileScreenX - bw - 6;
     if (bx < vp.x + 6) bx = vp.x + 6;
     if (by + bh > vp.y + vp.h - 6) by = vp.y + vp.h - bh - 6;
     if (by < vp.y + 6) by = vp.y + 6;
 
     ctx.save();
-    ctx.fillStyle = 'rgba(12, 26, 58, 0.80)';
+    // Borderless translucent dark box (100% match to DOSBox Screenshot #2!)
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.56)';
     ctx.fillRect(bx, by, bw, bh);
-    ctx.strokeStyle = 'rgba(170, 215, 255, 0.88)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
-    this.drawText(terrain.name, bx + 10, by + 6, UI_COLORS.TEXT_YELLOW, 12);
-    this.drawText(`防禦效果 ${defPct}%`, bx + 10, by + 24, '#ffffff', 12);
+
+    // Left: White-bordered tile preview square (26x26) + Terrain Name underneath
+    const tx = bx + 8;
+    const ty = by + 8;
+    if (tilesetImg && engine.map?.tiles) {
+      const srcTile = Math.floor(tilesetImg.width / 16);
+      const tCol = popup.hx * 2;
+      const tRow = popup.hy * 2;
+      for (let dy = 0; dy < 2; dy++) {
+        for (let dx = 0; dx < 2; dx++) {
+          const tid = engine.map.tiles[(tRow + dy) * engine.map.w + (tCol + dx)] || 0;
+          const sx = (tid % 16) * srcTile;
+          const sy = Math.floor(tid / 16) * srcTile;
+          ctx.drawImage(tilesetImg, sx, sy, srcTile, srcTile, tx + dx * 13, ty + dy * 13, 13, 13);
+        }
+      }
+    } else {
+      ctx.fillStyle = '#488838';
+      ctx.fillRect(tx, ty, 26, 26);
+    }
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(tx + 0.5, ty + 0.5, 25, 25);
+    this.drawCenteredText(terrain.name, tx + 13, ty + 30, '#ffffff', 12);
+
+    // Right: 「防禦效果」 & 「0 %」 (bonus percentage, matching Screenshot #2!)
+    this.drawCenteredText('防禦效果', bx + 76, by + 12, '#ffffff', 12);
+    this.drawCenteredText(`${bonusPct} %`, bx + 76, by + 30, '#ffffff', 12);
+
+    // Tiny blinking mouse prompt next to the clicked tile
+    if (tileScreenX >= vp.x && tileScreenX < vp.x + vp.w - 16 && tileScreenY >= vp.y && tileScreenY < vp.y + vp.h - 16) {
+      this.drawMousePromptIcon(tileScreenX + 2, tileScreenY + 18, tick);
+    }
     ctx.restore();
+  }
+
+  /**
+   * Authentic 1995 DOS REKO3 Start-of-Battle Victory Conditions Modal (100% match to DOSBox Screenshot #3!).
+   */
+  drawVictoryConditionModal(modal) {
+    if (!modal) return null;
+    const vp = LAYOUT.MAP_VIEW;
+    const { ctx } = this;
+    const bw = 278;
+    const bh = 166;
+    const bx = vp.x + Math.floor((vp.w - bw) / 2);
+    const by = vp.y + Math.floor((vp.h - bh) / 2);
+
+    this.drawKoeiPopup(bx, by, bw, bh);
+    // Top header bar: left Chapter + Stage Title, right 「勝利條件」
+    this.drawText(`${modal.chapterTitle}　${modal.stageTitle}`, bx + 12, by + 10, '#ffffff', 13);
+    this.drawText('勝利條件', bx + bw - 66, by + 10, '#ffffff', 13);
+
+    // Middle recessed deep-navy condition box
+    const mx = bx + 10;
+    const my = by + 32;
+    const mw = bw - 20;
+    const mh = 86;
+    ctx.save();
+    ctx.fillStyle = '#0c1c52';
+    ctx.fillRect(mx, my, mw, mh);
+    ctx.strokeStyle = '#99bce8';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(mx + 0.5, my + 0.5, mw - 1, mh - 1);
+    const lines = String(modal.objectiveText || '一、擊破敵軍主將．').split('\n');
+    lines.slice(0, 4).forEach((ln, idx) => {
+      const txt = ln.startsWith('一、') || ln.startsWith('二、') ? ln : `一、${ln}`;
+      this.drawText(txt, mx + 12, my + 12 + idx * 19, '#ffffff', 13);
+    });
+
+    // Bottom-left recessed turn-limit box ("限制回數 30")
+    const lx = bx + 10;
+    const ly = by + 126;
+    const lw = bw - 94;
+    const lh = 28;
+    ctx.fillStyle = '#0c1c52';
+    ctx.fillRect(lx, ly, lw, lh);
+    ctx.strokeStyle = '#99bce8';
+    ctx.strokeRect(lx + 0.5, ly + 0.5, lw - 1, lh - 1);
+    this.drawText(`限制回數 ${modal.maxTurns || 30}`, lx + 12, ly + 7, '#ffffff', 13);
+
+    // Bottom-right stone-grey beveled 「確認」 button
+    const btn = { x: bx + bw - 74, y: ly + 2, w: 62, h: 24 };
+    this.drawGreyButton(btn.x, btn.y, btn.w, btn.h, '確認', false, false);
+    ctx.restore();
+    return { bx, by, bw, bh, btn };
   }
 
   /**
@@ -1843,8 +1936,8 @@ export class Reko3Renderer {
     let y = r.y + 8;
     for (const u of shown) {
       if (!u.alive) {
-        this.drawText(u.general.name, r.x + 8, y, '#667788', 13);
-        this.drawText('-撤離戰場-', r.x + 74, y + 1, '#887777', 11);
+        this.drawText(u.general.name, r.x + 8, y, '#e86030', 13);
+        this.drawText('-撤離戰場-', r.x + 74, y + 1, '#998888', 11);
         y += 20;
         continue;
       }
