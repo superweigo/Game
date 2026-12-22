@@ -136,15 +136,15 @@ export class CombatCloseupController {
     const a = this.active;
     const vp = LAYOUT.MAP_VIEW;
 
-    // Authentic 1995 REKO3 clean battle close-up window (468x192, pure battlefield + compact top-corner Name/HP!)
-    const w = 468;
-    const h = 192;
-    const x = vp.x + Math.floor((vp.w - w) / 2);
-    const y = vp.y + Math.floor((vp.h - h) / 2);
-    const viewX = x + 8;
-    const viewY = y + 8;
-    const viewW = w - 16;
-    const viewH = h - 16;
+    // Authentic 1995 DOS REKO3 Full Upper-Viewport Battle Scene + Bottom 2-Panel General Info!
+    const w = vp.w - 4;
+    const h = 216;
+    const x = vp.x + 2;
+    const y = vp.y + 2;
+    const viewX = x + 6;
+    const viewY = y + 6;
+    const viewW = w - 12;
+    const viewH = h - 12;
 
     renderer.drawKoeiPopup(x, y, w, h);
 
@@ -561,14 +561,59 @@ export class CombatCloseupController {
 
     ctx.restore();
 
-    // Authentic 1995 REKO3 compact top-corner Name + HP badges (no intrusive banner covering sky or bottom portraits!)
-    const atkCol = a.attacker.faction === 'player' ? '#77ddff' : a.attacker.faction === 'ally' ? '#ffee66' : '#ff8877';
-    const defCol = a.defender.faction === 'player' ? '#77ddff' : a.defender.faction === 'ally' ? '#ffee66' : '#ff8877';
-    ctx.fillStyle = 'rgba(8, 18, 42, 0.72)';
-    ctx.fillRect(viewX + 4, viewY + 4, 134, 20);
-    ctx.fillRect(viewX + viewW - 138, viewY + 4, 134, 20);
-    renderer.drawText(`${a.attacker.general.name}  ${atkHpShown}`, viewX + 10, viewY + 8, atkCol, 12);
-    renderer.drawText(`${a.defender.general.name}  ${defHpShown}`, viewX + viewW - 132, viewY + 8, defCol, 12);
+    // Authentic 1995 DOS REKO3 Bottom Two Side-by-Side General Info Panels (左下我方／右下敵方武將資訊欄!)
+    this.drawBottomInfoPanels(renderer, vp, y + h + 2, a.attacker, a.defender, atkHpShown, defHpShown);
+  }
+
+  /**
+   * Authentic 1995 DOS REKO3 Dual Bottom General Info Panels (Portrait + Name + Class + Lv + HP Bar + Morale).
+   */
+  drawBottomInfoPanels(renderer, vp, panelY, leftUnit, rightUnit, leftHp, rightHp, strategyLabel = '') {
+    const { ctx } = renderer;
+    const panelH = Math.max(82, vp.y + vp.h - panelY - 2);
+    const gap = 4;
+    const halfW = Math.floor((vp.w - 4 - gap) / 2);
+    const leftX = vp.x + 2;
+    const rightX = leftX + halfW + gap;
+
+    const drawSide = (px, unit, hpShown, isLeft) => {
+      renderer.drawKoeiPopup(px, panelY, halfW, panelH);
+      const face = this.getFace ? this.getFace(unit.general.faceId) : null;
+      const fx = px + 8;
+      const fy = panelY + Math.floor((panelH - 64) / 2);
+      if (face) {
+        ctx.drawImage(face, 0, 0, face.width, face.height, fx, fy, 52, 64);
+        ctx.strokeStyle = '#d8b454';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(fx, fy, 52, 64);
+      }
+      const tx = px + 68;
+      const nameCol = unit.faction === 'player' ? '#77ddff' : unit.faction === 'ally' ? '#ffee66' : '#ff9988';
+      const clsName = unit.classDef?.name || '';
+      renderer.drawText(unit.general.name, tx, panelY + 9, nameCol, 13);
+      renderer.drawText(`${clsName} Lv.${unit.level}`, tx + 54, panelY + 10, '#ffffff', 11);
+      if (isLeft && strategyLabel) {
+        renderer.drawText(`【${strategyLabel}】`, tx, panelY + 28, '#ffee66', 11);
+      } else {
+        renderer.drawText(`士氣 ${String(unit.morale ?? 100).padStart(3, ' ')}`, tx, panelY + 28, '#a8e4ff', 11);
+      }
+      // Classic HP bar + numeric readout
+      const barX = tx;
+      const barY = panelY + 46;
+      const barW = halfW - 78;
+      const ratio = Math.max(0, Math.min(1, hpShown / Math.max(1, unit.maxHp)));
+      ctx.fillStyle = '#122044';
+      ctx.fillRect(barX, barY, barW, 12);
+      ctx.fillStyle = unit.faction === 'enemy' ? '#3388dd' : '#28c878';
+      ctx.fillRect(barX, barY, Math.round(barW * ratio), 12);
+      ctx.strokeStyle = '#88aad8';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(barX + 0.5, barY + 0.5, barW - 1, 11);
+      renderer.drawText(`兵力 ${hpShown}/${unit.maxHp}`, barX, panelY + 62, '#ffffff', 11);
+    };
+
+    drawSide(leftX, leftUnit, leftHp, true);
+    drawSide(rightX, rightUnit, rightHp, false);
   }
 
   /**
@@ -578,14 +623,14 @@ export class CombatCloseupController {
     const { ctx } = renderer;
     const a = this.active;
     const vp = LAYOUT.MAP_VIEW;
-    const w = 468;
-    const h = 192;
-    const x = vp.x + Math.floor((vp.w - w) / 2);
-    const y = vp.y + Math.floor((vp.h - h) / 2);
-    const viewX = x + 8;
-    const viewY = y + 8;
-    const viewW = w - 16;
-    const viewH = h - 16;
+    const w = vp.w - 4;
+    const h = 216;
+    const x = vp.x + 2;
+    const y = vp.y + 2;
+    const viewX = x + 6;
+    const viewY = y + 6;
+    const viewW = w - 12;
+    const viewH = h - 12;
 
     const shake =
       a.tick >= a.hitTick && a.tick <= a.hitTick + 36
@@ -801,14 +846,8 @@ export class CombatCloseupController {
 
     ctx.restore();
 
-    // Compact top-corner Caster + Strategy Name (left) & Target Name + HP (right)
+    // Authentic 1995 DOS REKO3 Bottom Two Side-by-Side General Info Panels for Strategy Close-Up!
     const sNm = (a.strategy?.name || '').replace(/\s/g, '');
-    const atkCol = a.attacker.faction === 'player' ? '#77ddff' : a.attacker.faction === 'ally' ? '#ffee66' : '#ff8877';
-    const defCol = a.defender.faction === 'player' ? '#77ddff' : a.defender.faction === 'ally' ? '#ffee66' : '#ff8877';
-    ctx.fillStyle = 'rgba(8, 18, 42, 0.78)';
-    ctx.fillRect(viewX + 4, viewY + 4, 152, 20);
-    ctx.fillRect(viewX + viewW - 138, viewY + 4, 134, 20);
-    renderer.drawText(`${a.attacker.general.name}・${sNm}`, viewX + 10, viewY + 8, atkCol, 12);
-    renderer.drawText(`${a.defender.general.name}  ${defHpShown}`, viewX + viewW - 132, viewY + 8, defCol, 12);
+    this.drawBottomInfoPanels(renderer, vp, y + h + 2, a.attacker, a.defender, a.attacker.hp, defHpShown, sNm);
   }
 }

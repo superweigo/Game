@@ -2247,7 +2247,8 @@ async function main() {
         ui.speakerName,
         getFace(ui.speakerFaceId),
         getBattleDialoguePos(),
-        ui.msgAlpha
+        ui.msgAlpha,
+        ui.tick
       );
     } else if ((ui.msgAlpha || 0) > 0.04 && ui.fadeMsg) {
       ui.msgAlpha = Math.max(0, ui.msgAlpha - 0.16);
@@ -2257,7 +2258,8 @@ async function main() {
         ui.fadeMsg.speakerName,
         getFace(ui.fadeMsg.speakerFaceId),
         getBattleDialoguePos(),
-        ui.msgAlpha
+        ui.msgAlpha,
+        ui.tick
       );
     }
     renderer.applyPostFilter(ui.visualMode);

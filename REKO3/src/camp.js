@@ -1526,6 +1526,22 @@ export class CampController {
           return;
         }
         return;
+      } else if (this.activeDialogue.askPreBattleExchange) {
+        if (this.hit(p, { x: 256, y: 214, w: 56, h: 24 })) {
+          this.activeDialogue = null;
+          const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
+          this.preExSelectedGid = ids[0] ?? 0;
+          this.preExTransfer = null;
+          this.subView = 'PRE_BATTLE_EXCHANGE';
+          this.statusMsg = '點選左側武將檢視道具，點右側道具可轉交或裝備';
+          return;
+        }
+        if (this.hit(p, { x: 320, y: 214, w: 56, h: 24 })) {
+          this.activeDialogue = null;
+          this.promptPreMarchSave();
+          return;
+        }
+        return;
       } else if (this.activeDialogue.askPreMarchSave) {
         if (this.hit(p, { x: 256, y: 214, w: 56, h: 24 })) {
           this.activeDialogue = null;
@@ -1554,9 +1570,9 @@ export class CampController {
               if (this.deployOrder && !this.deployOrder.includes(gid)) this.deployOrder.push(gid);
             }
           }
-          // Authentic 1995 REKO3: Prologue marches after pre-battle save prompt; Ch1-4 opens Deployment Picker first!
+          // Authentic 1995 REKO3: Prologue asks Pre-Battle Item Exchange -> Save -> March; Ch1-4 opens Deployment Picker first!
           if (this.getCurrentChapter() === 0 && Object.keys(this.roster).length <= 8) {
-            this.promptPreMarchSave();
+            this.promptPreBattleExchange();
           } else {
             this.subView = 'DEPLOY';
             this.statusMsg = '讓哪名武將參加戰鬥？';
@@ -1573,13 +1589,84 @@ export class CampController {
       }
     }
 
+    if (this.subView === 'PRE_BATTLE_EXCHANGE') {
+      const mv = CAMP_LAYOUT.MAIN_VIEW;
+      const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
+      const shownIds = ids.slice(0, 10);
+      // Bottom-right 「出 陣」 button -> proceed to pre-battle save & march!
+      if (this.hit(p, { x: mv.x + mv.w - 98, y: mv.y + mv.h - 34, w: 82, h: 24 })) {
+        this.preExTransfer = null;
+        this.subView = 'MAP';
+        this.promptPreMarchSave();
+        return;
+      }
+      // Left panel general list
+      for (let i = 0; i < shownIds.length; i++) {
+        const gy = mv.y + 38 + i * 24;
+        if (this.hit(p, { x: mv.x + 14, y: gy, w: 146, h: 22 })) {
+          const targetGid = shownIds[i];
+          if (this.preExTransfer && this.preExTransfer.fromGid !== targetGid) {
+            const fromSt = this.roster[this.preExTransfer.fromGid];
+            const toSt = this.roster[targetGid];
+            if (toSt && fromSt) {
+              if (!toSt.bag) toSt.bag = [];
+              if (toSt.bag.length >= 8) {
+                this.statusMsg = `${this.generals[targetGid]?.name} 的道具欄已滿（8/8）！`;
+              } else {
+                const [moved] = fromSt.bag.splice(this.preExTransfer.slotIdx, 1);
+                if (moved) {
+                  toSt.bag.push(moved);
+                  this.statusMsg = `已將「${ITEMS[moved]?.name || moved}」交給 ${this.generals[targetGid]?.name}！`;
+                }
+              }
+            }
+            this.preExTransfer = null;
+          } else {
+            this.preExTransfer = null;
+            this.preExSelectedGid = targetGid;
+          }
+          this.audio?.sfxSelect?.();
+          return;
+        }
+      }
+      // Right bottom panel: 8-slot personal bag
+      const curGid = this.preExSelectedGid ?? (shownIds[0] ?? 0);
+      const st = this.roster[curGid];
+      if (st && Array.isArray(st.bag)) {
+        for (let i = 0; i < 8; i++) {
+          const col = i % 2;
+          const row = Math.floor(i / 2);
+          const ix = mv.x + 174 + col * 158;
+          const iy = mv.y + 150 + row * 28;
+          if (this.hit(p, { x: ix, y: iy, w: 152, h: 24 })) {
+            const itemId = st.bag[i];
+            if (!itemId) return;
+            if (this.preExTransfer && this.preExTransfer.fromGid === curGid && this.preExTransfer.slotIdx === i) {
+              // Clicking same item again: equip if equippable, else cancel selection
+              const it = ITEMS[itemId];
+              if (it?.category === 'equip') {
+                this.equipItem(curGid, itemId);
+              }
+              this.preExTransfer = null;
+            } else {
+              this.preExTransfer = { fromGid: curGid, slotIdx: i, itemId };
+              this.statusMsg = `請點選左側武將交出「${ITEMS[itemId]?.name || itemId}」（再點一次可裝備）`;
+            }
+            this.audio?.sfxSelect?.();
+            return;
+          }
+        }
+      }
+      return;
+    }
+
     if (this.subView === 'DEPLOY') {
       const mv = CAMP_LAYOUT.MAIN_VIEW;
       const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
-      // Confirm deploy button -> Authentic 1995 REKO3 pre-battle save prompt ("現在儲存嗎？")
+      // Confirm deploy button -> Authentic 1995 REKO3 pre-battle item exchange prompt ("要交換道具嗎？")
       if (this.hit(p, { x: mv.x + mv.w - 196, y: mv.y + 12, w: 96, h: 24 })) {
         this.subView = 'MAP';
-        this.promptPreMarchSave();
+        this.promptPreBattleExchange();
         return;
       }
       // Cancel button
@@ -2502,6 +2589,8 @@ export class CampController {
         this.renderShop(renderer, mv, campNpcsImg);
       } else if (this.subView === 'DEPLOY') {
         this.renderDeployPicker(renderer, mv);
+      } else if (this.subView === 'PRE_BATTLE_EXCHANGE') {
+        this.renderPreBattleExchange(renderer, mv);
       } else if (this.subView === 'SAVE_MENU') {
         this.renderSaveMenu(renderer, mv);
       }
@@ -2552,6 +2641,19 @@ export class CampController {
 
   checkStoryBranchChoice(wonStageId) {
     const BRANCHES = {
+      2: {
+        text: '信都已克，前往巨鹿有兩條進軍路線：\n【是】走廣川路線（先戰麴義，再攻巨鹿張郃）\n【否】直取巨鹿路線（繞開廣川，直攻巨鹿張郃）',
+        onYes: () => {
+          this.stageIndex = 3;
+          this.campaignFlags.juluRoute = 'guangchuan';
+          this.activeDialogue = { generalId: 0, text: '好！我軍經由廣川進軍，先破麴義再攻巨鹿！（獲得更多實戰歷練與軍資）' };
+        },
+        onNo: () => {
+          this.stageIndex = 4;
+          this.campaignFlags.juluRoute = 'direct';
+          this.activeDialogue = { generalId: 0, text: '兵貴神速！我軍繞開廣川，直接進軍巨鹿迎戰張郃！' };
+        },
+      },
       5: {
         text: '陶謙遣使求援，曹操大軍正圍攻徐州．\n是否立刻發兵救援徐州？（是：人望＋、獲軍資）',
         onYes: () => {
@@ -2600,6 +2702,15 @@ export class CampController {
     return true;
   }
 
+  promptPreBattleExchange() {
+    this.dialogueAlpha = 0;
+    this.activeDialogue = {
+      generalId: null,
+      text: `即將進軍「${this.getNextStageTitle()}」．\n要交換道具嗎？`,
+      askPreBattleExchange: true,
+    };
+  }
+
   promptPreMarchSave(customText = null) {
     this.dialogueAlpha = 0;
     this.activeDialogue = {
@@ -2641,23 +2752,15 @@ export class CampController {
       ctx.restore();
       return;
     }
-    if (d.askCheat || d.askPreMarchSave || d.askStoryBranch) {
+    if (d.askCheat || d.askPreMarchSave || d.askPreBattleExchange || d.askStoryBranch) {
       const bx = mv.x + 128;
       const by = mv.y + 104;
       const bw = 258;
       const bh = 128;
       renderer.drawKoeiPopup(bx, by, bw, bh);
       renderer.drawWrappedText(d.text, bx + 16, by + 14, bw - 32, 20, UI_COLORS.TEXT_WHITE, 13, 4);
-      ctx.fillStyle = '#6c8c84';
-      ctx.fillRect(256, 214, 56, 24);
-      ctx.strokeStyle = '#d8e8e0';
-      ctx.strokeRect(256.5, 214.5, 55, 23);
-      renderer.drawText('是', 277, 219, '#ffffff', 13);
-      ctx.fillStyle = '#6c8c84';
-      ctx.fillRect(320, 214, 56, 24);
-      ctx.strokeStyle = '#d8e8e0';
-      ctx.strokeRect(320.5, 214.5, 55, 23);
-      renderer.drawText('否', 341, 219, '#ffffff', 13);
+      renderer.drawGreyButton(256, 214, 56, 24, '是', false, false);
+      renderer.drawGreyButton(320, 214, 56, 24, '否', false, false);
       ctx.restore();
       return;
     }
@@ -2700,12 +2803,10 @@ export class CampController {
 
     if (d.askMarch) {
       const btnY = by + 54;
-      renderer.drawKoeiPopup(356, btnY, 68, 24);
-      renderer.drawText('　是　', 370, btnY + 5, UI_COLORS.TEXT_YELLOW, 13);
-      renderer.drawKoeiPopup(432, btnY, 68, 24);
-      renderer.drawText('　否　', 446, btnY + 5, UI_COLORS.TEXT_WHITE, 13);
+      renderer.drawGreyButton(356, btnY, 68, 24, '　是　', false, false);
+      renderer.drawGreyButton(432, btnY, 68, 24, '　否　', false, false);
     } else {
-      renderer.drawText('▼ 點擊關閉', bx + bw - 82, by + bh - 18, UI_COLORS.TEXT_YELLOW, 11);
+      renderer.drawMousePromptIcon(bx + bw - 20, by + bh - 21, this.tick || 0);
     }
     ctx.restore();
   }
@@ -3470,8 +3571,116 @@ export class CampController {
         ? MAIN_CAMP_STRINGS.saveConfirm(this.saveConfirmSlot)
         : MAIN_CAMP_STRINGS.loadConfirm(this.saveConfirmSlot);
       renderer.drawCenteredText(msg, cx + 132, cy + 18, UI_COLORS.TEXT_WHITE, 13);
-      drawBevelBtn(cx + 48, cy + 56, 68, 24, '　是　', true);
-      drawBevelBtn(cx + 148, cy + 56, 68, 24, '　否　', false);
+      renderer.drawGreyButton(cx + 48, cy + 56, 68, 24, '　是　', false, false);
+      renderer.drawGreyButton(cx + 148, cy + 56, 68, 24, '　否　', false, false);
     }
+  }
+
+  /**
+   * Authentic 1995 DOS REKO3 Grey-Background Pre-Battle Item Exchange Screen
+   * (灰色底圖：左欄人員名單、右欄上方頭像與能力、右欄下方 8 格道具欄).
+   */
+  renderPreBattleExchange(renderer, mv) {
+    const { ctx } = renderer;
+    const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
+    const shownIds = ids.slice(0, 10);
+    const curGid = this.preExSelectedGid ?? (shownIds[0] ?? 0);
+    const g = this.generals[curGid];
+    const st = this.roster[curGid];
+    const cls = UNIT_CLASSES[st?.classKey] || UNIT_CLASSES.light_infantry;
+
+    // 1) Classic 1995 DOS stone-grey textured background
+    ctx.save();
+    ctx.fillStyle = '#8c8c84';
+    ctx.fillRect(mv.x, mv.y, mv.w, mv.h);
+    ctx.strokeStyle = 'rgba(52, 52, 48, 0.22)';
+    ctx.lineWidth = 1;
+    for (let gx = mv.x + 8; gx < mv.x + mv.w; gx += 12) {
+      ctx.beginPath();
+      ctx.moveTo(gx, mv.y);
+      ctx.lineTo(gx, mv.y + mv.h);
+      ctx.stroke();
+    }
+    for (let gy = mv.y + 8; gy < mv.y + mv.h; gy += 12) {
+      ctx.beginPath();
+      ctx.moveTo(mv.x, gy);
+      ctx.lineTo(mv.x + mv.w, gy);
+      ctx.stroke();
+    }
+    // Top title bar
+    renderer.drawKoeiPopup(mv.x + 8, mv.y + 6, mv.w - 16, 26);
+    renderer.drawText('戰前道具整備與交換（左：人員名單／右：頭像與 8 格道具欄）', mv.x + 18, mv.y + 13, UI_COLORS.TEXT_YELLOW, 12);
+
+    // 2) Left panel: Personnel List (人員名單)
+    renderer.drawKoeiPopup(mv.x + 8, mv.y + 34, 158, mv.h - 42);
+    shownIds.forEach((gid, idx) => {
+      const gy = mv.y + 38 + idx * 24;
+      const isSel = gid === curGid;
+      const isTransferTarget = Boolean(this.preExTransfer && this.preExTransfer.fromGid !== gid);
+      if (isSel) {
+        ctx.fillStyle = 'rgba(120, 185, 255, 0.36)';
+        ctx.fillRect(mv.x + 14, gy, 146, 22);
+        ctx.strokeStyle = '#ffee66';
+        ctx.strokeRect(mv.x + 14.5, gy + 0.5, 145, 21);
+      } else if (isTransferTarget) {
+        ctx.fillStyle = 'rgba(255, 220, 90, 0.14)';
+        ctx.fillRect(mv.x + 14, gy, 146, 22);
+      }
+      const gn = this.generals[gid]?.name || '';
+      const bagCnt = (this.roster[gid]?.bag || []).length;
+      renderer.drawText(gn, mv.x + 22, gy + 5, isSel ? '#ffee66' : '#ffffff', 12);
+      renderer.drawText(`(${bagCnt}/8)`, mv.x + 114, gy + 5, bagCnt >= 8 ? '#ff8877' : '#99ddff', 11);
+    });
+
+    // 3) Right Top Panel: Selected General Portrait & Stats
+    renderer.drawKoeiPopup(mv.x + 170, mv.y + 34, mv.w - 178, 102);
+    if (g && st) {
+      const face = this.getFace(g.faceId);
+      if (face) {
+        ctx.drawImage(face, 0, 0, face.width, face.height, mv.x + 182, mv.y + 44, 64, 80);
+        ctx.strokeStyle = '#d8b858';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(mv.x + 182, mv.y + 44, 64, 80);
+      }
+      const maxHp = cls.baseHp + (st.level - 1) * cls.hpPerLevel;
+      const atk = Math.round((g.war * 0.8 + cls.atkBase) * (1 + st.level * 0.04));
+      const def = Math.round((g.lead * 0.8 + cls.defBase) * (1 + st.level * 0.04));
+      renderer.drawText(`${g.name}　${cls.name}`, mv.x + 258, mv.y + 46, UI_COLORS.TEXT_YELLOW, 14);
+      renderer.drawText(`等級 ${st.level}　　兵力 ${maxHp}`, mv.x + 258, mv.y + 70, '#ffffff', 12);
+      renderer.drawText(`武力 ${g.war}　智力 ${g.intel}　統率 ${g.lead}`, mv.x + 258, mv.y + 92, '#b8e4ff', 12);
+      renderer.drawText(`攻擊力 ${atk}　防禦力 ${def}`, mv.x + 258, mv.y + 112, '#ffffff', 12);
+    }
+
+    // 4) Right Bottom Panel: 8-Slot Personal Item Bag (2 cols × 4 rows)
+    renderer.drawKoeiPopup(mv.x + 170, mv.y + 142, mv.w - 178, mv.h - 150);
+    const bag = st?.bag || [];
+    for (let i = 0; i < 8; i++) {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const ix = mv.x + 176 + col * 158;
+      const iy = mv.y + 150 + row * 28;
+      const itemId = bag[i];
+      const it = itemId ? ITEMS[itemId] : null;
+      const isPicked = Boolean(this.preExTransfer && this.preExTransfer.fromGid === curGid && this.preExTransfer.slotIdx === i);
+      ctx.fillStyle = isPicked ? 'rgba(255, 220, 80, 0.30)' : 'rgba(10, 22, 54, 0.55)';
+      ctx.fillRect(ix, iy, 152, 24);
+      ctx.strokeStyle = isPicked ? '#ffee66' : '#4a6898';
+      ctx.strokeRect(ix + 0.5, iy + 0.5, 151, 23);
+      if (it) {
+        renderer.drawItemIcon(it, ix + 5, iy + 5, 13);
+        renderer.drawText(it.name, ix + 22, iy + 6, isPicked ? '#ffee66' : '#ffffff', 12);
+      } else {
+        renderer.drawText('──────', ix + 26, iy + 6, '#5c7090', 11);
+      }
+    }
+    renderer.drawText(
+      this.preExTransfer ? '請點左側武將接收道具' : '點道具選擇轉交／再點可裝備',
+      mv.x + 178,
+      mv.y + mv.h - 28,
+      '#99ddff',
+      11
+    );
+    renderer.drawGreyButton(mv.x + mv.w - 98, mv.y + mv.h - 34, 82, 24, '出　陣', false, false);
+    ctx.restore();
   }
 }

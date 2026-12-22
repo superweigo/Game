@@ -744,13 +744,7 @@ export class Reko3Renderer {
     items.forEach((item, idx) => {
       const iy = y + 8 + idx * 22;
       if (oliveStyle) {
-        this.ctx.fillStyle = item.disabled ? '#4a5240' : idx === hoverIdx ? '#9ca868' : '#7c8a5c';
-        this.ctx.fillRect(x + 8, iy - 1, w - 16, 20);
-        this.ctx.strokeStyle = idx === hoverIdx && !item.disabled ? '#ffee66' : '#d8e0b8';
-        this.ctx.lineWidth = 1;
-        this.ctx.strokeRect(x + 8.5, iy - 0.5, w - 17, 19);
-        const tx = x + Math.max(10, Math.floor((w - item.label.length * 13) / 2));
-        this.drawText(item.label, tx, iy + 2, item.disabled ? '#99a499' : '#ffffff', 13);
+        this.drawGreyButton(x + 8, iy - 1, w - 16, 20, item.label, idx === hoverIdx && !item.disabled, item.disabled);
       } else {
         if (idx === hoverIdx && !item.disabled) {
           this.ctx.fillStyle = 'rgba(80, 140, 230, 0.45)';
@@ -767,7 +761,72 @@ export class Reko3Renderer {
     });
   }
 
-  drawMessageOverlay(text, hint, speakerName = null, speakerPortrait = null, boxPos = 'bottom', alpha = 1) {
+  /**
+   * Authentic 1995 DOS REKO3 Stone-Grey Beveled Button (原版灰色立體「是／否」按鈕).
+   */
+  drawGreyButton(x, y, w, h, label, hover = false, disabled = false) {
+    const { ctx } = this;
+    ctx.save();
+    ctx.fillStyle = disabled ? '#686862' : hover ? '#b8b8b0' : '#9c9c94';
+    ctx.fillRect(x, y, w, h);
+    // Top & left bright bevel
+    ctx.strokeStyle = hover ? '#ffffff' : '#e0e0d8';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(x + 0.5, y + h - 0.5);
+    ctx.lineTo(x + 0.5, y + 0.5);
+    ctx.lineTo(x + w - 0.5, y + 0.5);
+    ctx.stroke();
+    // Bottom & right dark bevel
+    ctx.strokeStyle = '#3c3c36';
+    ctx.beginPath();
+    ctx.moveTo(x + w - 0.5, y + 0.5);
+    ctx.lineTo(x + w - 0.5, y + h - 0.5);
+    ctx.lineTo(x + 0.5, y + h - 0.5);
+    ctx.stroke();
+    // Subtle outer hairline
+    ctx.strokeStyle = hover ? '#ffee66' : '#242420';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x - 0.5, y - 0.5, w + 1, h + 1);
+    const textCol = disabled ? '#b0b0a8' : hover ? '#ffee55' : '#ffffff';
+    this.drawCenteredText(label, x + w / 2, y + Math.max(2, Math.floor((h - 13) / 2)), textCol, 13);
+    ctx.restore();
+  }
+
+  /**
+   * Authentic 1995 DOS REKO3 Alternating Left/Right Blinking 2-Button Mouse Prompt Icon (等訊息滑鼠左右鍵互換閃爍動畫!).
+   */
+  drawMousePromptIcon(x, y, tick = 0) {
+    const { ctx } = this;
+    const leftLit = Math.floor(tick / 14) % 2 === 0;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    // Mouse cable stub
+    ctx.fillStyle = '#c8ccd4';
+    ctx.fillRect(5, 0, 2, 2);
+    // Outer dark silhouette (12x14 body)
+    ctx.fillStyle = '#181c24';
+    ctx.fillRect(1, 2, 10, 13);
+    ctx.fillRect(0, 3, 12, 11);
+    // Lower palm body
+    ctx.fillStyle = '#c8ccd4';
+    ctx.fillRect(1, 8, 10, 6);
+    ctx.fillStyle = '#8e94a0';
+    ctx.fillRect(1, 12, 10, 2);
+    // Left mouse button (alternates golden-yellow / silver)
+    ctx.fillStyle = leftLit ? '#ffee55' : '#9ca2ae';
+    ctx.fillRect(1, 3, 4, 4);
+    // Right mouse button (alternates opposite of left!)
+    ctx.fillStyle = !leftLit ? '#ffee55' : '#9ca2ae';
+    ctx.fillRect(7, 3, 4, 4);
+    // Center button seam
+    ctx.fillStyle = '#20242c';
+    ctx.fillRect(5, 3, 2, 5);
+    ctx.fillRect(1, 7, 10, 1);
+    ctx.restore();
+  }
+
+  drawMessageOverlay(text, hint, speakerName = null, speakerPortrait = null, boxPos = 'bottom', alpha = 1, tick = 0) {
     if (!text || alpha <= 0.01) return;
     this.ctx.save();
     this.ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
@@ -835,7 +894,7 @@ export class Reko3Renderer {
       y += lineStep;
     }
     if (hint) {
-      this.drawText(hint, r.x + r.w - 94, r.y + r.h - 17, UI_COLORS.TEXT_YELLOW, 11);
+      this.drawMousePromptIcon(r.x + r.w - 20, r.y + r.h - 21, tick);
     }
     this.ctx.restore();
   }
