@@ -257,16 +257,59 @@ export class Reko3Renderer {
       }
     }
 
-    // Highlight attackable / strategy / item target cells (authentic 1995: NOT shown during MOVE_SELECT!)
+    // Highlight full valid strategy / attack / item range diamond (authentic 1995 DOS REKO3!)
+    if (
+      (uiState.mode === 'TARGET_SELECT' || uiState.mode === 'STRATEGY_TARGET' || uiState.mode === 'ITEM_TARGET') &&
+      uiState.selectedUnit
+    ) {
+      const u = uiState.selectedUnit;
+      let minR = 1;
+      let maxR = 1;
+      let isSupport = false;
+      if (uiState.mode === 'TARGET_SELECT') {
+        minR = u.classDef?.minRange || 1;
+        maxR = u.classDef?.maxRange || 1;
+      } else if (uiState.mode === 'STRATEGY_TARGET' && uiState.activeStrategy) {
+        const st = uiState.activeStrategy;
+        isSupport = st.targetType === 'friendly' || st.targetType === 'self_aoe' || st.targetType === 'self_aoe_any';
+        minR = isSupport ? 0 : (st.minRange ?? 1);
+        maxR = st.targetType === 'self_aoe' || st.targetType === 'self_aoe_any' ? 2 : (st.maxRange ?? 2);
+      } else if (uiState.mode === 'ITEM_TARGET' && uiState.activeItem) {
+        const it = uiState.activeItem;
+        isSupport = it.targetType === 'self' || it.targetType === 'friendly';
+        minR = it.minRange ?? 1;
+        maxR = it.maxRange ?? 2;
+      }
+      for (let dy = -maxR; dy <= maxR; dy++) {
+        for (let dx = -maxR; dx <= maxR; dx++) {
+          const dist = Math.abs(dx) + Math.abs(dy);
+          if (dist < minR || dist > maxR) continue;
+          const rx = u.hx + dx;
+          const ry = u.hy + dy;
+          if (!engine.inBounds(rx, ry)) continue;
+          const px = vp.x + rx * 32 - camX;
+          const py = vp.y + ry * 32 - camY;
+          ctx.fillStyle = isSupport ? 'rgba(55, 210, 145, 0.24)' : 'rgba(255, 110, 45, 0.25)';
+          ctx.fillRect(px + 1, py + 1, 30, 30);
+          ctx.strokeStyle = isSupport ? 'rgba(110, 255, 190, 0.55)' : 'rgba(255, 170, 95, 0.62)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(px + 1.5, py + 1.5, 29, 29);
+        }
+      }
+    }
+
+    // Highlight valid target units inside range with bright border
     if ((uiState.mode === 'TARGET_SELECT' || uiState.mode === 'STRATEGY_TARGET' || uiState.mode === 'ITEM_TARGET') && uiState.attackTargets) {
-      const isHeal = uiState.mode === 'STRATEGY_TARGET' && uiState.activeStrategy?.targetType === 'friendly';
+      const isHeal =
+        uiState.mode === 'STRATEGY_TARGET' &&
+        (uiState.activeStrategy?.targetType === 'friendly' || uiState.activeStrategy?.targetType === 'self_aoe' || uiState.activeStrategy?.targetType === 'self_aoe_any');
       for (const t of uiState.attackTargets) {
         const dx = vp.x + t.hx * 32 - camX;
         const dy = vp.y + t.hy * 32 - camY;
-        ctx.fillStyle = isHeal ? 'rgba(60, 220, 110, 0.42)' : 'rgba(255, 50, 40, 0.45)';
+        ctx.fillStyle = isHeal ? 'rgba(60, 235, 125, 0.44)' : 'rgba(255, 50, 40, 0.46)';
         ctx.fillRect(dx + 1, dy + 1, 30, 30);
-        ctx.strokeStyle = isHeal ? '#66ff99' : '#ff6655';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = isHeal ? '#88ffbb' : '#ffee55';
+        ctx.lineWidth = 1.8;
         ctx.strokeRect(dx + 1.5, dy + 1.5, 29, 29);
       }
     }

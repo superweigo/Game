@@ -1,15 +1,15 @@
-import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=19';
-import { Reko3Renderer } from './renderer.js?v=19';
-import { BattleEngine } from './engine/battle.js?v=19';
-import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=19';
-import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=19';
-import { STAGES } from './engine/stages.js?v=19';
-import { CampController } from './camp.js?v=19';
-import { WorldMapController } from './worldmap.js?v=19';
-import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=19';
-import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=19';
-import { Reko3Audio } from './audio.js?v=19';
-import { saveStore } from './save_store.js?v=19';
+import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=20';
+import { Reko3Renderer } from './renderer.js?v=20';
+import { BattleEngine } from './engine/battle.js?v=20';
+import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=20';
+import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=20';
+import { STAGES } from './engine/stages.js?v=20';
+import { CampController } from './camp.js?v=20';
+import { WorldMapController } from './worldmap.js?v=20';
+import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=20';
+import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=20';
+import { Reko3Audio } from './audio.js?v=20';
+import { saveStore } from './save_store.js?v=20';
 
 // Verbatim MAIN.EXE battle system message table (0x37ef4..0x3b08d)
 const MAIN_BATTLE_TEXT = {
@@ -90,7 +90,7 @@ async function main() {
     fetch('./assets/data/op_ed_music.json').then((r) => r.json()).catch(() => null),
     loadImage('./assets/tiles/hexzchp_set1_hd.png?v=7').catch(() => loadImage('./assets/tiles/hexzchp_set1.png')),
     loadImage('./assets/tiles/hexzchp_set2_hd.png?v=7'),
-    loadImage('./assets/sprites/units_hexzchr_hd.png?v=12').catch(() => loadImage('./assets/sprites/units_hexzchr.png')),
+    loadImage('./assets/sprites/units_hexzchr_hd.png?v=13').catch(() => loadImage('./assets/sprites/units_hexzchr.png')),
     loadImage('./assets/sprites/hexz_specials.png').catch(() => null),
     loadImage('./assets/ui/frame_battle_hd.png'),
     loadImage('./assets/ui/frame_camp_hd.png'),
@@ -1939,8 +1939,13 @@ async function main() {
       e.preventDefault();
       const t = e.touches[0];
       const p = toLogical(t);
+      ui.mouseDrag.down = false;
+      ui.mouseDrag.dragging = false;
+      ui.mouseDrag.suppressClick = false;
       touchState.active = true;
       touchState.dragging = false;
+      touchState.startClientX = t.clientX;
+      touchState.startClientY = t.clientY;
       touchState.startX = p.x;
       touchState.startY = p.y;
       touchState.lastX = p.x;
@@ -1966,7 +1971,9 @@ async function main() {
       const dx = p.x - touchState.lastX;
       const dy = p.y - touchState.lastY;
       const totalDist = Math.hypot(p.x - touchState.startX, p.y - touchState.startY);
-      if (totalDist > 8) touchState.dragging = true;
+      // Generous finger-tap deadzone (18px, or 26px during MOVE_SELECT) so tapping a unit or destination NEVER swallows the tap!
+      const dragThreshold = ui.mode === 'MOVE_SELECT' ? 26 : 18;
+      if (totalDist > dragThreshold) touchState.dragging = true;
       if (touchState.dragging && scene === 'BATTLE' && ui.mode !== 'AI_TURN' && ui.mode !== 'DUEL' && ui.mode !== 'INTRO' && !ui.popupMenu) {
         ui.camX -= dx;
         ui.camY -= dy;
@@ -1986,9 +1993,11 @@ async function main() {
       const wasDrag = touchState.dragging;
       touchState.active = false;
       touchState.dragging = false;
+      ui.mouseDrag.suppressClick = false;
       if (!wasDrag && e.changedTouches.length > 0) {
-        const t = e.changedTouches[0];
-        canvas.dispatchEvent(new MouseEvent('click', { clientX: t.clientX, clientY: t.clientY, bubbles: true }));
+        const cx = touchState.startClientX ?? e.changedTouches[0].clientX;
+        const cy = touchState.startClientY ?? e.changedTouches[0].clientY;
+        canvas.dispatchEvent(new MouseEvent('click', { clientX: cx, clientY: cy, bubbles: true }));
       }
     },
     { passive: false }
