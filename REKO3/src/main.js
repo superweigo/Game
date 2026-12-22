@@ -90,7 +90,7 @@ async function main() {
     fetch('./assets/data/op_ed_music.json').then((r) => r.json()).catch(() => null),
     loadImage('./assets/tiles/hexzchp_set1_hd.png?v=7').catch(() => loadImage('./assets/tiles/hexzchp_set1.png')),
     loadImage('./assets/tiles/hexzchp_set2_hd.png?v=7'),
-    loadImage('./assets/sprites/units_hexzchr_hd.png?v=13').catch(() => loadImage('./assets/sprites/units_hexzchr.png')),
+    loadImage('./assets/sprites/units_hexzchr_hd.png?v=14').catch(() => loadImage('./assets/sprites/units_hexzchr.png')),
     loadImage('./assets/sprites/hexz_specials.png').catch(() => null),
     loadImage('./assets/ui/frame_battle_hd.png'),
     loadImage('./assets/ui/frame_camp_hd.png'),
@@ -99,7 +99,7 @@ async function main() {
     loadImage('./assets/camp/smap3_hd.png').catch(() => loadImage('./assets/camp/smap3.png')).catch(() => null),
     loadImage('./assets/camp/smap4_hd.png').catch(() => loadImage('./assets/camp/smap4.png')).catch(() => null),
     loadImage('./assets/camp/smap5_hd.png').catch(() => loadImage('./assets/camp/smap5.png')).catch(() => null),
-    loadImage('./assets/camp/camp_npcs_hd.png?v=2').catch(() => loadImage('./assets/camp/camp_npcs.png')),
+    loadImage('./assets/camp/camp_npcs_hd.png?v=3').catch(() => loadImage('./assets/camp/camp_npcs.png')),
     loadImage('./assets/camp/world_map_hd.png?v=2').catch(() => loadImage('./assets/camp/world_map.png?v=2')).catch(() => null),
     loadImage('./assets/camp/pmap0_luoyang_palace.png?v=5').catch(() => null),
     loadImage('./assets/camp/pmap1_chenliu_hall.png?v=5').catch(() => null),
@@ -1348,14 +1348,6 @@ async function main() {
       return;
     }
 
-    if (ui.terrainPopup && ui.mode === 'IDLE') {
-      renderer.drawTerrainPopup(engine, ui.terrainPopup, ui.camX, ui.camY, tileset, ui.tick);
-    } else if (ui.mode === 'IDLE' && hoveredUnit && !ui.popupMenu && !ui.messageText && !combatCloseup.active) {
-      renderer.drawUnitHoverPopup(hoveredUnit, ui.camX, ui.camY);
-    }
-    if (ui.victoryConditionModal) {
-      renderer.drawVictoryConditionModal(ui.victoryConditionModal);
-    }
     if (ui.popupMenu) {
       const m = ui.popupMenu;
       if (hitRect(p, m)) {
