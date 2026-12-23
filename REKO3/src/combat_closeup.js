@@ -2,10 +2,11 @@ import { LAYOUT, UI_COLORS } from './constants.js';
 
 function classToSoldierRow(classKey) {
   if (!classKey) return 0;
+  // Authentic 1995 SOLDIER.R3 5-row table: 0=短兵, 1=長兵, 2=戰車, 3=弓兵, 4=騎兵
   if (classKey.includes('cavalry')) return 4;
   if (classKey === 'archer' || classKey === 'crossbow' || classKey === 'catapult') return 3;
+  if (classKey === 'chariot') return 2;
   if (classKey === 'guard_infantry' || classKey === 'heavy_infantry') return 1;
-  if (classKey === 'supply_wagon' || classKey === 'drum_corps') return 2;
   return 0;
 }
 

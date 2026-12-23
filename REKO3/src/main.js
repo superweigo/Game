@@ -1,15 +1,15 @@
-import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=20';
-import { Reko3Renderer } from './renderer.js?v=20';
-import { BattleEngine } from './engine/battle.js?v=20';
-import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=20';
-import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=20';
-import { STAGES } from './engine/stages.js?v=20';
-import { CampController } from './camp.js?v=20';
-import { WorldMapController } from './worldmap.js?v=20';
-import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=20';
-import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=20';
-import { Reko3Audio } from './audio.js?v=20';
-import { saveStore } from './save_store.js?v=20';
+import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=23';
+import { Reko3Renderer } from './renderer.js?v=23';
+import { BattleEngine } from './engine/battle.js?v=23';
+import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=23';
+import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=23';
+import { STAGES } from './engine/stages.js?v=23';
+import { CampController } from './camp.js?v=23';
+import { WorldMapController } from './worldmap.js?v=23';
+import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=23';
+import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=23';
+import { Reko3Audio } from './audio.js?v=23';
+import { saveStore } from './save_store.js?v=23';
 
 // Verbatim MAIN.EXE battle system message table (0x37ef4..0x3b08d)
 const MAIN_BATTLE_TEXT = {
@@ -90,7 +90,7 @@ async function main() {
     fetch('./assets/data/op_ed_music.json').then((r) => r.json()).catch(() => null),
     loadImage('./assets/tiles/hexzchp_set1_hd.png?v=7').catch(() => loadImage('./assets/tiles/hexzchp_set1.png')),
     loadImage('./assets/tiles/hexzchp_set2_hd.png?v=7'),
-    loadImage('./assets/sprites/units_hexzchr_hd.png?v=14').catch(() => loadImage('./assets/sprites/units_hexzchr.png')),
+    loadImage('./assets/sprites/units_hexzchr_hd.png?v=15').catch(() => loadImage('./assets/sprites/units_hexzchr.png')),
     loadImage('./assets/sprites/hexz_specials.png').catch(() => null),
     loadImage('./assets/ui/frame_battle_hd.png'),
     loadImage('./assets/ui/frame_camp_hd.png'),
@@ -493,21 +493,12 @@ async function main() {
     const anyStrategyUsable = getLearnedStrategies(unit.classKey, unit.level).some((s) => engine.getStrategyTargets(unit, s).length > 0);
     const usableItems = engine.getUsableBattleItems(unit);
     const anyItemUsable = usableItems.some((x) => !x.disabled);
-    // Authentic 1995 MAIN.EXE: Drum Corps primary command IS 「演 奏」 (replaces 攻 擊, never an extra 5th button!)
-    const items = [];
-    if (unit.classKey === 'drum_corps') {
-      const hasNearbyAlly = engine.units.some(
-        (a) => a.alive && a.uid !== unit.uid && !engine.isHostile(unit.faction, a.faction) && Math.abs(a.hx - unit.hx) + Math.abs(a.hy - unit.hy) <= 2
-      );
-      items.push({ id: 'drum_perform', label: '演　奏', disabled: !hasNearbyAlly });
-    } else {
-      // Authentic 1995 MAIN.EXE @ 0x3a67f: Battle action menu ALWAYS shows 「攻 擊 / 策 略 / 道 具 / 休 息」 for all combat units!
-      items.push({ id: 'attack', label: '攻　擊', disabled: targets.length === 0 });
-    }
-    items.push(
+    // Authentic 1995 MAIN.EXE @ 0x3a67f: Battle action menu ALWAYS shows 「攻 擊 / 策 略 / 道 具 / 休 息」 for ALL units (including 軍樂隊!)
+    const items = [
+      { id: 'attack', label: '攻　擊', disabled: targets.length === 0 },
       { id: 'strategy', label: '策　略', disabled: !anyStrategyUsable },
       { id: 'item', label: '道　具', disabled: !anyItemUsable },
-    );
+    ];
     // Authentic MAIN.EXE special battlefield actions (開門 / 決口 / 放火 / 撤離 / 奇襲)
     const specials = engine.getSpecialActions ? engine.getSpecialActions(unit) : [];
     for (const sp of specials) {

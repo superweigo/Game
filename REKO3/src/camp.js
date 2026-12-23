@@ -1550,11 +1550,10 @@ export class CampController {
       } else if (this.activeDialogue.askPreBattleExchange) {
         if (this.hit(p, { x: 256, y: 214, w: 56, h: 24 })) {
           this.activeDialogue = null;
-          const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
-          this.preExSelectedGid = ids[0] ?? 0;
-          this.preExTransfer = null;
-          this.subView = 'PRE_BATTLE_EXCHANGE';
-          this.statusMsg = '點選左側武將檢視道具，點右側道具可轉交或裝備';
+          this.pendingMarchAfterExchange = true;
+          this.exchangePending = null;
+          this.subView = 'EXCHANGE';
+          this.statusMsg = '交換道具．';
           return;
         }
         if (this.hit(p, { x: 320, y: 214, w: 56, h: 24 })) {
@@ -1981,7 +1980,16 @@ export class CampController {
         }
         return;
       }
+      if (this.pendingMarchAfterExchange && this.hit(p, { x: mv.x + mv.w - 86, y: mv.y + mv.h - 32, w: 72, h: 22 })) {
+        this.pendingMarchAfterExchange = false;
+        this.subView = 'MAP';
+        this.promptPreMarchSave();
+        return;
+      }
+      const wasPreBattle = !!this.pendingMarchAfterExchange;
+      this.pendingMarchAfterExchange = false;
       this.subView = 'MAP';
+      if (wasPreBattle) this.promptPreMarchSave();
       return;
     }
 
@@ -3107,6 +3115,10 @@ export class CampController {
     ctx.fill();
     ctx.stroke();
     ctx.restore();
+
+    if (this.pendingMarchAfterExchange) {
+      renderer.drawGreyButton(mv.x + mv.w - 86, mv.y + mv.h - 32, 72, 22, '結　束', false);
+    }
   }
 
   // Classic 1995 "道具屋" (PMAP #11 / Ch0 PMAP #14) & "藥舖" (PMAP #10) interior + blue-lattice menu!
