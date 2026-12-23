@@ -14151,7 +14151,7 @@
     "mapId": 38,
     "maxTurns": 30,
     "boss": "張郃",
-    "objective": "一、夏侯德的潰滅",
+    "objective": "一、擊破張郃．",
     "introLines": [
       "第三章　漢中攻防戰",
       "我殺死了敵將夏侯淵．",
@@ -15911,7 +15911,7 @@
     "mapId": 40,
     "maxTurns": 40,
     "boss": "徐晃",
-    "objective": "一、夏侯德的潰滅",
+    "objective": "一、擊破徐晃．",
     "introLines": [
       "第三章　漢中攻防戰",
       "是！遵命！",
@@ -16435,7 +16435,7 @@
     "mapId": 41,
     "maxTurns": 40,
     "boss": "曹洪",
-    "objective": "一、夏侯德的潰滅",
+    "objective": "一、擊破曹洪．",
     "introLines": [
       "第三章　漢中攻防戰",
       "第三章　漢中攻防戰",

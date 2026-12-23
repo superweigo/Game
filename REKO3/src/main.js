@@ -1,15 +1,15 @@
-import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=23';
-import { Reko3Renderer } from './renderer.js?v=23';
-import { BattleEngine } from './engine/battle.js?v=23';
-import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=23';
-import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=23';
-import { STAGES } from './engine/stages.js?v=23';
-import { CampController } from './camp.js?v=23';
-import { WorldMapController } from './worldmap.js?v=23';
-import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=23';
-import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=23';
-import { Reko3Audio } from './audio.js?v=23';
-import { saveStore } from './save_store.js?v=23';
+import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=26';
+import { Reko3Renderer } from './renderer.js?v=26';
+import { BattleEngine } from './engine/battle.js?v=26';
+import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=26';
+import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=26';
+import { STAGES } from './engine/stages.js?v=26';
+import { CampController } from './camp.js?v=26';
+import { WorldMapController } from './worldmap.js?v=26';
+import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=26';
+import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=26';
+import { Reko3Audio } from './audio.js?v=26';
+import { saveStore } from './save_store.js?v=26';
 
 // Verbatim MAIN.EXE battle system message table (0x37ef4..0x3b08d)
 const MAIN_BATTLE_TEXT = {
@@ -400,21 +400,25 @@ async function main() {
     return 'top';
   }
 
+  function openVictoryConditionModal() {
+    setDialogue('', '');
+    const chIdx = currentStage.chapter ?? (currentStage.id <= 1 ? 0 : currentStage.id <= 17 ? 1 : currentStage.id <= 27 ? 2 : currentStage.id <= 47 ? 3 : 4);
+    const chNames = ['序章', '第一章', '第二章', '第三章', '第四章'];
+    ui.victoryConditionModal = {
+      chapterTitle: chNames[chIdx] || '序章',
+      stageTitle: currentStage.title || engine.title || '',
+      objectiveText: currentStage.objectiveText || '一、擊破敵軍主將．',
+      maxTurns: currentStage.maxTurns || engine.maxTurns || 30,
+    };
+    ui.mode = 'VICTORY_COND_MODAL';
+  }
+
   function showIntroStep() {
     const script = currentStage.introScript || [];
     if (ui.introIndex >= script.length) {
       // Authentic 1995 DOS REKO3 Start-of-Battle Victory Conditions Modal (Screenshot #3!)
       centerCameraOn(engine.units[0].hx, engine.units[0].hy);
-      setDialogue('', '');
-      const chIdx = currentStage.chapter ?? (currentStage.id <= 1 ? 0 : currentStage.id <= 17 ? 1 : currentStage.id <= 27 ? 2 : currentStage.id <= 47 ? 3 : 4);
-      const chNames = ['序章', '第一章', '第二章', '第三章', '第四章'];
-      ui.victoryConditionModal = {
-        chapterTitle: chNames[chIdx] || '序章',
-        stageTitle: currentStage.title || engine.title || '',
-        objectiveText: currentStage.objectiveText || '擊破敵軍主將．',
-        maxTurns: currentStage.maxTurns || engine.maxTurns || 30,
-      };
-      ui.mode = 'VICTORY_COND_MODAL';
+      openVictoryConditionModal();
       return;
     }
     const step = script[ui.introIndex];
@@ -875,7 +879,11 @@ async function main() {
               tick: 0,
               maxTick: 32,
             };
-            // Authentic 1995 DOS REKO3: All strategies play directly on the tactical battlefield map (no close-up cut)!
+            // Authentic 1995 REKO3: Offensive elemental strategies (火計/水計/落石) play close-up soldier & fire/water/rock scene!
+            if (ui.combatAnimEnabled && ['fire', 'water', 'rock'].includes(action.strategy.element)) {
+              const tAttr = engine.getTerrainAttr(action.target.hx, action.target.hy);
+              await new Promise((resolve) => combatCloseup.startStrategy(u, action.target, action.strategy, res, resolve, tAttr));
+            }
             showStrategyLog(res);
             const dwellMs = [960, 820, 680, 520, 360][Math.max(0, Math.min(4, (ui.moveSpeedLevel || 3) - 1))];
             await sleep(dwellMs);
@@ -1100,14 +1108,6 @@ async function main() {
       ui.mouseDrag.lastX = p.x;
       ui.mouseDrag.lastY = p.y;
       return;
-    }
-    if (ui.terrainPopup && ui.mode === 'IDLE') {
-      renderer.drawTerrainPopup(engine, ui.terrainPopup, ui.camX, ui.camY, tileset, ui.tick);
-    } else if (ui.mode === 'IDLE' && hoveredUnit && !ui.popupMenu && !ui.messageText && !combatCloseup.active) {
-      renderer.drawUnitHoverPopup(hoveredUnit, ui.camX, ui.camY);
-    }
-    if (ui.victoryConditionModal) {
-      renderer.drawVictoryConditionModal(ui.victoryConditionModal);
     }
     if (ui.popupMenu) {
       const m = ui.popupMenu;
@@ -1423,8 +1423,8 @@ async function main() {
             ui.mode = 'CONFIRM_MENU';
             return;
           } else if (item.id === 'objective') {
-            setDialogue(`【關卡勝利條件】${currentStage.objectiveText || '擊破敵軍主將'}\n【敗北條件】劉備部隊撤退或超過 ${currentStage.maxTurns || 30} 回合`, '');
             clearSelection();
+            openVictoryConditionModal();
           } else if (item.id === 'toggle_anim') {
             openSub('combat_anim', 110, [
               { id: 'on', label: '觀　看', disabled: false },
@@ -1861,10 +1861,21 @@ async function main() {
           tick: 0,
           maxTick: 36,
         };
-        // Authentic 1995 DOS REKO3: All strategies play directly on the tactical battlefield map (no close-up cut)!
-        showStrategyLog(res);
-        clearSelection();
-        checkAutoEndPlayerPhase();
+        // Authentic 1995 REKO3: Offensive elemental strategies (火計/水計/落石) open the close-up combat scene with caster soldiers launching fire piles/waves/rocks!
+        if (ui.combatAnimEnabled && ['fire', 'water', 'rock'].includes(ui.activeStrategy.element)) {
+          const caster = ui.selectedUnit;
+          const strat = ui.activeStrategy;
+          const tAttr = engine.getTerrainAttr(target.hx, target.hy);
+          clearSelection();
+          combatCloseup.startStrategy(caster, target, strat, res, () => {
+            showStrategyLog(res);
+            checkAutoEndPlayerPhase();
+          }, tAttr);
+        } else {
+          showStrategyLog(res);
+          clearSelection();
+          checkAutoEndPlayerPhase();
+        }
       } else {
         cancelCurrentAction();
       }

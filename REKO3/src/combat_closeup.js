@@ -771,12 +771,14 @@ export class CombatCloseupController {
     ctx.fillStyle = hBlend;
     ctx.fillRect(viewX, groundY - 10, viewW, 20);
 
-    // Draw defending 8-soldier squad on the right-center ground plane
+    // Draw BOTH left-side caster 8-soldier squad (launching fire piles/strategy!) AND right-side defending 8-soldier squad!
     const dmgT = a.tick < a.hitTick + 6 ? 0 : Math.min(1, (a.tick - (a.hitTick + 6)) / 24);
     const defHpShown = Math.round(a.defHpBefore - (a.defHpBefore - a.defender.hp) * dmgT);
     const defCount = defHpShown <= 0 ? 0 : Math.max(1, Math.min(8, Math.ceil((defHpShown / Math.max(1, a.defender.maxHp)) * 8)));
+    const atkCount = Math.max(1, Math.min(8, Math.ceil((a.attacker.hp / Math.max(1, a.attacker.maxHp)) * 8)));
     const soldiersImg = combatAssets?.soldiers;
-    const defBaseX = viewX + viewW - 168;
+    const atkBaseX = viewX + 74;
+    const defBaseX = viewX + viewW - 148;
     const baseFeetY = groundY + 16;
     const sprSz = 40;
     const squad8 = [
@@ -785,15 +787,24 @@ export class CombatCloseupController {
       { dx: -24, dy: 36 }, { dx: 14, dy: 38 },
       { dx: -18, dy: 52 }, { dx: 20, dy: 54 },
     ];
+    const inCast = a.tick >= 6 && a.tick <= a.hitTick + 10;
+    const atkFr = inCast ? (a.tick < a.hitTick - 2 ? 4 : 5) : Math.floor(a.tick / 12) % 2;
     const inImpact = a.tick >= a.hitTick + 4 && a.tick <= a.hitTick + 38;
     const defFr = inImpact ? (a.tick % 6 < 3 ? 6 : 7) : Math.floor(a.tick / 12) % 2;
     const recoilX = inImpact ? ((a.tick % 4 < 2) ? 4 : -2) : 0;
 
     if (soldiersImg) {
       const sCell = soldiersImg.width / 8;
+      const atkRow = classToSoldierRow(a.attacker.classKey);
       const defRow = classToSoldierRow(a.defender.classKey);
       ctx.save();
       ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+      for (let i = 0; i < atkCount; i++) {
+        const off = squad8[i];
+        ctx.beginPath();
+        ctx.ellipse(atkBaseX + 20 + off.dx, baseFeetY + off.dy, 13, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
       for (let i = 0; i < defCount; i++) {
         const off = squad8[i];
         ctx.beginPath();
@@ -802,6 +813,19 @@ export class CombatCloseupController {
       }
       ctx.restore();
 
+      // Left-side Caster Squad (facing right, launching fireballs/strategy!)
+      ctx.save();
+      if (a.attacker.faction === 'enemy') ctx.filter = 'hue-rotate(195deg) saturate(1.25)';
+      else if (a.attacker.faction === 'ally') ctx.filter = 'hue-rotate(48deg) saturate(1.2)';
+      for (let i = 0; i < atkCount; i++) {
+        const off = squad8[i];
+        const ax = atkBaseX + off.dx;
+        const ay = baseFeetY + off.dy - sprSz + 4;
+        ctx.drawImage(soldiersImg, atkFr * sCell, atkRow * sCell, sCell, sCell, ax, ay, sprSz, sprSz);
+      }
+      ctx.restore();
+
+      // Right-side Defending Squad (facing left)
       ctx.save();
       if (a.defender.faction === 'enemy') ctx.filter = 'hue-rotate(195deg) saturate(1.25)';
       else if (a.defender.faction === 'ally') ctx.filter = 'hue-rotate(48deg) saturate(1.2)';
@@ -814,6 +838,31 @@ export class CombatCloseupController {
         ctx.scale(-1, 1);
         ctx.drawImage(soldiersImg, defFr * sCell, defRow * sCell, sCell, sCell, 0, 0, sprSz, sprSz);
         ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // === Arcing fireballs / fire piles thrown from Left Caster Squad -> Right Enemy Squad ===
+    if (a.element === 'fire' && a.tick >= 6 && a.tick <= a.hitTick + 10) {
+      const ft = Math.max(0, Math.min(1, (a.tick - 6) / Math.max(1, a.hitTick - 2)));
+      ctx.save();
+      for (let f = 0; f < 6; f++) {
+        const lt = Math.max(0, Math.min(1, ft * 1.25 - f * 0.06));
+        if (lt <= 0 || lt >= 1) continue;
+        const sx = atkBaseX + 24 + (f % 2) * 14;
+        const sy = baseFeetY + (f % 4) * 14 - 18;
+        const ex = defBaseX + (f % 3 - 1) * 20;
+        const ey = baseFeetY + (f % 4) * 14 - 10;
+        const px = sx + (ex - sx) * lt;
+        const py = sy + (ey - sy) * lt - Math.sin(lt * Math.PI) * 34;
+        ctx.fillStyle = '#ff5510';
+        ctx.beginPath();
+        ctx.arc(px, py, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffdd44';
+        ctx.beginPath();
+        ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+        ctx.fill();
       }
       ctx.restore();
     }
