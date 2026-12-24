@@ -1,15 +1,15 @@
-import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=32';
-import { Reko3Renderer } from './renderer.js?v=32';
-import { BattleEngine } from './engine/battle.js?v=32';
-import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=32';
-import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=32';
-import { STAGES } from './engine/stages.js?v=32';
-import { CampController } from './camp.js?v=32';
-import { WorldMapController } from './worldmap.js?v=32';
-import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=32';
-import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=32';
-import { Reko3Audio } from './audio.js?v=32';
-import { saveStore } from './save_store.js?v=32';
+import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=33';
+import { Reko3Renderer } from './renderer.js?v=34';
+import { BattleEngine } from './engine/battle.js?v=33';
+import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=33';
+import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=33';
+import { STAGES } from './engine/stages.js?v=33';
+import { CampController } from './camp.js?v=33';
+import { WorldMapController } from './worldmap.js?v=33';
+import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=34';
+import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=33';
+import { Reko3Audio } from './audio.js?v=33';
+import { saveStore } from './save_store.js?v=33';
 
 // Verbatim MAIN.EXE battle system message table (0x37ef4..0x3b08d)
 const MAIN_BATTLE_TEXT = {
@@ -79,7 +79,8 @@ async function main() {
     campNpcs, worldMapImg, pmapLuoyang, pmapChenliuHall, pmapTavern, pmapAcademy, pmapAssembly, pmapGarden,
     cg03, cg04, cg05, cg06, cg07, cg08, cg09, cg10, cg11,
     opSunrise, opZhuojun, opZhangFei, opTavern, opPeach, end1Scene, endScene1, endScene2,
-    combatBg0, combatBg1, combatBg2, combatBg3, combatBg4, combatSoldiers, combatDuelists, combatGrounds, weatherIconsImg,
+    end1March, end1Palace, end1Dragon, end1Liubei, end1Oath, end2Peace,
+    combatBg0, combatBg1, combatBg2, combatBg3, combatBg4, combatSoldiers, combatDuelists, combatGrounds, combatStrategyFx, weatherIconsImg,
   ] = await Promise.all([
     fetch('./assets/data/maps.json').then((r) => r.json()),
     fetch('./assets/data/generals.json').then((r) => r.json()),
@@ -124,14 +125,21 @@ async function main() {
     loadImage('./assets/cg/end1_scene_hd.png').catch(() => loadImage('./assets/cg/end1_scene.png')).catch(() => null),
     loadImage('./assets/cg/end_scene1_hd.png').catch(() => loadImage('./assets/cg/end_scene1.png')).catch(() => null),
     loadImage('./assets/cg/end_scene2_hd.png').catch(() => loadImage('./assets/cg/end_scene2.png')).catch(() => null),
+    loadImage('./assets/cg/end1_19_march.png').catch(() => null),
+    loadImage('./assets/cg/end1_38_palace.png').catch(() => null),
+    loadImage('./assets/cg/end1_33_dragon.png').catch(() => null),
+    loadImage('./assets/cg/end1_47_liubei.png').catch(() => null),
+    loadImage('./assets/cg/end1_55_oath.png').catch(() => null),
+    loadImage('./assets/cg/end2_09_peace.png').catch(() => null),
     loadImage('./assets/combat/bg_0_hd.png').catch(() => loadImage('./assets/combat/bg_0.png')).catch(() => null),
     loadImage('./assets/combat/bg_1_hd.png').catch(() => loadImage('./assets/combat/bg_1.png')).catch(() => null),
     loadImage('./assets/combat/bg_2_hd.png').catch(() => loadImage('./assets/combat/bg_2.png')).catch(() => null),
     loadImage('./assets/combat/bg_3_hd.png').catch(() => loadImage('./assets/combat/bg_3.png')).catch(() => null),
     loadImage('./assets/combat/bg_4_hd.png').catch(() => loadImage('./assets/combat/bg_4.png')).catch(() => null),
-    loadImage('./assets/combat/soldiers_hd.png').catch(() => loadImage('./assets/combat/soldiers.png')).catch(() => null),
-    loadImage('./assets/combat/duelists_hd.png').catch(() => loadImage('./assets/combat/duelists.png')).catch(() => null),
+    loadImage('./assets/combat/soldiers_hd.png?v=2').catch(() => loadImage('./assets/combat/soldiers.png')).catch(() => null),
+    loadImage('./assets/combat/duelists_hd.png?v=2').catch(() => loadImage('./assets/combat/duelists.png?v=2')).catch(() => null),
     loadImage('./assets/combat/combat_grounds_hd.png?v=1').catch(() => null),
+    loadImage('./assets/combat/strategy_fx_hd.png?v=1').catch(() => null),
     loadImage('./assets/ui/weather_icons_hd.png?v=1').catch(() => null),
   ]);
   const campMaps = [campMap0, campMap1, campMap2, campMap3, campMap4];
@@ -149,10 +157,13 @@ async function main() {
     cg_08: cg08, cg_09: cg09, cg_10: cg10, cg_11: cg11,
     op_sunrise: opSunrise, op_zhuojun: opZhuojun, op_zhangfei: opZhangFei, op_tavern: opTavern, op_peach_garden: opPeach,
     end1_scene: end1Scene, end_scene1: endScene1, end_scene2: endScene2,
+    end1_19_march: end1March, end1_38_palace: end1Palace, end1_33_dragon: end1Dragon,
+    end1_47_liubei: end1Liubei, end1_55_oath: end1Oath, end2_09_peace: end2Peace,
   };
   const combatAssets = {
     bgs: [combatBg0, combatBg1, combatBg2, combatBg3, combatBg4],
     soldiers: combatSoldiers,
+    strategyFx: combatStrategyFx,
     duelists: combatDuelists,
     grounds: combatGrounds,
   };

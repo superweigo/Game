@@ -2,12 +2,31 @@ import { LAYOUT, UI_COLORS } from './constants.js';
 
 function classToSoldierRow(classKey) {
   if (!classKey) return 0;
-  // Authentic 1995 SOLDIER.R3 5-row table: 0=短兵, 1=長兵, 2=戰車, 3=弓兵, 4=騎兵
-  if (classKey.includes('cavalry')) return 4;
-  if (classKey === 'archer' || classKey === 'crossbow' || classKey === 'catapult') return 3;
-  if (classKey === 'chariot') return 2;
-  if (classKey === 'guard_infantry' || classKey === 'heavy_infantry') return 1;
-  return 0;
+  // 100% Authentic 1995 HEXBCHR.R3 17-class close-up table!
+  switch (classKey) {
+    case 'light_infantry': return 0;
+    case 'heavy_infantry':
+    case 'guard_infantry': return 1;
+    case 'chariot': return 2;
+    case 'archer':
+    case 'crossbow':
+    case 'catapult': return 3;
+    case 'light_cavalry': return 4;
+    case 'heavy_cavalry': return 5;
+    case 'royal_cavalry': return 6;
+    case 'bandit': return 7;
+    case 'evil_bandit': return 8;
+    case 'righteous_bandit': return 9;
+    case 'drum_corps': return 10;
+    case 'beast_tamer':
+    case 'beast_corps': return 11;
+    case 'martial_artist': return 12;
+    case 'mystic': return 13;
+    case 'foreign_tribe': return 14;
+    case 'civilian': return 15;
+    case 'supply_wagon': return 16;
+    default: return 0;
+  }
 }
 
 export function terrainToBgIndex(attr) {
@@ -771,70 +790,28 @@ export class CombatCloseupController {
     ctx.fillStyle = hBlend;
     ctx.fillRect(viewX, groundY - 10, viewW, 20);
 
-    // Authentic 1995 DOS REKO3 Strategy Close-Up:
-    // Focus directly on the targeted enemy 8-soldier formation engulfed by layered pixel fire piles / water / rocks!
-    const dmgT = a.tick < a.hitTick + 4 ? 0 : Math.min(1, (a.tick - (a.hitTick + 4)) / 26);
+    // Authentic 1995 DOS REKO3 Strategy Close-Up (HEXBCHR.R3 #154..168):
+    // Target enemy 8-soldier squad stands stationary on the right; a rolling fire wave / ocean wave sweeps left->right and slams into them (or boulders rain down)!
+    const impactTick = a.element === 'rock' ? 22 : 34;
+    const dmgT = a.tick < impactTick ? 0 : Math.min(1, (a.tick - impactTick) / 24);
     const defHpShown = Math.round(a.defHpBefore - (a.defHpBefore - a.defender.hp) * dmgT);
     const defCount = defHpShown <= 0 ? 0 : Math.max(1, Math.min(8, Math.ceil((defHpShown / Math.max(1, a.defender.maxHp)) * 8)));
     const soldiersImg = combatAssets?.soldiers;
-    const defBaseX = viewX + Math.round(viewW * 0.50);
+    const fxImg = combatAssets?.strategyFx;
+    const defBaseX = viewX + viewW - 148;
     const baseFeetY = groundY + 16;
     const sprSz = 40;
     const squad8 = [
-      { dx: -44, dy: 0 }, { dx: 8, dy: 2 },
-      { dx: -52, dy: 18 }, { dx: 0, dy: 20 },
-      { dx: -44, dy: 36 }, { dx: 12, dy: 38 },
-      { dx: -36, dy: 52 }, { dx: 18, dy: 54 },
+      { dx: -24, dy: 0 }, { dx: 14, dy: 2 },
+      { dx: -30, dy: 18 }, { dx: 8, dy: 20 },
+      { dx: -24, dy: 36 }, { dx: 14, dy: 38 },
+      { dx: -18, dy: 52 }, { dx: 20, dy: 54 },
     ];
-    const inImpact = a.tick >= a.hitTick && a.tick <= a.hitTick + 42;
-    const defFr = inImpact ? (a.tick % 6 < 3 ? 6 : 7) : Math.floor(a.tick / 12) % 2;
-    const recoilX = inImpact ? ((a.tick % 4 < 2) ? 3 : -3) : 0;
+    const inImpact = a.tick >= impactTick && a.tick <= impactTick + 32;
+    const defFr = inImpact ? (a.tick % 6 < 3 ? 6 : 7) : 0; // Stationary standing until wave slams into them!
+    const recoilX = inImpact ? ((a.tick % 4 < 2) ? 4 : -2) : 0;
 
-    // Helper: Crisp 1995 pixel-art flame pile (layered stepped pixel blocks, NOT smooth vectors!)
-    const drawPixelFirePile = (cx, by, scale, phase, alpha) => {
-      const ps = 3; // 3px crisp pixel grid
-      const hBlocks = Math.round((8 + scale * 4) * (0.85 + 0.15 * Math.sin(a.tick * 0.65 + phase)));
-      const wBlocks = Math.round(5 + scale * 2);
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-      for (let row = 0; row < hBlocks; row++) {
-        const t = row / Math.max(1, hBlocks);
-        const halfW = Math.max(1, Math.round(wBlocks * (1 - t * 0.85) + Math.sin(a.tick * 0.8 + row + phase) * 0.8));
-        const sway = Math.round(Math.sin(a.tick * 0.55 + row * 0.7 + phase) * (t * 2.2));
-        const py = Math.round(by - (row + 1) * ps);
-        for (let col = -halfW; col <= halfW; col++) {
-          const dist = Math.abs(col) / Math.max(1, halfW);
-          if (t > 0.78 && ((col + row + Math.floor(a.tick / 3)) & 1) === 0) continue;
-          ctx.fillStyle =
-            dist < 0.32 && t < 0.55
-              ? '#fff6a8'
-              : dist < 0.68 && t < 0.78
-                ? '#ff9e18'
-                : '#dc3208';
-          ctx.fillRect(Math.round(cx + (col + sway) * ps), py, ps, ps);
-        }
-      }
-      ctx.restore();
-    };
-
-    const pFire = a.tick >= a.hitTick - 6 ? Math.min(1, (a.tick - (a.hitTick - 6)) / 50) : 0;
-    const envFire = pFire > 0 ? Math.sin(pFire * Math.PI) : 0;
-
-    // 1) Back-layer pixel fire piles erupting BEHIND the enemy formation!
-    if (a.element === 'fire' && envFire > 0.02) {
-      ctx.save();
-      ctx.fillStyle = `rgba(255, 65, 10, ${(0.22 * envFire).toFixed(2)})`;
-      ctx.fillRect(viewX, viewY, viewW, viewH);
-      ctx.restore();
-      const backPiles = 5 + a.tier * 2;
-      for (let i = 0; i < backPiles; i++) {
-        const fx = defBaseX - 88 + (i / Math.max(1, backPiles - 1)) * 184;
-        const fy = baseFeetY + 6 + (i % 2) * 14;
-        drawPixelFirePile(fx, fy, 1.0 + a.tier * 0.35 + (i % 2) * 0.25, i * 1.7, Math.min(1, envFire * 1.45));
-      }
-    }
-
-    // 2) Enemy 8-soldier squad caught in the strategy disaster!
+    // 1) Draw stationary enemy 8-soldier squad on the right
     if (soldiersImg) {
       const sCell = soldiersImg.width / 8;
       const defRow = classToSoldierRow(a.defender.classKey);
@@ -864,24 +841,47 @@ export class CombatCloseupController {
       ctx.restore();
     }
 
-    // 3) Front-layer pixel fire piles & rising pixel smoke/embers RIGHT IN FRONT of the enemy boots!
-    if (a.element === 'fire' && envFire > 0.02) {
-      const frontPiles = 6 + a.tier * 2;
-      for (let i = 0; i < frontPiles; i++) {
-        const fx = defBaseX - 96 + (i / Math.max(1, frontPiles - 1)) * 204;
-        const fy = baseFeetY + 26 + (i % 3) * 16;
-        drawPixelFirePile(fx, fy, 0.9 + a.tier * 0.3 + (i % 3) * 0.15, i * 2.3 + 5, Math.min(1, envFire * 1.4));
+    // 2) Authentic 1995 HEXBCHR.R3 #154..168 Rolling Fire Wave / Rolling Water Wave / Tumbling Boulders!
+    if (fxImg && a.tick >= 4) {
+      const cellW = fxImg.width / 3;  // 256 (2x of 128)
+      const cellH = fxImg.height / 3; // 128 (2x of 64)
+      const frameIdx = Math.floor(a.tick / 4) % 3;
+      if (a.element === 'fire' || a.element === 'water') {
+        const row = a.element === 'fire' ? 0 : 1;
+        // Wave rolls smoothly from left edge across the battlefield and SLAMS right into defBaseX!
+        const travelP = Math.min(1, (a.tick - 4) / (impactTick + 12));
+        const fadeOut = a.tick > impactTick + 24 ? Math.max(0, 1 - (a.tick - (impactTick + 24)) / 18) : 1;
+        const waveX = Math.round(viewX - 130 + travelP * (viewW + 10));
+        const waveW = 148 + a.tier * 18;
+        const waveH = 74 + a.tier * 8;
+        ctx.save();
+        ctx.globalAlpha = fadeOut;
+        // Subtle warm/cool atmospheric flash on impact
+        if (inImpact) {
+          ctx.fillStyle = a.element === 'fire' ? 'rgba(255, 70, 10, 0.18)' : 'rgba(20, 110, 230, 0.18)';
+          ctx.fillRect(viewX, viewY, viewW, viewH);
+        }
+        // Draw 2 staggered rolling waves (upper & lower lane) sweeping left -> right into the enemy squad!
+        ctx.drawImage(fxImg, frameIdx * cellW, row * cellH, cellW, cellH, waveX - 14, baseFeetY - waveH + 22, waveW, waveH);
+        ctx.drawImage(fxImg, ((frameIdx + 1) % 3) * cellW, row * cellH, cellW, cellH, waveX, baseFeetY - waveH + 54, waveW, waveH);
+        ctx.restore();
+      } else if (a.element === 'rock') {
+        // Authentic #166..168 rotating giant boulders raining from sky onto the enemy squad!
+        const bCount = 4 + a.tier * 2;
+        ctx.save();
+        for (let b = 0; b < bCount; b++) {
+          const lt = (a.tick - 6 - b * 5) / 24;
+          if (lt < 0 || lt > 1.35) continue;
+          const bx = defBaseX - 48 + (b % 3) * 34;
+          const targetY = baseFeetY - 20 + (b % 3) * 18;
+          const by = lt <= 1
+            ? viewY - 48 + lt * lt * (targetY - (viewY - 48))
+            : targetY - Math.sin((lt - 1) / 0.35 * Math.PI) * 14;
+          const bf = (Math.floor(a.tick / 3) + b) % 3;
+          ctx.drawImage(fxImg, bf * cellW, 2 * cellH, cellW, cellH, bx - 44, by - 24, 96, 48);
+        }
+        ctx.restore();
       }
-      // Rising crisp 3x3 pixel embers & dark smoke puffs
-      ctx.save();
-      ctx.globalAlpha = Math.min(0.95, envFire * 1.2);
-      for (let e = 0; e < 26; e++) {
-        const ex = Math.round(defBaseX - 110 + ((e * 29 + a.tick * 2) % 230));
-        const ey = Math.round(baseFeetY + 48 - ((a.tick * 3 + e * 13) % 115));
-        ctx.fillStyle = e % 4 === 0 ? '#3a2c24' : e % 2 === 0 ? '#ffee77' : '#ff6618';
-        ctx.fillRect(ex, ey, 3, 3);
-      }
-      ctx.restore();
     }
 
     // === Authentic 1995 REKO3 Water & Rock Close-Up Disaster Effects ===

@@ -652,7 +652,8 @@ const PROLOGUE_STEPS = [
   },
 ];
 
-// Authentic Ending sequence builder with END1GRP + END2GRP & Pang Tong / Guan Yu survival branches!
+// Authentic 6-Scene 1995 Ending Storyboard (END1GRP.R3 + END2GRP.R3 bit-exact NPK016 CGs)
+// with Pang Tong & Guan Yu survival branches!
 function buildEndingSlides(flags = {}) {
   const savedBoth = Boolean(flags.pangTongSaved && flags.guanYuSaved);
   const branchLine = savedBoth
@@ -665,30 +666,53 @@ function buildEndingSlides(flags = {}) {
 
   return [
     {
-      cgKey: 'end1_scene',
-      title: '終章前篇　鄴城陷落・戰火平息',
+      cgKey: 'end1_19_march',
+      title: '終章前篇　凱旋歸師・戰火平息',
       lines: [
         '歷經六十一場血戰，劉備軍終於攻克許昌、洛陽與鄴城！',
-        '曹操勢力瓦解，長年的亂世戰火終告平息。',
+        '旌旗蔽日，大軍凱旋班師，長年的亂世戰火終告平息。',
         branchLine,
       ],
     },
     {
-      cgKey: 'end_scene1',
-      title: savedBoth ? '真結局　漢室中興・群英圓滿' : '終章　漢室中興・天下歸心',
+      cgKey: 'end1_38_palace',
+      title: savedBoth ? '真結局　漢室中興・群英圓滿' : '終章　漢室中興・群臣朝賀',
       lines: [
-        '百姓歡聲雷動，迎接仁德之君重興大漢基業。',
+        '洛陽大殿之上，文武百官齊聲朝賀，共迎仁德之君重興漢室。',
         '昔日奔走四方的草鞋英雄，如今終成一代明君。',
         '天下自此休養生息，史稱「大漢中興」。',
       ],
     },
     {
-      cgKey: 'end_scene2',
+      cgKey: 'end1_33_dragon',
+      title: '傳國玉璽・大漢重光',
+      lines: [
+        '漢室金龍徽印重輝於世，四海九州復歸一統。',
+        '諸葛亮總理朝政、百廢俱興，百姓得以安居樂業。',
+      ],
+    },
+    {
+      cgKey: 'end1_47_liubei',
+      title: '仁德明君・舉杯同慶',
+      lines: [
+        '春風拂過滿園桃花，劉備舉起酒爵，向天下黎民與諸位功臣致意。',
+        '「今日漢室得以中興，全賴諸位將士與天下百姓同心協力！」',
+      ],
+    },
+    {
+      cgKey: 'end1_55_oath',
       title: '桃園之誓・永垂青史',
       lines: [
-        '劉備、關羽、張飛與諸葛亮、趙雲、黃忠、馬超等群英並肩而立。',
+        '夕陽映照桃花林間，劉備、關羽、張飛三兄弟並肩舉杯。',
         '昔日桃園結義的誓言，今日終於化為天下太平的盛世。',
-        '感謝遊玩《三國志英傑傳》高畫質網頁重製版！',
+      ],
+    },
+    {
+      cgKey: 'end2_09_peace',
+      title: '尾聲　山河無恙・天下太平',
+      lines: [
+        '江山萬里雲開霧散，亂世英傑的傳奇永留青史。',
+        '感謝遊玩《三國志英傑傳》4K HD-2D 網頁重製版！',
       ],
     },
   ];

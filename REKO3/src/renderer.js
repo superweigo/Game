@@ -1090,17 +1090,28 @@ export class Reko3Renderer {
 
     if (combatAssets?.duelists) {
       const ds = combatAssets.duelists;
-      const isGuanYu = duelState.leftName === '關羽';
-      const leftRow = isGuanYu ? 2 : 0;
-      const rightRow = 1;
-      // Compute authentic positions:
-      // 1) Intro gallop (introTick 0..46): left hero gallops in first, enemy rides in from off-screen right!
-      // 2) Standoff dialogue: steady idle posture facing each other
-      // 3) Charge & clash (clashTick 1..38): accelerate to center -> clash sparks -> recoil/defeat!
+      // Authentic 1995 HEXICHR.R3 78-frame layout (15 cols x 6 rows):
+      // Row 0: 綠甲長槍將 (趙雲/劉備/馬超/正派名將)
+      // Row 1: 銀甲藍袍長槍將 (一般敵將)
+      // Row 2: 關羽 (青龍偃月刀)
+      // Row 3: 張飛 (丈八蛇矛)
+      // Row 4: 呂布／紅袍方天畫戟將 (呂布/華雄/顏良/文醜/夏侯惇/張遼/許褚/典韋/龐德/徐晃/張郃等猛將)
+      // Row 5: 騎射武將 (3 frames)
+      const HALBERD_BOSSES = new Set(['呂布', '華雄', '顏良', '文醜', '張遼', '夏侯惇', '夏侯淵', '許褚', '典韋', '龐德', '紀靈', '高覽', '徐晃', '曹彰', '張郃']);
+      const pickDuelistRow = (name, isRight) => {
+        if (name === '關羽') return 2;
+        if (name === '張飛') return 3;
+        if (HALBERD_BOSSES.has(name)) return 4;
+        return isRight ? 1 : 0;
+      };
+      const leftRow = pickDuelistRow(duelState.leftName, false);
+      const rightRow = pickDuelistRow(duelState.rightName, true);
+      // Unified 15-frame layout per hero:
+      // 0 = idle, 1..3 = gallop, 4..10 = weapon strikes/clash (7 frames), 11..14 = hit/unhorse/fall (4 frames)
       let leftX = ax + 44;
       let rightX = ax + aw - 104;
-      let leftFr = 0; // idle
-      let rightFr = 4; // enemy idle
+      let leftFr = 0;
+      let rightFr = 0;
 
       if (introTick < 46) {
         const lp = Math.min(1, introTick / 26);
@@ -1108,35 +1119,53 @@ export class Reko3Renderer {
         leftX = ax - 24 + lp * 68;
         rightX = ax + aw + 110 - rp * 214;
         leftFr = lp < 1 ? (1 + (Math.floor(tick / 4) % 3)) : 0;
-        rightFr = rp < 1 ? (5 + (Math.floor(tick / 4) % 3)) : 4;
+        rightFr = rp < 1 ? (1 + (Math.floor(tick / 4) % 3)) : 0;
       } else if (clashTick > 0) {
         if (clashTick < 14) {
           const ct = Math.pow(clashTick / 14, 1.4);
           leftX = ax + 44 + ct * 138;
           rightX = ax + aw - 104 - ct * 138;
           leftFr = 1 + (Math.floor(tick / 3) % 3);
-          rightFr = 5 + (Math.floor(tick / 3) % 3);
+          rightFr = 1 + (Math.floor(tick / 3) % 3);
         } else if (clashTick <= 25) {
-          leftX = ax + 182;
-          rightX = ax + aw - 242;
-          leftFr = 4 + (Math.floor((clashTick - 14) / 3) % 4);
-          rightFr = duelState.rightDefeated
-            ? Math.min(3, Math.floor((duelState.defeatTick || 0) / 4))
-            : (8 + (Math.floor((clashTick - 14) / 3) % 3));
+          const pt = (clashTick - 14) / 11;
+          const atkStep = Math.min(6, Math.floor((clashTick - 14) * 7 / 12));
+          if (duelState.rightDefeated) {
+            // Authentic 1995 REKO3 decisive finish: winning hero charges STRAIGHT PAST the opponent!
+            leftX = ax + 182 + pt * 116;
+            rightX = ax + aw - 242;
+            leftFr = 4 + atkStep;
+            // Opponent stays frozen upright for a dramatic beat before toppling off horse!
+            rightFr = 0;
+          } else {
+            leftX = ax + 182;
+            rightX = ax + aw - 242;
+            leftFr = 4 + atkStep;
+            rightFr = 4 + ((atkStep + 2) % 7);
+          }
         } else {
           const rt = (clashTick - 25) / 13;
-          leftX = ax + 182 - rt * (duelState.rightDefeated ? 32 : 138);
-          rightX = duelState.rightDefeated ? (ax + aw - 242 + rt * 44) : (ax + aw - 242 + rt * 138);
-          leftFr = duelState.rightDefeated ? 0 : (1 + (Math.floor(tick / 4) % 3));
-          rightFr = duelState.rightDefeated
-            ? Math.min(3, Math.floor((duelState.defeatTick || 0) / 4))
-            : (5 + (Math.floor(tick / 4) % 3));
+          if (duelState.rightDefeated) {
+            // Winner finishes riding past to the far-right side and reins in; loser falls off horse behind him!
+            leftX = ax + 298 + rt * 52;
+            rightX = ax + aw - 242 - rt * 18;
+            leftFr = rt < 0.7 ? (1 + (Math.floor(tick / 4) % 3)) : 0;
+            const fallStep = Math.max(0, (duelState.defeatTick || 0) - 10);
+            rightFr = fallStep <= 0 ? 0 : (11 + Math.min(3, Math.floor(fallStep / 4)));
+          } else {
+            leftX = ax + 182 - rt * 138;
+            rightX = ax + aw - 242 + rt * 138;
+            leftFr = 1 + (Math.floor(tick / 4) % 3);
+            rightFr = 1 + (Math.floor(tick / 4) % 3);
+          }
         }
       } else if (duelState.rightDefeated) {
-        leftX = ax + 150;
-        rightX = ax + aw - 198;
+        // Post-pass-through: victor stands triumphant on the right; opponent fallen behind on the left-center!
+        leftX = ax + 350;
+        rightX = ax + aw - 260;
         leftFr = 0;
-        rightFr = Math.min(3, Math.floor((duelState.defeatTick || 0) / 4));
+        const fallStep = Math.max(0, (duelState.defeatTick || 0) - 10);
+        rightFr = fallStep <= 0 ? 0 : (11 + Math.min(3, Math.floor(fallStep / 4)));
       }
 
       // Grounded warhorse shadows & heroic 68x68 duelists planted firmly on the lower ground plane!
@@ -1151,7 +1180,7 @@ export class Reko3Renderer {
       ctx.fill();
       ctx.restore();
 
-      const dCell = ds.width / 11;
+      const dCell = ds.width / 15;
       ctx.drawImage(ds, leftFr * dCell, leftRow * dCell, dCell, dCell, Math.round(leftX), duelTopY, duelSz, duelSz);
 
       ctx.save();
