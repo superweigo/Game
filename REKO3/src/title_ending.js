@@ -853,7 +853,7 @@ export class TitleEndingController {
 
   refreshSaveStatus() {
     try {
-      this.hasSave = [1, 2, 3, 4, 5, 6].some((s) =>
+      this.hasSave = [1, 2, 3, 4, 5, 6, 7].some((s) =>
         Boolean(localStorage.getItem(s === 1 ? SAVE_KEY : `${SAVE_KEY}_slot_${s}`))
       );
     } catch {

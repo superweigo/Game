@@ -1,0 +1,1062 @@
+{
+  "version": 1,
+  "stageIndex": 0,
+  "gold": 10000,
+  "inventory": {
+    "bean": 2,
+    "wine": 1
+  },
+  "roster": {
+    "0": {
+      "level": 99,
+      "exp": 0,
+      "classKey": "chariot",
+      "equipment": {
+        "weapon": "overlord_sword",
+        "horse": "red_hare",
+        "book": "sunzi_book"
+      },
+      "bag": [
+        "sunzi_book",
+        "red_hare",
+        "imperial_seal",
+        "overlord_sword",
+        "sunzi_book",
+        "red_hare",
+        "imperial_seal",
+        "overlord_sword"
+      ],
+      "loyalty": 100
+    },
+    "1": {
+      "level": 99,
+      "exp": 0,
+      "classKey": "royal_cavalry",
+      "equipment": {
+        "weapon": "overlord_sword",
+        "horse": "red_hare",
+        "book": "sunzi_book"
+      },
+      "bag": [
+        "sunzi_book",
+        "red_hare",
+        "imperial_seal",
+        "overlord_sword"
+      ],
+      "loyalty": 100
+    },
+    "2": {
+      "level": 99,
+      "exp": 0,
+      "classKey": "royal_cavalry",
+      "equipment": {
+        "weapon": "overlord_sword",
+        "horse": "red_hare",
+        "book": "sunzi_book"
+      },
+      "bag": [
+        "bandit_cert2",
+        "sunzi_book",
+        "red_hare",
+        "imperial_seal",
+        "overlord_sword"
+      ],
+      "loyalty": 100
+    }
+  },
+  "deployOrder": [
+    0,
+    1,
+    2
+  ],
+  "deploySelected": [
+    0,
+    1,
+    2
+  ],
+  "seenChapters": [
+    0
+  ],
+  "campaignFlags": {
+    "msave0NgPlus": true,
+    "ngPlusRoster": {
+      "0": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "chariot",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword",
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "1": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "royal_cavalry",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "2": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "royal_cavalry",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "bandit_cert2",
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "23": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "chariot",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "29": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "royal_cavalry",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "30": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "drum_corps",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "33": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "chariot",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "34": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "foreign_tribe",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "37": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "chariot",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "38": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "catapult",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "43": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "royal_cavalry",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "53": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "royal_cavalry",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword",
+          "barding"
+        ],
+        "loyalty": 100
+      },
+      "57": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "chariot",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "58": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "catapult",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "63": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "supply_wagon",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "64": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "drum_corps",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "81": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "chariot",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "82": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "catapult",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "90": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "catapult",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "113": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "chariot",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "116": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "chariot",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "125": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "mystic",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "126": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "martial_artist",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "127": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "royal_cavalry",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "132": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "mystic",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "147": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "beast_corps",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "154": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "righteous_bandit",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "164": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "chariot",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "red_hare",
+          "sunzi_book",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "165": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "chariot",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "166": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "royal_cavalry",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "169": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "chariot",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "174": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "supply_wagon",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "181": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "catapult",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "187": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "chariot",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "189": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "royal_cavalry",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "190": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "chariot",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "199": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "catapult",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "200": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "royal_cavalry",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "201": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "royal_cavalry",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "202": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "chariot",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "203": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "royal_cavalry",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "207": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "beast_corps",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "208": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "martial_artist",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "220": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "martial_artist",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "223": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "righteous_bandit",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "228": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "righteous_bandit",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "243": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "royal_cavalry",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "244": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "chariot",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "245": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "righteous_bandit",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "247": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "righteous_bandit",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "251": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "chariot",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "252": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "chariot",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "253": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "catapult",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "254": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "chariot",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "375": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "beast_corps",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "377": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "catapult",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      },
+      "378": {
+        "level": 99,
+        "exp": 0,
+        "classKey": "catapult",
+        "equipment": {
+          "weapon": "overlord_sword",
+          "horse": "red_hare",
+          "book": "sunzi_book"
+        },
+        "bag": [
+          "sunzi_book",
+          "red_hare",
+          "imperial_seal",
+          "overlord_sword"
+        ],
+        "loyalty": 100
+      }
+    }
+  },
+  "chapterName": "序章　群雄起兵討伐董卓 (二周目Lv99)",
+  "savedAt": "95/04/04 06:00"
+}

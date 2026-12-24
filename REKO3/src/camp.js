@@ -389,9 +389,19 @@ export class CampController {
       if (this.stageIndex >= Number(reqStageStr)) {
         for (const rec of list) {
           if (!this.roster[rec.gid]) {
-            this.roster[rec.gid] = { level: rec.level, exp: 0, classKey: rec.classKey };
+            const ng = this.campaignFlags?.ngPlusRoster?.[String(rec.gid)];
+            this.roster[rec.gid] = ng
+              ? {
+                  level: ng.level,
+                  exp: 0,
+                  classKey: ng.classKey,
+                  equipment: { ...ng.equipment },
+                  bag: [...(ng.bag || [])],
+                  loyalty: 100,
+                }
+              : { level: rec.level, exp: 0, classKey: rec.classKey };
             this.getFace(this.generals[rec.gid].faceId);
-            joined.push(rec.msg);
+            joined.push(ng ? `${rec.msg}（二周目繼承 Lv.99 滿裝！）` : rec.msg);
           }
         }
       }
@@ -1389,10 +1399,10 @@ export class CampController {
     } else if (this.subView === 'SAVE_MENU') {
       const mv = CAMP_LAYOUT.MAIN_VIEW;
       const wx = mv.x + 16;
-      const wy = mv.y + 92;
+      const wy = mv.y + 72;
       const ww = mv.w - 32;
       this.saveHoverSlot = 0;
-      for (let slot = 1; slot <= 6; slot++) {
+      for (let slot = 1; slot <= 7; slot++) {
         const ry = wy + 8 + (slot - 1) * 25;
         if (this.hit(p, { x: wx + 6, y: ry, w: ww - 12, h: 23 })) {
           this.saveHoverSlot = slot;
@@ -2121,9 +2131,9 @@ export class CampController {
     if (this.subView === 'SAVE_MENU') {
       const mv = CAMP_LAYOUT.MAIN_VIEW;
       const wx = mv.x + 16;
-      const wy = mv.y + 92;
+      const wy = mv.y + 72;
       const ww = mv.w - 32;
-      const wh = 166;
+      const wh = 191;
       if (this.saveConfirmSlot) {
         const slot = this.saveConfirmSlot;
         const cx = mv.x + 112;
@@ -2150,7 +2160,7 @@ export class CampController {
         }
         return;
       }
-      for (let slot = 1; slot <= 6; slot++) {
+      for (let slot = 1; slot <= 7; slot++) {
         const ry = wy + 8 + (slot - 1) * 25;
         if (this.hit(p, { x: wx + 6, y: ry, w: ww - 12, h: 23 })) {
           const meta = this.getSlotMeta(slot);
@@ -3761,15 +3771,15 @@ export class CampController {
       13
     );
 
-    // 2) Main wide dark-navy outer frame containing 6 tightly stacked olive-green woven strips!
+    // 2) Main wide dark-navy outer frame containing 7 tightly stacked olive-green woven strips (Slot 7 = MSAVE0.R3S NG+ Lv.99!)
     const wx = mv.x + 16;
-    const wy = mv.y + 92;
+    const wy = mv.y + 72;
     const ww = mv.w - 32;
-    const wh = 166;
+    const wh = 191;
     renderer.drawKoeiPopup(wx, wy, ww, wh);
 
     ctx.save();
-    for (let slot = 1; slot <= 6; slot++) {
+    for (let slot = 1; slot <= 7; slot++) {
       const rx = wx + 6;
       const ry = wy + 8 + (slot - 1) * 25;
       const rw = ww - 12;

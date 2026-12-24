@@ -10,6 +10,10 @@ export const SAVE_KEYS = [
   'reko3_web_save_v1',
   'reko3_web_save_v1_slot_2',
   'reko3_web_save_v1_slot_3',
+  'reko3_web_save_v1_slot_4',
+  'reko3_web_save_v1_slot_5',
+  'reko3_web_save_v1_slot_6',
+  'reko3_web_save_v1_slot_7',
   'reko3_web_battle_quick',
 ];
 
@@ -37,7 +41,19 @@ export class SaveStore {
     } catch {
       this.serverOnline = false;
     }
-    return false;
+    // Pre-populate Slot 7 with authentic original MSAVE0.R3S (二周目 Lv.99 滿神裝存檔) if empty
+    try {
+      if (!localStorage.getItem('reko3_web_save_v1_slot_7')) {
+        const ngResp = await fetch('./assets/data/msave0_ngplus.json', { cache: 'no-store' });
+        if (ngResp.ok) {
+          const ngData = await ngResp.json();
+          localStorage.setItem('reko3_web_save_v1_slot_7', JSON.stringify(ngData));
+        }
+      }
+    } catch {
+      // ignore if unavailable
+    }
+    return this.serverOnline;
   }
 
   save(key, data) {
