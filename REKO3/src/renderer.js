@@ -280,10 +280,16 @@ export class Reko3Renderer {
         minR = it.minRange ?? 1;
         maxR = it.maxRange ?? 2;
       }
-      for (let dy = -maxR; dy <= maxR; dy++) {
-        for (let dx = -maxR; dx <= maxR; dx++) {
-          const dist = Math.abs(dx) + Math.abs(dy);
-          if (dist < minR || dist > maxR) continue;
+      const isAttackMode = uiState.mode === 'TARGET_SELECT';
+      const scanR = isAttackMode ? 3 : maxR;
+      for (let dy = -scanR; dy <= scanR; dy++) {
+        for (let dx = -scanR; dx <= scanR; dx++) {
+          if (isAttackMode) {
+            if (!engine.canAttackOffset(u.classDef, dx, dy)) continue;
+          } else {
+            const dist = Math.abs(dx) + Math.abs(dy);
+            if (dist < minR || dist > maxR) continue;
+          }
           const rx = u.hx + dx;
           const ry = u.hy + dy;
           if (!engine.inBounds(rx, ry)) continue;

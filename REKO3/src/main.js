@@ -1,6 +1,6 @@
 import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=33';
-import { Reko3Renderer } from './renderer.js?v=34';
-import { BattleEngine } from './engine/battle.js?v=35';
+import { Reko3Renderer } from './renderer.js?v=36';
+import { BattleEngine } from './engine/battle.js?v=36';
 import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=33';
 import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=33';
 import { STAGES } from './engine/stages.js?v=33';
@@ -1140,8 +1140,7 @@ async function main() {
             const ang = engine.getAttackAngle ? engine.getAttackAngle(ui.selectedUnit, tgt) : 'front';
             const angLabel = ang === 'back' ? '背面+25%' : ang === 'side' ? '側面+12%' : '正面';
             const estDmg = engine.calcDamage(ui.selectedUnit, tgt, false, () => 0.5, ang, false);
-            const d = Math.abs(ui.selectedUnit.hx - tgt.hx) + Math.abs(ui.selectedUnit.hy - tgt.hy);
-            const canCounter = !tgt.confused && !tgt.paralyzed && d >= tgt.classDef.minRange && d <= tgt.classDef.maxRange;
+            const canCounter = !tgt.confused && !tgt.paralyzed && engine.canAttackOffset(tgt.classDef, ui.selectedUnit.hx - tgt.hx, ui.selectedUnit.hy - tgt.hy);
             const estCounter = canCounter ? engine.calcDamage(tgt, ui.selectedUnit, true, () => 0.5, 'front', false) : 0;
             setDialogue(
               `【戰前預覽】${angLabel}　預估傷害約 ${estDmg}｜${canCounter ? `敵反擊約 ${estCounter}` : '敵無法反擊'}`,
@@ -1732,14 +1731,11 @@ async function main() {
         } else {
           ui.terrainPopup = null;
           const moveRange = engine.computeMoveRange(unit);
-          const minR = unit.classDef.minRange || 1;
-          const maxR = unit.classDef.maxRange || 1;
           const atkSet = new Map();
           for (const node of moveRange.values()) {
-            for (let dy = -maxR; dy <= maxR; dy++) {
-              for (let dx = -maxR; dx <= maxR; dx++) {
-                const d = Math.abs(dx) + Math.abs(dy);
-                if (d < minR || d > maxR) continue;
+            for (let dy = -3; dy <= 3; dy++) {
+              for (let dx = -3; dx <= 3; dx++) {
+                if (!engine.canAttackOffset(unit.classDef, dx, dy)) continue;
                 const ax = node.hx + dx;
                 const ay = node.hy + dy;
                 const key = `${ax},${ay}`;

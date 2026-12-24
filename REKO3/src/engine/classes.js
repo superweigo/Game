@@ -7,6 +7,7 @@ export const UNIT_CLASSES = {
     name: '短兵',
     moveType: 'infantry',
     move: 4,
+    rangeCode: 0,
     minRange: 1,
     maxRange: 1,
     atkMod: 1.0,
@@ -21,8 +22,9 @@ export const UNIT_CLASSES = {
     name: '長兵',
     moveType: 'infantry',
     move: 4,
+    rangeCode: 1,
     minRange: 1,
-    maxRange: 1,
+    maxRange: 2,
     atkMod: 1.20,
     defMod: 1.25,
     baseHp: 500,
@@ -35,8 +37,9 @@ export const UNIT_CLASSES = {
     name: '近衛隊',
     moveType: 'infantry',
     move: 4,
+    rangeCode: 1,
     minRange: 1,
-    maxRange: 1,
+    maxRange: 2,
     atkMod: 1.35,
     defMod: 1.40,
     baseHp: 500,
@@ -49,6 +52,7 @@ export const UNIT_CLASSES = {
     name: '弓兵',
     moveType: 'archer',
     move: 4,
+    rangeCode: 2,
     minRange: 2,
     maxRange: 2,
     atkMod: 0.95,
@@ -63,6 +67,7 @@ export const UNIT_CLASSES = {
     name: '連弩兵',
     moveType: 'archer',
     move: 4,
+    rangeCode: 3,
     minRange: 2,
     maxRange: 3,
     atkMod: 1.15,
@@ -77,8 +82,9 @@ export const UNIT_CLASSES = {
     name: '發石車',
     moveType: 'vehicle',
     move: 3,
+    rangeCode: 4,
     minRange: 2,
-    maxRange: 4,
+    maxRange: 3,
     atkMod: 1.38,
     defMod: 0.80,
     baseHp: 500,
@@ -91,6 +97,7 @@ export const UNIT_CLASSES = {
     name: '輕騎兵',
     moveType: 'cavalry',
     move: 6,
+    rangeCode: 0,
     minRange: 1,
     maxRange: 1,
     atkMod: 1.25,
@@ -105,6 +112,7 @@ export const UNIT_CLASSES = {
     name: '重騎兵',
     moveType: 'cavalry',
     move: 5,
+    rangeCode: 0,
     minRange: 1,
     maxRange: 1,
     atkMod: 1.34,
@@ -119,6 +127,7 @@ export const UNIT_CLASSES = {
     name: '親衛隊',
     moveType: 'cavalry',
     move: 6,
+    rangeCode: 0,
     minRange: 1,
     maxRange: 1,
     atkMod: 1.44,
@@ -133,6 +142,7 @@ export const UNIT_CLASSES = {
     name: '山賊',
     moveType: 'bandit', // Excels in mountains & forests!
     move: 4,
+    rangeCode: 0,
     minRange: 1,
     maxRange: 1,
     atkMod: 1.12,
@@ -147,8 +157,9 @@ export const UNIT_CLASSES = {
     name: '惡賊',
     moveType: 'bandit',
     move: 4,
+    rangeCode: 1,
     minRange: 1,
-    maxRange: 1,
+    maxRange: 2,
     atkMod: 1.24,
     defMod: 1.08,
     baseHp: 500,
@@ -161,8 +172,9 @@ export const UNIT_CLASSES = {
     name: '義賊',
     moveType: 'bandit',
     move: 4,
+    rangeCode: 1,
     minRange: 1,
-    maxRange: 1,
+    maxRange: 2,
     atkMod: 1.36,
     defMod: 1.15,
     critBonus: 0.15,
@@ -174,8 +186,9 @@ export const UNIT_CLASSES = {
     name: '戰車隊',
     moveType: 'vehicle',
     move: 5,
+    rangeCode: 1,
     minRange: 1,
-    maxRange: 1,
+    maxRange: 2,
     atkMod: 1.1082,
     defMod: 1.22,
     baseHp: 500,
@@ -186,8 +199,9 @@ export const UNIT_CLASSES = {
     name: '猛獸使',
     moveType: 'bandit',
     move: 4,
+    rangeCode: 1,
     minRange: 1,
-    maxRange: 1,
+    maxRange: 2,
     atkMod: 1.32,
     defMod: 1.10,
     critBonus: 0.20,
@@ -199,8 +213,9 @@ export const UNIT_CLASSES = {
     name: '武道家',
     moveType: 'infantry',
     move: 5,
+    rangeCode: 1,
     minRange: 1,
-    maxRange: 1,
+    maxRange: 2,
     atkMod: 1.30,
     defMod: 1.08,
     critBonus: 0.25, // High critical hit rate
@@ -212,6 +227,7 @@ export const UNIT_CLASSES = {
     name: '妖術師',
     moveType: 'infantry',
     move: 4,
+    rangeCode: 0,
     minRange: 1,
     maxRange: 1,
     atkMod: 0.85,
@@ -225,6 +241,7 @@ export const UNIT_CLASSES = {
     name: '軍樂隊',
     moveType: 'infantry',
     move: 4,
+    rangeCode: 0,
     minRange: 1,
     maxRange: 1,
     atkMod: 0.75,
@@ -238,8 +255,9 @@ export const UNIT_CLASSES = {
     name: '運輸隊',
     moveType: 'infantry',
     move: 3,
+    rangeCode: 1,
     minRange: 1,
-    maxRange: 1,
+    maxRange: 2,
     atkMod: 0.70,
     defMod: 0.90,
     auraHpRate: 0.15, // Restores 15% HP per turn to adjacent allies
@@ -252,8 +270,9 @@ export const UNIT_CLASSES = {
     name: '猛獸兵團',
     moveType: 'bandit',
     move: 4,
+    rangeCode: 1,
     minRange: 1,
-    maxRange: 1,
+    maxRange: 2,
     atkMod: 1.32,
     defMod: 1.15,
     baseHp: 500,
@@ -264,8 +283,9 @@ export const UNIT_CLASSES = {
     name: '異民族',
     moveType: 'cavalry',
     move: 5,
+    rangeCode: 1,
     minRange: 1,
-    maxRange: 1,
+    maxRange: 2,
     atkMod: 1.24,
     defMod: 1.05,
     baseHp: 500,
@@ -276,8 +296,9 @@ export const UNIT_CLASSES = {
     name: '民眾',
     moveType: 'infantry',
     move: 3,
-    minRange: 1,
-    maxRange: 1,
+    rangeCode: -1,
+    minRange: 0,
+    maxRange: 0,
     atkMod: 0.55,
     defMod: 0.65,
     baseHp: 300,
@@ -285,3 +306,28 @@ export const UNIT_CLASSES = {
     spriteRow: { player: 34, ally: 34, enemy: 35 },
   },
 };
+
+/**
+ * 100% Bit-Exact 1995 MAIN.EXE (0x3A412 + 1CF2:B20E..B433) physical attack range predicate:
+ * - rangeCode -1 (0xFF): 民眾 — cannot attack physically
+ * - rangeCode 0: 十字 4 格 (|dx|+|dy| === 1)
+ * - rangeCode 1: 九宮格 8 格含斜角 (max(|dx|,|dy|) === 1) — 長兵/戰車/惡賊/義賊/猛獸/武道家/異民族/運輸隊
+ * - rangeCode 2: 弓兵空心菱形 8 格 (|dx|+|dy| === 2)
+ * - rangeCode 3: 連弩兵 16 格 (cheb <= 2 && man >= 2 && !(ax===2 && ay===2))
+ * - rangeCode 4: 發石車 24 格 (cheb <= 3 && man >= 2 && (cheb <= 2 || ax===0 || ay===0))
+ */
+export function isInAttackRange(classDef, dx, dy) {
+  const ax = Math.abs(dx);
+  const ay = Math.abs(dy);
+  const man = ax + ay;
+  const cheb = Math.max(ax, ay);
+  if (man === 0) return false;
+  const rc = classDef?.rangeCode ?? 0;
+  if (rc < 0) return false;
+  if (rc === 0) return man === 1;
+  if (rc === 1) return cheb === 1;
+  if (rc === 2) return man === 2;
+  if (rc === 3) return cheb <= 2 && man >= 2 && !(ax === 2 && ay === 2);
+  if (rc === 4) return cheb <= 3 && man >= 2 && (cheb <= 2 || ax === 0 || ay === 0);
+  return man >= (classDef?.minRange || 1) && man <= (classDef?.maxRange || 1);
+}

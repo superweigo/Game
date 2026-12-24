@@ -1,5 +1,5 @@
 import { getTerrain } from './terrain.js';
-import { UNIT_CLASSES } from './classes.js';
+import { UNIT_CLASSES, isInAttackRange } from './classes.js?v=36';
 import { STRATEGIES, CLASS_STRATEGY_LEVELS, canClassLearnStrategy, getLearnedStrategies } from './strategies.js';
 import { ITEMS, DEFAULT_INVENTORY } from './items.js';
 import { RETREAT_LINES, HISTORICAL_PERSUASIONS } from './events.js';
@@ -276,14 +276,19 @@ export class BattleEngine {
   }
 
   /**
+   * 100% Bit-Exact 1995 MAIN.EXE (0x3A412 + 1CF2:B20E..B433) attack range offset check.
+   */
+  canAttackOffset(classDef, dx, dy) {
+    return isInAttackRange(classDef, dx, dy);
+  }
+
+  /**
    * Compute hostile units within attack range of `unit` from position `(fromX, fromY)`.
    */
   getAttackTargets(unit, fromX = unit.hx, fromY = unit.hy) {
-    const { minRange, maxRange } = unit.classDef;
     return this.units.filter((t) => {
       if (!t.alive || !this.isHostile(unit.faction, t.faction)) return false;
-      const d = manhattan(fromX, fromY, t.hx, t.hy);
-      return d >= minRange && d <= maxRange;
+      return isInAttackRange(unit.classDef, t.hx - fromX, t.hy - fromY);
     });
   }
 
@@ -1188,8 +1193,7 @@ export class BattleEngine {
     let attackerDefeated = false;
     let atkMoraleLoss = 0;
     let atkMoraleCollapsed = false;
-    const dist = manhattan(attacker.hx, attacker.hy, defender.hx, defender.hy);
-    if (!defenderDefeated && !defender.confused && !defender.paralyzed && dist >= defender.classDef.minRange && dist <= defender.classDef.maxRange) {
+    if (!defenderDefeated && !defender.confused && !defender.paralyzed && isInAttackRange(defender.classDef, attacker.hx - defender.hx, attacker.hy - defender.hy)) {
       counterDmg = this.calcDamage(defender, attacker, true, rng, 'front', false);
       attacker.hp = Math.max(0, attacker.hp - counterDmg);
       if (attacker.hp === 0) {
@@ -1855,8 +1859,7 @@ export class BattleEngine {
           const angle = this.getAttackAngle(unit, t);
           const estDmg = this.calcDamage(unit, t, false, () => 0.5, angle, false);
           const kills = estDmg >= t.hp;
-          const dist = manhattan(node.hx, node.hy, t.hx, t.hy);
-          const canCounter = !kills && !t.confused && !t.paralyzed && dist >= t.classDef.minRange && dist <= t.classDef.maxRange;
+          const canCounter = !kills && !t.confused && !t.paralyzed && isInAttackRange(t.classDef, node.hx - t.hx, node.hy - t.hy);
           const estCounter = canCounter ? this.calcDamage(t, unit, true, () => 0.5, 'front', false) : 0;
           const killBonus = kills ? 500 : 0;
           const leaderBonus = (t.isLeader && unit.faction === 'enemy') || (t.isBoss && unit.faction !== 'enemy') ? 120 : 0;
