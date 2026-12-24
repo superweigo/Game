@@ -1,15 +1,15 @@
-import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=29';
-import { Reko3Renderer } from './renderer.js?v=29';
-import { BattleEngine } from './engine/battle.js?v=29';
-import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=29';
-import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=29';
-import { STAGES } from './engine/stages.js?v=29';
-import { CampController } from './camp.js?v=29';
-import { WorldMapController } from './worldmap.js?v=29';
-import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=29';
-import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=29';
-import { Reko3Audio } from './audio.js?v=29';
-import { saveStore } from './save_store.js?v=29';
+import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=30';
+import { Reko3Renderer } from './renderer.js?v=30';
+import { BattleEngine } from './engine/battle.js?v=30';
+import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=30';
+import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=30';
+import { STAGES } from './engine/stages.js?v=30';
+import { CampController } from './camp.js?v=30';
+import { WorldMapController } from './worldmap.js?v=30';
+import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=30';
+import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=30';
+import { Reko3Audio } from './audio.js?v=30';
+import { saveStore } from './save_store.js?v=30';
 
 // Verbatim MAIN.EXE battle system message table (0x37ef4..0x3b08d)
 const MAIN_BATTLE_TEXT = {

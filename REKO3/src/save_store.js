@@ -25,26 +25,26 @@ export class SaveStore {
   async syncFromServer() {
     try {
       const resp = await fetch('/api/saves', { cache: 'no-store' });
-      if (!resp.ok) return false;
-      const json = await resp.json();
-      if (json && json.ok && json.saves) {
-        this.serverOnline = true;
-        for (const [key, data] of Object.entries(json.saves)) {
-          try {
-            localStorage.setItem(key, JSON.stringify(data));
-          } catch {
-            // ignore storage quota
+      if (resp.ok) {
+        const json = await resp.json();
+        if (json && json.ok && json.saves) {
+          this.serverOnline = true;
+          for (const [key, data] of Object.entries(json.saves)) {
+            try {
+              localStorage.setItem(key, JSON.stringify(data));
+            } catch {
+              // ignore storage quota
+            }
           }
         }
-        return true;
       }
     } catch {
       this.serverOnline = false;
     }
-    // Pre-populate Slot 7 with authentic original MSAVE0.R3S (二周目 Lv.99 滿神裝存檔) if empty
+    // Always ensure Slot 7 is pre-populated with authentic original MSAVE0.R3S (二周目 Lv.99 滿神裝存檔) if empty
     try {
       if (!localStorage.getItem('reko3_web_save_v1_slot_7')) {
-        const ngResp = await fetch('./assets/data/msave0_ngplus.json', { cache: 'no-store' });
+        const ngResp = await fetch('./assets/data/msave0_ngplus.json?v=1', { cache: 'no-store' });
         if (ngResp.ok) {
           const ngData = await ngResp.json();
           localStorage.setItem('reko3_web_save_v1_slot_7', JSON.stringify(ngData));
