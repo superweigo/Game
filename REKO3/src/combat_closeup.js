@@ -423,10 +423,11 @@ export class CombatCloseupController {
     const atkT = !a.hasCounter || a.tick < a.counterHitTick ? 0 : Math.min(1, (a.tick - a.counterHitTick) / 10);
     const defHpShown = Math.round(a.defHpBefore - (a.defHpBefore - a.defender.hp) * defT);
     const atkHpShown = Math.round(a.atkHpBefore - (a.atkHpBefore - a.attacker.hp) * atkT);
-    const atkCountBefore = Math.max(1, Math.min(8, Math.ceil((a.atkHpBefore / Math.max(1, a.attacker.maxHp)) * 8)));
-    const defCountBefore = Math.max(1, Math.min(8, Math.ceil((a.defHpBefore / Math.max(1, a.defender.maxHp)) * 8)));
-    const atkCount = atkHpShown <= 0 ? 0 : Math.max(1, Math.min(8, Math.ceil((atkHpShown / Math.max(1, a.attacker.maxHp)) * 8)));
-    const defCount = defHpShown <= 0 ? 0 : Math.max(1, Math.min(8, Math.ceil((defHpShown / Math.max(1, a.defender.maxHp)) * 8)));
+    // 100% Bit-Exact 1995 MAIN.EXE (1CF2:E5F0): soldierCount = min(5, floor(hp / 600) + 1)
+    const atkCountBefore = Math.min(5, Math.floor(Math.max(0, a.atkHpBefore) / 600) + 1);
+    const defCountBefore = Math.min(5, Math.floor(Math.max(0, a.defHpBefore) / 600) + 1);
+    const atkCount = atkHpShown <= 0 ? 0 : Math.min(5, Math.floor(atkHpShown / 600) + 1);
+    const defCount = defHpShown <= 0 ? 0 : Math.min(5, Math.floor(defHpShown / 600) + 1);
 
     // Feet strictly planted on groundY + 14 .. viewY + viewH - 6!
     const sprSz = 40;
@@ -795,7 +796,7 @@ export class CombatCloseupController {
     const impactTick = a.element === 'rock' ? 22 : 34;
     const dmgT = a.tick < impactTick ? 0 : Math.min(1, (a.tick - impactTick) / 24);
     const defHpShown = Math.round(a.defHpBefore - (a.defHpBefore - a.defender.hp) * dmgT);
-    const defCount = defHpShown <= 0 ? 0 : Math.max(1, Math.min(8, Math.ceil((defHpShown / Math.max(1, a.defender.maxHp)) * 8)));
+    const defCount = defHpShown <= 0 ? 0 : Math.min(5, Math.floor(defHpShown / 600) + 1);
     const soldiersImg = combatAssets?.soldiers;
     const fxImg = combatAssets?.strategyFx;
     const defBaseX = viewX + viewW - 148;

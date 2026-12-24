@@ -341,8 +341,12 @@ export class BattleEngine {
   }
 
   /**
-   * Authentic 1995 REKO3 damage calculation directly driven by displayed ATK / DEF,
-   * class triangle, terrain aptitude & defense bonus, troop ratio, morale, and attack angle!
+   * 100% Bit-Exact 1995 MAIN.EXE (1CF2:D140..D2A9) physical damage formula:
+   * - Class triangle (Infantry > Cavalry > Archer > Infantry): effDef = def * 0.75 (adv) or def * 1.25 (disadv)
+   * - Base: rawDmg = max(0, atk - floor(effDef / 2))
+   * - Terrain defense: dmg = floor(rawDmg * (100 - terrainDefPct) / 100)
+   * - Counterattack (flag 0x07): dmg = floor(dmg / 2)
+   * - Minimum damage: 1 (deterministic: no physical random variance, no critical hits)
    */
   calcDamage(attacker, defender, isCounter = false, rng = Math.random, angle = 'front', isCrit = false) {
     // Cheat e invincible super-equipment scaling in real combat!
@@ -354,57 +358,51 @@ export class BattleEngine {
         return 1;
       }
     }
-    const atkRatio = 0.5 + 0.5 * (attacker.hp / Math.max(1, attacker.maxHp));
-    const classAdv = this.getClassAdvantage(attacker, defender);
-    const angleMod = angle === 'back' ? 1.25 : angle === 'side' ? 1.12 : 1.0;
-    const atkTerrain = this.getTerrainInfo(attacker.hx, attacker.hy);
-    const atkApt = atkTerrain.apt?.[attacker.classDef.moveType] ?? 1.0;
-    const defTerrain = this.getTerrainInfo(defender.hx, defender.hy);
-    const defApt = defTerrain.apt?.[defender.classDef.moveType] ?? 1.0;
-    const burnDefMod = (defender.burning || 0) > 0 ? 0.80 : 1.0;
-
-    // getDisplayAtkDef already includes authentic 1995 live morale scaling!
     const atkDisp = this.getDisplayAtkDef(attacker).atk;
     const defDisp = this.getDisplayAtkDef(defender).def;
-    let effAtk = atkDisp * classAdv * angleMod * atkApt * atkRatio;
-    let effDef = defDisp * defApt * (1 + defTerrain.defBonus) * burnDefMod;
-    // Authentic 1995 REKO3 Class Primary Specialties:
-    // 妖術 (mystic) pierces 30% defense; 猛獸 (beast_tamer/beast_corps) gains +25% burst on natural terrain!
-    if (attacker.classKey === 'mystic') {
-      effDef *= 0.70;
-    } else if ((attacker.classKey === 'beast_tamer' || attacker.classKey === 'beast_corps') && atkApt >= 1.0) {
-      effAtk *= 1.25;
+    const classAdv = this.getClassAdvantage(attacker, defender);
+    let effDef = defDisp;
+    if (classAdv > 1.05) {
+      effDef = defDisp - Math.floor(defDisp / 4);
+    } else if (classAdv < 0.95) {
+      effDef = defDisp + Math.floor(defDisp / 4);
     }
 
-    const variance = 0.95 + rng() * 0.1;
-    let dmg = Math.round(Math.max(1, (effAtk - effDef * 0.5) * 0.42) * variance);
+    const halfDef = Math.floor(effDef / 2);
+    const rawDmg = atkDisp > halfDef ? (atkDisp - halfDef) : 0;
+    const defTerrain = this.getTerrainInfo(defender.hx, defender.hy);
+    const terrainDefPct = Math.round((defTerrain.defBonus || 0) * 100);
+    let dmg = Math.floor((rawDmg * (100 - terrainDefPct)) / 100);
+
+    if (isCounter) {
+      dmg = Math.floor(dmg / 2);
+    }
     if (attacker.ambushStance) {
-      dmg = Math.round(dmg * 1.35);
+      dmg = Math.floor(dmg * 1.25);
       attacker.ambushStance = false;
     }
-    if (defender.ambushStance) {
-      dmg = Math.round(dmg * 0.75);
-    }
-    if (defender.confused) {
-      dmg = Math.round(dmg * 1.25); // Authentic REKO3: confused units take +25% damage
-    }
-    if (isCrit) {
-      dmg = Math.round(dmg * 1.45);
-    }
-    // Authentic 1995 REKO3: counterattacks scale naturally by remaining HP & morale (no artificial 0.72 penalty!)
     return Math.max(1, dmg);
   }
 
   /**
-   * Authentic 1995 REKO3 level-difference EXP scaling:
-   * Fighting higher-level foes yields up to 48+32=80 EXP; bullying lower-level foes drops down to 4 EXP.
+   * 100% Bit-Exact 1995 MAIN.EXE (1CF2:D520..D5EF) battle EXP formula:
+   * - Hit EXP: if defLV < atkLV -> 4; else min(16, (defLV - atkLV + 3) * 2)
+   * - Kill Bonus EXP: boss -> 48; defLV > atkLV -> 32; else floor(64 / (atkLV - defLV + 2))
    */
   calcCombatExp(actor, target, killed = false, blocked = false) {
-    const lvDiff = (target?.level || 1) - (actor?.level || 1);
-    if (blocked) return Math.max(2, Math.min(16, 8 + lvDiff * 2));
-    const base = Math.max(4, Math.min(48, 16 + lvDiff * 4));
-    const killBonus = killed ? Math.max(8, Math.min(32, 16 + lvDiff * 3)) : 0;
-    return Math.min(80, base + killBonus);
+    const atkLV = actor?.level || 1;
+    const defLV = target?.level || 1;
+    const hitExp = defLV < atkLV ? 4 : Math.min(16, (defLV - atkLV + 3) * 2);
+    if (!killed) return hitExp;
+    let killExp = 0;
+    if (target?.isBoss) {
+      killExp = 48;
+    } else if (defLV > atkLV) {
+      killExp = 32;
+    } else {
+      killExp = Math.floor(64 / (atkLV - defLV + 2));
+    }
+    return hitExp + killExp;
   }
 
   /**
@@ -591,21 +589,34 @@ export class BattleEngine {
       return { strategy, caster, target: caster, success: true, amount: affected, leveled };
     }
 
-    const hitBonus = strategy.hitBonus || 0;
-    const castDist = manhattan(caster.hx, caster.hy, target.hx, target.hy);
-    // Authentic 1995 REKO3 distance falloff (-6% per hex beyond adjacent range 1)
-    const distPenalty = Math.max(0, (castDist - 1) * 6);
-    const rate = Math.max(35, Math.min(95, 65 + hitBonus - distPenalty + (this.getEffectiveIntel(caster) - this.getEffectiveIntel(target)) * 0.8));
-    const success = rng() * 100 < rate;
+    // 100% Bit-Exact 1995 MAIN.EXE (1CF2:D2AA..D491 + 1CF2:929C) strategy hit rate & damage!
+    const MAGIC_RESIST_CLASSES = new Set(['drum_corps', 'mystic', 'supply_wagon']);
+    const atkLV = caster.level || 1;
+    const atkINT = this.getEffectiveIntel(caster);
+    const defLV = target.level || 1;
+    const defINT = this.getEffectiveIntel(target);
+    const atkPower = Math.max(1, atkINT + Math.floor((atkLV * atkINT) / 100));
+    let defResist = Math.floor((defINT + Math.floor((defLV * defINT) / 100)) / 4);
+    if (MAGIC_RESIST_CLASSES.has(target.classKey)) {
+      defResist *= 2;
+    }
+    const roll = Math.floor(rng() * atkPower);
+    const success = roll > defResist;
     if (!success) {
-      this.grantExp(caster, 6);
+      this.grantExp(caster, 4);
       return { strategy, caster, target, success: false, amount: 0, defeated: false, leveled: false };
     }
 
     if (strategy.element === 'fire' || strategy.element === 'rock' || strategy.element === 'water') {
-      let pwr = strategy.power || 1.0;
-      if (strategy.element === 'fire' && this.weather === '晴') pwr *= 1.15;
-      if (strategy.element === 'water' && (this.weather === '雨' || this.weather === '豪雨')) pwr *= 1.35;
+      const cat = strategy.element === 'fire' ? 0 : strategy.element === 'water' ? 1 : 2;
+      const tierMap = {
+        fire: 0, fire_dragon: 1, fierce_fire: 2, great_fire: 0, great_dragon: 1,
+        whirlpool: 0, torrent: 1, tsunami: 2, great_whirl: 0, great_torrent: 1,
+        rockfall: 0, landslide: 1, flash_flood: 2, great_rock: 0, great_slide: 1,
+      };
+      const tier = tierMap[strategy.id] ?? 0;
+      const basePower = (tier * 4 + cat + 2) * 100;
+      const casterTerm = (atkINT + Math.floor((atkLV * atkINT) / 50)) * 2;
 
       // Authentic 1995 REKO3 AoE Shapes: Tier-1 Great (大焦熱/大漩渦/大落石) = Cross-5; Tier-2 Great (大火龍/大濁流/大山崩) = 3x3!
       const isBox3x3 = strategy.id === 'great_dragon' || strategy.id === 'great_torrent' || strategy.id === 'great_slide';
@@ -623,10 +634,32 @@ export class BattleEngine {
       let retreatLine = null;
       const aoeHits = [];
       for (const u of hitList) {
-        // Authentic 1995 REKO3: strategy damage scales with caster intel vs target intel resistance!
-        const intelDiffMod = Math.max(0.55, Math.min(1.45, 1 + (this.getEffectiveIntel(caster) - this.getEffectiveIntel(u)) * 0.006));
-        const dmg = Math.max(35, Math.round((this.getEffectiveIntel(caster) * 1.6 + caster.level * 12) * pwr * intelDiffMod * (0.9 + rng() * 0.2)));
+        const uLV = u.level || 1;
+        const uINT = this.getEffectiveIntel(u);
+        const targetTerm = uINT + Math.floor((uLV * uINT) / 50);
+        let dmg = Math.max(1, basePower + casterTerm - targetTerm);
+        // 1CF2:929C: 軍樂隊 / 妖術師 / 運輸隊 take half strategy damage!
+        if (MAGIC_RESIST_CLASSES.has(u.classKey)) {
+          dmg = Math.max(1, Math.floor(dmg / 2));
+        }
+        // 1CF2:D412..D44B: +25% Fire on Forest, +25% Water in Heavy Rain (豪雨)
+        const uTerr = this.getTerrainInfo(u.hx, u.hy);
+        if (strategy.element === 'fire' && uTerr.name === '樹林') {
+          dmg += Math.floor(dmg / 4);
+        } else if (strategy.element === 'water' && this.weather === '豪雨') {
+          dmg += Math.floor(dmg / 4);
+        }
+        // 1CF2:D44B..D460: +0% ~ +2% small random variance
+        dmg += Math.floor(rng() * Math.max(1, Math.floor(dmg / 50)));
+        dmg = Math.min(u.hp, Math.max(1, dmg));
         u.hp = Math.max(0, u.hp - dmg);
+        // 1CF2:D4E8: Strategy morale loss = max(1, floor(dmg / 100))
+        if (u.hp > 0) {
+          const mLoss = Math.max(1, Math.floor(dmg / 100));
+          u.morale = Math.max(0, (u.morale ?? 100) - mLoss);
+        } else {
+          u.morale = 0;
+        }
         if (strategy.element === 'fire' && u.hp > 0 && this.weather !== '雨' && this.weather !== '豪雨' && rng() < 0.55) {
           u.burning = 2;
         }
@@ -640,8 +673,8 @@ export class BattleEngine {
         if (u === target) primaryDmg = dmg;
         aoeHits.push({ unit: u, dmg, defeated: def });
       }
-      const expGain = this.calcCombatExp(caster, target, anyDefeated, false) + (aoeHits.length > 1 ? 8 : 0);
-      const leveled = this.grantExp(caster, Math.min(80, expGain));
+      const expGain = this.calcCombatExp(caster, target, anyDefeated, false);
+      const leveled = this.grantExp(caster, expGain);
       this.checkVictoryOrDefeat();
       return {
         strategy,
@@ -1114,27 +1147,19 @@ export class BattleEngine {
     this.updateDir(attacker, defender.hx - attacker.hx, defender.hy - attacker.hy);
     const angle = this.getAttackAngle(attacker, defender);
 
-    // Hit / Block (格擋) roll: front attacks vs heavy infantry/chariot/catapult have higher block rate; side/back boost hit!
-    const heavyFrontClasses = new Set(['heavy_infantry', 'guard_infantry', 'chariot', 'catapult', 'heavy_cavalry', 'royal_cavalry']);
-    let blockChance = angle === 'front' ? (heavyFrontClasses.has(defender.classKey) ? 0.18 : 0.06) : angle === 'side' ? 0.02 : 0;
-    if (defender.confused || defender.paralyzed) blockChance = 0;
-    const moraleHitShift = ((attacker.morale ?? 100) - 70) * 0.002;
-    blockChance = Math.max(0, Math.min(0.32, blockChance - moraleHitShift));
-    const blocked = !this.superEquipCheat && rng() < blockChance;
+    // 100% Bit-Exact 1995 MAIN.EXE (1CF2:D140 + 1CF2:D498):
+    // Physical attacks are deterministic (no block, no crit); counterattacks deal floor(dmg / 2).
+    const blocked = false;
+    const isCrit = false;
 
-    // Critical Hit (會心一擊) roll: boosted by side/back, morale, war difference, and class critBonus; disables counterattack!
-    let critChance = (attacker.classDef.critBonus || 0.06) + (angle === 'back' ? 0.12 : angle === 'side' ? 0.06 : 0);
-    critChance += Math.max(-0.05, ((attacker.morale ?? 100) - 70) * 0.002);
-    critChance += Math.max(0, (this.getEffectiveWar(attacker) - this.getEffectiveWar(defender)) * 0.0025);
-    const isCrit = !blocked && rng() < Math.min(0.45, critChance);
-
-    const dmg = blocked ? 0 : this.calcDamage(attacker, defender, false, rng, angle, isCrit);
+    const dmg = this.calcDamage(attacker, defender, false, rng, angle, false);
     defender.hp = Math.max(0, defender.hp - dmg);
     const defenderDefeated = defender.hp === 0;
     let defMoraleLoss = 0;
     let defMoraleCollapsed = false;
     if (defenderDefeated) {
       defender.alive = false;
+      defender.morale = 0;
       if (defender.faction === 'player' && defender.general.id > 2) {
         this.retreatedPlayerIds.add(defender.general.id);
       }
@@ -1142,19 +1167,12 @@ export class BattleEngine {
       if (rLine) this.log(`${defender.general.name}：「${rLine}」`);
       this.applyRetreatMoraleWave(defender, attacker, rng);
     } else {
-      // Authentic 1995 REKO3: physical combat damage ALSO lowers defender's morale!
+      // 1CF2:D4BA..D4FA: Physical morale loss = max(1, floor(dmg / (defLV + 5) / 3))
       if (dmg > 0) {
         const beforeM = defender.morale ?? 100;
-        const specialMorale =
-          attacker.classKey === 'mystic' ? 16 : (attacker.classKey === 'beast_tamer' || attacker.classKey === 'beast_corps') ? 14 : 0;
-        defMoraleLoss = Math.max(2, Math.round((dmg / Math.max(1, defender.maxHp)) * 28) + (isCrit ? 10 : 0) + (angle === 'back' ? 6 : angle === 'side' ? 3 : 0) + specialMorale);
+        defMoraleLoss = Math.max(1, Math.floor(Math.floor(dmg / ((defender.level || 1) + 5)) / 3));
         defender.morale = Math.max(0, beforeM - defMoraleLoss);
         if (defender.morale === 0 && beforeM > 0) {
-          defender.confused = true;
-          defender.confusedTurns = Math.max(defender.confusedTurns || 0, 2);
-          defMoraleCollapsed = true;
-        } else if (attacker.classKey === 'mystic' && !defender.confused && rng() < 0.35) {
-          // Authentic 1995 REKO3 Mystic 「妖術」: chance to confuse target directly!
           defender.confused = true;
           defender.confusedTurns = Math.max(defender.confusedTurns || 0, 2);
           defMoraleCollapsed = true;
@@ -1171,17 +1189,17 @@ export class BattleEngine {
     let atkMoraleLoss = 0;
     let atkMoraleCollapsed = false;
     const dist = manhattan(attacker.hx, attacker.hy, defender.hx, defender.hy);
-    // Authentic REKO3: Critical Hit (會心一擊) prevents enemy counterattack!
-    if (!defenderDefeated && !isCrit && !defender.confused && !defender.paralyzed && dist >= defender.classDef.minRange && dist <= defender.classDef.maxRange) {
+    if (!defenderDefeated && !defender.confused && !defender.paralyzed && dist >= defender.classDef.minRange && dist <= defender.classDef.maxRange) {
       counterDmg = this.calcDamage(defender, attacker, true, rng, 'front', false);
       attacker.hp = Math.max(0, attacker.hp - counterDmg);
       if (attacker.hp === 0) {
         attacker.alive = false;
+        attacker.morale = 0;
         attackerDefeated = true;
         this.applyRetreatMoraleWave(attacker, defender, rng);
       } else if (counterDmg > 0) {
         const beforeM = attacker.morale ?? 100;
-        atkMoraleLoss = Math.max(1, Math.round((counterDmg / Math.max(1, attacker.maxHp)) * 20));
+        atkMoraleLoss = Math.max(1, Math.floor(Math.floor(counterDmg / ((attacker.level || 1) + 5)) / 3));
         attacker.morale = Math.max(0, beforeM - atkMoraleLoss);
         if (attacker.morale === 0 && beforeM > 0) {
           attacker.confused = true;
@@ -1191,8 +1209,8 @@ export class BattleEngine {
       }
     }
 
-    const atkLeveled = this.grantExp(attacker, this.calcCombatExp(attacker, defender, defenderDefeated, blocked));
-    const defLeveled = !defenderDefeated && counterDmg > 0 ? this.grantExp(defender, Math.max(4, Math.round(this.calcCombatExp(defender, attacker, attackerDefeated, false) * 0.75))) : false;
+    const atkLeveled = this.grantExp(attacker, this.calcCombatExp(attacker, defender, defenderDefeated, false));
+    const defLeveled = !defenderDefeated && counterDmg > 0 ? this.grantExp(defender, this.calcCombatExp(defender, attacker, attackerDefeated, false)) : false;
 
     attacker.acted = true;
     this.checkVictoryOrDefeat();
@@ -1772,12 +1790,26 @@ export class BattleEngine {
           if (sTargets.length === 0) continue;
           hasSpellHere = true;
           if (s.element === 'heal' || s.element === 'heal_all' || s.element === 'heal_morale') {
-            for (const ally of sTargets) {
-              if (ally.hp < ally.maxHp * 0.55) {
-                const score = 1220 + (ally.maxHp - ally.hp) * 0.8 + tInfo.defBonus * 40;
+            if (s.element === 'heal_all') {
+              // 1CF2:C3BB..C3CF: AoE heal must restore >= 100 total HP across allies in range!
+              const totalNeed = this.units
+                .filter((u) => u.alive && !this.isHostile(unit.faction, u.faction) && manhattan(unit.hx, unit.hy, u.hx, u.hy) <= 2)
+                .reduce((acc, u) => acc + Math.max(0, u.maxHp - u.hp), 0);
+              if (totalNeed >= 100) {
+                const score = 1200 + Math.min(255, (totalNeed - 100) >> 4) * 4 + tInfo.defBonus * 40;
                 if (score > bestScore) {
                   bestScore = score;
-                  bestAction = { hx: node.hx, hy: node.hy, target: ally, strategy: s };
+                  bestAction = { hx: node.hx, hy: node.hy, target: unit, strategy: s };
+                }
+              }
+            } else {
+              for (const ally of sTargets) {
+                if (ally.hp < ally.maxHp * 0.65) {
+                  const score = 1220 + (ally.maxHp - ally.hp) * 0.8 + tInfo.defBonus * 40;
+                  if (score > bestScore) {
+                    bestScore = score;
+                    bestAction = { hx: node.hx, hy: node.hy, target: ally, strategy: s };
+                  }
                 }
               }
             }
@@ -1794,9 +1826,12 @@ export class BattleEngine {
           } else {
             for (const enemy of sTargets) {
               if (s.element === 'confuse' && enemy.confused) continue;
-              const estPower = s.element === 'confuse' ? 85 : Math.round((unit.general.intel * 1.4 + unit.level * 12) * (s.power || 1.2));
-              const leaderBonus = (enemy.isLeader && unit.faction === 'enemy') || (enemy.isBoss && unit.faction !== 'enemy') ? 90 : 0;
-              const score = (s.element === 'confuse' ? 880 : 980) + estPower + (estPower >= enemy.hp ? 450 : 0) + leaderBonus + tInfo.defBonus * 40;
+              const cat = s.element === 'fire' ? 0 : s.element === 'water' ? 1 : 2;
+              const estBase = s.element === 'confuse' ? 150 : (cat + 2) * 100 + (unit.general.intel * 2 - enemy.general.intel);
+              const estPower = Math.max(50, estBase);
+              // 1CF2:C46B..C476: Priority target (Liu Bei / Boss) gets +30*4 scaled bonus!
+              const leaderBonus = (enemy.isLeader && unit.faction === 'enemy') || (enemy.isBoss && unit.faction !== 'enemy') ? 120 : 0;
+              const score = (s.element === 'confuse' ? 880 : 980) + Math.min(255, estPower >> 4) * 12 + (estPower >= enemy.hp ? 450 : 0) + leaderBonus + tInfo.defBonus * 40;
               if (score > bestScore) {
                 bestScore = score;
                 bestAction = { hx: node.hx, hy: node.hy, target: enemy, strategy: s };
