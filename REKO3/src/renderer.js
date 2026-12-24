@@ -281,11 +281,14 @@ export class Reko3Renderer {
         maxR = it.maxRange ?? 2;
       }
       const isAttackMode = uiState.mode === 'TARGET_SELECT';
-      const scanR = isAttackMode ? 3 : maxR;
+      const isStrategyMode = uiState.mode === 'STRATEGY_TARGET' && uiState.activeStrategy;
+      const scanR = isAttackMode ? 3 : isStrategyMode ? 3 : maxR;
       for (let dy = -scanR; dy <= scanR; dy++) {
         for (let dx = -scanR; dx <= scanR; dx++) {
           if (isAttackMode) {
             if (!engine.canAttackOffset(u.classDef, dx, dy)) continue;
+          } else if (isStrategyMode) {
+            if (!engine.canStrategyOffset(uiState.activeStrategy, dx, dy)) continue;
           } else {
             const dist = Math.abs(dx) + Math.abs(dy);
             if (dist < minR || dist > maxR) continue;
@@ -1137,12 +1140,12 @@ export class Reko3Renderer {
           const pt = (clashTick - 14) / 11;
           const atkStep = Math.min(6, Math.floor((clashTick - 14) * 7 / 12));
           if (duelState.rightDefeated) {
-            // Authentic 1995 REKO3 decisive finish: winning hero charges STRAIGHT PAST the opponent!
-            leftX = ax + 182 + pt * 116;
+            // Authentic 1995 REKO3 decisive finish: multiple weapon clashes -> thrust right in front of enemy's horse!
+            leftX = ax + 182 + pt * 42;
             rightX = ax + aw - 242;
             leftFr = 4 + atkStep;
-            // Opponent stays frozen upright for a dramatic beat before toppling off horse!
-            rightFr = 0;
+            // Opponent reels on horseback right as the blade pierces in front of his steed!
+            rightFr = pt < 0.55 ? 0 : 11;
           } else {
             leftX = ax + 182;
             rightX = ax + aw - 242;
@@ -1152,12 +1155,12 @@ export class Reko3Renderer {
         } else {
           const rt = (clashTick - 25) / 13;
           if (duelState.rightDefeated) {
-            // Winner finishes riding past to the far-right side and reins in; loser falls off horse behind him!
-            leftX = ax + 298 + rt * 52;
-            rightX = ax + aw - 242 - rt * 18;
-            leftFr = rt < 0.7 ? (1 + (Math.floor(tick / 4) % 3)) : 0;
-            const fallStep = Math.max(0, (duelState.defeatTick || 0) - 10);
-            rightFr = fallStep <= 0 ? 0 : (11 + Math.min(3, Math.floor(fallStep / 4)));
+            // Victor reins in right in front of the opponent's horse; loser topples off saddle and collapses beneath the horse!
+            leftX = ax + 224 + rt * 14;
+            rightX = ax + aw - 242;
+            leftFr = rt < 0.45 ? 10 : 0;
+            const fallStep = Math.max(0, (duelState.defeatTick || 0) - 4);
+            rightFr = 11 + Math.min(3, Math.floor(fallStep / 4));
           } else {
             leftX = ax + 182 - rt * 138;
             rightX = ax + aw - 242 + rt * 138;
@@ -1166,12 +1169,12 @@ export class Reko3Renderer {
           }
         }
       } else if (duelState.rightDefeated) {
-        // Post-pass-through: victor stands triumphant on the right; opponent fallen behind on the left-center!
-        leftX = ax + 350;
-        rightX = ax + aw - 260;
+        // Post-finish: victor stands triumphant right in front of the horse; opponent fallen beneath his horse!
+        leftX = ax + 238;
+        rightX = ax + aw - 242;
         leftFr = 0;
-        const fallStep = Math.max(0, (duelState.defeatTick || 0) - 10);
-        rightFr = fallStep <= 0 ? 0 : (11 + Math.min(3, Math.floor(fallStep / 4)));
+        const fallStep = Math.max(0, (duelState.defeatTick || 0) - 4);
+        rightFr = 11 + Math.min(3, Math.floor(fallStep / 4));
       }
 
       // Grounded warhorse shadows & heroic 68x68 duelists planted firmly on the lower ground plane!

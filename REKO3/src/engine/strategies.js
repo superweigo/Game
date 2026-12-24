@@ -138,3 +138,31 @@ export function getLearnedStrategies(classKey, level) {
 export function getStrategyById(id) {
   return STRATEGIES.find((s) => s.id === id) || null;
 }
+
+/**
+ * 100% Bit-Exact 1995 MAIN.EXE (0x3A848 + 1CF2:B246..B259) strategy range shape predicate:
+ * Because strategy calls set bit 7 (0x80), 1CF2:B256 executes `INC rangeCode`:
+ * - Initial tier (maxRange === 1: 焦熱/漩渦/落石/假情報/牽制/激勵/援助/看護/大焦熱/大漩渦/大落石):
+ *     rangeCode 0 -> 1 => 周圍九宮格 8 格 (cheb <= 1, plus self if minRange === 0)!
+ * - Mid tier (maxRange === 2: 火龍/濁流/山崩/挑撥/支援/補給/治癒/大火龍/大濁流/大山崩):
+ *     rangeCode 1 -> 2 => 周圍 12 格 (man <= 2)!
+ * - High tier (maxRange === 3: 猛火/海嘯/山洪/偽兵/偽裝/欺壓/鼓舞/救濟/救命):
+ *     rangeCode 2 -> 3 => 周圍 20 格 (5x5 minus 4 corners: cheb <= 2 && !(ax===2 && ay===2))!
+ * - Self AoE (self_aoe / self_aoe_any): man <= 2!
+ */
+export function isInStrategyRange(strategy, dx, dy) {
+  if (!strategy) return false;
+  const ax = Math.abs(dx);
+  const ay = Math.abs(dy);
+  const man = ax + ay;
+  const cheb = Math.max(ax, ay);
+  if (strategy.targetType === 'self_aoe' || strategy.targetType === 'self_aoe_any') {
+    return man <= 2;
+  }
+  const minR = strategy.minRange ?? 1;
+  const maxR = strategy.maxRange ?? 1;
+  if (man === 0) return minR === 0;
+  if (maxR <= 1) return cheb <= 1;
+  if (maxR === 2) return man <= 2;
+  return cheb <= 2 && !(ax === 2 && ay === 2);
+}

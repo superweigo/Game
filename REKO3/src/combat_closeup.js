@@ -64,6 +64,8 @@ export class CombatCloseupController {
     const isRanged = (k) => k === 'archer' || k === 'crossbow' || k === 'catapult';
     const atkRanged = isRanged(attacker.classKey);
     const hasCounter = res.counterDmg > 0;
+    const defMorLoss = res.defMoraleLoss || 0;
+    const atkMorLoss = res.atkMoraleLoss || 0;
     this.active = {
       attacker,
       defender,
@@ -75,13 +77,17 @@ export class CombatCloseupController {
       bgIndex: terrainToBgIndex(terrainAttr),
       tick: 0,
       hasCounter,
-      hitTick: atkRanged ? 40 : 45,
-      counterHitTick: atkRanged ? 84 : 86,
-      maxTicks: hasCounter ? (atkRanged ? 104 : 106) : (atkRanged ? 62 : 68),
+      hitTick: atkRanged ? 56 : 64,
+      counterHitTick: atkRanged ? 148 : 154,
+      maxTicks: hasCounter ? (atkRanged ? 226 : 234) : (atkRanged ? 140 : 148),
       slashPlayed: false,
       counterPlayed: false,
       defHpBefore: Math.min(defender.maxHp, defender.hp + res.dmg),
       atkHpBefore: Math.min(attacker.maxHp, attacker.hp + (res.counterDmg || 0)),
+      defMoraleBefore: Math.min(100, (defender.morale ?? 100) + defMorLoss),
+      atkMoraleBefore: Math.min(100, (attacker.morale ?? 100) + atkMorLoss),
+      defMorLoss,
+      atkMorLoss,
     };
   }
 
@@ -92,6 +98,7 @@ export class CombatCloseupController {
     const el = strategy?.element || 'fire';
     const tier = (strategy?.mpCost || 0) >= 16 ? 3 : (strategy?.mpCost || 0) >= 8 ? 2 : 1;
     const defBefore = Math.min(target.maxHp, target.hp + (res.amount || 0));
+    const stratMorLoss = (res.amount || 0) > 0 ? Math.max(1, Math.floor((res.amount || 0) / 100)) : 0;
     this.active = {
       mode: 'strategy',
       attacker: caster,
@@ -104,10 +111,12 @@ export class CombatCloseupController {
       terrainAttr,
       bgIndex: el === 'water' ? 1 : el === 'rock' ? 0 : terrainToBgIndex(terrainAttr),
       tick: 0,
-      hitTick: 18,
-      maxTicks: 76,
+      hitTick: 24,
+      maxTicks: 132,
       sfxPlayed: false,
       defHpBefore: defBefore,
+      defMoraleBefore: Math.min(100, (target.morale ?? 100) + stratMorLoss),
+      defMorLoss: stratMorLoss,
     };
   }
 
@@ -187,16 +196,14 @@ export class CombatCloseupController {
     let projectile = null;
 
     if (atkRanged) {
-      // === Authentic 1995 REKO3 Ranged Camera: Fire on left -> Pan right following volley -> Impact on right! ===
-      if (a.tick < 16) {
-        // Left squad alone on screen, drawing bows / loading catapult
+      // === Authentic 1995 REKO3 Ranged Camera (unhurried pacing): Fire -> Pan -> Impact -> Readout -> Counter ===
+      if (a.tick < 22) {
         scrollPx = 0;
-        atkFrame = a.tick < 8 ? 0 : 4;
+        atkFrame = a.tick < 11 ? 0 : 4;
         atkOffsetX = 12;
-        defOffsetX = 360; // off-screen right
-      } else if (a.tick < 40) {
-        // Volley flies across sky while camera pans right from attacker to defender!
-        const panT = (a.tick - 16) / 24;
+        defOffsetX = 360;
+      } else if (a.tick < 56) {
+        const panT = (a.tick - 22) / 34;
         scrollPx = Math.round(panT * 360);
         atkFrame = 5;
         atkOffsetX = 12 - scrollPx;
@@ -207,24 +214,23 @@ export class CombatCloseupController {
           isRock: a.attacker.classKey === 'catapult',
           dir: 1,
         };
-      } else if (a.tick < 60) {
-        // Camera rests on enemy squad as arrows/boulders rain down!
+      } else if (a.tick < 118) {
+        // Camera rests on target while arrows/boulders hit and center damage/morale overlay plays!
         scrollPx = 360;
-        atkOffsetX = -360; // off-screen left
+        atkOffsetX = -360;
         defOffsetX = 0;
-        if (a.tick >= 40 && a.tick <= 54) {
-          defFrame = a.tick < 46 ? 6 : 7;
+        if (a.tick >= 56 && a.tick <= 76) {
+          defFrame = a.tick < 65 ? 6 : 7;
           defOffsetX = a.res.blocked ? 3 : 10;
           flashTarget = 'def';
         }
-      } else if (a.hasCounter && a.tick < 84) {
-        // Ranged counter: enemy fires -> camera pans back left to player squad!
-        const panBackT = Math.max(0, (a.tick - 66) / 18);
+      } else if (a.hasCounter && a.tick < 148) {
+        const panBackT = Math.max(0, (a.tick - 124) / 24);
         scrollPx = Math.round((1 - panBackT) * 360);
-        defFrame = a.tick < 66 ? 4 : 5;
+        defFrame = a.tick < 124 ? 4 : 5;
         defOffsetX = 360 - scrollPx;
         atkOffsetX = 12 - scrollPx;
-        if (a.tick >= 66) {
+        if (a.tick >= 124) {
           projectile = {
             x: viewX + 330 - panBackT * 210,
             y: viewY + 86 - Math.sin(panBackT * Math.PI) * 52,
@@ -236,58 +242,58 @@ export class CombatCloseupController {
         scrollPx = 0;
         atkOffsetX = 12;
         defOffsetX = 360;
-        if (a.tick >= 84 && a.tick <= 98) {
-          atkFrame = a.tick < 90 ? 6 : 7;
+        if (a.tick >= 148 && a.tick <= 168) {
+          atkFrame = a.tick < 157 ? 6 : 7;
           atkOffsetX = 2;
           flashTarget = 'atk';
         }
       }
     } else {
-      // === Authentic 1995 REKO3 Melee: Scroll march-in -> Charge -> Slash -> Full Retreat -> Counter Charge! ===
-      const marchP = Math.min(1, a.tick / 30);
+      // === Authentic 1995 REKO3 Melee (unhurried pacing): March -> Charge -> Slash -> Damage Readout -> Retreat -> Counter ===
+      const marchP = Math.min(1, a.tick / 42);
       scrollPx = Math.round(marchP * 280);
       defOffsetX = Math.round((1 - marchP) * 260);
 
-      if (a.tick < 30) {
-        atkFrame = Math.floor(a.tick / 4) % 4;
+      if (a.tick < 42) {
+        atkFrame = Math.floor(a.tick / 5) % 4;
         atkOffsetX = Math.round(marchP * 14);
-      } else if (a.tick < 44) {
-        const ct = (a.tick - 30) / 14;
-        atkFrame = Math.floor(a.tick / 3) % 4;
+      } else if (a.tick < 62) {
+        const ct = (a.tick - 42) / 20;
+        atkFrame = Math.floor(a.tick / 4) % 4;
         atkOffsetX = Math.round(14 + ct * 170);
         defOffsetX = 0;
-      } else if (a.tick < 58) {
-        atkFrame = a.tick < 49 ? 4 : 5;
+      } else if (a.tick < 114) {
+        // Impact + generous pause while center damage/morale overlay drains cleanly!
+        atkFrame = a.tick < 72 ? 4 : a.tick < 82 ? 5 : 0;
         atkOffsetX = 184;
         defOffsetX = 0;
-        if (a.tick >= 45) {
-          defFrame = a.tick < 51 ? 6 : 7;
+        if (a.tick >= 64 && a.tick <= 82) {
+          defFrame = a.tick < 72 ? 6 : 7;
           defOffsetX = a.res.blocked ? 3 : 10;
           flashTarget = 'def';
         }
-      } else if (a.tick < 70) {
-        // Attacker cleanly retreats back to original formation before counter!
-        const rt = (a.tick - 58) / 12;
-        atkFrame = Math.floor(a.tick / 3) % 4;
+      } else if (a.tick < 132) {
+        const rt = (a.tick - 114) / 18;
+        atkFrame = Math.floor(a.tick / 4) % 4;
         atkOffsetX = Math.round(184 * (1 - rt) + 14 * rt);
         defOffsetX = 0;
-      } else if (a.hasCounter && a.tick < 85) {
-        const ct = (a.tick - 70) / 15;
+      } else if (a.hasCounter && a.tick < 152) {
+        const ct = (a.tick - 132) / 20;
         atkOffsetX = 14;
-        defFrame = Math.floor((a.tick - 70) / 3) % 4;
+        defFrame = Math.floor((a.tick - 132) / 4) % 4;
         defOffsetX = defRanged ? 0 : -Math.round(ct * 170);
-      } else if (a.hasCounter && a.tick < 100) {
+      } else if (a.hasCounter) {
         atkOffsetX = 14;
-        defFrame = a.tick < 90 ? 4 : 5;
+        defFrame = a.tick < 162 ? 4 : a.tick < 172 ? 5 : 0;
         defOffsetX = defRanged ? 0 : -170;
-        if (a.tick >= 86) {
-          atkFrame = a.tick < 92 ? 6 : 7;
+        if (a.tick >= 154 && a.tick <= 172) {
+          atkFrame = a.tick < 162 ? 6 : 7;
           atkOffsetX = 4;
           flashTarget = 'atk';
         }
       } else {
         atkOffsetX = 14;
-        defOffsetX = a.hasCounter && !defRanged ? -170 : 0;
+        defOffsetX = 0;
       }
     }
 
@@ -418,11 +424,13 @@ export class CombatCloseupController {
       }
     }
 
-    // Authentic 1995 REKO3 8-soldier formation (2 columns x 4 rows) planted firmly on ground plane!
-    const defT = a.tick < a.hitTick ? 0 : Math.min(1, (a.tick - a.hitTick) / 10);
-    const atkT = !a.hasCounter || a.tick < a.counterHitTick ? 0 : Math.min(1, (a.tick - a.counterHitTick) / 10);
+    // Authentic 1995 REKO3 5-soldier formation planted firmly on ground plane!
+    const defT = a.tick < a.hitTick ? 0 : Math.min(1, (a.tick - a.hitTick) / 22);
+    const atkT = !a.hasCounter || a.tick < a.counterHitTick ? 0 : Math.min(1, (a.tick - a.counterHitTick) / 22);
     const defHpShown = Math.round(a.defHpBefore - (a.defHpBefore - a.defender.hp) * defT);
     const atkHpShown = Math.round(a.atkHpBefore - (a.atkHpBefore - a.attacker.hp) * atkT);
+    const defMorShown = Math.round((a.defMoraleBefore ?? (a.defender.morale ?? 100)) - ((a.defMoraleBefore ?? (a.defender.morale ?? 100)) - (a.defender.morale ?? 100)) * defT);
+    const atkMorShown = Math.round((a.atkMoraleBefore ?? (a.attacker.morale ?? 100)) - ((a.atkMoraleBefore ?? (a.attacker.morale ?? 100)) - (a.attacker.morale ?? 100)) * atkT);
     // 100% Bit-Exact 1995 MAIN.EXE (1CF2:E5F0): soldierCount = min(5, floor(hp / 600) + 1)
     const atkCountBefore = Math.min(5, Math.floor(Math.max(0, a.atkHpBefore) / 600) + 1);
     const defCountBefore = Math.min(5, Math.floor(Math.max(0, a.defHpBefore) / 600) + 1);
@@ -582,18 +590,79 @@ export class CombatCloseupController {
       ctx.restore();
     }
 
+    // Authentic 1995 DOSBox Center Semi-Transparent Damage & Morale Popup Overlay!
+    if (a.hasCounter && a.tick >= a.counterHitTick + 4) {
+      this.drawCenterDamageOverlay(
+        renderer, viewX, viewY, viewW, viewH,
+        a.attacker, a.res.counterDmg || 0, atkHpShown,
+        a.atkMorLoss || 0, atkMorShown
+      );
+    } else if (a.tick >= a.hitTick + 4 && (!a.hasCounter || a.tick < a.counterHitTick - 24)) {
+      this.drawCenterDamageOverlay(
+        renderer, viewX, viewY, viewW, viewH,
+        a.defender, a.res.dmg || 0, defHpShown,
+        a.defMorLoss || 0, defMorShown
+      );
+    }
+
     ctx.restore();
 
-    // Authentic 1995 DOS REKO3 Bottom Two Side-by-Side General Info Panels (左下我方／右下敵方武將資訊欄!)
-    this.drawBottomInfoPanels(renderer, vp, y + h + 2, a.attacker, a.defender, atkHpShown, defHpShown);
+    // Authentic 1995 DOS REKO3 Bottom Two Side-by-Side General Info Panels:
+    // ALWAYS Player/Ally on LEFT, Enemy on RIGHT (exact match to 1995 清河之戰 screenshot!)
+    this.drawBottomInfoPanels(renderer, vp, y + h + 2, a.attacker, a.defender, atkHpShown, defHpShown, atkMorShown, defMorShown);
   }
 
   /**
-   * Authentic 1995 DOS REKO3 Mirrored Dual Bottom General Info Panels (100% match to DOSBox Screenshot #2!):
-   * - Left (Attacker): Portrait+NameBox on far-left | 5 rows: 等級/兵種, 攻擊(紅條), 兵力(黃條), 士氣(綠條), 經驗(橘條)
-   * - Right (Defender, MIRRORED): 5 rows: 等級/兵種, 防禦(紅條), 兵力(藍條), 士氣(綠條), 地形 +XX% | Portrait+NameBox on far-right
+   * Authentic 1995 DOS REKO3 Center Semi-Transparent Dark Dithered Damage & Morale Popup Overlay
+   * (e.g. "郭適損失了 159的兵力．" + shrinking HP bar + "士氣值降低了 5點．" + shrinking Morale bar).
    */
-  drawBottomInfoPanels(renderer, vp, panelY, leftUnit, rightUnit, leftHp, rightHp, strategyLabel = '') {
+  drawCenterDamageOverlay(renderer, viewX, viewY, viewW, viewH, victim, dmg, hpShown, morLoss, morShown) {
+    if (!victim || dmg <= 0) return;
+    const { ctx } = renderer;
+    const bw = 256;
+    const bh = morLoss > 0 ? 84 : 46;
+    const bx = viewX + Math.floor((viewW - bw) / 2);
+    const by = viewY + Math.floor((viewH - bh) / 2) + 8;
+
+    ctx.save();
+    // Authentic dark dithered semi-transparent backdrop over the battlefield scene
+    ctx.fillStyle = 'rgba(14, 24, 18, 0.72)';
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeStyle = 'rgba(180, 210, 170, 0.25)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+
+    // Row 1: "{Name}損失了 {dmg}的兵力．" + shrinking yellow HP bar + remaining HP number
+    renderer.drawText(`${victim.general.name}損失了 ${dmg}的兵力．`, bx + 16, by + 6, '#ffffff', 12);
+    const barX = bx + 28;
+    const barW = bw - 56;
+    const hpRatio = Math.max(0, Math.min(1, hpShown / Math.max(1, victim.maxHp)));
+    ctx.fillStyle = '#080e14';
+    ctx.fillRect(barX, by + 25, barW, 11);
+    ctx.fillStyle = '#e8d068';
+    ctx.fillRect(barX, by + 25, Math.round(barW * hpRatio), 11);
+    renderer.drawCenteredText(String(hpShown), barX + barW / 2, by + 24, '#ffffff', 12);
+
+    // Row 2: "士氣值降低了 {morLoss}點．" + shrinking green Morale bar + remaining Morale number
+    if (morLoss > 0) {
+      renderer.drawText(`士氣值降低了 ${morLoss}點．`, bx + 16, by + 44, '#ffffff', 12);
+      const morRatio = Math.max(0, Math.min(1, morShown / 100));
+      ctx.fillStyle = '#080e14';
+      ctx.fillRect(barX, by + 63, barW, 11);
+      ctx.fillStyle = '#28c888';
+      ctx.fillRect(barX, by + 63, Math.round(barW * morRatio), 11);
+      renderer.drawCenteredText(String(morShown), barX + barW / 2, by + 62, '#ffffff', 12);
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Authentic 1995 DOS REKO3 Mirrored Dual Bottom General Info Panels (100% match to DOSBox 清河之戰 & 巨鹿之戰!):
+   * - ALWAYS Left = Player/Ally, Right = Enemy!
+   * - Attacker shows: 等級/兵種, 攻擊(or 策略), 兵力, 士氣, (+ 經驗 ONLY if player!)
+   * - Defender shows: 等級/兵種, 防禦, 兵力, 士氣, 地形 +XX%
+   */
+  drawBottomInfoPanels(renderer, vp, panelY, attacker, defender, atkHp, defHp, atkMor = null, defMor = null, strategyLabel = '') {
     const { ctx } = renderer;
     const a = this.active;
     const panelH = Math.max(88, vp.y + vp.h - panelY - 2);
@@ -602,20 +671,38 @@ export class CombatCloseupController {
     const leftX = vp.x + 2;
     const rightX = leftX + halfW + gap;
 
-    const estAtk = (u) => {
+    // ALWAYS keep Player/Ally on LEFT and Enemy on RIGHT!
+    const atkIsLeft = attacker.faction !== 'enemy';
+    const leftUnit = atkIsLeft ? attacker : defender;
+    const rightUnit = atkIsLeft ? defender : attacker;
+    const leftHp = atkIsLeft ? atkHp : defHp;
+    const rightHp = atkIsLeft ? defHp : atkHp;
+    const leftMor = atkIsLeft ? (atkMor ?? (leftUnit.morale ?? 100)) : (defMor ?? (leftUnit.morale ?? 100));
+    const rightMor = atkIsLeft ? (defMor ?? (rightUnit.morale ?? 100)) : (atkMor ?? (rightUnit.morale ?? 100));
+
+    const getAtk = (u) => {
+      if (this.getDisplayAtkDef) {
+        const res = this.getDisplayAtkDef(u);
+        if (res && typeof res.atk === 'number') return res.atk;
+      }
       const w = u.general?.war ?? 60;
       const mod = u.classDef?.atkMod ?? 1.0;
-      return Math.round((w * 2.5 + 88 + ((u.level || 1) - 1) * 32.1428) * mod);
+      return Math.round((w * 1.4 + 178 + ((u.level || 1) - 1) * 23.85) * mod);
     };
-    const estDef = (u) => {
+    const getDef = (u) => {
+      if (this.getDisplayAtkDef) {
+        const res = this.getDisplayAtkDef(u);
+        if (res && typeof res.def === 'number') return res.def;
+      }
       const ld = u.general?.lead ?? 60;
       const mod = u.classDef?.defMod ?? 1.0;
-      return Math.round((ld * 2.4 + 61 + ((u.level || 1) - 1) * 35.062) * mod);
+      return Math.round((ld * 1.35 + 160 + ((u.level || 1) - 1) * 24.85) * mod);
     };
+    // Exact MAIN.EXE @ 0x3A48A terrain defense %
     const terrainDefMap = {
-      0x00: 0, 0x01: 15, 0x02: 20, 0x03: -10, 0x04: 0, 0x05: 25, 0x06: 25,
-      0x07: 0, 0x08: 20, 0x09: 20, 0x0a: 30, 0x0b: 5, 0x0c: 20, 0x0d: 25,
-      0x0e: 20, 0x0f: 20, 0x10: 20, 0x11: 15, 0x12: 0, 0x13: -10, 0x14: 0,
+      0x00: 0, 0x01: 20, 0x02: 30, 0x03: 0, 0x04: 0, 0x05: 0, 0x06: 0,
+      0x07: 5, 0x08: 5, 0x09: 0, 0x0a: 30, 0x0b: 0, 0x0c: 10, 0x0d: 30,
+      0x0e: 10, 0x0f: 0, 0x10: 0, 0x11: 0, 0x12: 0, 0x13: 0, 0x14: 0,
     };
     const defTerrainPct = terrainDefMap[a?.terrainAttr ?? 0x00] ?? 0;
 
@@ -643,7 +730,6 @@ export class CombatCloseupController {
       ctx.strokeStyle = '#d8b454';
       ctx.lineWidth = 1;
       ctx.strokeRect(fx + 0.5, fy + 0.5, fw - 1, fh - 1);
-      // Separate Name Box directly under portrait (Screenshot #2!)
       const ny = fy + fh + 2;
       const nh = Math.max(16, panelH - (ny - panelY) - 6);
       ctx.fillStyle = '#0e2258';
@@ -653,74 +739,62 @@ export class CombatCloseupController {
       renderer.drawCenteredText(unit.general.name, fx + fw / 2, ny + 3, '#ffffff', 11);
     };
 
-    // === LEFT PANEL (Attacker / 我方): Portrait far-left, 5 stat rows on right ===
+    const drawStatsColumn = (tx, unit, hpVal, morVal, isAttacker, isPlayerSide) => {
+      const barX = tx + 32;
+      const barW = Math.max(76, halfW - 102);
+      const rStep = 15;
+      const y0 = panelY + 7;
+      const clsName = unit.classDef?.name || '';
+      const exp = unit.exp ?? 0;
+
+      renderer.drawText(`等級 ${String(unit.level || 1).padStart(2, ' ')} ${clsName}`, tx, y0, '#ffffff', 11);
+      if (isAttacker) {
+        renderer.drawText(strategyLabel ? '策略' : '攻擊', tx, y0 + rStep, '#ffffff', 11);
+        if (strategyLabel) {
+          renderer.drawText(strategyLabel, barX + 4, y0 + rStep, '#ffee66', 11);
+        } else {
+          const atkV = getAtk(unit);
+          drawMiniBar(barX, y0 + rStep + 3, barW, atkV / 1600, '#e85a20');
+          renderer.drawText(String(atkV), barX + barW - 28, y0 + rStep, '#ffffff', 11);
+        }
+      } else {
+        const defV = getDef(unit);
+        renderer.drawText('防禦', tx, y0 + rStep, '#ffffff', 11);
+        drawMiniBar(barX, y0 + rStep + 3, barW, defV / 1600, '#e85a20');
+        renderer.drawText(String(defV), barX + barW - 28, y0 + rStep, '#ffffff', 11);
+      }
+
+      // Row 3: 兵力 (Player=yellow bar, Enemy=cyan-blue bar)
+      renderer.drawText('兵力', tx, y0 + rStep * 2, '#ffffff', 11);
+      drawMiniBar(barX, y0 + rStep * 2 + 3, barW, hpVal / Math.max(1, unit.maxHp), isPlayerSide ? '#e8c838' : '#38a8e8');
+      renderer.drawText(`${String(hpVal).padStart(4, ' ')}/${unit.maxHp}`, barX + 6, y0 + rStep * 2, '#ffffff', 11);
+
+      // Row 4: 士氣 (green bar)
+      renderer.drawText('士氣', tx, y0 + rStep * 3, '#ffffff', 11);
+      drawMiniBar(barX, y0 + rStep * 3 + 3, barW, morVal / 100, '#28cc78');
+      renderer.drawText(String(morVal), barX + barW - 22, y0 + rStep * 3, '#ffffff', 11);
+
+      // Row 5: Defender -> 地形 +XX%; Player Attacker -> 經驗; Enemy Attacker -> blank!
+      if (!isAttacker) {
+        renderer.drawText('地形', tx, y0 + rStep * 4, '#ffffff', 11);
+        const sign = defTerrainPct >= 0 ? '+' : '';
+        renderer.drawText(`${sign}${String(defTerrainPct).padStart(2, ' ')}%`, barX + 24, y0 + rStep * 4, '#ffffff', 11);
+      } else if (unit.faction === 'player') {
+        renderer.drawText('經驗', tx, y0 + rStep * 4, '#ffffff', 11);
+        drawMiniBar(barX, y0 + rStep * 4 + 3, barW, (exp % 100) / 100, '#e88828');
+        renderer.drawText(String(exp % 100), barX + barW - 22, y0 + rStep * 4, '#ffffff', 11);
+      }
+    };
+
+    // === LEFT PANEL (ALWAYS Player / Ally): Portrait far-left, stats on right ===
     renderer.drawKoeiPopup(leftX, panelY, halfW, panelH);
     drawPortraitAndName(leftX + 6, leftUnit);
-    {
-      const tx = leftX + 62;
-      const barX = tx + 32;
-      const barW = Math.max(76, halfW - 102);
-      const rStep = 15;
-      const y0 = panelY + 7;
-      const clsName = leftUnit.classDef?.name || '';
-      const atkV = estAtk(leftUnit);
-      const mor = leftUnit.morale ?? 100;
-      const exp = leftUnit.exp ?? 0;
+    drawStatsColumn(leftX + 62, leftUnit, leftHp, leftMor, atkIsLeft, true);
 
-      renderer.drawText(`等級 ${String(leftUnit.level || 1).padStart(2, ' ')} ${clsName}`, tx, y0, '#ffffff', 11);
-      // Row 2: 攻擊 (red bar) or Strategy label
-      renderer.drawText(strategyLabel ? '策略' : '攻擊', tx, y0 + rStep, '#ffffff', 11);
-      if (strategyLabel) {
-        renderer.drawText(strategyLabel, barX + 4, y0 + rStep, '#ffee66', 11);
-      } else {
-        drawMiniBar(barX, y0 + rStep + 3, barW, atkV / 1600, '#e85a20');
-        renderer.drawText(String(atkV), barX + barW - 28, y0 + rStep, '#ffffff', 11);
-      }
-      // Row 3: 兵力 (yellow bar)
-      renderer.drawText('兵力', tx, y0 + rStep * 2, '#ffffff', 11);
-      drawMiniBar(barX, y0 + rStep * 2 + 3, barW, leftHp / Math.max(1, leftUnit.maxHp), '#e8c838');
-      renderer.drawText(`${String(leftHp).padStart(4, ' ')}/${leftUnit.maxHp}`, barX + 6, y0 + rStep * 2, '#ffffff', 11);
-      // Row 4: 士氣 (green bar)
-      renderer.drawText('士氣', tx, y0 + rStep * 3, '#ffffff', 11);
-      drawMiniBar(barX, y0 + rStep * 3 + 3, barW, mor / 100, '#28cc78');
-      renderer.drawText(String(mor), barX + barW - 22, y0 + rStep * 3, '#ffffff', 11);
-      // Row 5: 經驗 (orange bar)
-      renderer.drawText('經驗', tx, y0 + rStep * 4, '#ffffff', 11);
-      drawMiniBar(barX, y0 + rStep * 4 + 3, barW, (exp % 100) / 100, '#e88828');
-      renderer.drawText(String(exp % 100), barX + barW - 22, y0 + rStep * 4, '#ffffff', 11);
-    }
-
-    // === RIGHT PANEL (Defender / 敵方 — MIRRORED): 5 stat rows on left, Portrait far-right ===
+    // === RIGHT PANEL (ALWAYS Enemy — MIRRORED): stats on left, Portrait far-right ===
     renderer.drawKoeiPopup(rightX, panelY, halfW, panelH);
     drawPortraitAndName(rightX + halfW - 56, rightUnit);
-    {
-      const tx = rightX + 8;
-      const barX = tx + 32;
-      const barW = Math.max(76, halfW - 102);
-      const rStep = 15;
-      const y0 = panelY + 7;
-      const clsName = rightUnit.classDef?.name || '';
-      const defV = estDef(rightUnit);
-      const mor = rightUnit.morale ?? 100;
-
-      renderer.drawText(`等級 ${String(rightUnit.level || 1).padStart(2, ' ')} ${clsName}`, tx, y0, '#ffffff', 11);
-      // Row 2: 防禦 (red bar)
-      renderer.drawText('防禦', tx, y0 + rStep, '#ffffff', 11);
-      drawMiniBar(barX, y0 + rStep + 3, barW, defV / 1600, '#e85a20');
-      renderer.drawText(String(defV), barX + barW - 28, y0 + rStep, '#ffffff', 11);
-      // Row 3: 兵力 (cyan-blue bar)
-      renderer.drawText('兵力', tx, y0 + rStep * 2, '#ffffff', 11);
-      drawMiniBar(barX, y0 + rStep * 2 + 3, barW, rightHp / Math.max(1, rightUnit.maxHp), '#38a8e8');
-      renderer.drawText(`${String(rightHp).padStart(4, ' ')}/${rightUnit.maxHp}`, barX + 6, y0 + rStep * 2, '#ffffff', 11);
-      // Row 4: 士氣 (green bar)
-      renderer.drawText('士氣', tx, y0 + rStep * 3, '#ffffff', 11);
-      drawMiniBar(barX, y0 + rStep * 3 + 3, barW, mor / 100, '#28cc78');
-      renderer.drawText(String(mor), barX + barW - 22, y0 + rStep * 3, '#ffffff', 11);
-      // Row 5: 地形 +XX%
-      renderer.drawText('地形', tx, y0 + rStep * 4, '#ffffff', 11);
-      const sign = defTerrainPct >= 0 ? '+' : '';
-      renderer.drawText(`${sign}${String(defTerrainPct).padStart(2, ' ')}%`, barX + 24, y0 + rStep * 4, '#ffffff', 11);
-    }
+    drawStatsColumn(rightX + 8, rightUnit, rightHp, rightMor, !atkIsLeft, false);
   }
 
   /**
@@ -958,10 +1032,20 @@ export class CombatCloseupController {
       }
     }
 
+    if (a.tick >= impactTick + 6) {
+      const defMorShown = Math.round((a.defMoraleBefore ?? (a.defender.morale ?? 100)) - ((a.defMoraleBefore ?? (a.defender.morale ?? 100)) - (a.defender.morale ?? 100)) * dmgT);
+      this.drawCenterDamageOverlay(
+        renderer, viewX, viewY, viewW, viewH,
+        a.defender, a.res.amount || 0, defHpShown,
+        a.defMorLoss || 0, defMorShown
+      );
+    }
+
     ctx.restore();
 
     // Authentic 1995 DOS REKO3 Bottom Two Side-by-Side General Info Panels for Strategy Close-Up!
     const sNm = (a.strategy?.name || '').replace(/\s/g, '');
-    this.drawBottomInfoPanels(renderer, vp, y + h + 2, a.attacker, a.defender, a.attacker.hp, defHpShown, sNm);
+    const defMorNow = Math.round((a.defMoraleBefore ?? (a.defender.morale ?? 100)) - ((a.defMoraleBefore ?? (a.defender.morale ?? 100)) - (a.defender.morale ?? 100)) * dmgT);
+    this.drawBottomInfoPanels(renderer, vp, y + h + 2, a.attacker, a.defender, a.attacker.hp, defHpShown, a.attacker.morale ?? 100, defMorNow, sNm);
   }
 }

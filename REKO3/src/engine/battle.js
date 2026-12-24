@@ -1,6 +1,6 @@
 import { getTerrain } from './terrain.js';
 import { UNIT_CLASSES, isInAttackRange } from './classes.js?v=36';
-import { STRATEGIES, CLASS_STRATEGY_LEVELS, canClassLearnStrategy, getLearnedStrategies } from './strategies.js';
+import { STRATEGIES, CLASS_STRATEGY_LEVELS, canClassLearnStrategy, getLearnedStrategies, isInStrategyRange } from './strategies.js?v=38';
 import { ITEMS, DEFAULT_INVENTORY } from './items.js';
 import { RETREAT_LINES, HISTORICAL_PERSUASIONS } from './events.js';
 
@@ -283,6 +283,13 @@ export class BattleEngine {
   }
 
   /**
+   * 100% Bit-Exact 1995 MAIN.EXE (0x3A848 + 1CF2:B246..B259) strategy range offset check.
+   */
+  canStrategyOffset(strategy, dx, dy) {
+    return isInStrategyRange(strategy, dx, dy);
+  }
+
+  /**
    * Compute hostile units within attack range of `unit` from position `(fromX, fromY)`.
    */
   getAttackTargets(unit, fromX = unit.hx, fromY = unit.hy) {
@@ -431,8 +438,7 @@ export class BattleEngine {
     }
     return this.units.filter((u) => {
       if (!u.alive) return false;
-      const d = manhattan(caster.hx, caster.hy, u.hx, u.hy);
-      if (d < strategy.minRange || d > strategy.maxRange) return false;
+      if (!isInStrategyRange(strategy, u.hx - caster.hx, u.hy - caster.hy)) return false;
       if (strategy.targetType === 'enemy' && !this.isHostile(caster.faction, u.faction)) return false;
       if (strategy.targetType === 'friendly' && this.isHostile(caster.faction, u.faction)) return false;
       if (strategy.targetType === 'friendly' && u.hp >= u.maxHp) return false;
