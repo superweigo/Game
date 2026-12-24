@@ -1,15 +1,15 @@
-import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=30';
-import { Reko3Renderer } from './renderer.js?v=30';
-import { BattleEngine } from './engine/battle.js?v=30';
-import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=30';
-import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=30';
-import { STAGES } from './engine/stages.js?v=30';
-import { CampController } from './camp.js?v=30';
-import { WorldMapController } from './worldmap.js?v=30';
-import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=30';
-import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=30';
-import { Reko3Audio } from './audio.js?v=30';
-import { saveStore } from './save_store.js?v=30';
+import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=32';
+import { Reko3Renderer } from './renderer.js?v=32';
+import { BattleEngine } from './engine/battle.js?v=32';
+import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=32';
+import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=32';
+import { STAGES } from './engine/stages.js?v=32';
+import { CampController } from './camp.js?v=32';
+import { WorldMapController } from './worldmap.js?v=32';
+import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=32';
+import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=32';
+import { Reko3Audio } from './audio.js?v=32';
+import { saveStore } from './save_store.js?v=32';
 
 // Verbatim MAIN.EXE battle system message table (0x37ef4..0x3b08d)
 const MAIN_BATTLE_TEXT = {
@@ -1357,9 +1357,15 @@ async function main() {
               setDialogue('', '');
               startAiPhases();
             } else if (pending === 'retreat') {
+              // Authentic 1995 REKO3 (MAIN.EXE: 「如撤退就返回本戰鬥開始狀態．」):
+              // Preserve gained EXP/Level/Gold/Items (classic 撤退練功!) and immediately restart THIS battle from Turn 1!
               camp.applyRetreatProgress(engine.exportPartyProgress());
-              scene = 'CAMP';
-              audio.startBgm('camp');
+              startBattle(currentStage, {
+                gold: camp.gold,
+                inventory: camp.inventory,
+                roster: camp.roster,
+                campaignFlags: camp.campaignFlags,
+              });
             } else if (pending === 'quit_title') {
               audio.stopBgm();
               titleEnding.mode = 'TITLE';

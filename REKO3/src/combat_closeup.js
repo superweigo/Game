@@ -771,40 +771,75 @@ export class CombatCloseupController {
     ctx.fillStyle = hBlend;
     ctx.fillRect(viewX, groundY - 10, viewW, 20);
 
-    // Draw BOTH left-side caster 8-soldier squad (launching fire piles/strategy!) AND right-side defending 8-soldier squad!
-    const dmgT = a.tick < a.hitTick + 6 ? 0 : Math.min(1, (a.tick - (a.hitTick + 6)) / 24);
+    // Authentic 1995 DOS REKO3 Strategy Close-Up:
+    // Focus directly on the targeted enemy 8-soldier formation engulfed by layered pixel fire piles / water / rocks!
+    const dmgT = a.tick < a.hitTick + 4 ? 0 : Math.min(1, (a.tick - (a.hitTick + 4)) / 26);
     const defHpShown = Math.round(a.defHpBefore - (a.defHpBefore - a.defender.hp) * dmgT);
     const defCount = defHpShown <= 0 ? 0 : Math.max(1, Math.min(8, Math.ceil((defHpShown / Math.max(1, a.defender.maxHp)) * 8)));
-    const atkCount = Math.max(1, Math.min(8, Math.ceil((a.attacker.hp / Math.max(1, a.attacker.maxHp)) * 8)));
     const soldiersImg = combatAssets?.soldiers;
-    const atkBaseX = viewX + 74;
-    const defBaseX = viewX + viewW - 148;
+    const defBaseX = viewX + Math.round(viewW * 0.50);
     const baseFeetY = groundY + 16;
     const sprSz = 40;
     const squad8 = [
-      { dx: -24, dy: 0 }, { dx: 14, dy: 2 },
-      { dx: -30, dy: 18 }, { dx: 8, dy: 20 },
-      { dx: -24, dy: 36 }, { dx: 14, dy: 38 },
-      { dx: -18, dy: 52 }, { dx: 20, dy: 54 },
+      { dx: -44, dy: 0 }, { dx: 8, dy: 2 },
+      { dx: -52, dy: 18 }, { dx: 0, dy: 20 },
+      { dx: -44, dy: 36 }, { dx: 12, dy: 38 },
+      { dx: -36, dy: 52 }, { dx: 18, dy: 54 },
     ];
-    const inCast = a.tick >= 6 && a.tick <= a.hitTick + 10;
-    const atkFr = inCast ? (a.tick < a.hitTick - 2 ? 4 : 5) : Math.floor(a.tick / 12) % 2;
-    const inImpact = a.tick >= a.hitTick + 4 && a.tick <= a.hitTick + 38;
+    const inImpact = a.tick >= a.hitTick && a.tick <= a.hitTick + 42;
     const defFr = inImpact ? (a.tick % 6 < 3 ? 6 : 7) : Math.floor(a.tick / 12) % 2;
-    const recoilX = inImpact ? ((a.tick % 4 < 2) ? 4 : -2) : 0;
+    const recoilX = inImpact ? ((a.tick % 4 < 2) ? 3 : -3) : 0;
 
+    // Helper: Crisp 1995 pixel-art flame pile (layered stepped pixel blocks, NOT smooth vectors!)
+    const drawPixelFirePile = (cx, by, scale, phase, alpha) => {
+      const ps = 3; // 3px crisp pixel grid
+      const hBlocks = Math.round((8 + scale * 4) * (0.85 + 0.15 * Math.sin(a.tick * 0.65 + phase)));
+      const wBlocks = Math.round(5 + scale * 2);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      for (let row = 0; row < hBlocks; row++) {
+        const t = row / Math.max(1, hBlocks);
+        const halfW = Math.max(1, Math.round(wBlocks * (1 - t * 0.85) + Math.sin(a.tick * 0.8 + row + phase) * 0.8));
+        const sway = Math.round(Math.sin(a.tick * 0.55 + row * 0.7 + phase) * (t * 2.2));
+        const py = Math.round(by - (row + 1) * ps);
+        for (let col = -halfW; col <= halfW; col++) {
+          const dist = Math.abs(col) / Math.max(1, halfW);
+          if (t > 0.78 && ((col + row + Math.floor(a.tick / 3)) & 1) === 0) continue;
+          ctx.fillStyle =
+            dist < 0.32 && t < 0.55
+              ? '#fff6a8'
+              : dist < 0.68 && t < 0.78
+                ? '#ff9e18'
+                : '#dc3208';
+          ctx.fillRect(Math.round(cx + (col + sway) * ps), py, ps, ps);
+        }
+      }
+      ctx.restore();
+    };
+
+    const pFire = a.tick >= a.hitTick - 6 ? Math.min(1, (a.tick - (a.hitTick - 6)) / 50) : 0;
+    const envFire = pFire > 0 ? Math.sin(pFire * Math.PI) : 0;
+
+    // 1) Back-layer pixel fire piles erupting BEHIND the enemy formation!
+    if (a.element === 'fire' && envFire > 0.02) {
+      ctx.save();
+      ctx.fillStyle = `rgba(255, 65, 10, ${(0.22 * envFire).toFixed(2)})`;
+      ctx.fillRect(viewX, viewY, viewW, viewH);
+      ctx.restore();
+      const backPiles = 5 + a.tier * 2;
+      for (let i = 0; i < backPiles; i++) {
+        const fx = defBaseX - 88 + (i / Math.max(1, backPiles - 1)) * 184;
+        const fy = baseFeetY + 6 + (i % 2) * 14;
+        drawPixelFirePile(fx, fy, 1.0 + a.tier * 0.35 + (i % 2) * 0.25, i * 1.7, Math.min(1, envFire * 1.45));
+      }
+    }
+
+    // 2) Enemy 8-soldier squad caught in the strategy disaster!
     if (soldiersImg) {
       const sCell = soldiersImg.width / 8;
-      const atkRow = classToSoldierRow(a.attacker.classKey);
       const defRow = classToSoldierRow(a.defender.classKey);
       ctx.save();
       ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
-      for (let i = 0; i < atkCount; i++) {
-        const off = squad8[i];
-        ctx.beginPath();
-        ctx.ellipse(atkBaseX + 20 + off.dx, baseFeetY + off.dy, 13, 3.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
       for (let i = 0; i < defCount; i++) {
         const off = squad8[i];
         ctx.beginPath();
@@ -813,19 +848,6 @@ export class CombatCloseupController {
       }
       ctx.restore();
 
-      // Left-side Caster Squad (facing right, launching fireballs/strategy!)
-      ctx.save();
-      if (a.attacker.faction === 'enemy') ctx.filter = 'hue-rotate(195deg) saturate(1.25)';
-      else if (a.attacker.faction === 'ally') ctx.filter = 'hue-rotate(48deg) saturate(1.2)';
-      for (let i = 0; i < atkCount; i++) {
-        const off = squad8[i];
-        const ax = atkBaseX + off.dx;
-        const ay = baseFeetY + off.dy - sprSz + 4;
-        ctx.drawImage(soldiersImg, atkFr * sCell, atkRow * sCell, sCell, sCell, ax, ay, sprSz, sprSz);
-      }
-      ctx.restore();
-
-      // Right-side Defending Squad (facing left)
       ctx.save();
       if (a.defender.faction === 'enemy') ctx.filter = 'hue-rotate(195deg) saturate(1.25)';
       else if (a.defender.faction === 'ally') ctx.filter = 'hue-rotate(48deg) saturate(1.2)';
@@ -842,76 +864,31 @@ export class CombatCloseupController {
       ctx.restore();
     }
 
-    // === Arcing fireballs / fire piles thrown from Left Caster Squad -> Right Enemy Squad ===
-    if (a.element === 'fire' && a.tick >= 6 && a.tick <= a.hitTick + 10) {
-      const ft = Math.max(0, Math.min(1, (a.tick - 6) / Math.max(1, a.hitTick - 2)));
+    // 3) Front-layer pixel fire piles & rising pixel smoke/embers RIGHT IN FRONT of the enemy boots!
+    if (a.element === 'fire' && envFire > 0.02) {
+      const frontPiles = 6 + a.tier * 2;
+      for (let i = 0; i < frontPiles; i++) {
+        const fx = defBaseX - 96 + (i / Math.max(1, frontPiles - 1)) * 204;
+        const fy = baseFeetY + 26 + (i % 3) * 16;
+        drawPixelFirePile(fx, fy, 0.9 + a.tier * 0.3 + (i % 3) * 0.15, i * 2.3 + 5, Math.min(1, envFire * 1.4));
+      }
+      // Rising crisp 3x3 pixel embers & dark smoke puffs
       ctx.save();
-      for (let f = 0; f < 6; f++) {
-        const lt = Math.max(0, Math.min(1, ft * 1.25 - f * 0.06));
-        if (lt <= 0 || lt >= 1) continue;
-        const sx = atkBaseX + 24 + (f % 2) * 14;
-        const sy = baseFeetY + (f % 4) * 14 - 18;
-        const ex = defBaseX + (f % 3 - 1) * 20;
-        const ey = baseFeetY + (f % 4) * 14 - 10;
-        const px = sx + (ex - sx) * lt;
-        const py = sy + (ey - sy) * lt - Math.sin(lt * Math.PI) * 34;
-        ctx.fillStyle = '#ff5510';
-        ctx.beginPath();
-        ctx.arc(px, py, 7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffdd44';
-        ctx.beginPath();
-        ctx.arc(px, py, 3.5, 0, Math.PI * 2);
-        ctx.fill();
+      ctx.globalAlpha = Math.min(0.95, envFire * 1.2);
+      for (let e = 0; e < 26; e++) {
+        const ex = Math.round(defBaseX - 110 + ((e * 29 + a.tick * 2) % 230));
+        const ey = Math.round(baseFeetY + 48 - ((a.tick * 3 + e * 13) % 115));
+        ctx.fillStyle = e % 4 === 0 ? '#3a2c24' : e % 2 === 0 ? '#ffee77' : '#ff6618';
+        ctx.fillRect(ex, ey, 3, 3);
       }
       ctx.restore();
     }
 
-    // === Authentic 1995 REKO3 Full-Scene Elemental Disaster Effects ===
+    // === Authentic 1995 REKO3 Water & Rock Close-Up Disaster Effects ===
     if (a.tick >= a.hitTick - 4) {
       const p = Math.min(1, (a.tick - (a.hitTick - 4)) / 46);
       const env = Math.sin(p * Math.PI);
-      if (a.element === 'fire') {
-        // Warm inferno atmospheric glow
-        ctx.save();
-        ctx.fillStyle = `rgba(255, 70, 10, ${(0.28 * env).toFixed(2)})`;
-        ctx.fillRect(viewX, viewY, viewW, viewH);
-        // 14 roaring layered flame pillars across the battlefield ground!
-        const pillars = 10 + a.tier * 3;
-        for (let i = 0; i < pillars; i++) {
-          const fx = viewX + 22 + (i / (pillars - 1)) * (viewW - 44) + Math.sin(a.tick * 0.4 + i) * 5;
-          const baseY = groundY + 18 + (i % 3) * 20;
-          const fh = (34 + (i % 4) * 14 + a.tier * 10) * Math.min(1, env * 1.4) * (0.85 + 0.15 * Math.sin(a.tick * 0.7 + i * 2));
-          const fw = 22 + (i % 3) * 8;
-          // Outer crimson flame
-          ctx.fillStyle = `rgba(235, 55, 10, ${(0.82 * env).toFixed(2)})`;
-          ctx.beginPath();
-          ctx.moveTo(fx - fw * 0.5, baseY);
-          ctx.quadraticCurveTo(fx - fw * 0.25, baseY - fh * 0.65, fx, baseY - fh);
-          ctx.quadraticCurveTo(fx + fw * 0.25, baseY - fh * 0.65, fx + fw * 0.5, baseY);
-          ctx.fill();
-          // Mid orange-gold flame
-          ctx.fillStyle = `rgba(255, 160, 20, ${(0.9 * env).toFixed(2)})`;
-          ctx.beginPath();
-          ctx.moveTo(fx - fw * 0.34, baseY);
-          ctx.quadraticCurveTo(fx, baseY - fh * 0.78, fx + fw * 0.34, baseY);
-          ctx.fill();
-          // Bright yellow-white core
-          ctx.fillStyle = `rgba(255, 245, 150, ${(0.92 * env).toFixed(2)})`;
-          ctx.beginPath();
-          ctx.moveTo(fx - fw * 0.16, baseY);
-          ctx.quadraticCurveTo(fx, baseY - fh * 0.48, fx + fw * 0.16, baseY);
-          ctx.fill();
-        }
-        // Rising glowing embers
-        for (let e = 0; e < 24; e++) {
-          const ex = viewX + ((e * 37 + a.tick * 3) % viewW);
-          const ey = viewY + viewH - ((a.tick * 4 + e * 19) % viewH);
-          ctx.fillStyle = e % 2 === 0 ? '#ffee66' : '#ff6622';
-          ctx.fillRect(ex, ey, 3, 3);
-        }
-        ctx.restore();
-      } else if (a.element === 'water') {
+      if (a.element === 'water') {
         // Massive surging blue-cyan flood wave sweeping across the arena!
         ctx.save();
         ctx.fillStyle = `rgba(15, 70, 165, ${(0.28 * env).toFixed(2)})`;

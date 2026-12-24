@@ -306,8 +306,8 @@ export class CampController {
     this.activeDialogue = null;
     this.activeChapterCg = CHAPTER_INTROS[0]; // Show authentic Prologue CG on new game
     this.seenChapters = new Set([0]);
-    this.liuBeiPortraitClicks = 0; // Exact 1995 REKO3 hidden cheat: click Liu Bei portrait 100 times!
-    this.cheatModeUnlocked = false; // Unlocked after 100 clicks + confirming [是]
+    this.liuBeiPortraitClicks = 0; // Custom REKO3 hidden cheat: click Liu Bei portrait 25 times!
+    this.cheatModeUnlocked = false; // Unlocked after 25 clicks + confirming [是]
     this.statusMsg = '點擊城內武將對話、點道具店補給，點關羽出征。';
     this.hoverLabel = null;
     this.hoverNpcId = null;
@@ -1438,10 +1438,10 @@ export class CampController {
       return;
     }
 
-    // Exact 1995 REKO3 Hidden Cheat a: Click Liu Bei's portrait 100 times to unlock Hidden Command Mode!
+    // Hidden Cheat a: Click Liu Bei's portrait 25 times to unlock Hidden Command Mode!
     if (this.hit(p, CAMP_LAYOUT.PORTRAIT_BOX)) {
       this.liuBeiPortraitClicks += 1;
-      if (this.liuBeiPortraitClicks >= 100) {
+      if (this.liuBeiPortraitClicks >= 25) {
         this.liuBeiPortraitClicks = 0;
         this.audio?.sfxLevelUp();
         this.subView = 'MAP';

@@ -7,51 +7,51 @@ const ROCK_TERRAINS = new Set([0x02, 0x06, 0x0a, 0x0b, 0x0d]);
 const WATER_TERRAINS = new Set([0x03, 0x04, 0x13]);
 
 export const STRATEGIES = [
-  // === 0..4 火攻系 (MAIN.EXE MP: 4, 8, 12, 16, 20) ===
-  { id: 'fire',            name: '焦　熱', element: 'fire', mpCost: 4,  minRange: 1, maxRange: 2, power: 1.0,  targetType: 'enemy', validTerrains: FIRE_TERRAINS,  desc: '初階火計（晴天+15%）' },
-  { id: 'fire_dragon',     name: '火　龍', element: 'fire', mpCost: 8,  minRange: 1, maxRange: 3, power: 1.55, targetType: 'enemy', validTerrains: FIRE_TERRAINS,  desc: '中階大火計' },
-  { id: 'fierce_fire',     name: '猛　火', element: 'fire', mpCost: 12, minRange: 1, maxRange: 3, power: 2.05, targetType: 'enemy', validTerrains: FIRE_TERRAINS,  desc: '高階烈火計' },
-  { id: 'great_fire',      name: '大焦熱', element: 'fire', mpCost: 16, minRange: 1, maxRange: 3, power: 1.35, targetType: 'enemy', validTerrains: FIRE_TERRAINS, aoeRadius: 1, desc: '範圍火計（周圍敵軍）' },
-  { id: 'great_dragon',    name: '大火龍', element: 'fire', mpCost: 20, minRange: 1, maxRange: 4, power: 1.95, targetType: 'enemy', validTerrains: FIRE_TERRAINS, aoeRadius: 1, desc: '終極範圍火龍計' },
+  // === 0..4 火攻系 (MAIN.EXE 0x3a848 range codes: 0,1,2,0,1 -> maxRange 1,2,3,1,2; MP: 4,8,12,16,20) ===
+  { id: 'fire',            name: '焦　熱', element: 'fire', mpCost: 4,  minRange: 1, maxRange: 1, power: 1.0,  targetType: 'enemy', validTerrains: FIRE_TERRAINS,  desc: '初階火計（周圍1格、晴天+15%）' },
+  { id: 'fire_dragon',     name: '火　龍', element: 'fire', mpCost: 8,  minRange: 1, maxRange: 2, power: 1.55, targetType: 'enemy', validTerrains: FIRE_TERRAINS,  desc: '中階大火計（射程1～2格）' },
+  { id: 'fierce_fire',     name: '猛　火', element: 'fire', mpCost: 12, minRange: 1, maxRange: 3, power: 2.05, targetType: 'enemy', validTerrains: FIRE_TERRAINS,  desc: '高階烈火計（射程1～3格）' },
+  { id: 'great_fire',      name: '大焦熱', element: 'fire', mpCost: 16, minRange: 1, maxRange: 1, power: 1.35, targetType: 'enemy', validTerrains: FIRE_TERRAINS, aoeRadius: 1, desc: '範圍火計（周圍1格＋十字波及）' },
+  { id: 'great_dragon',    name: '大火龍', element: 'fire', mpCost: 20, minRange: 1, maxRange: 2, power: 1.95, targetType: 'enemy', validTerrains: FIRE_TERRAINS, aoeRadius: 1, desc: '終極範圍火龍計（射程1～2格＋3×3波及）' },
 
-  // === 5..9 水攻系 (MAIN.EXE MP: 6, 10, 14, 18, 22) ===
-  { id: 'whirlpool',       name: '漩　渦', element: 'water', mpCost: 6,  minRange: 1, maxRange: 2, power: 1.25, targetType: 'enemy', validTerrains: WATER_TERRAINS, desc: '初階水計（雨天+35%）' },
-  { id: 'torrent',         name: '濁　流', element: 'water', mpCost: 10, minRange: 1, maxRange: 3, power: 1.80, targetType: 'enemy', validTerrains: WATER_TERRAINS, desc: '中階急流計' },
-  { id: 'tsunami',         name: '海　嘯', element: 'water', mpCost: 14, minRange: 1, maxRange: 4, power: 2.50, targetType: 'enemy', validTerrains: WATER_TERRAINS, desc: '高階海嘯水計' },
-  { id: 'great_whirl',     name: '大漩渦', element: 'water', mpCost: 18, minRange: 1, maxRange: 3, power: 1.45, targetType: 'enemy', validTerrains: WATER_TERRAINS, aoeRadius: 1, desc: '範圍水計（周圍敵軍）' },
-  { id: 'great_torrent',   name: '大濁流', element: 'water', mpCost: 22, minRange: 1, maxRange: 4, power: 2.05, targetType: 'enemy', validTerrains: WATER_TERRAINS, aoeRadius: 1, desc: '終極範圍濁流計' },
+  // === 5..9 水攻系 (MAIN.EXE 0x3a848 range codes: 0,1,2,0,1; MP: 6,10,14,18,22) ===
+  { id: 'whirlpool',       name: '漩　渦', element: 'water', mpCost: 6,  minRange: 1, maxRange: 1, power: 1.25, targetType: 'enemy', validTerrains: WATER_TERRAINS, desc: '初階水計（周圍1格、雨天+35%）' },
+  { id: 'torrent',         name: '濁　流', element: 'water', mpCost: 10, minRange: 1, maxRange: 2, power: 1.80, targetType: 'enemy', validTerrains: WATER_TERRAINS, desc: '中階急流計（射程1～2格）' },
+  { id: 'tsunami',         name: '海　嘯', element: 'water', mpCost: 14, minRange: 1, maxRange: 3, power: 2.50, targetType: 'enemy', validTerrains: WATER_TERRAINS, desc: '高階海嘯水計（射程1～3格）' },
+  { id: 'great_whirl',     name: '大漩渦', element: 'water', mpCost: 18, minRange: 1, maxRange: 1, power: 1.45, targetType: 'enemy', validTerrains: WATER_TERRAINS, aoeRadius: 1, desc: '範圍水計（周圍1格＋十字波及）' },
+  { id: 'great_torrent',   name: '大濁流', element: 'water', mpCost: 22, minRange: 1, maxRange: 2, power: 2.05, targetType: 'enemy', validTerrains: WATER_TERRAINS, aoeRadius: 1, desc: '終極範圍濁流計（射程1～2格＋3×3波及）' },
 
-  // === 10..14 落石系 (MAIN.EXE MP: 8, 12, 16, 20, 24) ===
-  { id: 'rockfall',        name: '落　石', element: 'rock', mpCost: 8,  minRange: 1, maxRange: 2, power: 1.30, targetType: 'enemy', validTerrains: ROCK_TERRAINS,  desc: '於山地／荒地引發落石' },
-  { id: 'landslide',       name: '山　崩', element: 'rock', mpCost: 12, minRange: 1, maxRange: 3, power: 2.00, targetType: 'enemy', validTerrains: ROCK_TERRAINS,  desc: '中階山崩地裂' },
-  { id: 'flash_flood',     name: '山　洪', element: 'rock', mpCost: 16, minRange: 1, maxRange: 4, power: 2.45, targetType: 'enemy', validTerrains: ROCK_TERRAINS,  desc: '高階山洪爆發' },
-  { id: 'great_rock',      name: '大落石', element: 'rock', mpCost: 20, minRange: 1, maxRange: 3, power: 1.50, targetType: 'enemy', validTerrains: ROCK_TERRAINS, aoeRadius: 1, desc: '範圍落石（周圍敵軍）' },
-  { id: 'great_slide',     name: '大山崩', element: 'rock', mpCost: 24, minRange: 1, maxRange: 4, power: 2.15, targetType: 'enemy', validTerrains: ROCK_TERRAINS, aoeRadius: 1, desc: '終極範圍山崩' },
+  // === 10..14 落石系 (MAIN.EXE 0x3a848 range codes: 0,1,2,0,1; MP: 8,12,16,20,24) ===
+  { id: 'rockfall',        name: '落　石', element: 'rock', mpCost: 8,  minRange: 1, maxRange: 1, power: 1.30, targetType: 'enemy', validTerrains: ROCK_TERRAINS,  desc: '於山地／荒地引發落石（周圍1格）' },
+  { id: 'landslide',       name: '山　崩', element: 'rock', mpCost: 12, minRange: 1, maxRange: 2, power: 2.00, targetType: 'enemy', validTerrains: ROCK_TERRAINS,  desc: '中階山崩地裂（射程1～2格）' },
+  { id: 'flash_flood',     name: '山　洪', element: 'rock', mpCost: 16, minRange: 1, maxRange: 3, power: 2.45, targetType: 'enemy', validTerrains: ROCK_TERRAINS,  desc: '高階山洪爆發（射程1～3格）' },
+  { id: 'great_rock',      name: '大落石', element: 'rock', mpCost: 20, minRange: 1, maxRange: 1, power: 1.50, targetType: 'enemy', validTerrains: ROCK_TERRAINS, aoeRadius: 1, desc: '範圍落石（周圍1格＋十字波及）' },
+  { id: 'great_slide',     name: '大山崩', element: 'rock', mpCost: 24, minRange: 1, maxRange: 2, power: 2.15, targetType: 'enemy', validTerrains: ROCK_TERRAINS, aoeRadius: 1, desc: '終極範圍山崩（射程1～2格＋3×3波及）' },
 
-  // === 15..17 妨礙・混亂系 (MAIN.EXE 0x3add9 使敵人混亂, MP: 8, 16, 24) ===
-  { id: 'false_info',      name: '假情報', element: 'confuse',     mpCost: 8,  minRange: 1, maxRange: 2, power: 0,  hitBonus: 0,  targetType: 'enemy', validTerrains: null, desc: '使敵軍陷入混亂、無法行動' },
-  { id: 'decoy',           name: '偽　兵', element: 'confuse',     mpCost: 16, minRange: 1, maxRange: 3, power: 10, hitBonus: 12, targetType: 'enemy', validTerrains: null, desc: '中階混亂計（高命中、遠射程）' },
-  { id: 'disguise',        name: '偽　裝', element: 'confuse',     mpCost: 24, minRange: 1, maxRange: 4, power: 20, hitBonus: 22, targetType: 'enemy', validTerrains: null, desc: '高階遠程混亂計（極高命中）' },
+  // === 15..17 妨礙・混亂系 (MAIN.EXE 0x3a848: 0,2,0 -> 1/3/1; MP: 8,16,24) ===
+  { id: 'false_info',      name: '假情報', element: 'confuse',     mpCost: 8,  minRange: 1, maxRange: 1, power: 0,  hitBonus: 0,  targetType: 'enemy', validTerrains: null, desc: '使周圍1格敵軍陷入混亂、無法行動' },
+  { id: 'decoy',           name: '偽　兵', element: 'confuse',     mpCost: 16, minRange: 1, maxRange: 3, power: 10, hitBonus: 12, targetType: 'enemy', validTerrains: null, desc: '中階混亂計（射程1～3格、高命中）' },
+  { id: 'disguise',        name: '偽　裝', element: 'confuse',     mpCost: 24, minRange: 1, maxRange: 3, power: 20, hitBonus: 22, targetType: 'enemy', validTerrains: null, desc: '高階遠程混亂計（射程1～3格、極高命中）' },
 
-  // === 18..20 妨礙・降士氣系 (MAIN.EXE 0x3ade6 重挫敵人士氣, MP: 4, 8, 16) ===
-  { id: 'confuse',         name: '牽　制', element: 'morale_down', mpCost: 4,  minRange: 1, maxRange: 2, power: 24, hitBonus: 5,  targetType: 'enemy', validTerrains: null, desc: '降低敵軍士氣（歸0則鬥志盡失混亂）' },
-  { id: 'taunt',           name: '挑　撥', element: 'morale_down', mpCost: 8,  minRange: 1, maxRange: 3, power: 40, hitBonus: 12, targetType: 'enemy', validTerrains: null, desc: '大幅重挫敵軍士氣' },
-  { id: 'oppress',         name: '欺　壓', element: 'morale_down', mpCost: 16, minRange: 1, maxRange: 4, power: 60, hitBonus: 20, targetType: 'enemy', validTerrains: null, desc: '重挫敵軍士氣至谷底' },
+  // === 18..20 妨礙・降士氣系 (MAIN.EXE 0x3a848: 0,1,2 -> 1/2/3; MP: 4,8,16) ===
+  { id: 'confuse',         name: '牽　制', element: 'morale_down', mpCost: 4,  minRange: 1, maxRange: 1, power: 24, hitBonus: 5,  targetType: 'enemy', validTerrains: null, desc: '降低周圍1格敵軍士氣（歸0則混亂）' },
+  { id: 'taunt',           name: '挑　撥', element: 'morale_down', mpCost: 8,  minRange: 1, maxRange: 2, power: 40, hitBonus: 12, targetType: 'enemy', validTerrains: null, desc: '大幅重挫敵軍士氣（射程1～2格）' },
+  { id: 'oppress',         name: '欺　壓', element: 'morale_down', mpCost: 16, minRange: 1, maxRange: 3, power: 60, hitBonus: 20, targetType: 'enemy', validTerrains: null, desc: '重挫敵軍士氣至谷底（射程1～3格）' },
 
-  // === 21..23 輔助・單體士氣恢復系 (MAIN.EXE MP: 4, 8, 12) ===
-  { id: 'inspire',         name: '激　勵', element: 'morale_up', mpCost: 4,  minRange: 0, maxRange: 2, power: 25, targetType: 'friendly_any', validTerrains: null, desc: '少量恢復單體士氣並解除混亂' },
-  { id: 'support',         name: '支　援', element: 'morale_up', mpCost: 8,  minRange: 0, maxRange: 3, power: 45, targetType: 'friendly_any', validTerrains: null, desc: '恢復單體士氣並解除混亂' },
-  { id: 'encourage',       name: '鼓　舞', element: 'morale_up', mpCost: 12, minRange: 0, maxRange: 4, power: 75, targetType: 'friendly_any', validTerrains: null, desc: '大量恢復單體士氣並解除混亂' },
+  // === 21..23 輔助・單體士氣恢復系 (MAIN.EXE 0x3a848: 0,1,2 -> 1/2/3; MP: 4,8,12) ===
+  { id: 'inspire',         name: '激　勵', element: 'morale_up', mpCost: 4,  minRange: 0, maxRange: 1, power: 25, targetType: 'friendly_any', validTerrains: null, desc: '少量恢復周圍1格單體士氣並解混亂' },
+  { id: 'support',         name: '支　援', element: 'morale_up', mpCost: 8,  minRange: 0, maxRange: 2, power: 45, targetType: 'friendly_any', validTerrains: null, desc: '恢復單體士氣並解混亂（射程0～2格）' },
+  { id: 'encourage',       name: '鼓　舞', element: 'morale_up', mpCost: 12, minRange: 0, maxRange: 3, power: 75, targetType: 'friendly_any', validTerrains: null, desc: '大量恢復單體士氣並解混亂（射程0～3格）' },
 
-  // === 24..26 恢復・單體兵力系 (MAIN.EXE MP: 6, 10, 14) ===
-  { id: 'heal',            name: '援　助', element: 'heal', mpCost: 6,  minRange: 0, maxRange: 2, power: 0.28, targetType: 'friendly', validTerrains: null, desc: '少量恢復單體我軍兵力' },
-  { id: 'supply',          name: '補　給', element: 'heal', mpCost: 10, minRange: 0, maxRange: 3, power: 0.55, targetType: 'friendly', validTerrains: null, desc: '恢復單體我軍兵力' },
-  { id: 'relief',          name: '救　濟', element: 'heal', mpCost: 14, minRange: 0, maxRange: 4, power: 0.90, targetType: 'friendly', validTerrains: null, desc: '大量恢復單體我軍兵力' },
+  // === 24..26 恢復・單體兵力系 (MAIN.EXE 0x3a848: 0,1,2 -> 1/2/3; MP: 6,10,14) ===
+  { id: 'heal',            name: '援　助', element: 'heal', mpCost: 6,  minRange: 0, maxRange: 1, power: 0.28, targetType: 'friendly', validTerrains: null, desc: '少量恢復周圍1格我軍兵力' },
+  { id: 'supply',          name: '補　給', element: 'heal', mpCost: 10, minRange: 0, maxRange: 2, power: 0.55, targetType: 'friendly', validTerrains: null, desc: '恢復單體我軍兵力（射程0～2格）' },
+  { id: 'relief',          name: '救　濟', element: 'heal', mpCost: 14, minRange: 0, maxRange: 3, power: 0.90, targetType: 'friendly', validTerrains: null, desc: '大量恢復單體我軍兵力（射程0～3格）' },
 
-  // === 27..29 恢復・單體兵力＆士氣雙效系 (MAIN.EXE MP: 12, 20, 28) ===
-  { id: 'nurse',           name: '看　護', element: 'heal_morale', mpCost: 12, minRange: 0, maxRange: 2, power: 0.25, moraleGain: 25, targetType: 'friendly_any', validTerrains: null, desc: '少量恢復單體兵力與士氣' },
-  { id: 'cure',            name: '治　癒', element: 'heal_morale', mpCost: 20, minRange: 0, maxRange: 3, power: 0.50, moraleGain: 45, targetType: 'friendly_any', validTerrains: null, desc: '恢復單體兵力與士氣' },
-  { id: 'lifesave',        name: '救　命', element: 'heal_morale', mpCost: 28, minRange: 0, maxRange: 4, power: 0.85, moraleGain: 75, targetType: 'friendly_any', validTerrains: null, desc: '大量恢復單體兵力與士氣' },
+  // === 27..29 恢復・單體兵力＆士氣雙效系 (MAIN.EXE 0x3a848: 0,1,2 -> 1/2/3; MP: 12,20,28) ===
+  { id: 'nurse',           name: '看　護', element: 'heal_morale', mpCost: 12, minRange: 0, maxRange: 1, power: 0.25, moraleGain: 25, targetType: 'friendly_any', validTerrains: null, desc: '少量恢復周圍1格兵力與士氣' },
+  { id: 'cure',            name: '治　癒', element: 'heal_morale', mpCost: 20, minRange: 0, maxRange: 2, power: 0.50, moraleGain: 45, targetType: 'friendly_any', validTerrains: null, desc: '恢復單體兵力與士氣（射程0～2格）' },
+  { id: 'lifesave',        name: '救　命', element: 'heal_morale', mpCost: 28, minRange: 0, maxRange: 3, power: 0.85, moraleGain: 75, targetType: 'friendly_any', validTerrains: null, desc: '大量恢復單體兵力與士氣（射程0～3格）' },
 
   // === 30..32 輔助・範圍士氣恢復系 (MAIN.EXE MP: 16, 24, 32) ===
   { id: 'great_inspire',   name: '大激勵', element: 'morale_up_all', mpCost: 16, minRange: 0, maxRange: 0, power: 25, targetType: 'self_aoe_any', validTerrains: null, desc: '少量恢復周圍我軍士氣並解混亂' },
