@@ -7,7 +7,7 @@ import { STAGES } from './engine/stages.js?v=33';
 import { CampController } from './camp.js?v=33';
 import { WorldMapController } from './worldmap.js?v=33';
 import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=34';
-import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=35';
+import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=37';
 import { Reko3Audio } from './audio.js?v=33';
 import { saveStore } from './save_store.js?v=33';
 
@@ -136,7 +136,7 @@ async function main() {
     loadImage('./assets/combat/bg_2_hd.png').catch(() => loadImage('./assets/combat/bg_2.png')).catch(() => null),
     loadImage('./assets/combat/bg_3_hd.png').catch(() => loadImage('./assets/combat/bg_3.png')).catch(() => null),
     loadImage('./assets/combat/bg_4_hd.png').catch(() => loadImage('./assets/combat/bg_4.png')).catch(() => null),
-    loadImage('./assets/combat/soldiers_hd.png?v=2').catch(() => loadImage('./assets/combat/soldiers.png')).catch(() => null),
+    loadImage('./assets/combat/soldiers_hd.png?v=3').catch(() => loadImage('./assets/combat/soldiers.png?v=3')).catch(() => null),
     loadImage('./assets/combat/duelists_hd.png?v=2').catch(() => loadImage('./assets/combat/duelists.png?v=2')).catch(() => null),
     loadImage('./assets/combat/combat_grounds_hd.png?v=1').catch(() => null),
     loadImage('./assets/combat/strategy_fx_hd.png?v=1').catch(() => null),

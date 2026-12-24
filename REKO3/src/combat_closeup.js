@@ -2,15 +2,15 @@ import { LAYOUT, UI_COLORS } from './constants.js';
 
 function classToSoldierRow(classKey) {
   if (!classKey) return 0;
-  // 100% Authentic 1995 HEXBCHR.R3 17-class close-up table!
+  // 100% Authentic 1995 HEXBCHR.R3 full 19-class close-up table!
   switch (classKey) {
     case 'light_infantry': return 0;
     case 'heavy_infantry':
     case 'guard_infantry': return 1;
     case 'chariot': return 2;
-    case 'archer':
-    case 'crossbow':
-    case 'catapult': return 3;
+    case 'archer': return 3;
+    case 'crossbow': return 17;
+    case 'catapult': return 18;
     case 'light_cavalry': return 4;
     case 'heavy_cavalry': return 5;
     case 'royal_cavalry': return 6;
