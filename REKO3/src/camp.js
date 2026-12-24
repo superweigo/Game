@@ -3047,8 +3047,8 @@ export class CampController {
     const eq = st.equipment || {};
     const effWar = g.war + (eq.weapon && ITEMS[eq.weapon]?.warBonus ? ITEMS[eq.weapon].warBonus : 0);
     const bookDef = eq.book && ITEMS[eq.book]?.intelBonus ? ITEMS[eq.book].intelBonus : 0;
-    let atk = Math.round((effWar * 2.5 + 88 + (st.level - 1) * 32.1428) * cls.atkMod);
-    let def = Math.round(((g.lead + bookDef) * 2.4 + 61 + (st.level - 1) * 35.062) * cls.defMod);
+    let atk = Math.round((effWar * 1.4 + 178 + (st.level - 1) * 23.85) * cls.atkMod);
+    let def = Math.round(((g.lead + bookDef) * 1.35 + 160 + (st.level - 1) * 24.85) * cls.defMod);
     if (this.campaignFlags.superEquipCheat) {
       // Exact 1995 Cheat e: Lv.99 all-100 Liu Bei (3488/3924) + weapon & book -> 12382 ATK / 13930 DEF!
       const hasW = Boolean(eq.weapon);

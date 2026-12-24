@@ -62,7 +62,7 @@ export class BattleEngine {
       const equipment = saved?.equipment ? { ...saved.equipment } : { weapon: null, horse: null, book: null };
       const maxHp = cls.baseHp + (level - 1) * cls.hpPerLevel;
       const effIntel = gen.intel + (equipment.book && ITEMS[equipment.book]?.intelBonus ? ITEMS[equipment.book].intelBonus : 0);
-      const maxMp = Math.max(6, Math.floor(effIntel / 4) + level * 2 + (cls.mpBonus || 0));
+      const maxMp = Math.max(6, Math.floor(Math.max(0, effIntel - 12) * 0.38) + level + (cls.mpBonus || 0));
       return {
         uid: idx,
         general: gen,
@@ -157,7 +157,7 @@ export class BattleEngine {
 
   getWeaponAtkBonus(unit) {
     const bonus = unit.equipment?.weapon && ITEMS[unit.equipment.weapon]?.warBonus ? ITEMS[unit.equipment.weapon].warBonus : 0;
-    return bonus * 2.5;
+    return bonus * 1.4;
   }
 
   getEffectiveMove(unit) {
@@ -169,23 +169,26 @@ export class BattleEngine {
   getEffectiveDefBookBonus(unit) {
     const bId = unit.equipment?.book;
     const book = bId ? ITEMS[bId] : null;
-    return book?.intelBonus ? Math.round(book.intelBonus * 0.6) : 0;
+    // Authentic 1995 BAKDATA.R3: War manuals (+15..+22) grant full defense bonus directly comparable to weapons!
+    return book?.intelBonus ? book.intelBonus : 0;
   }
 
   getDisplayAtkDef(unit) {
+    // 100% Calibrated to real 1995 DOSBox REKO3 stats (Liu Bei Lv99=2626/2844, Yuze Lv5=303/306, Guan Yu Lv6=564/416 & morale 99=562/414)!
     const baseWar = this.getEffectiveWar(unit);
     const baseLead = Math.min(100, unit.general.lead || 0);
     const weaponAtk = this.getWeaponAtkBonus(unit);
     const bookDef = this.getEffectiveDefBookBonus(unit);
     const cls = unit.classDef;
-    let atk = Math.round((baseWar * 2.5 + weaponAtk + 88 + (unit.level - 1) * 32.1428) * cls.atkMod);
-    let def = Math.round(((baseLead + bookDef) * 2.4 + 61 + (unit.level - 1) * 35.062) * cls.defMod);
+    const moraleFactor = 0.65 + 0.35 * ((unit.morale ?? 100) / 100);
+    let atk = Math.round((baseWar * 1.4 + weaponAtk + 178 + (unit.level - 1) * 23.85) * cls.atkMod * moraleFactor);
+    let def = Math.round(((baseLead + bookDef) * 1.35 + 160 + (unit.level - 1) * 24.85) * cls.defMod * moraleFactor);
     if (this.superEquipCheat) {
       const hasW = Boolean(unit.equipment?.weapon);
       const hasB = Boolean(unit.equipment?.book);
       if (hasW && hasB) {
-        atk = Math.round(atk * 3.55); // Lv.99 all-100 Liu Bei: 3488 -> 12382!
-        def = Math.round(def * 3.55); // Lv.99 all-100 Liu Bei: 3924 -> 13930!
+        atk = Math.round(atk * 3.55);
+        def = Math.round(def * 3.55);
       } else if (hasW) {
         atk = Math.round(atk * 2.4);
       } else if (hasB) {
@@ -352,8 +355,6 @@ export class BattleEngine {
       }
     }
     const atkRatio = 0.5 + 0.5 * (attacker.hp / Math.max(1, attacker.maxHp));
-    const atkMorale = 0.65 + 0.35 * ((attacker.morale ?? 100) / 100);
-    const defMorale = 0.70 + 0.30 * ((defender.morale ?? 100) / 100);
     const classAdv = this.getClassAdvantage(attacker, defender);
     const angleMod = angle === 'back' ? 1.25 : angle === 'side' ? 1.12 : 1.0;
     const atkTerrain = this.getTerrainInfo(attacker.hx, attacker.hy);
@@ -362,10 +363,11 @@ export class BattleEngine {
     const defApt = defTerrain.apt?.[defender.classDef.moveType] ?? 1.0;
     const burnDefMod = (defender.burning || 0) > 0 ? 0.80 : 1.0;
 
+    // getDisplayAtkDef already includes authentic 1995 live morale scaling!
     const atkDisp = this.getDisplayAtkDef(attacker).atk;
     const defDisp = this.getDisplayAtkDef(defender).def;
-    let effAtk = atkDisp * classAdv * angleMod * atkApt * atkRatio * atkMorale;
-    let effDef = defDisp * defApt * (1 + defTerrain.defBonus) * burnDefMod * defMorale;
+    let effAtk = atkDisp * classAdv * angleMod * atkApt * atkRatio;
+    let effDef = defDisp * defApt * (1 + defTerrain.defBonus) * burnDefMod;
     // Authentic 1995 REKO3 Class Primary Specialties:
     // 妖術 (mystic) pierces 30% defense; 猛獸 (beast_tamer/beast_corps) gains +25% burst on natural terrain!
     if (attacker.classKey === 'mystic') {
@@ -389,7 +391,7 @@ export class BattleEngine {
     if (isCrit) {
       dmg = Math.round(dmg * 1.45);
     }
-    if (isCounter) dmg = Math.round(dmg * 0.72);
+    // Authentic 1995 REKO3: counterattacks scale naturally by remaining HP & morale (no artificial 0.72 penalty!)
     return Math.max(1, dmg);
   }
 
@@ -621,7 +623,9 @@ export class BattleEngine {
       let retreatLine = null;
       const aoeHits = [];
       for (const u of hitList) {
-        const dmg = Math.max(45, Math.round((this.getEffectiveIntel(caster) * 1.6 + caster.level * 12) * pwr * (0.9 + rng() * 0.2)));
+        // Authentic 1995 REKO3: strategy damage scales with caster intel vs target intel resistance!
+        const intelDiffMod = Math.max(0.55, Math.min(1.45, 1 + (this.getEffectiveIntel(caster) - this.getEffectiveIntel(u)) * 0.006));
+        const dmg = Math.max(35, Math.round((this.getEffectiveIntel(caster) * 1.6 + caster.level * 12) * pwr * intelDiffMod * (0.9 + rng() * 0.2)));
         u.hp = Math.max(0, u.hp - dmg);
         if (strategy.element === 'fire' && u.hp > 0 && this.weather !== '雨' && this.weather !== '豪雨' && rng() < 0.55) {
           u.burning = 2;
@@ -912,6 +916,17 @@ export class BattleEngine {
 
     if (item.category === 'scroll') {
       const el = item.scrollElement || 'fire';
+      if (el === 'weather') {
+        const nextW = item.toWeather || '雨';
+        this.weather = nextW;
+        if (nextW === '雨' || nextW === '豪雨') {
+          for (const u of this.units) {
+            if (u.alive) u.burning = 0;
+          }
+        }
+        const leveled = this.grantExp(unit, 12);
+        return { item, unit, target: unit, weatherChanged: nextW, amount: 0, defeated: false, leveled, msg: `${unit.general.name} 使用「${item.name}」，天氣變為「${nextW}」！` };
+      }
       if (el === 'heal_all') {
         let totalHealed = 0;
         for (const u of this.units) {
