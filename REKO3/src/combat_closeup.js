@@ -718,8 +718,9 @@ export class CombatCloseupController {
 
     const drawPortraitAndName = (fx, unit) => {
       const fy = panelY + 6;
-      const fw = 50;
-      const fh = 56;
+      const fw = 52;
+      const nh = 18;
+      const fh = Math.max(56, panelH - nh - 14);
       const face = this.getFace ? this.getFace(unit.general.faceId) : null;
       if (face) {
         ctx.drawImage(face, 0, 0, face.width, face.height, fx, fy, fw, fh);
@@ -731,7 +732,6 @@ export class CombatCloseupController {
       ctx.lineWidth = 1;
       ctx.strokeRect(fx + 0.5, fy + 0.5, fw - 1, fh - 1);
       const ny = fy + fh + 2;
-      const nh = Math.max(16, panelH - (ny - panelY) - 6);
       ctx.fillStyle = '#0e2258';
       ctx.fillRect(fx, ny, fw, nh);
       ctx.strokeStyle = '#88b4e8';
@@ -741,9 +741,9 @@ export class CombatCloseupController {
 
     const drawStatsColumn = (tx, unit, hpVal, morVal, isAttacker, isPlayerSide) => {
       const barX = tx + 32;
-      const barW = Math.max(76, halfW - 102);
-      const rStep = 15;
-      const y0 = panelY + 7;
+      const barW = Math.max(76, halfW - 104);
+      const rStep = Math.floor((panelH - 12) / 5);
+      const y0 = panelY + Math.floor((panelH - rStep * 5) / 2) + 2;
       const clsName = unit.classDef?.name || '';
       const exp = unit.exp ?? 0;
 
@@ -789,11 +789,11 @@ export class CombatCloseupController {
     // === LEFT PANEL (ALWAYS Player / Ally): Portrait far-left, stats on right ===
     renderer.drawKoeiPopup(leftX, panelY, halfW, panelH);
     drawPortraitAndName(leftX + 6, leftUnit);
-    drawStatsColumn(leftX + 62, leftUnit, leftHp, leftMor, atkIsLeft, true);
+    drawStatsColumn(leftX + 64, leftUnit, leftHp, leftMor, atkIsLeft, true);
 
     // === RIGHT PANEL (ALWAYS Enemy — MIRRORED): stats on left, Portrait far-right ===
     renderer.drawKoeiPopup(rightX, panelY, halfW, panelH);
-    drawPortraitAndName(rightX + halfW - 56, rightUnit);
+    drawPortraitAndName(rightX + halfW - 58, rightUnit);
     drawStatsColumn(rightX + 8, rightUnit, rightHp, rightMor, !atkIsLeft, false);
   }
 

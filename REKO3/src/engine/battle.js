@@ -1,7 +1,7 @@
-import { getTerrain } from './terrain.js';
-import { UNIT_CLASSES, isInAttackRange } from './classes.js?v=36';
+import { getTerrain } from './terrain.js?v=40';
+import { UNIT_CLASSES, isInAttackRange } from './classes.js?v=40';
 import { STRATEGIES, CLASS_STRATEGY_LEVELS, canClassLearnStrategy, getLearnedStrategies, isInStrategyRange } from './strategies.js?v=38';
-import { ITEMS, DEFAULT_INVENTORY } from './items.js';
+import { ITEMS, DEFAULT_INVENTORY } from './items.js?v=39';
 import { RETREAT_LINES, HISTORICAL_PERSUASIONS } from './events.js';
 
 const DIRS = [
@@ -231,7 +231,11 @@ export class BattleEngine {
         if (occupant && this.isHostile(unit.faction, occupant.faction)) continue;
 
         const tInfo = this.getTerrainInfo(nx, ny);
-        const stepCost = tInfo.cost[moveType] ?? 99;
+        let stepCost = tInfo.cost[moveType] ?? 99;
+        // Soft-lock guard: if a Cavalry unit starts on a forest spawn tile, allow stepping out through forest at cost 2
+        if (stepCost >= 99 && moveType === 'cavalry' && this.getTerrainAttr(unit.hx, unit.hy) === 0x01 && this.getTerrainAttr(nx, ny) === 0x01) {
+          stepCost = 2;
+        }
         if (stepCost >= 99) continue;
 
         const nextCost = cur.cost + stepCost;
@@ -300,14 +304,17 @@ export class BattleEngine {
   }
 
   /**
-   * Authentic REKO3 class triangle: Infantry (incl. 戰車隊) > Archer (incl. 發石車) > Cavalry > Infantry.
+   * 100% Bit-Exact 1995 MAIN.EXE (1CF2:D173..D206) class triangle:
+   * Only classes 0..8 participate: Infantry (短/長/戰車) > Archer (弓/連弩/發石車) > Cavalry (輕/重/親衛) > Infantry!
    */
   getTriangleGroup(unitOrMoveType) {
     if (typeof unitOrMoveType === 'string') return unitOrMoveType;
-    if (!unitOrMoveType) return 'infantry';
-    if (unitOrMoveType.classKey === 'chariot') return 'infantry';
-    if (unitOrMoveType.classKey === 'catapult') return 'archer';
-    return unitOrMoveType.classDef?.moveType || 'infantry';
+    if (!unitOrMoveType) return 'none';
+    const ck = unitOrMoveType.classKey;
+    if (ck === 'light_infantry' || ck === 'heavy_infantry' || ck === 'guard_infantry' || ck === 'chariot') return 'infantry';
+    if (ck === 'archer' || ck === 'crossbow' || ck === 'catapult') return 'archer';
+    if (ck === 'light_cavalry' || ck === 'heavy_cavalry' || ck === 'royal_cavalry') return 'cavalry';
+    return 'none';
   }
 
   getClassAdvantage(atkUnitOrType, defUnitOrType) {
@@ -727,10 +734,12 @@ export class BattleEngine {
   }
 
   /**
-   * Check if attacking triggers this stage's scripted historical duel (e.g. 關羽斬華雄 or 三英戰呂布).
+   * Check if attacking or casting strategy triggers this stage's scripted historical duel.
+   * Authentic 1995 REKO3: requires strictly 4-directional adjacent contact (manhattan === 1)!
    */
   canTriggerStageDuel(attacker, defender) {
-    const d = this.stageConfig?.duel;
+    if (!attacker || !defender) return false;
+    if (manhattan(attacker.hx, attacker.hy, defender.hx, defender.hy) !== 1) return false;
     const list = this.stageConfig?.duels?.length ? this.stageConfig.duels : this.stageConfig?.duel ? [this.stageConfig.duel] : [];
     for (const d of list) {
       const key = `${d.attackerGeneralId}:${d.defenderGeneralId}`;
@@ -1565,8 +1574,12 @@ export class BattleEngine {
       for (const u of this.units) {
         if (!u.alive) continue;
         const eq = u.equipment || {};
-        for (const slotKey of ['weapon', 'horse', 'book']) {
-          const it = eq[slotKey] ? ITEMS[eq[slotKey]] : null;
+        const carriedIds = new Set([
+          eq.weapon, eq.horse, eq.book,
+          ...(Array.isArray(u.inventory) ? u.inventory : []),
+        ].filter(Boolean));
+        for (const itemId of carriedIds) {
+          const it = ITEMS[itemId];
           if (!it) continue;
           if (it.turnStartFullHp && u.hp < u.maxHp) {
             const gain = u.maxHp - u.hp;

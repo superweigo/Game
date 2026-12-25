@@ -1,13 +1,13 @@
 import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=33';
 import { Reko3Renderer } from './renderer.js?v=38';
-import { BattleEngine } from './engine/battle.js?v=38';
+import { BattleEngine } from './engine/battle.js?v=40';
 import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=38';
 import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=33';
 import { STAGES } from './engine/stages.js?v=33';
 import { CampController } from './camp.js?v=33';
 import { WorldMapController } from './worldmap.js?v=33';
 import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=34';
-import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=38';
+import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=39';
 import { Reko3Audio } from './audio.js?v=33';
 import { saveStore } from './save_store.js?v=33';
 
@@ -1771,18 +1771,6 @@ async function main() {
         ui.mode = 'MOVING';
         animateUnitMove(unit, path).then(() => {
           if (scene === 'BATTLE' && ui.selectedUnit === unit) {
-            // Authentic 1995 REKO3: moving adjacent to a scripted duel rival triggers the duel immediately!
-            const duelFoe = engine.units.find(
-              (e) =>
-                e.alive &&
-                e.faction === 'enemy' &&
-                Math.abs(e.hx - unit.hx) + Math.abs(e.hy - unit.hy) === 1 &&
-                engine.canTriggerStageDuel(unit, e)
-            );
-            if (duelFoe) {
-              startStageDuel(unit, duelFoe);
-              return;
-            }
             const amb = engine.checkAmbush ? engine.checkAmbush(unit) : null;
             if (amb) {
               audio.sfxConfuse();

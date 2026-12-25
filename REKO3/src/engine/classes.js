@@ -80,7 +80,7 @@ export const UNIT_CLASSES = {
   },
   catapult: {
     name: '發石車',
-    moveType: 'vehicle',
+    moveType: 'infantry',
     move: 3,
     rangeCode: 4,
     minRange: 2,
@@ -184,7 +184,7 @@ export const UNIT_CLASSES = {
   },
   chariot: {
     name: '戰車隊',
-    moveType: 'vehicle',
+    moveType: 'infantry',
     move: 5,
     rangeCode: 1,
     minRange: 1,
@@ -211,7 +211,7 @@ export const UNIT_CLASSES = {
   },
   martial_artist: {
     name: '武道家',
-    moveType: 'infantry',
+    moveType: 'bandit',
     move: 5,
     rangeCode: 1,
     minRange: 1,
@@ -239,7 +239,7 @@ export const UNIT_CLASSES = {
   },
   drum_corps: {
     name: '軍樂隊',
-    moveType: 'infantry',
+    moveType: 'support',
     move: 4,
     rangeCode: 0,
     minRange: 1,
@@ -253,7 +253,7 @@ export const UNIT_CLASSES = {
   },
   supply_wagon: {
     name: '運輸隊',
-    moveType: 'infantry',
+    moveType: 'support',
     move: 3,
     rangeCode: 1,
     minRange: 1,
@@ -281,7 +281,7 @@ export const UNIT_CLASSES = {
   },
   foreign_tribe: {
     name: '異民族',
-    moveType: 'cavalry',
+    moveType: 'bandit',
     move: 5,
     rangeCode: 1,
     minRange: 1,
