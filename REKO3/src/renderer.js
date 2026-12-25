@@ -969,13 +969,16 @@ export class Reko3Renderer {
     ctx.fillRect(vp.x, vp.y, vp.w, vp.h);
 
     ctx.save();
+    ctx.beginPath();
+    ctx.rect(vp.x, vp.y, vp.w, vp.h);
+    ctx.clip();
     ctx.translate(shakeX, shakeY);
 
-    // Wide authentic 1995 REKO3 duel frame (468x212) so mounted heroes have full-screen galloping runway!
-    const bw = 468;
+    // Authentic 1995 REKO3 duel frame strictly aligned inside LAYOUT.MAP_VIEW (zero overflow onto frame/right panel!)
+    const bw = vp.w - 4;
     const bh = 212;
-    const bx = vp.x + Math.floor((vp.w - bw) / 2);
-    const by = vp.y + 22;
+    const bx = vp.x + 2;
+    const by = vp.y + 18;
     this.drawKoeiPopup(bx, by, bw, bh);
 
     // Top bar: Left Portrait + Name/HP bar | "一騎討" | Right Portrait + Name/HP bar
@@ -1117,61 +1120,63 @@ export class Reko3Renderer {
       const rightRow = pickDuelistRow(duelState.rightName, true);
       // Unified 15-frame layout per hero:
       // 0 = idle, 1..3 = gallop, 4..10 = weapon strikes/clash (7 frames), 11..14 = hit/unhorse/fall (4 frames)
-      let leftX = ax + 44;
-      let rightX = ax + aw - 104;
+      // Compute authentic positions scaled cleanly to arena width `aw`!
+      const standLeftX = ax + 34;
+      const standRightX = ax + aw - 102;
+      const clashLeftX = ax + Math.round(aw * 0.5) - 62;
+      const clashRightX = ax + Math.round(aw * 0.5) - 6;
+      let leftX = standLeftX;
+      let rightX = standRightX;
       let leftFr = 0;
       let rightFr = 0;
 
       if (introTick < 46) {
         const lp = Math.min(1, introTick / 26);
         const rp = Math.max(0, Math.min(1, (introTick - 14) / 32));
-        leftX = ax - 24 + lp * 68;
-        rightX = ax + aw + 110 - rp * 214;
+        leftX = ax - 24 + lp * (standLeftX - (ax - 24));
+        rightX = ax + aw + 80 - rp * ((ax + aw + 80) - standRightX);
         leftFr = lp < 1 ? (1 + (Math.floor(tick / 4) % 3)) : 0;
         rightFr = rp < 1 ? (1 + (Math.floor(tick / 4) % 3)) : 0;
       } else if (clashTick > 0) {
         if (clashTick < 14) {
           const ct = Math.pow(clashTick / 14, 1.4);
-          leftX = ax + 44 + ct * 138;
-          rightX = ax + aw - 104 - ct * 138;
+          leftX = standLeftX + ct * (clashLeftX - standLeftX);
+          rightX = standRightX - ct * (standRightX - clashRightX);
           leftFr = 1 + (Math.floor(tick / 3) % 3);
           rightFr = 1 + (Math.floor(tick / 3) % 3);
         } else if (clashTick <= 25) {
           const pt = (clashTick - 14) / 11;
           const atkStep = Math.min(6, Math.floor((clashTick - 14) * 7 / 12));
           if (duelState.rightDefeated) {
-            // Authentic 1995 REKO3 decisive finish: multiple weapon clashes -> thrust right in front of enemy's horse!
-            leftX = ax + 182 + pt * 42;
-            rightX = ax + aw - 242;
+            // Authentic 1995 REKO3 decisive finish: thrust right in front of enemy's horse!
+            leftX = clashLeftX + pt * 36;
+            rightX = clashRightX;
             leftFr = 4 + atkStep;
-            // Opponent reels on horseback right as the blade pierces in front of his steed!
             rightFr = pt < 0.55 ? 0 : 11;
           } else {
-            leftX = ax + 182;
-            rightX = ax + aw - 242;
+            leftX = clashLeftX;
+            rightX = clashRightX;
             leftFr = 4 + atkStep;
             rightFr = 4 + ((atkStep + 2) % 7);
           }
         } else {
           const rt = (clashTick - 25) / 13;
           if (duelState.rightDefeated) {
-            // Victor reins in right in front of the opponent's horse; loser topples off saddle and collapses beneath the horse!
-            leftX = ax + 224 + rt * 14;
-            rightX = ax + aw - 242;
+            leftX = clashLeftX + 36 + rt * 12;
+            rightX = clashRightX;
             leftFr = rt < 0.45 ? 10 : 0;
             const fallStep = Math.max(0, (duelState.defeatTick || 0) - 4);
             rightFr = 11 + Math.min(3, Math.floor(fallStep / 4));
           } else {
-            leftX = ax + 182 - rt * 138;
-            rightX = ax + aw - 242 + rt * 138;
+            leftX = clashLeftX - rt * (clashLeftX - standLeftX);
+            rightX = clashRightX + rt * (standRightX - clashRightX);
             leftFr = 1 + (Math.floor(tick / 4) % 3);
             rightFr = 1 + (Math.floor(tick / 4) % 3);
           }
         }
       } else if (duelState.rightDefeated) {
-        // Post-finish: victor stands triumphant right in front of the horse; opponent fallen beneath his horse!
-        leftX = ax + 238;
-        rightX = ax + aw - 242;
+        leftX = clashLeftX + 48;
+        rightX = clashRightX;
         leftFr = 0;
         const fallStep = Math.max(0, (duelState.defeatTick || 0) - 4);
         rightFr = 11 + Math.min(3, Math.floor(fallStep / 4));

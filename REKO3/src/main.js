@@ -1,8 +1,8 @@
 import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=33';
-import { Reko3Renderer } from './renderer.js?v=38';
+import { Reko3Renderer } from './renderer.js?v=43';
 import { BattleEngine } from './engine/battle.js?v=40';
 import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=38';
-import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=33';
+import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=42';
 import { STAGES } from './engine/stages.js?v=33';
 import { CampController } from './camp.js?v=33';
 import { WorldMapController } from './worldmap.js?v=33';
@@ -91,7 +91,7 @@ async function main() {
     fetch('./assets/data/op_ed_music.json').then((r) => r.json()).catch(() => null),
     loadImage('./assets/tiles/hexzchp_set1_hd.png?v=7').catch(() => loadImage('./assets/tiles/hexzchp_set1.png')),
     loadImage('./assets/tiles/hexzchp_set2_hd.png?v=7'),
-    loadImage('./assets/sprites/units_hexzchr_hd.png?v=15').catch(() => loadImage('./assets/sprites/units_hexzchr.png')),
+    loadImage('./assets/sprites/units_hexzchr_hd.png?v=16').catch(() => loadImage('./assets/sprites/units_hexzchr.png')),
     loadImage('./assets/sprites/hexz_specials.png').catch(() => null),
     loadImage('./assets/ui/frame_battle_hd.png'),
     loadImage('./assets/ui/frame_camp_hd.png'),

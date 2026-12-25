@@ -123,10 +123,19 @@ export const RETREAT_LINES = {
  */
 export const MID_BATTLE_EVENTS = {
   3: {
+    turn: 2,
+    generalId: 1,
+    text: '【清河之戰】\n關羽：「大哥，好像晚了一步，嚴綱被斬，清河北平軍潰敗了．」\n麴義：「那不是劉備軍嗎？我麴義不讓你們去支援公孫瓚！」',
+    effect: 'none',
+  },
+  5: {
     turn: 3,
     generalId: 53,
-    text: '【歷史事件・界橋趙雲馳援】\n趙雲：「常山趙子龍奉公孫將軍之命前來助陣！」（我軍全體士氣大振！）',
+    text: '【歷史事件・界橋趙雲馳援】\n趙雲：「常山趙子龍奉命前來助陣！公孫將軍、劉玄德公，請讓我助一臂之力！」（趙雲率軍抵達戰場，我軍全體士氣大振！）',
     effect: 'ally_heal',
+    reinforcements: [
+      { generalId: 53, faction: 'ally', classKey: 'light_cavalry', level: 8 },
+    ],
   },
   11: {
     turn: 3,
@@ -137,8 +146,11 @@ export const MID_BATTLE_EVENTS = {
   18: {
     turn: 3,
     generalId: 125,
-    text: '【歷史事件・官渡伏兵】\n劉備：「敵軍陣形已亂，全軍趁勢突破！」（我軍全體回復兵力與士氣！）',
+    text: '【歷史事件・官渡伏兵】\n劉備：「敵軍陣形已亂，全軍趁勢突破！」（我軍援軍抵達，全體回復兵力與士氣！）',
     effect: 'ally_heal',
+    reinforcements: [
+      { generalId: 256, faction: 'ally', classKey: 'light_cavalry', level: 12 },
+    ],
   },
   23: {
     turn: 3,
