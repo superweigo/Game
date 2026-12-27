@@ -50,6 +50,32 @@ const CHAPTER_INTROS = {
   },
 };
 
+// Authentic 1995 REKO3 Story CG Interludes (FUCKGRP2.R3 cg_12..cg_33) wired to exact historical stage milestones
+const STAGE_STORY_CGS = {
+  18: { cgKey: 'cg_12', title: '官渡前夕・袁曹對峙', lines: ['曹操與袁紹大軍陳兵官渡，中原霸權決戰一觸即發。', '劉備暫居袁紹帳下，密尋時機與關羽、張飛重聚！'] },
+  19: { cgKey: 'cg_13', title: '火燒烏巢・官渡風雲', lines: ['曹操奇襲烏巢焚毀袁軍糧草，北方大局驟然逆轉。', '劉備趁勢脫離河北，轉進汝南、古城再圖興復！'] },
+  21: { cgKey: 'cg_14', title: '駐守新野・招賢納士', lines: ['劉備得荊州劉表託付鎮守新野，禮賢下士、休養生息。', '徐庶與諸將齊聚議事廳，共商抵禦曹軍南下之策。'] },
+  23: { cgKey: 'cg_15', title: '曹軍壓境・風雨欲來', lines: ['曹操平定北方後親率大軍南征，旌旗蔽日直指荊州。', '新野小城首當其衝，一場以寡敵眾的智戰即將打響！'] },
+  24: { cgKey: 'cg_16', title: '隆中對策・臥龍出山', lines: ['諸葛亮於茅廬之中剖析天下三分之勢，獻上隆中對。', '臥龍既出，博望坡火計正待夏侯惇踏入天羅地網！'] },
+  26: { cgKey: 'cg_17', title: '攜民渡江・長坂風雲', lines: ['劉備不忍棄百姓而去，率軍民緩步南行撤往江夏。', '曹操虎豹騎日夜急追，常山趙雲單騎救主名震千古！'] },
+  27: { cgKey: 'cg_18', title: '百萬雄師・兵臨長江', lines: ['曹操收降荊州水軍，號稱八十萬大軍進逼長江北岸。', '孫劉兩家危在旦夕，唯合縱連橫方有一線生機！'] },
+  28: { cgKey: 'cg_19', title: '舌戰群儒・瑜亮鬥智', lines: ['諸葛亮隻身過江促成孫劉聯盟，與東吳大都督周瑜共謀破曹。', '火攻赤壁之計已定，江陵與荊州之爭亦暗潮湧動！'] },
+  29: { cgKey: 'cg_20', title: '赤壁餘波・平定荊南', lines: ['赤壁烈火燒盡曹軍鐵索連舟，天下三分之局初成。', '劉備乘勝進軍零陵、桂陽、武陵、長沙四郡以固根本！'] },
+  33: { cgKey: 'cg_21', title: '孫劉暗鬥・智取荊州', lines: ['東吳周瑜頻頻施壓欲索荊州，孫劉同盟暗藏機鋒。', '劉備與諸葛亮沉著應對，為西進益州鋪平道路。'] },
+  34: { cgKey: 'cg_23', title: '西進益州・圖謀巴蜀', lines: ['劉備與龐統展開西川地圖，決意入主沃野千里的益州。', '劍閣險峻、關隘重重，蜀漢基業在此一舉！'] },
+  36: { cgKey: 'cg_26', title: '葭萌風雲・英雄相惜', lines: ['西涼錦馬超威震關中，劉備以仁德與大義相待。', '英雄相惜之下，蜀軍再添一員絕世虎將！'] },
+  37: { cgKey: 'cg_29', title: '落鳳坡痛・決戰成都', lines: ['益州征戰歷經血火考驗，痛失英才更令全軍悲憤激昂。', '劉備重整旗鼓直指成都，誓成漢室中興大業！'] },
+  38: { cgKey: 'cg_24', title: '威震華夏・北進漢中', lines: ['關羽坐鎮荊州威震華夏，劉備親率主力北上爭奪漢中。', '陽平關、定軍山激戰連場，與曹魏主力正面交鋒！'] },
+  40: { cgKey: 'cg_22', title: '定軍山戰・曹操親征', lines: ['老將黃忠斬夏侯淵於定軍山，曹軍震動。', '曹操聞訊親自率領精銳趕赴漢中，欲與劉備一決雌雄！'] },
+  44: { cgKey: 'cg_25', title: '進位漢中王・誓師興漢', lines: ['漢中大捷後，群臣共推劉備進位漢中王。', '劉備拔劍誓師，宣示討賊復漢之志永不動搖！'] },
+  45: { cgKey: 'cg_27', title: '荊州生變・麥城悲歌', lines: ['東吳呂蒙白衣渡江奇襲荊州，關羽腹背受敵退守麥城。', '全軍聞變心急如焚，務必力挽狂瀾救援二弟！'] },
+  46: { cgKey: 'cg_28', title: '東征夷陵・烽火連天', lines: ['劉備親率蜀軍東下討伐東吳，連破數營直逼夷陵。', '沿江七百里連營綿延，戰火照亮整片長江夜空！'] },
+  47: { cgKey: 'cg_31', title: '猇亭之危・陸遜火攻', lines: ['東吳青年大都督陸遜按兵不動，伺機發動火燒連營！', '面對滔天烈焰，蜀軍諸將奮力突圍化險為夷！'] },
+  48: { cgKey: 'cg_30', title: '曹魏稱帝・北伐揭幕', lines: ['曹丕篡漢稱帝，蜀漢大軍整裝待發正式展開北伐。', '自宛城、許昌一路推進，直指曹魏中原心腹！'] },
+  51: { cgKey: 'cg_32', title: '破關斬將・兵臨關中', lines: ['蜀漢精銳勢如破竹，連克曹魏重鎮與堅城。', '旗開得勝之下，長安與中原指日可下！'] },
+  56: { cgKey: 'cg_33', title: '翻越秦嶺・決戰司馬懿', lines: ['蜀軍翻越險峻秦嶺棧道，與司馬懿大軍展開最終智鬥。', '跨過此關便直逼洛陽與鄴城，漢室一統就在眼前！'] },
+};
+
 // Authentic historical story recruitments aligned with BAKDATA.R3 @ 0x3080 (exact classes & levels!)
 // Authentic 1995 REKO3: Battlefield-joined story generals (while town-hall/mansion/garden generals like 簡雍/孫乾/糜竺/諸葛亮/龐統/黃忠/魏延/馬超/姜維 join when visited & spoken to inside town rooms!)
 const STORY_RECRUITS = {
@@ -254,6 +280,79 @@ const CHAPTER_TOWN_BUILDINGS = {
   ],
 };
 
+// Pixel-exact building hitboxes measured from smap1 & smap6..11 (512x320) so ALL 12 original SMAP towns are interactive!
+const SMAP_TOWN_BUILDINGS = {
+  1: [
+    { id: 'hall',       label: '議事廳', x: 424, y: 2,   w: 86,  h: 86, doorX: 448, doorY: 94 },
+    { id: 'academy',    label: '學　堂', x: 274, y: 18,  w: 54,  h: 52, doorX: 298, doorY: 76 },
+    { id: 'tavern',     label: '酒　館', x: 78,  y: 84,  w: 58,  h: 54, doorX: 108, doorY: 144 },
+    { id: 'shopkeeper', label: '道具屋', x: 116, y: 52,  w: 56,  h: 48, doorX: 146, doorY: 104 },
+    { id: 'apothecary', label: '藥　舖', x: 172, y: 74,  w: 58,  h: 48, doorX: 200, doorY: 124 },
+    { id: 'assembly',   label: '集會所', x: 300, y: 204, w: 58,  h: 54, doorX: 328, doorY: 260 },
+    { id: 'mansion',    label: '官　邸', x: 372, y: 202, w: 112, h: 66, doorX: 410, doorY: 270 },
+    { id: 'garden',     label: '庭　園', x: 248, y: 124, w: 46,  h: 48, doorX: 270, doorY: 174 },
+    { id: 'city_gate',  label: '城　門', x: 2,   y: 204, w: 90,  h: 110, doorX: 96,  doorY: 248 },
+  ],
+  6: [
+    { id: 'hall',       label: '議事廳', x: 424, y: 2,   w: 86,  h: 86, doorX: 448, doorY: 94 },
+    { id: 'academy',    label: '學　堂', x: 210, y: 16,  w: 58,  h: 52, doorX: 238, doorY: 74 },
+    { id: 'mansion',    label: '官　邸', x: 272, y: 48,  w: 56,  h: 54, doorX: 300, doorY: 106 },
+    { id: 'tavern',     label: '酒　館', x: 56,  y: 102, w: 58,  h: 54, doorX: 86,  doorY: 160 },
+    { id: 'assembly',   label: '集會所', x: 120, y: 132, w: 56,  h: 54, doorX: 148, doorY: 188 },
+    { id: 'shopkeeper', label: '道具屋', x: 98,  y: 78,  w: 58,  h: 48, doorX: 126, doorY: 130 },
+    { id: 'apothecary', label: '藥　舖', x: 156, y: 100, w: 58,  h: 48, doorX: 184, doorY: 152 },
+    { id: 'garden',     label: '庭　園', x: 388, y: 120, w: 58,  h: 54, doorX: 414, doorY: 178 },
+    { id: 'city_gate',  label: '城　門', x: 2,   y: 204, w: 90,  h: 110, doorX: 96,  doorY: 248 },
+  ],
+  7: [
+    { id: 'hall',       label: '議事廳', x: 424, y: 2,   w: 86,  h: 86, doorX: 448, doorY: 94 },
+    { id: 'academy',    label: '學　堂', x: 254, y: 28,  w: 58,  h: 54, doorX: 282, doorY: 86 },
+    { id: 'mansion',    label: '官　邸', x: 158, y: 72,  w: 58,  h: 54, doorX: 186, doorY: 130 },
+    { id: 'tavern',     label: '酒　館', x: 72,  y: 118, w: 58,  h: 54, doorX: 100, doorY: 176 },
+    { id: 'shopkeeper', label: '道具屋', x: 136, y: 142, w: 72,  h: 52, doorX: 170, doorY: 196 },
+    { id: 'apothecary', label: '藥　舖', x: 210, y: 114, w: 72,  h: 52, doorX: 246, doorY: 168 },
+    { id: 'assembly',   label: '集會所', x: 288, y: 248, w: 62,  h: 54, doorX: 318, doorY: 266 },
+    { id: 'garden',     label: '水池庭園', x: 384, y: 202, w: 98, h: 72, doorX: 416, doorY: 230 },
+    { id: 'city_gate',  label: '城　門', x: 2,   y: 204, w: 90,  h: 110, doorX: 96,  doorY: 248 },
+  ],
+  8: [
+    { id: 'hall',       label: '村長大宅', x: 268, y: 56, w: 64,  h: 60, doorX: 298, doorY: 122 },
+    { id: 'shopkeeper', label: '道具屋', x: 128, y: 92,  w: 54,  h: 48, doorX: 156, doorY: 146 },
+    { id: 'apothecary', label: '藥　舖', x: 192, y: 62,  w: 54,  h: 48, doorX: 220, doorY: 116 },
+    { id: 'tavern',     label: '酒　館', x: 304, y: 204, w: 54,  h: 48, doorX: 330, doorY: 256 },
+    { id: 'garden',     label: '林間庭園', x: 396, y: 118, w: 46, h: 48, doorX: 418, doorY: 170 },
+    { id: 'city_gate',  label: '出　陣', x: 2,   y: 204, w: 90,  h: 110, doorX: 96,  doorY: 248 },
+  ],
+  9: [
+    { id: 'hall',       label: '大　帳', x: 332, y: 168, w: 64,  h: 58, doorX: 362, doorY: 230 },
+    { id: 'shopkeeper', label: '道具屋', x: 128, y: 92,  w: 54,  h: 48, doorX: 156, doorY: 146 },
+    { id: 'apothecary', label: '藥　舖', x: 192, y: 62,  w: 54,  h: 48, doorX: 220, doorY: 116 },
+    { id: 'garden',     label: '古　亭', x: 396, y: 118, w: 46,  h: 48, doorX: 418, doorY: 170 },
+    { id: 'city_gate',  label: '出　陣', x: 2,   y: 204, w: 90,  h: 110, doorX: 96,  doorY: 248 },
+  ],
+  10: [
+    { id: 'hall',       label: '漢中王府', x: 424, y: 2, w: 86,  h: 86, doorX: 448, doorY: 94 },
+    { id: 'academy',    label: '兵法學堂', x: 210, y: 16, w: 58, h: 52, doorX: 238, doorY: 74 },
+    { id: 'mansion',    label: '官　邸', x: 272, y: 48,  w: 56,  h: 54, doorX: 300, doorY: 106 },
+    { id: 'shopkeeper', label: '道具屋', x: 46,  y: 26,  w: 86,  h: 52, doorX: 88,  doorY: 84 },
+    { id: 'apothecary', label: '藥　舖', x: 52,  y: 96,  w: 110, h: 64, doorX: 108, doorY: 166 },
+    { id: 'tavern',     label: '酒　館', x: 388, y: 120, w: 58,  h: 54, doorX: 414, doorY: 178 },
+    { id: 'assembly',   label: '集會所', x: 262, y: 220, w: 110, h: 64, doorX: 314, doorY: 286 },
+    { id: 'city_gate',  label: '城　門', x: 2,   y: 204, w: 90,  h: 110, doorX: 96,  doorY: 248 },
+  ],
+  11: [
+    { id: 'hall',       label: '行宮大殿', x: 424, y: 2, w: 86,  h: 86, doorX: 448, doorY: 94 },
+    { id: 'garden',     label: '御池庭園', x: 24, y: 4,  w: 170, h: 96, doorX: 110, doorY: 108 },
+    { id: 'academy',    label: '學　堂', x: 192, y: 102, w: 62,  h: 56, doorX: 222, doorY: 162 },
+    { id: 'tavern',     label: '酒　館', x: 92,  y: 150, w: 62,  h: 56, doorX: 122, doorY: 210 },
+    { id: 'shopkeeper', label: '道具屋', x: 320, y: 168, w: 60,  h: 56, doorX: 350, doorY: 228 },
+    { id: 'apothecary', label: '藥　舖', x: 412, y: 120, w: 60,  h: 56, doorX: 442, doorY: 180 },
+    { id: 'assembly',   label: '集會所', x: 224, y: 218, w: 60,  h: 56, doorX: 254, doorY: 276 },
+    { id: 'mansion',    label: '官　邸', x: 286, y: 52,  w: 56,  h: 56, doorX: 314, doorY: 112 },
+    { id: 'city_gate',  label: '城　門', x: 2,   y: 204, w: 90,  h: 110, doorX: 96,  doorY: 248 },
+  ],
+};
+
 export class CampController {
   constructor(generals, maps, allBattles, getFace, onStartStage, audio = null) {
     this.generals = generals;
@@ -454,6 +553,9 @@ export class CampController {
     if (CHAPTER_INTROS[newCh] && !this.seenChapters.has(newCh)) {
       this.seenChapters.add(newCh);
       this.activeChapterCg = CHAPTER_INTROS[newCh];
+    } else if (STAGE_STORY_CGS[this.stageIndex]) {
+      this.activeChapterCg = STAGE_STORY_CGS[this.stageIndex];
+      if (this.getStoryCg) this.getStoryCg(this.activeChapterCg.cgKey);
     }
     const recruits = this.checkStoryRecruits();
     this.liubeiPos = null;
@@ -609,7 +711,7 @@ export class CampController {
       hall: {
         title: bld?.label || (ch >= 3 ? '宮　殿' : ch === 2 ? '議事廳' : '議政廳'),
         mapKey: 'hall',
-        pmapId: bld?.pmapId ?? (ch >= 3 ? 0 : ch === 2 ? 2 : 1),
+        pmapId: bld?.pmapId ?? [1, 2, 0, 3, 4][Math.min(4, ch === 1 && this.stageIndex >= 9 ? 3 : ch === 3 && this.stageIndex >= 38 ? 4 : ch)],
         actions: [
           { id: 'hall_choice', label: '軍議決策' },
           { id: 'hall_intel', label: '敵情簡報' },
@@ -619,7 +721,7 @@ export class CampController {
       tavern: {
         title: bld?.label || '酒　館',
         mapKey: 'tavern',
-        pmapId: bld?.pmapId ?? (ch % 2 === 0 ? 7 : 6),
+        pmapId: bld?.pmapId ?? [6, 7, 14, 15, 16][(ch + (this.stageIndex % 2)) % 5],
         actions: [
           { id: 'tavern_rumor', label: '打聽傳聞' },
           { id: 'tavern_secret', label: '請客探密(50金)' },
@@ -628,7 +730,7 @@ export class CampController {
       academy: {
         title: bld?.label || '學　堂',
         mapKey: 'academy',
-        pmapId: bld?.pmapId ?? 9,
+        pmapId: bld?.pmapId ?? [9, 10, 17, 18][ch % 4],
         actions: [
           { id: 'academy_tri', label: '兵種相剋' },
           { id: 'academy_strat', label: '策略查詢' },
@@ -638,7 +740,7 @@ export class CampController {
       assembly: {
         title: bld?.label || '集會所',
         mapKey: 'assembly',
-        pmapId: bld?.pmapId ?? 8,
+        pmapId: bld?.pmapId ?? [8, 19, 20][ch % 3],
         actions: [
           { id: 'asm_info', label: '武將情報' },
           { id: 'asm_exchange', label: '交換道具' },
@@ -648,7 +750,7 @@ export class CampController {
       garden: {
         title: bld?.label || '庭　園',
         mapKey: 'garden',
-        pmapId: bld?.pmapId ?? 12,
+        pmapId: bld?.pmapId ?? [12, 21][ch % 2],
         actions: [
           { id: 'garden_tea', label: '品茗雅談' },
         ],
@@ -656,7 +758,7 @@ export class CampController {
       mansion: {
         title: bld?.label || '官　邸',
         mapKey: 'mansion',
-        pmapId: bld?.pmapId ?? 13,
+        pmapId: bld?.pmapId ?? [13, 22][ch % 2],
         actions: [
           { id: 'mansion_visit', label: '拜訪名士' },
         ],
@@ -1364,7 +1466,32 @@ export class CampController {
     return { x: mv.x + npc.x - 16, y: mv.y + npc.y - 36, w: 32, h: 40 };
   }
 
+  getCurrentSmapId() {
+    const ch = this.getCurrentChapter();
+    const s = this.stageIndex;
+    if (ch === 0) return 0;
+    if (ch === 1) {
+      if (s <= 5) return 2;   // 平原
+      if (s <= 8) return 6;   // 廣川／北海
+      return 1;               // 徐州／小沛
+    }
+    if (ch === 2) {
+      if (s <= 20) return 9;  // 汝南／古城
+      if (s <= 24) return 3;  // 新野
+      return 8;               // 隆中／江夏
+    }
+    if (ch === 3) {
+      if (s <= 33) return 7;  // 荊南／江陵
+      if (s <= 37) return 4;  // 成都／益州
+      return 10;              // 漢中
+    }
+    if (s <= 54) return 5;    // 許昌
+    return 11;                // 洛陽／鄴城前線
+  }
+
   getActiveTownBuildings() {
+    const smapId = this.getCurrentSmapId();
+    if (SMAP_TOWN_BUILDINGS[smapId]) return SMAP_TOWN_BUILDINGS[smapId];
     return CHAPTER_TOWN_BUILDINGS[this.getCurrentChapter()] || [];
   }
 
@@ -1415,13 +1542,15 @@ export class CampController {
       const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
       const page = this.deployPage || 0;
       const slice = ids.slice(page * 6, page * 6 + 6);
+      const colX = [16, 160];
+      const rowY = [64, 128, 192];
       this.deployHoverGid = null;
       slice.forEach((gid, idx) => {
-        const col = idx % 2;
-        const row = Math.floor(idx / 2);
-        const cx = mv.x + 16 + col * 124;
-        const cy = mv.y + 52 + row * 68;
-        if (this.hit(p, { x: cx, y: cy, w: 118, h: 60 })) {
+        const col = Math.floor(idx / 3);
+        const row = idx % 3;
+        const cx = mv.x + colX[col] - 2;
+        const cy = mv.y + rowY[row] - 2;
+        if (this.hit(p, { x: cx, y: cy, w: 136, h: 56 })) {
           this.deployHoverGid = gid;
         }
       });
@@ -1712,46 +1841,52 @@ export class CampController {
       const totalPages = Math.max(1, Math.ceil(ids.length / 6));
       const page = Math.max(0, Math.min(totalPages - 1, this.deployPage || 0));
       this.deployPage = page;
-      // Bottom-left 「結束」 button (Screenshot #6) -> proceed to pre-battle item exchange prompt!
-      if (this.hit(p, { x: mv.x + 216, y: mv.y + 266, w: 50, h: 24 })) {
+      const maxDeploy = this.getMaxDeployCount();
+      // Bottom-left 「結束」 button aligned to PACKGRP #02 (mv.x+240, mv.y+271, 48x34)
+      if (this.hit(p, { x: mv.x + 238, y: mv.y + 269, w: 54, h: 38 })) {
         this.subView = 'MAP';
         this.promptPreBattleExchange();
         return;
       }
-      // Page up / down arrows (Screenshot #6)
-      if (this.hit(p, { x: mv.x + 102, y: mv.y + 264, w: 22, h: 14 })) {
+      // Page up / down arrows aligned to PACKGRP #02 (mv.x+96, mv.y+271/288, 32x17)
+      if (this.hit(p, { x: mv.x + 94, y: mv.y + 269, w: 36, h: 19 })) {
         this.deployPage = Math.max(0, page - 1);
         this.audio?.sfxSelect?.();
         return;
       }
-      if (this.hit(p, { x: mv.x + 102, y: mv.y + 278, w: 22, h: 14 })) {
+      if (this.hit(p, { x: mv.x + 94, y: mv.y + 288, w: 36, h: 19 })) {
         this.deployPage = Math.min(totalPages - 1, page + 1);
         this.audio?.sfxSelect?.();
         return;
       }
-      // Left 2x3 general cells
+      // Left 3x2 vertical column-major general cells aligned to PACKGRP #02!
       const slice = ids.slice(page * 6, page * 6 + 6);
+      const colX = [16, 160];
+      const rowY = [64, 128, 192];
       for (let idx = 0; idx < slice.length; idx++) {
         const gid = slice[idx];
-        const col = idx % 2;
-        const row = Math.floor(idx / 2);
-        const cx = mv.x + 16 + col * 124;
-        const cy = mv.y + 52 + row * 68;
-        if (this.hit(p, { x: cx, y: cy, w: 118, h: 60 })) {
+        const col = Math.floor(idx / 3);
+        const row = idx % 3;
+        const cx = mv.x + colX[col] - 2;
+        const cy = mv.y + rowY[row] - 2;
+        if (this.hit(p, { x: cx, y: cy, w: 136, h: 56 })) {
           this.deployHoverGid = gid;
           if (gid === 0) {
-            this.statusMsg = '主將劉備必須出陣！';
+            this.statusMsg = CAMP_MAIN_TEXT.deployLocked;
+            this.audio?.sfxCancel?.();
             return;
           }
           if (this.deploySelected.has(gid)) {
             this.deploySelected.delete(gid);
             if (this.deployOrder) this.deployOrder = this.deployOrder.filter((x) => x !== gid);
-          } else if (this.deploySelected.size < 8) {
+          } else if (this.deploySelected.size < maxDeploy) {
             this.deploySelected.add(gid);
             if (!this.deployOrder) this.deployOrder = Array.from(this.deploySelected);
             if (!this.deployOrder.includes(gid)) this.deployOrder.push(gid);
           } else {
-            this.statusMsg = '現在是可以參戰的最大人數（8 名）！';
+            this.statusMsg = CAMP_MAIN_TEXT.deployMax;
+            this.audio?.sfxCancel?.();
+            return;
           }
           this.audio?.sfxSelect?.();
           return;
@@ -2416,11 +2551,13 @@ export class CampController {
     ctx.fillRect(mv.x, mv.y, mv.w, mv.h);
 
     const chapter = this.getCurrentChapter();
-    const campMapImg = Array.isArray(campMaps) ? (campMaps[chapter] || campMaps[0]) : campMaps;
+    const smapId = this.getCurrentSmapId();
+    const dynSmap = (smapId !== 0 && this.getSmapImage) ? this.getSmapImage(smapId) : null;
+    const campMapImg = dynSmap || (Array.isArray(campMaps) ? (campMaps[chapter] || campMaps[0]) : campMaps);
 
     if (this.activeChapterCg) {
       const cg = this.activeChapterCg;
-      const cgImg = storyCgs[cg.cgKey];
+      const cgImg = storyCgs[cg.cgKey] || (this.getStoryCg ? this.getStoryCg(cg.cgKey) : null);
       ctx.fillStyle = '#0c0907';
       ctx.fillRect(mv.x + 1, mv.y + 1, 512, 320);
       if (cgImg) {
@@ -2587,7 +2724,7 @@ export class CampController {
       } else if (this.subView === 'SHOP') {
         this.renderShop(renderer, mv, campNpcsImg);
       } else if (this.subView === 'DEPLOY') {
-        this.renderDeployPicker(renderer, mv, unitSpritesImg, worldMapImg);
+        this.renderDeployPicker(renderer, mv, unitSpritesImg, worldMapImg, storyCgs?.deploy_bg || null);
       } else if (this.subView === 'PRE_BATTLE_EXCHANGE') {
         this.renderPreBattleExchange(renderer, mv);
       } else if (this.subView === 'SAVE_MENU') {
@@ -3113,7 +3250,13 @@ export class CampController {
     ];
     stats.forEach((s, i) => {
       const sy = py + 182 + i * 28;
-      renderer.drawText(s.label, px + 16, sy, '#99ddff', 12);
+      if (renderer.statIconsImg && renderer.statIconsImg.complete && renderer.statIconsImg.naturalWidth > 0) {
+        const sw = Math.floor(renderer.statIconsImg.naturalWidth / 3);
+        const sh = renderer.statIconsImg.naturalHeight;
+        ctx.drawImage(renderer.statIconsImg, i * sw, 0, sw, sh, px + 14, sy - 1, 16, 16);
+      } else {
+        renderer.drawText(s.label, px + 16, sy, '#99ddff', 12);
+      }
       ctx.fillStyle = '#102040';
       ctx.fillRect(px + 34, sy + 3, 52, 8);
       ctx.fillStyle = s.col;
@@ -3437,62 +3580,63 @@ export class CampController {
   }
 
   // Authentic 1995 DOS Deployment Picker (100% match to DOSBox Screenshot #6: Map Watermark + 2x3 Sprites + Right Live Preview!)
-  renderDeployPicker(renderer, mv, unitSpritesImg = null, worldMapImg = null) {
+  getMaxDeployCount() {
+    const b = this.allBattles?.[this.stageIndex];
+    const playerSlots = Array.isArray(b?.playerSpawns)
+      ? b.playerSpawns.filter((sp) => !sp.isAlly && (sp.generalId === 0 || sp.generalId === null || sp.generalId === undefined)).length
+      : 0;
+    return Math.max(3, playerSlots || 8);
+  }
+
+  renderDeployPicker(renderer, mv, unitSpritesImg = null, worldMapImg = null, deployBgImg = null) {
     const { ctx } = renderer;
     const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
     const totalPages = Math.max(1, Math.ceil(ids.length / 6));
     const page = Math.max(0, Math.min(totalPages - 1, this.deployPage || 0));
     const slice = ids.slice(page * 6, page * 6 + 6);
-    const previewGid = this.deployHoverGid !== null && this.deployHoverGid !== undefined && this.roster[this.deployHoverGid]
-      ? this.deployHoverGid
-      : (slice[0] ?? 0);
-
-    // 1) Full pale olive-grey world-map watermark background (Screenshot #6!)
-    ctx.save();
-    ctx.fillStyle = '#8b9674';
-    ctx.fillRect(mv.x, mv.y, mv.w, mv.h);
-    if (worldMapImg) {
-      ctx.save();
-      ctx.globalAlpha = 0.20;
-      ctx.filter = 'saturate(0.35) brightness(1.05)';
-      ctx.drawImage(worldMapImg, 240, 420, 960, 620, mv.x, mv.y, mv.w, mv.h);
-      ctx.restore();
+    const maxDeploy = this.getMaxDeployCount();
+    // Clamp selected count to current stage's authentic maxDeploy
+    if (this.deploySelected.size > maxDeploy) {
+      const keep = new Set([0]);
+      for (const g of this.deploySelected) {
+        if (keep.size >= maxDeploy) break;
+        keep.add(g);
+      }
+      this.deploySelected = keep;
     }
-    // Outer bronze-dark border & vertical divider between left list and right preview
-    ctx.strokeStyle = '#3c3e28';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(mv.x + 2, mv.y + 2, mv.w - 4, mv.h - 4);
-    ctx.strokeStyle = '#c4cc9e';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(mv.x + 276, mv.y + 8);
-    ctx.lineTo(mv.x + 276, mv.y + mv.h - 8);
-    ctx.stroke();
+    // Authentic 1995 REKO3: right preview is BLANK until mouse hovers a general!
+    const previewGid =
+      this.deployHoverGid !== null && this.deployHoverGid !== undefined && this.roster[this.deployHoverGid]
+        ? this.deployHoverGid
+        : null;
 
-    // 2) Top-left dark-olive prompt bar ("讓哪名武將參加戰鬥？")
-    ctx.fillStyle = '#404824';
-    ctx.fillRect(mv.x + 12, mv.y + 10, 256, 30);
-    ctx.strokeStyle = '#d4dcb0';
-    ctx.strokeRect(mv.x + 12.5, mv.y + 10.5, 255, 29);
-    renderer.drawText('讓哪名武將參加戰鬥？', mv.x + 20, mv.y + 18, '#ffffff', 13);
+    ctx.save();
+    // 1) Authentic 1995 PACKGRP.R3 #02 olive-green deployment background (512x320 exact!)
+    if (deployBgImg) {
+      ctx.drawImage(deployBgImg, 0, 0, deployBgImg.width, deployBgImg.height, mv.x, mv.y, mv.w, mv.h);
+    } else {
+      ctx.fillStyle = '#8b9674';
+      ctx.fillRect(mv.x, mv.y, mv.w, mv.h);
+    }
 
-    // 3) Left 2 cols × 3 rows general cells with battlefield mini-sprite, Lv, 兵力, Name (orange if selected!)
+    // 2) Top-left prompt text inside PACKGRP #02 prompt bar
+    renderer.drawText(this.statusMsg || '讓哪名武將參加戰鬥？', mv.x + 18, mv.y + 16, '#ffffff', 13);
+
+    // 3) Left 2 cols × 3 rows (COLUMN-MAJOR: fill left col top->bottom, then right col top->bottom!)
+    const colX = [16, 160];
+    const rowY = [64, 128, 192];
     slice.forEach((gid, idx) => {
       const g = this.generals[gid];
       const st = this.roster[gid];
       const cls = UNIT_CLASSES[st.classKey] || UNIT_CLASSES.light_infantry;
       const maxHp = cls.baseHp + (st.level - 1) * cls.hpPerLevel;
       const selected = gid === 0 || this.deploySelected.has(gid);
-      const col = idx % 2;
-      const row = Math.floor(idx / 2);
-      const cx = mv.x + 16 + col * 124;
-      const cy = mv.y + 52 + row * 68;
+      const col = Math.floor(idx / 3);
+      const row = idx % 3;
+      const sx0 = mv.x + colX[col];
+      const sy0 = mv.y + rowY[row];
 
-      // Mini battlefield sprite box (left) + Lv
-      ctx.fillStyle = '#242814';
-      ctx.fillRect(cx, cy, 34, 48);
-      ctx.strokeStyle = gid === previewGid ? '#ffee66' : '#c0c898';
-      ctx.strokeRect(cx + 0.5, cy + 0.5, 33, 47);
+      // Mini battlefield sprite inside PACKGRP #02 black box (32x32)
       if (unitSpritesImg) {
         const uScale = Math.max(1, Math.round(unitSpritesImg.width / 128));
         const sRow =
@@ -3500,116 +3644,54 @@ export class CampController {
             ? (st.classKey === 'chariot' ? 40 : (st.classKey === 'heavy_infantry' || st.classKey === 'guard_infantry') ? 39 : 38)
             : cls.spriteRow.player;
         const sy = sRow * 16 * uScale;
-        ctx.drawImage(unitSpritesImg, 0, sy, 32 * uScale, 16 * uScale, cx + 1, cy + 2, 32, 16);
-        ctx.drawImage(unitSpritesImg, 32 * uScale, sy, 32 * uScale, 16 * uScale, cx + 1, cy + 18, 32, 16);
+        ctx.drawImage(unitSpritesImg, 0, sy, 32 * uScale, 16 * uScale, sx0, sy0, 32, 16);
+        ctx.drawImage(unitSpritesImg, 32 * uScale, sy, 32 * uScale, 16 * uScale, sx0, sy0 + 16, 32, 16);
       }
-      renderer.drawCenteredText(`Lv${String(st.level).padStart(2, ' ')}`, cx + 17, cy + 35, '#ffffff', 10);
+      // Lv number right next to baked "Lv" label at bottom of sprite box
+      renderer.drawText(String(st.level).padStart(2, ' '), sx0 + 17, sy0 + 35, '#ffffff', 10);
 
-      // Right top: grey 「兵力」 tag + dark HP box
-      ctx.fillStyle = '#6c8070';
-      ctx.fillRect(cx + 38, cy + 2, 34, 16);
-      ctx.strokeStyle = '#c8d8c8';
-      ctx.strokeRect(cx + 38.5, cy + 2.5, 33, 15);
-      renderer.drawCenteredText('兵力', cx + 55, cy + 4, '#ffffff', 10);
-      ctx.fillStyle = '#384020';
-      ctx.fillRect(cx + 74, cy + 2, 42, 16);
-      renderer.drawCenteredText(String(maxHp), cx + 95, cy + 4, '#ffffff', 11);
+      // HP number inside baked HP box (sx0+88, sy0+10, 42x16)
+      renderer.drawCenteredText(String(maxHp), sx0 + 109, sy0 + 11, '#ffffff', 12);
 
-      // Right bottom: dark name box (orange-red if selected, white if unselected!)
-      ctx.fillStyle = '#384020';
-      ctx.fillRect(cx + 38, cy + 24, 78, 22);
-      ctx.strokeStyle = selected ? '#ff7744' : '#788458';
-      ctx.strokeRect(cx + 38.5, cy + 24.5, 77, 21);
-      renderer.drawCenteredText(g.name, cx + 77, cy + 29, selected ? '#ff6633' : '#ffffff', 13);
+      // General Name directly below 兵力/HP box (orange-red if selected, crisp white if unselected!)
+      renderer.drawCenteredText(g.name, sx0 + 88, sy0 + 34, selected ? '#ff5522' : '#ffffff', 13);
     });
 
-    // 4) Bottom-left controls: 頁 1/1 ▲▼ | 剩餘 X人 | 結束
-    renderer.drawText('頁', mv.x + 28, mv.y + 271, '#ffffff', 12);
-    ctx.fillStyle = '#384020';
-    ctx.fillRect(mv.x + 48, mv.y + 266, 50, 22);
-    renderer.drawCenteredText(`${page + 1} / ${totalPages}`, mv.x + 73, mv.y + 271, '#ffffff', 12);
-    renderer.drawGreyButton(mv.x + 102, mv.y + 264, 22, 13, '▲', false, page <= 0);
-    renderer.drawGreyButton(mv.x + 102, mv.y + 278, 22, 13, '▼', false, page >= totalPages - 1);
+    // 4) Bottom-left counters inside PACKGRP #02 baked boxes (頁 X/Y, 剩餘 N人)
+    renderer.drawCenteredText(`${page + 1} / ${totalPages}`, mv.x + 71, mv.y + 281, '#ffffff', 13);
+    const remaining = Math.max(0, maxDeploy - this.deploySelected.size);
+    renderer.drawCenteredText(`${remaining}人`, mv.x + 199, mv.y + 281, '#ffffff', 13);
 
-    const remaining = Math.max(0, 8 - this.deploySelected.size);
-    renderer.drawText('剩餘', mv.x + 132, mv.y + 271, '#ffffff', 12);
-    ctx.fillStyle = '#384020';
-    ctx.fillRect(mv.x + 164, mv.y + 266, 44, 22);
-    renderer.drawCenteredText(`${remaining}人`, mv.x + 186, mv.y + 271, '#ffffff', 12);
-    renderer.drawGreyButton(mv.x + 216, mv.y + 266, 50, 24, '結束', false, false);
+    // 5) Right side live preview — ONLY populated when hovering a general (100% match to DOSBox photo-6!)
+    if (previewGid !== null) {
+      const pg = this.generals[previewGid];
+      const pst = this.roster[previewGid];
+      const pcls = UNIT_CLASSES[pst?.classKey] || UNIT_CLASSES.light_infantry;
+      const pFace = pg ? this.getFace(pg.faceId) : null;
+      if (pFace) {
+        ctx.drawImage(pFace, 0, 0, pFace.width, pFace.height, mv.x + 320, mv.y + 14, 64, 82);
+      }
+      // Top-right box = General Name; Below-portrait box = Class Name (exact 1995 positions!)
+      if (pg) {
+        renderer.drawCenteredText(pg.name, mv.x + 441, mv.y + 11, '#ffffff', 13);
+      }
+      renderer.drawCenteredText(pcls.name, mv.x + 352, mv.y + 121, '#ffffff', 12);
 
-    // 5) Right side live preview (Screenshot #6!)
-    const pg = this.generals[previewGid];
-    const pst = this.roster[previewGid];
-    const pcls = UNIT_CLASSES[pst?.classKey] || UNIT_CLASSES.light_infantry;
-    const rx = mv.x + 286;
-    // Ornate Portrait Box
-    ctx.fillStyle = '#141810';
-    ctx.fillRect(rx, mv.y + 12, 68, 84);
-    ctx.strokeStyle = '#d4bc74';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(rx + 1, mv.y + 13, 66, 82);
-    const pFace = pg ? this.getFace(pg.faceId) : null;
-    if (pFace) {
-      ctx.drawImage(pFace, 0, 0, pFace.width, pFace.height, rx + 4, mv.y + 16, 60, 76);
-    }
-    // Class/Name box under portrait
-    ctx.fillStyle = '#384020';
-    ctx.fillRect(rx, mv.y + 102, 68, 26);
-    ctx.strokeStyle = '#b8c090';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(rx + 0.5, mv.y + 102.5, 67, 25);
-    if (pg) {
-      renderer.drawCenteredText(`${pg.name}`, rx + 34, mv.y + 108, '#ffee66', 12);
-    }
+      // 4 stat values inside baked dark-olive boxes (部隊等級 / 統御力 / 武力 / 智力)
+      renderer.drawCenteredText(String(pst?.level ?? 1), mv.x + 472, mv.y + 34, '#ffffff', 12);
+      renderer.drawCenteredText(String(pg?.lead ?? 0), mv.x + 468, mv.y + 66, '#ffffff', 12);
+      renderer.drawCenteredText(String(pg?.war ?? 0), mv.x + 468, mv.y + 98, '#ffffff', 12);
+      renderer.drawCenteredText(String(pg?.intel ?? 0), mv.x + 468, mv.y + 130, '#ffffff', 12);
 
-    // 4 stat rows to the right of portrait: 部隊等級 / 統御力 / 武力 / 智力
-    const sx = rx + 76;
-    ctx.fillStyle = '#384020';
-    ctx.fillRect(sx, mv.y + 12, 134, 18);
-    renderer.drawCenteredText(pcls.name, sx + 67, mv.y + 15, '#ffffff', 12);
-    const statRows = [
-      { label: '部隊等級', val: pst?.level ?? 1 },
-      { label: '統御力', val: pg?.lead ?? 0 },
-      { label: '武力', val: pg?.war ?? 0 },
-      { label: '智力', val: pg?.intel ?? 0 },
-    ];
-    statRows.forEach((sr, i) => {
-      const sy = mv.y + 38 + i * 24;
-      ctx.fillStyle = '#6c8070';
-      ctx.fillRect(sx, sy, 76, 18);
-      ctx.strokeStyle = '#c8d8c8';
-      ctx.strokeRect(sx + 0.5, sy + 0.5, 75, 17);
-      renderer.drawText(sr.label, sx + 6, sy + 3, '#ffffff', 11);
-      ctx.fillStyle = '#384020';
-      ctx.fillRect(sx + 80, sy, 54, 18);
-      renderer.drawCenteredText(String(sr.val), sx + 107, sy + 3, '#ffffff', 12);
-    });
-
-    // Bottom-right dark-olive fine-grid 8-slot item box
-    const bx = rx;
-    const by = mv.y + 140;
-    const bw = 212;
-    const bh = 152;
-    ctx.fillStyle = '#283018';
-    ctx.fillRect(bx, by, bw, bh);
-    ctx.strokeStyle = 'rgba(130, 148, 96, 0.25)';
-    for (let gx = bx + 8; gx < bx + bw; gx += 8) {
-      ctx.beginPath(); ctx.moveTo(gx, by); ctx.lineTo(gx, by + bh); ctx.stroke();
-    }
-    for (let gy = by + 8; gy < by + bh; gy += 8) {
-      ctx.beginPath(); ctx.moveTo(bx, gy); ctx.lineTo(bx + bw, gy); ctx.stroke();
-    }
-    ctx.strokeStyle = '#d4dcb0';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
-    const pBag = pst?.bag || [];
-    for (let i = 0; i < Math.min(8, pBag.length); i++) {
-      const it = ITEMS[pBag[i]];
-      if (!it) continue;
-      const iy = by + 8 + i * 17;
-      renderer.drawItemIcon(it, bx + 8, iy, 12);
-      renderer.drawText(it.name, bx + 24, iy, '#ffffff', 12);
+      // Bottom-right 8-slot item box (mv.x+318, mv.y+174)
+      const pBag = pst?.bag || [];
+      for (let i = 0; i < Math.min(8, pBag.length); i++) {
+        const it = ITEMS[pBag[i]];
+        if (!it) continue;
+        const iy = mv.y + 174 + i * 16;
+        renderer.drawItemIcon(it, mv.x + 322, iy, 12);
+        renderer.drawText(it.name, mv.x + 338, iy, '#ffffff', 12);
+      }
     }
     ctx.restore();
   }
@@ -3787,14 +3869,12 @@ export class CampController {
       const isHover = !this.saveConfirmSlot && this.saveHoverSlot === slot;
       const meta = this.getSlotMeta(slot);
 
-      // Authentic 1995 olive-green woven strip (#8a9c64)
-      ctx.fillStyle = isHover ? '#a4b878' : '#8a9c64';
+      // Authentic 1995 olive-green woven strip (koei_olive_weave.png)
+      ctx.fillStyle = renderer._getKoeiOlivePattern ? renderer._getKoeiOlivePattern() : '#8a9c64';
       ctx.fillRect(rx, ry, rw, rh);
-      // Subtle woven horizontal texture lines
-      ctx.strokeStyle = 'rgba(58, 74, 38, 0.25)';
-      ctx.lineWidth = 1;
-      for (let gx = rx + 6; gx < rx + rw; gx += 10) {
-        ctx.beginPath(); ctx.moveTo(gx, ry + 1); ctx.lineTo(gx, ry + rh - 1); ctx.stroke();
+      if (isHover) {
+        ctx.fillStyle = 'rgba(255, 240, 140, 0.22)';
+        ctx.fillRect(rx, ry, rw, rh);
       }
       // Crisp 3D bevel border (gold on hover)
       ctx.strokeStyle = isHover ? '#ffee66' : '#d6e0b4';

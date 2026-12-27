@@ -2,7 +2,7 @@ import { getTerrain } from './terrain.js?v=40';
 import { UNIT_CLASSES, isInAttackRange } from './classes.js?v=40';
 import { STRATEGIES, CLASS_STRATEGY_LEVELS, canClassLearnStrategy, getLearnedStrategies, isInStrategyRange } from './strategies.js?v=38';
 import { ITEMS, DEFAULT_INVENTORY } from './items.js?v=39';
-import { RETREAT_LINES, HISTORICAL_PERSUASIONS } from './events.js';
+import { RETREAT_LINES, HISTORICAL_PERSUASIONS } from './events.js?v=47';
 
 const DIRS = [
   { dx: 1, dy: 0 },
@@ -1071,14 +1071,66 @@ export class BattleEngine {
       return { type: 'item', itemId: found.itemId, itemName: itemObj?.name || found.itemId, msg: found.msg };
     }
 
-    // 2. Check village / supply depot gold loot
+    // 2. Check village / supply depot / treasure vault gold loot + siege gate switch mechanism!
     const attr = this.getTerrainAttr(unit.hx, unit.hy);
-    if (attr === 0x08 || attr === 0x0d) {
+    if (attr === 0x08 || attr === 0x0d || attr === 0x0e) {
       this.lootedTiles.add(key);
-      this.gold += 100;
-      return { type: 'gold', terrain: this.getTerrainInfo(unit.hx, unit.hy).name, gold: 100 };
+      const goldGain = attr === 0x0e ? 200 : 100;
+      this.gold += goldGain;
+      const tName = this.getTerrainInfo(unit.hx, unit.hy).name;
+      // Authentic REKO3 siege gate switch: capturing a castle 糧倉(0x0d) or 寶物庫(0x0e) unlocks the nearest closed 城門(0x0a)!
+      if (attr === 0x0d || attr === 0x0e) {
+        const opened = this._openNearestCastleGate(unit.hx, unit.hy);
+        if (opened > 0) {
+          return {
+            type: 'item',
+            itemId: null,
+            itemName: `${tName}機關`,
+            msg: `${unit.general.name} 佔領${tName}（得金 ${goldGain}）並觸動暗門機關！城門應聲開啟！`,
+          };
+        }
+      }
+      return { type: 'gold', terrain: tName, gold: goldGain };
     }
     return null;
+  }
+
+  /**
+   * Open a closed castle gate (0x0a) plus any adjacent paired double-gate tile.
+   */
+  _openGateWithPair(gx, gy) {
+    let opened = 0;
+    if (this.inBounds(gx, gy) && this.getTerrainAttr(gx, gy) === 0x0a) {
+      this.dynamicTerrains.set(`${gx},${gy}`, { attr: 0x00, turnsLeft: 99 });
+      opened += 1;
+      for (const { dx, dy } of DIRS) {
+        const nx = gx + dx;
+        const ny = gy + dy;
+        if (this.inBounds(nx, ny) && this.getTerrainAttr(nx, ny) === 0x0a) {
+          this.dynamicTerrains.set(`${nx},${ny}`, { attr: 0x00, turnsLeft: 99 });
+          opened += 1;
+        }
+      }
+    }
+    return opened;
+  }
+
+  _openNearestCastleGate(fromX, fromY) {
+    let best = null;
+    let bestDist = Infinity;
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        if (this.getTerrainAttr(x, y) === 0x0a) {
+          const d = manhattan(fromX, fromY, x, y);
+          if (d < bestDist) {
+            bestDist = d;
+            best = { x, y };
+          }
+        }
+      }
+    }
+    if (!best) return 0;
+    return this._openGateWithPair(best.x, best.y);
   }
 
   grantExp(unit, amount) {
@@ -1378,7 +1430,7 @@ export class BattleEngine {
       return { action, hits: [], msg: `${unit.general.name} 成功從戰場撤離！` };
     }
     if (action.id === 'open_gate') {
-      this.dynamicTerrains.set(`${action.hx},${action.hy}`, { attr: 0x00, turnsLeft: 99 });
+      this._openGateWithPair(action.hx, action.hy);
       this.grantExp(unit, 15);
       return { action, hits: [], msg: `${unit.general.name} 打開了城門！大軍可以長驅直入了！` };
     }
@@ -1925,9 +1977,11 @@ export class BattleEngine {
   getPersuadeTargets(unit) {
     if (unit.faction !== 'player') return [];
     return this.units.filter((t) => {
-      if (!t.alive || t.faction !== 'enemy' || t.isBoss) return false;
+      if (!t.alive || t.faction !== 'enemy') return false;
       if (manhattan(unit.hx, unit.hy, t.hx, t.hy) !== 1) return false;
+      // Historical named persuasions can trigger even on stage commanders (e.g. 黃忠, 嚴顏, 張任, 姜維)!
       if (HISTORICAL_PERSUASIONS[`${unit.general.id}:${t.general.id}`]) return true;
+      if (t.isBoss) return false;
       // Tactical persuasion: Liu Bei (0) or Zhuge Liang (125) can persuade weakened non-boss enemies (<=55% HP)
       return (unit.general.id === 0 || unit.general.id === 125) && t.hp <= t.maxHp * 0.55;
     });

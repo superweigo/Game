@@ -1,12 +1,13 @@
 import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=33';
-import { Reko3Renderer } from './renderer.js?v=43';
-import { BattleEngine } from './engine/battle.js?v=40';
+import { Reko3Renderer } from './renderer.js?v=49';
+import { BattleEngine } from './engine/battle.js?v=47';
+import { UNIT_CLASSES } from './engine/classes.js?v=40';
 import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=38';
-import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=42';
+import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=47';
 import { STAGES } from './engine/stages.js?v=33';
-import { CampController } from './camp.js?v=33';
+import { CampController } from './camp.js?v=49';
 import { WorldMapController } from './worldmap.js?v=33';
-import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=34';
+import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=49';
 import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=39';
 import { Reko3Audio } from './audio.js?v=33';
 import { saveStore } from './save_store.js?v=33';
@@ -80,7 +81,7 @@ async function main() {
     cg03, cg04, cg05, cg06, cg07, cg08, cg09, cg10, cg11,
     opSunrise, opZhuojun, opZhangFei, opTavern, opPeach, end1Scene, endScene1, endScene2,
     end1March, end1Palace, end1Dragon, end1Liubei, end1Oath, end2Peace,
-    combatBg0, combatBg1, combatBg2, combatBg3, combatBg4, combatSoldiers, combatDuelists, combatGrounds, combatStrategyFx, weatherIconsImg,
+    combatBg0, combatBg1, combatBg2, combatBg3, combatBg4, combatSoldiers, combatDuelists, combatGrounds, combatStrategyFx, weatherIconsImg, deployBgImg, statIconsImg, koeiBlueLatticeImg, koeiOliveWeaveImg,
   ] = await Promise.all([
     fetch('./assets/data/maps.json').then((r) => r.json()),
     fetch('./assets/data/generals.json').then((r) => r.json()),
@@ -130,7 +131,7 @@ async function main() {
     loadImage('./assets/cg/end1_33_dragon.png?v=2').catch(() => null),
     loadImage('./assets/cg/end1_47_liubei.png?v=2').catch(() => null),
     loadImage('./assets/cg/end1_55_oath.png?v=2').catch(() => null),
-    loadImage('./assets/cg/end2_09_peace.png').catch(() => null),
+    loadImage('./assets/cg/end2_09_peace.png?v=2').catch(() => null),
     loadImage('./assets/combat/bg_0_hd.png').catch(() => loadImage('./assets/combat/bg_0.png')).catch(() => null),
     loadImage('./assets/combat/bg_1_hd.png').catch(() => loadImage('./assets/combat/bg_1.png')).catch(() => null),
     loadImage('./assets/combat/bg_2_hd.png').catch(() => loadImage('./assets/combat/bg_2.png')).catch(() => null),
@@ -139,9 +140,16 @@ async function main() {
     loadImage('./assets/combat/soldiers_hd.png?v=3').catch(() => loadImage('./assets/combat/soldiers.png?v=3')).catch(() => null),
     loadImage('./assets/combat/duelists_hd.png?v=2').catch(() => loadImage('./assets/combat/duelists.png?v=2')).catch(() => null),
     loadImage('./assets/combat/combat_grounds_hd.png?v=1').catch(() => null),
-    loadImage('./assets/combat/strategy_fx_hd.png?v=1').catch(() => null),
+    loadImage('./assets/combat/strategy_fx_hd.png?v=2').catch(() => null),
     loadImage('./assets/ui/weather_icons_hd.png?v=1').catch(() => null),
+    loadImage('./assets/ui/deploy_bg.png?v=1').catch(() => null),
+    loadImage('./assets/ui/stat_icons_hd.png?v=1').catch(() => null),
+    loadImage('./assets/ui/koei_blue_lattice.png?v=1').catch(() => null),
+    loadImage('./assets/ui/koei_olive_weave.png?v=1').catch(() => null),
   ]);
+  renderer.statIconsImg = statIconsImg;
+  renderer.koeiBlueLatticeImg = koeiBlueLatticeImg;
+  renderer.koeiOliveWeaveImg = koeiOliveWeaveImg;
   const campMaps = [campMap0, campMap1, campMap2, campMap3, campMap4];
   const indoorMaps = {
     luoyang: pmapLuoyang,
@@ -159,7 +167,32 @@ async function main() {
     end1_scene: end1Scene, end_scene1: endScene1, end_scene2: endScene2,
     end1_19_march: end1March, end1_38_palace: end1Palace, end1_33_dragon: end1Dragon,
     end1_47_liubei: end1Liubei, end1_55_oath: end1Oath, end2_09_peace: end2Peace,
+    deploy_bg: deployBgImg,
   };
+  const storyCgLoading = new Set();
+  function getStoryCg(cgKey) {
+    if (!cgKey) return null;
+    if (storyCgs[cgKey]) return storyCgs[cgKey];
+    if (!storyCgLoading.has(cgKey)) {
+      storyCgLoading.add(cgKey);
+      loadImage(`./assets/cg/${cgKey}_hd.png`)
+        .catch(() => loadImage(`./assets/cg/${cgKey}.png`))
+        .then((img) => { storyCgs[cgKey] = img; })
+        .catch(() => {});
+    }
+    return null;
+  }
+  const smapCache = new Map();
+  function getSmapImage(smapId) {
+    if (!smapId) return null;
+    if (smapCache.has(smapId)) return smapCache.get(smapId);
+    smapCache.set(smapId, null);
+    loadImage(`./assets/camp/smap${smapId}_hd.png?v=1`)
+      .catch(() => loadImage(`./assets/camp/smap${smapId}.png`))
+      .then((img) => smapCache.set(smapId, img))
+      .catch(() => {});
+    return null;
+  }
   const combatAssets = {
     bgs: [combatBg0, combatBg1, combatBg2, combatBg3, combatBg4],
     soldiers: combatSoldiers,
@@ -306,6 +339,8 @@ async function main() {
   };
   camp.townData = townData;
   camp.getPmapImage = getPmapImage;
+  camp.getStoryCg = getStoryCg;
+  camp.getSmapImage = getSmapImage;
   camp.onCycleVisualMode = () => {
     const order = ['hd2d', 'sharp', 'crt'];
     const labels = { hd2d: 'HD-2D 光影', sharp: '清晰高畫質', crt: '懷舊掃描線' };
@@ -1280,7 +1315,22 @@ async function main() {
         const wonStageId = currentStage.id;
         camp.applyBattleProgress(wonStageId, engine.exportPartyProgress());
         if (camp.stageIndex >= camp.getTotalStages()) {
-          titleEnding.startEnding(camp.campaignFlags);
+          const topGenerals = (camp.roster || [])
+            .map((gid) => {
+              const g = generals[gid];
+              const st = camp.partyState?.[gid] || {};
+              const cls = UNIT_CLASSES?.[st.classKey] || {};
+              return { name: g?.name || `#${gid}`, level: st.level || 1, className: cls.name || '步兵' };
+            })
+            .sort((a, b) => b.level - a.level)
+            .slice(0, 5);
+          titleEnding.startEnding(camp.campaignFlags, {
+            endingTitle: (camp.campaignFlags?.savedGuanYu && camp.campaignFlags?.savedPangTong) ? '真結局・漢室中興' : '標準結局・大漢重光',
+            stagesCleared: camp.getTotalStages(),
+            rosterCount: (camp.roster || []).length,
+            gold: camp.gold || 0,
+            topGenerals,
+          });
           scene = 'TITLE';
           return;
         }

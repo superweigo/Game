@@ -59,6 +59,19 @@ export class Reko3Renderer {
   }
 
   _getKoeiBluePattern() {
+    if (this._koeiBluePat && this._koeiBluePatFromImg) return this._koeiBluePat;
+    // Prefer authentic 1995 PACKGRP.R3 #00 blue diamond lattice texture when loaded
+    if (this.koeiBlueLatticeImg && this.koeiBlueLatticeImg.complete && this.koeiBlueLatticeImg.naturalWidth > 0) {
+      const p = document.createElement('canvas');
+      p.width = 16;
+      p.height = 16;
+      const pc = p.getContext('2d');
+      pc.imageSmoothingEnabled = false;
+      pc.drawImage(this.koeiBlueLatticeImg, 0, 0, this.koeiBlueLatticeImg.naturalWidth, this.koeiBlueLatticeImg.naturalHeight, 0, 0, 16, 16);
+      this._koeiBluePat = this.ctx.createPattern(p, 'repeat');
+      this._koeiBluePatFromImg = true;
+      return this._koeiBluePat;
+    }
     if (this._koeiBluePat) return this._koeiBluePat;
     const p = document.createElement('canvas');
     p.width = 12;
@@ -79,6 +92,22 @@ export class Reko3Renderer {
     pc.stroke();
     this._koeiBluePat = this.ctx.createPattern(p, 'repeat');
     return this._koeiBluePat;
+  }
+
+  _getKoeiOlivePattern() {
+    if (this._koeiOlivePat && this._koeiOlivePatFromImg) return this._koeiOlivePat;
+    if (this.koeiOliveWeaveImg && this.koeiOliveWeaveImg.complete && this.koeiOliveWeaveImg.naturalWidth > 0) {
+      const p = document.createElement('canvas');
+      p.width = 16;
+      p.height = 16;
+      const pc = p.getContext('2d');
+      pc.imageSmoothingEnabled = false;
+      pc.drawImage(this.koeiOliveWeaveImg, 0, 0, this.koeiOliveWeaveImg.naturalWidth, this.koeiOliveWeaveImg.naturalHeight, 0, 0, 16, 16);
+      this._koeiOlivePat = this.ctx.createPattern(p, 'repeat');
+      this._koeiOlivePatFromImg = true;
+      return this._koeiOlivePat;
+    }
+    return '#7c8848';
   }
 
   drawKoeiPopup(x, y, w, h) {
@@ -656,6 +685,21 @@ export class Reko3Renderer {
     this.drawText(text, tx, y, '#ffffff', 13);
   }
 
+  // Authentic 1995 DOSBox short orange indicator bar + right-aligned number (攻擊力 / 防禦力 / 經驗值)
+  _drawShortStatBar(x, y, totalW, h, ratio, fillColor, text) {
+    const { ctx } = this;
+    const barW = 46;
+    const clamped = Math.max(0, Math.min(1, ratio));
+    const fillW = Math.max(clamped > 0 ? 3 : 0, Math.round(barW * clamped));
+    if (fillW > 0) {
+      ctx.fillStyle = fillColor;
+      ctx.fillRect(x, y + 3, fillW, h);
+    }
+    const numW = text.length * 7;
+    const tx = x + totalW - numW - 4;
+    this.drawText(text, tx, y, '#ffffff', 13);
+  }
+
   drawRightPanel(engine, inspectedUnit, cursorTile, portraitImg = null, isSelected = false) {
     const r = LAYOUT.RIGHT_PANEL;
     const { ctx } = this;
@@ -689,8 +733,14 @@ export class Reko3Renderer {
         this.drawText(statusTag, r.x + r.w - 30, r.y + 28, statusCol, 11);
       }
 
-      // 2nd row: 武 / 智 / 統 with classic mini icons
-      const drawStatIcon = (ix, iy, col, ch) => {
+      // 2nd row: 武 / 智 / 統 with authentic 1995 REKO3 Sword / Scroll / Helmet icons
+      const drawStatIcon = (ix, iy, col, ch, iconIdx) => {
+        if (this.statIconsImg && this.statIconsImg.complete && this.statIconsImg.naturalWidth > 0) {
+          const sw = Math.floor(this.statIconsImg.naturalWidth / 3);
+          const sh = this.statIconsImg.naturalHeight;
+          ctx.drawImage(this.statIconsImg, iconIdx * sw, 0, sw, sh, ix, iy, 16, 16);
+          return;
+        }
         ctx.fillStyle = '#183468';
         ctx.fillRect(ix, iy, 16, 16);
         ctx.strokeStyle = '#99ccff';
@@ -698,11 +748,11 @@ export class Reko3Renderer {
         ctx.strokeRect(ix + 0.5, iy + 0.5, 15, 15);
         this.drawText(ch, ix + 2, iy + 2, col, 11);
       };
-      drawStatIcon(lx, r.y + 28, '#88ddff', '武');
+      drawStatIcon(lx, r.y + 28, '#88ddff', '武', 0);
       this.drawText(String(effWar), lx + 20, r.y + 30, '#ffffff', 13);
-      drawStatIcon(lx + 52, r.y + 28, '#ffee88', '智');
+      drawStatIcon(lx + 52, r.y + 28, '#ffee88', '智', 1);
       this.drawText(String(effIntel), lx + 72, r.y + 30, '#ffffff', 13);
-      drawStatIcon(lx + 104, r.y + 28, '#88ffaa', '統');
+      drawStatIcon(lx + 104, r.y + 28, '#88ffaa', '統', 2);
       this.drawText(String(g.lead), lx + 124, r.y + 30, '#ffffff', 13);
 
       // 6 classic horizontal stat bars (兵力 / 士氣值 / 攻擊力 / 防禦力 / 策略值 / 經驗值)
@@ -720,11 +770,11 @@ export class Reko3Renderer {
       y += 23;
 
       this.drawText('攻擊力', lx, y, '#ffffff', 13);
-      this._drawStatBar(bx, y, bw, bh, Math.min(1, dispAtk / 1600), '#e85a18', String(dispAtk));
+      this._drawShortStatBar(bx, y, bw, bh, Math.min(1, dispAtk / 1600), '#e85a18', String(dispAtk));
       y += 23;
 
       this.drawText('防禦力', lx, y, '#ffffff', 13);
-      this._drawStatBar(bx, y, bw, bh, Math.min(1, dispDef / 1600), '#e85a18', String(dispDef));
+      this._drawShortStatBar(bx, y, bw, bh, Math.min(1, dispDef / 1600), '#e85a18', String(dispDef));
       y += 23;
 
       this.drawText('策略值', lx, y, '#ffffff', 13);
@@ -732,14 +782,7 @@ export class Reko3Renderer {
       y += 23;
 
       this.drawText('經驗值', lx, y, '#ffffff', 13);
-      this._drawStatBar(bx, y, bw, bh, (inspectedUnit.exp % 100) / 100, '#e8c440', String(inspectedUnit.exp));
-      // Compact learned strategies readout (原版武將已學會策略一覽!)
-      const learned = getLearnedStrategies(inspectedUnit.classKey, inspectedUnit.level);
-      if (learned.length > 0) {
-        const sNames = learned.slice(0, 4).map((s) => s.name.replace(/\s/g, '')).join('・');
-        const more = learned.length > 4 ? `等${learned.length}項` : '';
-        this.drawText(`策略：${sNames}${more}`, lx, y + 18, '#88ddff', 10);
-      }
+      this._drawShortStatBar(bx, y, bw, bh, (inspectedUnit.exp % 100) / 100, '#e85a18', String(inspectedUnit.exp));
     } else {
       const defPct = Math.round(terrain.defBonus * 100);
       this.drawText(`現在回數 ${engine.turn}／${engine.maxTurns || 30}`, r.x + 12, r.y + 12, UI_COLORS.TEXT_CYAN, 13);
@@ -974,45 +1017,18 @@ export class Reko3Renderer {
     ctx.clip();
     ctx.translate(shakeX, shakeY);
 
-    // Authentic 1995 REKO3 duel frame strictly aligned inside LAYOUT.MAP_VIEW (zero overflow onto frame/right panel!)
+    // Pure 1995 REKO3 duel frame strictly aligned inside LAYOUT.MAP_VIEW (NO modern HP% header bar!)
     const bw = vp.w - 4;
-    const bh = 212;
+    const bh = 204;
     const bx = vp.x + 2;
     const by = vp.y + 18;
     this.drawKoeiPopup(bx, by, bw, bh);
 
-    // Top bar: Left Portrait + Name/HP bar | "一騎討" | Right Portrait + Name/HP bar
-    const totalSteps = Math.max(1, duelState.script?.length || 6);
-    const progress = Math.min(1, (duelState.stepIdx || 0) / totalSteps);
-    const leftHpRatio = Math.max(0.45, 1 - progress * 0.25);
-    const rightHpRatio = duelState.rightDefeated ? 0 : Math.max(0.12, 1 - progress * 0.85);
-
-    if (leftPortrait) {
-      ctx.drawImage(leftPortrait, 0, 0, leftPortrait.width, leftPortrait.height, bx + 10, by + 8, 38, 48);
-      ctx.strokeStyle = UI_COLORS.FRAME_LIGHT;
-      ctx.strokeRect(bx + 10, by + 8, 38, 48);
-    }
-    this.drawText(duelState.leftName || '關羽', bx + 54, by + 10, UI_COLORS.TEXT_CYAN, 13);
-    this._drawStatBar(bx + 54, by + 28, 96, 8, leftHpRatio, '#28cc78', `${Math.round(leftHpRatio * 100)}%`);
-
-    this.drawText('一騎討', bx + Math.floor(bw / 2) - 21, by + 18, UI_COLORS.TEXT_YELLOW, 14);
-
-    if (rightPortrait) {
-      ctx.save();
-      if (duelState.rightDefeated) ctx.filter = 'grayscale(1) brightness(0.45)';
-      ctx.drawImage(rightPortrait, 0, 0, rightPortrait.width, rightPortrait.height, bx + bw - 48, by + 8, 38, 48);
-      ctx.restore();
-      ctx.strokeStyle = UI_COLORS.FRAME_LIGHT;
-      ctx.strokeRect(bx + bw - 48, by + 8, 38, 48);
-    }
-    this.drawText(duelState.rightName || '華雄', bx + bw - 150, by + 10, '#ff8877', 13);
-    this._drawStatBar(bx + bw - 150, by + 28, 96, 8, rightHpRatio, '#e85a18', `${Math.round(rightHpRatio * 100)}%`);
-
-    // Wide horseback duel arena (444x136) with exact battlefield terrain backdrop & 60x60 mounted heroes!
-    const ax = bx + 12;
-    const ay = by + 64;
-    const aw = bw - 24;
-    const ah = 136;
+    // Pure 1995 wide horseback duel arena filling the upper duel window (dialogue box sits cleanly below!)
+    const ax = bx + 10;
+    const ay = by + 10;
+    const aw = bw - 20;
+    const ah = bh - 20;
     const duelBg = combatAssets?.bgs?.[duelState.bgIndex ?? 4] || combatAssets?.bgs?.[4] || combatAssets?.bgs?.[0];
     const introTick = duelState.introTick ?? 46;
     const introP = Math.min(1, introTick / 46);

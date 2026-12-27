@@ -1055,10 +1055,18 @@ export class TitleEndingController {
     }
   }
 
-  startEnding(campaignFlags = {}) {
+  startEnding(campaignFlags = {}, campaignSummary = null) {
     this.endingSlides = buildEndingSlides(campaignFlags);
+    this.endingSummary = campaignSummary || {
+      endingTitle: (campaignFlags?.savedGuanYu && campaignFlags?.savedPangTong) ? '真結局・漢室中興' : '標準結局・大漢重光',
+      stagesCleared: 61,
+      rosterCount: 0,
+      gold: 0,
+      topGenerals: [],
+    };
     this.mode = 'ENDING';
     this.slideIdx = 0;
+    this.creditsScrollY = 0;
     this.tick = 0;
     this.audio?.startBgm('ending');
   }
@@ -1181,10 +1189,18 @@ export class TitleEndingController {
       this.audio?.sfxSelect();
       this.slideIdx += 1;
       if (this.slideIdx >= this.endingSlides.length) {
-        this.mode = 'TITLE';
-        this.refreshSaveStatus();
-        callbacks.onReturnTitle();
+        this.mode = 'ENDING_CREDITS';
+        this.creditsScrollY = 0;
+        this.tick = 0;
       }
+      return;
+    }
+
+    if (this.mode === 'ENDING_CREDITS') {
+      this.audio?.sfxSelect();
+      this.mode = 'TITLE';
+      this.refreshSaveStatus();
+      callbacks.onReturnTitle();
     }
   }
 
@@ -1208,9 +1224,14 @@ export class TitleEndingController {
       ctx.strokeRect(251, 147, 138, 112);
 
       const btns = this.getMainButtons();
+      const olivePat = renderer._getKoeiOlivePattern ? renderer._getKoeiOlivePattern() : '#7a7846';
       btns.forEach((b, i) => {
-        ctx.fillStyle = this.hoverBtn === i && !b.disabled ? '#9c9254' : '#7a7846';
+        ctx.fillStyle = olivePat;
         ctx.fillRect(b.x, b.y, b.w, b.h);
+        if (this.hoverBtn === i && !b.disabled) {
+          ctx.fillStyle = 'rgba(255, 240, 140, 0.22)';
+          ctx.fillRect(b.x, b.y, b.w, b.h);
+        }
         ctx.strokeStyle = this.hoverBtn === i && !b.disabled ? '#ffee66' : '#d8d4a8';
         ctx.lineWidth = 1;
         ctx.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
@@ -1423,6 +1444,79 @@ export class TitleEndingController {
       return;
     }
 
+    // === Mode 5: Authentic 1995 REKO3 Ending Staff Credits Roll + Campaign Summary ===
+    if (this.mode === 'ENDING_CREDITS') {
+      this.creditsScrollY = (this.creditsScrollY || 0) + 0.45;
+      ctx.fillStyle = '#08070d';
+      ctx.fillRect(0, 0, 640, 400);
+      ctx.strokeStyle = '#c8a454';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(14, 12, 612, 376);
+
+      // Left Panel: Full 61-Stage Campaign Battle Record Summary
+      const sum = this.endingSummary || {};
+      renderer.drawKoeiPopup(24, 26, 234, 348);
+      renderer.drawText('── 通關總戰績 ──', 72, 38, UI_COLORS.TEXT_YELLOW, 14);
+      renderer.drawText(`結局：${sum.endingTitle || '漢室中興'}`, 36, 66, '#ffd870', 12);
+      renderer.drawText(`完成戰役：${sum.stagesCleared || 61} ／ 61 關`, 36, 88, '#ffffff', 12);
+      renderer.drawText(`我軍總武將：${sum.rosterCount || '—'} 名`, 36, 110, '#ffffff', 12);
+      renderer.drawText(`結餘軍資金：${sum.gold ?? 0} 金`, 36, 132, '#88ffaa', 12);
+      renderer.drawText('── 功臣精銳 TOP 5 ──', 64, 162, UI_COLORS.TEXT_CYAN, 13);
+      const tops = sum.topGenerals || [];
+      if (tops.length > 0) {
+        tops.slice(0, 5).forEach((g, idx) => {
+          const ry = 188 + idx * 30;
+          renderer.drawText(`${idx + 1}. ${g.name}`, 36, ry, idx === 0 ? '#ffd870' : '#ffffff', 13);
+          renderer.drawText(`${g.className}  Lv.${g.level}`, 116, ry + 1, '#aaddff', 11);
+        });
+      } else {
+        renderer.drawText('劉備・關羽・張飛・趙雲・諸葛亮', 36, 194, '#ffffff', 12);
+      }
+      renderer.drawText('點擊任意處返回主選單', 62, 346, '#ffd870', 11);
+
+      // Right Panel: Scrolling Staff Credits Roll
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(268, 26, 348, 348);
+      ctx.clip();
+      const creditLines = [
+        { text: '三國志英傑傳', size: 20, col: '#ffd870' },
+        { text: 'ROMANCE OF THE THREE KINGDOMS', size: 11, col: '#b8a878' },
+        { text: 'LEGEND OF LIU BEI', size: 11, col: '#b8a878' },
+        { text: '', size: 14, col: '#ffffff' },
+        { text: '── 原作致敬 (1995 DOS) ──', size: 13, col: '#88ddff' },
+        { text: 'Original Game: KOEI Co., Ltd.', size: 12, col: '#ffffff' },
+        { text: 'Original Release: 1995', size: 12, col: '#ffffff' },
+        { text: '全 41 檔 .R3 原檔規格解析還原', size: 12, col: '#d8e8ff' },
+        { text: 'MAIN.EXE 傷害・命中・經驗・士氣公式 100% 對齊', size: 11, col: '#d8e8ff' },
+        { text: '', size: 14, col: '#ffffff' },
+        { text: '── 4K HD-2D 重製版製作 ──', size: 13, col: '#88ddff' },
+        { text: '全戰場 61 關地圖與劇情事件還原', size: 12, col: '#ffffff' },
+        { text: '4K HD-2D 戰場兵種・地形・城鎮・過場 CG 重繪', size: 12, col: '#ffffff' },
+        { text: 'WebAudio 經典原版 BGM & SFX 引擎', size: 12, col: '#ffffff' },
+        { text: '', size: 14, col: '#ffffff' },
+        { text: '── 歷史名將 ──', size: 13, col: '#88ddff' },
+        { text: '劉備 玄德　　關羽 雲長　　張飛 翼德', size: 12, col: '#ffffff' },
+        { text: '諸葛亮 孔明　龐統 士元　　趙雲 子龍', size: 12, col: '#ffffff' },
+        { text: '黃忠 漢升　　馬超 孟起　　魏延 文長', size: 12, col: '#ffffff' },
+        { text: '法正 孝直　　姜維 伯約　　嚴顏 巴郡', size: 12, col: '#ffffff' },
+        { text: '', size: 18, col: '#ffffff' },
+        { text: '── FIN ──', size: 18, col: '#ffd870' },
+        { text: '感謝遊玩《三國志英傑傳》4K HD-2D 重製版！', size: 12, col: '#88ffaa' },
+      ];
+      const totalH = creditLines.length * 26 + 340;
+      const offsetY = 368 - (this.creditsScrollY % totalH);
+      creditLines.forEach((line, idx) => {
+        if (!line.text) return;
+        const ly = offsetY + idx * 26;
+        if (ly > 0 && ly < 390) {
+          renderer.drawCenteredText(line.text, 442, ly, line.col, line.size);
+        }
+      });
+      ctx.restore();
+      return;
+    }
+
     // === Mode 4: OPENING_INTRO ("觀看劇情簡介") or ENDING slide view ===
     const slides = this.mode === 'ENDING' ? this.endingSlides : OPENING_INTRO_SLIDES;
     const slide = slides[Math.min(this.slideIdx, slides.length - 1)];
@@ -1454,7 +1548,9 @@ export class TitleEndingController {
     const blink = Math.floor(this.tick / 25) % 2 === 0;
     if (blink) {
       renderer.drawText(
-        this.mode === 'ENDING' ? '▼ 再玩一次嗎？（點擊返回）' : `▼ 點擊繼續 (${this.slideIdx + 1}/${slides.length})`,
+        this.mode === 'ENDING'
+          ? (this.slideIdx + 1 >= slides.length ? '▼ 點擊觀看通關戰績與名單' : `▼ 點擊繼續 (${this.slideIdx + 1}/${slides.length})`)
+          : `▼ 點擊繼續 (${this.slideIdx + 1}/${slides.length})`,
         452,
         294,
         '#ffd870',
