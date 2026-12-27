@@ -475,10 +475,10 @@ export class CampController {
     return '全章節通關！';
   }
 
-  getStageConfigForIndex(idx) {
+  getStageConfigForIndex(idx, rosterOverride = null) {
     if (idx < STAGES.length) return STAGES[idx];
     const b = this.allBattles[idx];
-    if (b) return buildStageFromExtracted(b, this.maps, this.roster, this.generals);
+    if (b) return buildStageFromExtracted(b, this.maps, rosterOverride || this.roster, this.generals);
     return STAGES[0];
   }
 
@@ -2524,14 +2524,14 @@ export class CampController {
 
   launchSelectedBattle() {
     const targetIdx = Math.min(this.stageIndex, this.getTotalStages() - 1);
-    const stageCfg = this.getStageConfigForIndex(targetIdx);
     const filteredRoster = {};
     for (const [gidStr, st] of Object.entries(this.roster)) {
       const gid = Number(gidStr);
-      if (gid === 0 || Object.keys(this.roster).length <= 3 || this.deploySelected.has(gid)) {
+      if (gid === 0 || this.deploySelected.has(gid)) {
         filteredRoster[gid] = st;
       }
     }
+    const stageCfg = this.getStageConfigForIndex(targetIdx, filteredRoster);
     this.subView = 'MAP';
     this.onStartStage(stageCfg, {
       gold: this.gold,

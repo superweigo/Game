@@ -1,14 +1,14 @@
 import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=33';
 import { Reko3Renderer } from './renderer.js?v=49';
-import { BattleEngine } from './engine/battle.js?v=47';
+import { BattleEngine } from './engine/battle.js?v=50';
 import { UNIT_CLASSES } from './engine/classes.js?v=40';
 import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=38';
 import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=47';
 import { STAGES } from './engine/stages.js?v=33';
-import { CampController } from './camp.js?v=49';
+import { CampController } from './camp.js?v=50';
 import { WorldMapController } from './worldmap.js?v=33';
 import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=49';
-import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=39';
+import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=50';
 import { Reko3Audio } from './audio.js?v=33';
 import { saveStore } from './save_store.js?v=33';
 

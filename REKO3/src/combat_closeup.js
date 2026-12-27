@@ -747,42 +747,56 @@ export class CombatCloseupController {
       const clsName = unit.classDef?.name || '';
       const exp = unit.exp ?? 0;
 
+      const drawShortOrangeBar = (bx, by, ratio) => {
+        const shortW = 34;
+        const clamped = Math.max(0, Math.min(1, ratio));
+        const fillW = Math.max(clamped > 0 ? 3 : 0, Math.round(shortW * clamped));
+        if (fillW > 0) {
+          ctx.fillStyle = '#e85a20';
+          ctx.fillRect(bx, by, fillW, 7);
+        }
+      };
+      const drawRightVal = (valStr, ry, col = '#ffffff') => {
+        const wEst = valStr.length * 6.5;
+        renderer.drawText(valStr, Math.round(barX + barW - wEst - 2), ry, col, 11);
+      };
+
       renderer.drawText(`等級 ${String(unit.level || 1).padStart(2, ' ')} ${clsName}`, tx, y0, '#ffffff', 11);
       if (isAttacker) {
         renderer.drawText(strategyLabel ? '策略' : '攻擊', tx, y0 + rStep, '#ffffff', 11);
         if (strategyLabel) {
-          renderer.drawText(strategyLabel, barX + 4, y0 + rStep, '#ffee66', 11);
+          renderer.drawCenteredText(strategyLabel, barX + barW / 2, y0 + rStep, '#ffee66', 11);
         } else {
           const atkV = getAtk(unit);
-          drawMiniBar(barX, y0 + rStep + 3, barW, atkV / 1600, '#e85a20');
-          renderer.drawText(String(atkV), barX + barW - 28, y0 + rStep, '#ffffff', 11);
+          drawShortOrangeBar(barX, y0 + rStep + 3, atkV / 1600);
+          drawRightVal(String(atkV), y0 + rStep);
         }
       } else {
         const defV = getDef(unit);
         renderer.drawText('防禦', tx, y0 + rStep, '#ffffff', 11);
-        drawMiniBar(barX, y0 + rStep + 3, barW, defV / 1600, '#e85a20');
-        renderer.drawText(String(defV), barX + barW - 28, y0 + rStep, '#ffffff', 11);
+        drawShortOrangeBar(barX, y0 + rStep + 3, defV / 1600);
+        drawRightVal(String(defV), y0 + rStep);
       }
 
-      // Row 3: 兵力 (Player=yellow bar, Enemy=cyan-blue bar)
+      // Row 3: 兵力 (full bar + centered value matching 1995 DOSBox!)
       renderer.drawText('兵力', tx, y0 + rStep * 2, '#ffffff', 11);
       drawMiniBar(barX, y0 + rStep * 2 + 3, barW, hpVal / Math.max(1, unit.maxHp), isPlayerSide ? '#e8c838' : '#38a8e8');
-      renderer.drawText(`${String(hpVal).padStart(4, ' ')}/${unit.maxHp}`, barX + 6, y0 + rStep * 2, '#ffffff', 11);
+      renderer.drawCenteredText(`${hpVal}/${unit.maxHp}`, barX + barW / 2, y0 + rStep * 2, '#ffffff', 11);
 
-      // Row 4: 士氣 (green bar)
+      // Row 4: 士氣 (green bar + centered value matching 1995 DOSBox!)
       renderer.drawText('士氣', tx, y0 + rStep * 3, '#ffffff', 11);
       drawMiniBar(barX, y0 + rStep * 3 + 3, barW, morVal / 100, '#28cc78');
-      renderer.drawText(String(morVal), barX + barW - 22, y0 + rStep * 3, '#ffffff', 11);
+      renderer.drawCenteredText(String(morVal), barX + barW / 2, y0 + rStep * 3, '#ffffff', 11);
 
-      // Row 5: Defender -> 地形 +XX%; Player Attacker -> 經驗; Enemy Attacker -> blank!
+      // Row 5: Defender -> 地形 +XX% (right-aligned); Player Attacker -> 經驗 (short orange bar + right-aligned); Enemy Attacker -> blank!
       if (!isAttacker) {
         renderer.drawText('地形', tx, y0 + rStep * 4, '#ffffff', 11);
         const sign = defTerrainPct >= 0 ? '+' : '';
-        renderer.drawText(`${sign}${String(defTerrainPct).padStart(2, ' ')}%`, barX + 24, y0 + rStep * 4, '#ffffff', 11);
+        drawRightVal(`${sign}${defTerrainPct}%`, y0 + rStep * 4);
       } else if (unit.faction === 'player') {
         renderer.drawText('經驗', tx, y0 + rStep * 4, '#ffffff', 11);
-        drawMiniBar(barX, y0 + rStep * 4 + 3, barW, (exp % 100) / 100, '#e88828');
-        renderer.drawText(String(exp % 100), barX + barW - 22, y0 + rStep * 4, '#ffffff', 11);
+        drawShortOrangeBar(barX, y0 + rStep * 4 + 3, (exp % 100) / 100);
+        drawRightVal(String(exp % 100), y0 + rStep * 4);
       }
     };
 

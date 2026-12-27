@@ -51,7 +51,14 @@ export class BattleEngine {
     this.superEquipCheat = Boolean(partyOverrides?.campaignFlags?.superEquipCheat);
     const flags = partyOverrides?.campaignFlags || {};
     this.units = stageConfig.units
-      .filter((u) => !u.optionalFlag || Boolean(flags[u.optionalFlag]))
+      .filter((u) => {
+        if (u.optionalFlag && !flags[u.optionalFlag]) return false;
+        // Authentic 1995 REKO3: Only spawn player generals that were actually selected for deployment!
+        if (u.faction === 'player' && partyOverrides?.roster && Object.keys(partyOverrides.roster).length > 0) {
+          return Boolean(partyOverrides.roster[u.generalId] || partyOverrides.roster[String(u.generalId)]);
+        }
+        return true;
+      })
       .map((u, idx) => {
       const gen = generals[u.generalId];
       const saved = u.faction === 'player' && partyOverrides?.roster ? partyOverrides.roster[u.generalId] : null;
@@ -60,8 +67,14 @@ export class BattleEngine {
       const level = saved ? saved.level : u.level;
       const exp = saved ? saved.exp : 0;
       const equipment = saved?.equipment ? { ...saved.equipment } : { weapon: null, horse: null, book: null };
+      const bag = saved?.bag ? [...saved.bag] : [];
       const maxHp = cls.baseHp + (level - 1) * cls.hpPerLevel;
-      const effIntel = gen.intel + (equipment.book && ITEMS[equipment.book]?.intelBonus ? ITEMS[equipment.book].intelBonus : 0);
+      let bestBookIntel = equipment.book && ITEMS[equipment.book]?.intelBonus ? ITEMS[equipment.book].intelBonus : 0;
+      for (const bid of bag) {
+        const it = ITEMS[bid];
+        if (it?.slot === 'book' && (it.intelBonus || 0) > bestBookIntel) bestBookIntel = it.intelBonus;
+      }
+      const effIntel = gen.intel + bestBookIntel;
       const maxMp = Math.max(6, Math.floor(Math.max(0, effIntel - 12) * 0.38) + level + (cls.mpBonus || 0));
       return {
         uid: idx,
@@ -91,7 +104,7 @@ export class BattleEngine {
         paralyzed: false,
         burning: 0,
         ambushStance: false,
-        bag: saved?.bag ? [...saved.bag] : [],
+        bag,
         alive: true,
         isLeader: Boolean(u.isLeader),
         isBoss: Boolean(u.isBoss),
@@ -156,21 +169,38 @@ export class BattleEngine {
   }
 
   getWeaponAtkBonus(unit) {
-    const bonus = unit.equipment?.weapon && ITEMS[unit.equipment.weapon]?.warBonus ? ITEMS[unit.equipment.weapon].warBonus : 0;
-    return bonus * 1.4;
+    let bestWar = unit.equipment?.weapon && ITEMS[unit.equipment.weapon]?.warBonus ? ITEMS[unit.equipment.weapon].warBonus : 0;
+    for (const bid of (unit.bag || [])) {
+      const it = ITEMS[bid];
+      if (it?.slot === 'weapon' && (it.warBonus || 0) > bestWar) bestWar = it.warBonus;
+    }
+    return bestWar * 1.4;
   }
 
   getEffectiveMove(unit) {
-    const bonus = unit.equipment?.horse && ITEMS[unit.equipment.horse]?.moveBonus ? ITEMS[unit.equipment.horse].moveBonus : 0;
-    const superHorse = this.superEquipCheat && unit.equipment?.horse ? 6 : 0;
-    return unit.classDef.move + bonus + superHorse;
+    let bestMove = unit.equipment?.horse && ITEMS[unit.equipment.horse]?.moveBonus ? ITEMS[unit.equipment.horse].moveBonus : 0;
+    let hasHorse = Boolean(unit.equipment?.horse);
+    for (const bid of (unit.bag || [])) {
+      const it = ITEMS[bid];
+      if (it?.slot === 'horse') {
+        hasHorse = true;
+        if ((it.moveBonus || 0) > bestMove) bestMove = it.moveBonus;
+      }
+    }
+    const superHorse = this.superEquipCheat && hasHorse ? 6 : 0;
+    return unit.classDef.move + bestMove + superHorse;
   }
 
   getEffectiveDefBookBonus(unit) {
     const bId = unit.equipment?.book;
     const book = bId ? ITEMS[bId] : null;
-    // Authentic 1995 BAKDATA.R3: War manuals (+15..+22) grant full defense bonus directly comparable to weapons!
-    return book?.intelBonus ? book.intelBonus : 0;
+    // Authentic 1995 BAKDATA.R3: War manuals (+15..+22) held in equipment OR bag grant full defense bonus!
+    let bestDef = book?.intelBonus ? book.intelBonus : 0;
+    for (const bid of (unit.bag || [])) {
+      const it = ITEMS[bid];
+      if (it?.slot === 'book' && (it.intelBonus || 0) > bestDef) bestDef = it.intelBonus;
+    }
+    return bestDef;
   }
 
   getDisplayAtkDef(unit) {
