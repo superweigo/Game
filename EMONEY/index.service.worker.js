@@ -1,6 +1,6 @@
-// EMONEY PWA Service Worker — Network-First (p31-network-first)
+// EMONEY PWA Service Worker — Network-First (p33-network-first)
 const CACHE_PREFIX = 'emoney-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'p31-network-first';
+const CACHE_NAME = CACHE_PREFIX + 'p33-network-first';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
