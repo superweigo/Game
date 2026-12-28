@@ -23,6 +23,7 @@ export class MapRenderer {
     this.icon16Img = null;
     this.paused = false;
     this.showGrid = true; // toggleable via 系統設定 -> 地圖網點
+    this.showMinimap = true; // toggleable via 戰場選單 -> 大地圖顯示
 
     this.hoverTile = { x: -1, y: -1 };
     this.selectedUnit = null;
@@ -401,7 +402,7 @@ export class MapRenderer {
     ctx.restore();
 
     // 7. Tactical Minimap (MAP_BOX.BLK style) in top-left corner
-    this._drawMinimap(ctx, map);
+    if (this.showMinimap) this._drawMinimap(ctx, map);
 
     // 8. Off-screen reachable tile directional arrows (shows player they can scroll!)
     this._drawOffscreenIndicators(ctx, x0, y0, x1, y1);

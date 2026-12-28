@@ -28,8 +28,9 @@ const CHAR_SPELL_TABLE_MAP = {
   25: 11, // 史拉米
 };
 
+// Authentic SYS.TAB[40..49] terrain names
 export const TERRAIN_NAMES = [
-  "平地", "草地", "道路", "森林", "丘陵", "高山", "淺灘", "深水", "城牆", "障礙",
+  "道路", "草地", "沙地", "森林", "山丘", "山脈", "淺灘", "海洋", "建築", "禁止",
 ];
 
 // Authentic Class Promotion table (Lv.10+ at Town Church)
@@ -311,6 +312,36 @@ export class TacticsEngine {
     this.convoy.splice(convoyIdx, 1);
     st.inventory.push({ slot: st.inventory.length, item_id: itemId, item_name: item ? item.name : `item_${itemId}`, equipped: false });
     return { ok: true, msg: `已將「${item ? item.name : itemId}」交給 ${st.name}！` };
+  }
+
+  depositAllyItemToConvoy(charId, invIdx) {
+    const st = this.getOrInitAllyState(charId);
+    const entry = st.inventory[invIdx];
+    if (!entry) return { ok: false, msg: "找不到道具" };
+    st.inventory.splice(invIdx, 1);
+    this.convoy.push(entry.item_id);
+    return { ok: true, msg: `已將「${entry.item_name}」寄放至倉庫！` };
+  }
+
+  transferItemInBattle(giver, slotIdx, receiver) {
+    const entry = giver.inventory[slotIdx];
+    if (!entry || !receiver || !receiver.alive) return { ok: false, msg: "無法移交道具" };
+    if (receiver.inventory.length >= 4) return { ok: false, msg: `${receiver.name} 的背包已滿！` };
+    giver.inventory.splice(slotIdx, 1);
+    receiver.inventory.push({ slot: receiver.inventory.length, item_id: entry.item_id, item_name: entry.item_name, equipped: false });
+    giver.acted = true;
+    const msg = `${giver.name} 將「${entry.item_name}」移交給 ${receiver.name}！`;
+    this.addLog(msg);
+    return { ok: true, msg };
+  }
+
+  discardItemInBattle(unit, slotIdx) {
+    const entry = unit.inventory[slotIdx];
+    if (!entry) return { ok: false, msg: "找不到道具" };
+    unit.inventory.splice(slotIdx, 1);
+    const msg = `${unit.name} 丟棄了「${entry.item_name}」。`;
+    this.addLog(msg);
+    return { ok: true, msg };
   }
 
   equipWeaponInBattle(unit, invIdx) {

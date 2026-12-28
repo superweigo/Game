@@ -88,7 +88,7 @@
           <span id="world-loc-name">聖克魯茲城</span>
           <span id="world-gold">金錢：500 G</span>
         </div>
-        <div id="world-cmd-win" class="dos-win floating-cmd" style="top:50px;left:12px;">
+        <div id="world-cmd-win" class="dos-win floating-cmd hidden" style="top:50px;left:12px;">
           <button id="btn-w-town" class="dos-item active"><span class="df-icon" style="background-position:-336px -24px;"></span>進入城鎮</button>
           <button id="btn-w-waterfall" class="dos-item"><span class="df-icon" style="background-position:-240px -24px;"></span>修行瀑布</button>
           <button id="btn-w-party" class="dos-item"><span class="df-icon" style="background-position:-48px 0px;"></span>部隊裝備</button>
@@ -98,7 +98,7 @@
           <button id="btn-w-load" class="dos-item"><span class="df-icon" style="background-position:-96px 0px;"></span>載入資料</button>
           <button id="btn-w-title" class="dos-item"><span class="df-icon" style="background-position:-144px 0px;"></span>回到標題</button>
         </div>
-        <div id="world-hint" class="dos-win world-hint-bar">方向鍵 / 點擊移動勇者　[Enter 進入據點]　[M 切換選單]</div>
+        <div id="world-hint" class="dos-win world-hint-bar">方向鍵 / 點擊移動　[Enter 進入據點]　[ESC / 右鍵 選單]</div>
         <div id="world-sub-win" class="dos-win world-sub-win hidden"></div>
       </div>
 
@@ -117,7 +117,8 @@
             <div id="town-npc-text">使用方向鍵或滑鼠移動勇者，靠近旅店、神父、武器店主或村民按 Enter 交談。</div>
             <div class="story-foot">
               <span>[↑↓←→ / 點擊 移動]　[Enter 交談]</span>
-              <div style="display:flex;gap:6px;">
+              <div style="display:flex;gap:5px;">
+                <button id="btn-town-tea" class="dos-mini-btn">喝茶</button>
                 <button id="btn-town-buildings" class="dos-mini-btn">進入建築 (43處)</button>
                 <button id="btn-town-exit" class="dos-mini-btn gold">離開城鎮 [ESC]</button>
               </div>
@@ -249,9 +250,9 @@
             <div id="result-title" class="dos-win-title" style="font-size:17px;"></div>
             <div id="result-desc" style="margin:8px 0 12px;line-height:1.6;"></div>
             <div style="display:flex;gap:8px;justify-content:center;">
-              <button id="btn-result-world" class="dos-mini-btn">返回大地圖</button>
+              <button id="btn-result-world" class="dos-mini-btn gold">返回大地圖</button>
               <button id="btn-retry-stage" class="dos-mini-btn">重玩本關</button>
-              <button id="btn-next-stage" class="dos-mini-btn gold">下一關</button>
+              <button id="btn-next-stage" class="dos-mini-btn">直接下一關</button>
             </div>
           </div>
         </div>

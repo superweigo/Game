@@ -173,16 +173,20 @@ html, body {
 .dos-mini-btn:hover { background: linear-gradient(180deg, #c9a46a 0%, #9b7440 100%); border-color: #fff2a6; }
 .dos-mini-btn.gold { color: #fff2a6; font-weight: 700; }
 
-/* Title Menu (Original lower-right FRAME.BLK icon+label box) */
+/* Title Menu (Original SYS.TAB 8-item lower-right FRAME.BLK icon+label box) */
 .title-cmd-win {
   position: absolute;
-  right: 22px;
-  bottom: 22px;
-  width: 176px;
+  right: 16px;
+  bottom: 12px;
+  width: 174px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   z-index: 5;
+}
+.title-cmd-win .dos-item {
+  padding: 2px 6px;
+  font-size: 13px;
 }
 
 /* Classic Bottom Dialogue Box (FRAME.BLK emerald-teal + portrait) */
