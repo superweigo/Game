@@ -23,7 +23,7 @@ export class MapRenderer {
     this.icon16Img = null;
     this.paused = false;
     this.showGrid = true; // toggleable via 系統設定 -> 地圖網點
-    this.showMinimap = true; // toggleable via 戰場選單 -> 大地圖顯示
+    this.showMinimap = false; // Authentic clean battlefield by default (toggle via 大地圖顯示 / M)
 
     this.hoverTile = { x: -1, y: -1 };
     this.selectedUnit = null;

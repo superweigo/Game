@@ -283,12 +283,12 @@ function getTitleItems() {
     { label: "繼續遊戲", icon: 4,  disabled: !engine.hasSave(), action: () => { audio.unlock(); audio.playSfx(0); openSaveModal("load"); } },
     { label: "系統設定", icon: 5,  action: () => { audio.unlock(); audio.playSfx(0); openSettingsModal(); } },
     { label: "離開遊戲", icon: 6,  action: () => { audio.unlock(); audio.playSfx(2); showQuitConfirm(); } },
-    { label: "音樂欣賞", icon: 16, action: () => { audio.unlock(); audio.playSfx(0); showScreen("music"); } },
-    { label: "設計戰場", icon: 12, action: () => { audio.unlock(); audio.playSfx(0); openScenarioEditor("title"); } },
-    { label: "選擇戰役", icon: 15, action: () => { audio.unlock(); audio.playSfx(0); openStageSelectModal(); } },
+    { label: "音樂欣賞", icon: 22, action: () => { audio.unlock(); audio.playSfx(0); showScreen("music"); } },
+    { label: "設計戰場", icon: 19, action: () => { audio.unlock(); audio.playSfx(0); openScenarioEditor("title"); } },
+    { label: "選擇戰役", icon: 17, action: () => { audio.unlock(); audio.playSfx(0); openStageSelectModal(); } },
     {
       label: "結局畫面",
-      icon: 17,
+      icon: 9,
       action: () => {
         audio.unlock(); audio.playSfx(0);
         const ep = engine.getBranchingEndingDialogues();
@@ -424,13 +424,19 @@ function advanceStory() {
  * 4. World Map & Town (BIGMAP.LZS + BIGICON.BLK + BG.LZS)
  * ------------------------------------------------------------------------ */
 function initWorldLocations() {
-  const seen = new Map();
-  for (const c of loader.specs.worldMap.bigmap_tab.cells || []) {
-    if (c.location_name && !seen.has(c.value)) {
-      seen.set(c.value, { id: c.value, x: c.x, y: c.y, name: cleanText(c.location_name) });
+  // Use exact 49 (x, y) coordinates from BIGMAP.TAB[4000:4100] (falls back to cells if absent)
+  const coords = loader.specs.worldMap.bigmap_tab.location_coords || [];
+  if (coords.length) {
+    worldLocations = coords.map((c) => ({ id: c.id, x: c.x, y: c.y, name: cleanText(c.name) }));
+  } else {
+    const seen = new Map();
+    for (const c of loader.specs.worldMap.bigmap_tab.cells || []) {
+      if (c.location_name && !seen.has(c.value)) {
+        seen.set(c.value, { id: c.value, x: c.x, y: c.y, name: cleanText(c.location_name) });
+      }
     }
+    worldLocations = Array.from(seen.values()).sort((a, b) => a.id - b.id);
   }
-  worldLocations = Array.from(seen.values()).sort((a, b) => a.id - b.id);
   if (worldLocations.length) {
     worldHero.x = worldLocations[0].x;
     worldHero.y = worldLocations[0].y;
@@ -521,42 +527,52 @@ async function drawWorldMap() {
     ctx.drawImage(bmFull.img, 0, 0, mapW, mapH);
   }
 
-  // Subtle location markers (do NOT obscure the gorgeous hand-drawn castles/towns on bigmap_640x400.png!)
+  // Draw clean location labels near the hero (leave original hand-drawn castles/towns 100% unmarred!)
   ctx.font = "bold 12px PMingLiU, serif";
   worldLocations.forEach((loc, idx) => {
     const px = toPxX(loc.x), py = toPxY(loc.y);
     if (px < worldCam.x - 80 || px > worldCam.x + W + 80 || py < worldCam.y - 40 || py > worldCam.y + H + 40) return;
-    const cleared = engine.clearedStages.has(idx);
-    ctx.fillStyle = "#000";
-    ctx.fillRect(px - 4, py - 4, 8, 8);
-    ctx.fillStyle = cleared ? "#4ade80" : idx === engine.stageId ? "#fff2a6" : "#ef4444";
-    ctx.fillRect(px - 3, py - 3, 6, 6);
-    if (idx === engine.stageId || Math.hypot(loc.x - worldHero.x, loc.y - worldHero.y) < 10) {
+    const isNear = Math.hypot(loc.x - worldHero.x, loc.y - worldHero.y) < 10;
+    if (idx === engine.stageId || isNear) {
+      // Subtle pulsing gold corner brackets on the active/nearby location (no ugly neon squares!)
+      if (idx === engine.stageId) {
+        ctx.strokeStyle = "#fff2a6";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px - 10, py - 10, 20, 20);
+      }
       ctx.fillStyle = "#000";
-      ctx.fillText(loc.name, px + 9, py + 5);
+      ctx.fillText(loc.name, px + 13, py + 5);
       ctx.fillStyle = idx === engine.stageId ? "#fff2a6" : "#ffffff";
-      ctx.fillText(loc.name, px + 8, py + 4);
+      ctx.fillText(loc.name, px + 12, py + 4);
     }
   });
 
-  // Draw walkable CHR.BLK hero sprite on the scrolling World Map
-  const chrRes = await loader.loadImage("images/sheets/chr.png");
+  // Draw authentic BIGICON.BLK 8-direction World Map hero sprite (rows 2-3 of bigicon.png) + drifting clouds!
+  const bigIconRes = await loader.loadImage("images/sheets/bigicon.png");
   const hx = toPxX(worldHero.x);
   const hy = toPxY(worldHero.y);
-  ctx.fillStyle = "rgba(0,0,0,0.45)";
+  ctx.fillStyle = "rgba(0,0,0,0.42)";
   ctx.beginPath();
-  ctx.ellipse(hx, hy + 12, 11, 4, 0, 0, Math.PI * 2);
+  ctx.ellipse(hx, hy + 14, 12, 5, 0, 0, Math.PI * 2);
   ctx.fill();
-  if (chrRes) {
-    const row = Math.min(96, Math.max(0, engine.getHeroCharId()));
-    const col = Math.min(9, (worldHero.facing % 4) * 2 + (worldHero.step & 1));
-    ctx.drawImage(chrRes.img, col * 24, row * 24, 24, 24, hx - 16, hy - 22, 32, 32);
-  }
-  const near = getNearestWorldLocation(2.8);
-  if (near) {
-    ctx.strokeStyle = "#fff2a6";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(hx - 17, hy - 23, 34, 34);
+  if (bigIconRes) {
+    // bigicon.png row 2-3: 0=up, 4=right, 8=down, 12=left (2 frames per direction)
+    const dirBase = { 2: 0, 3: 4, 0: 8, 1: 12 }[worldHero.facing % 4] ?? 8;
+    const spIdx = dirBase + (worldHero.step & 1);
+    const col = spIdx % 10;
+    const row = 2 + Math.floor(spIdx / 10);
+    ctx.drawImage(bigIconRes.img, col * 32, row * 32, 32, 32, hx - 16, hy - 18, 32, 32);
+
+    // Subtle drifting clouds from BIGICON.BLK row 0
+    ctx.save();
+    ctx.globalAlpha = 0.45;
+    const tShift = (performance.now() * 0.012) % mapW;
+    for (let c = 0; c < 5; c++) {
+      const cx = (c * 270 + tShift) % mapW;
+      const cy = 90 + (c * 145) % (mapH - 180);
+      ctx.drawImage(bigIconRes.img, (c % 5) * 32, 0, 32, 32, cx, cy, 48, 48);
+    }
+    ctx.restore();
   }
   ctx.restore();
 
@@ -639,17 +655,6 @@ async function renderTownInterior() {
   if (bgRes) {
     ctx.drawImage(bgRes.img, 0, 42, W, 330);
   }
-}
-
-function moveTownHero(dx, dy) {
-  townState.heroX = Math.max(40, Math.min(680, townState.heroX + dx));
-  townState.heroY = Math.max(288, Math.min(365, townState.heroY + dy));
-  townState.step++;
-  if (dx < 0) townState.facing = 1;
-  else if (dx > 0) townState.facing = 3;
-  else if (dy < 0) townState.facing = 2;
-  else townState.facing = 0;
-  renderTownInterior();
 }
 
 function interactTownNpc(specificNpc = null) {
@@ -1564,6 +1569,21 @@ function playDialogueSequence(ids) {
       else renderOne();
     };
     const onKey = (e) => {
+      if (e.key === "Tab") {
+        // Cycle through ALL buttons in the cross ring + bottom extras strip (狀況/必殺/搜尋/取消)
+        const allBtns = Array.from(box.querySelectorAll(".dos-cross-btn:not(:disabled)"));
+        if (allBtns.length) {
+          e.preventDefault();
+          const curIdx = allBtns.findIndex((b) => b.classList.contains("active"));
+          const nextBtn = allBtns[(curIdx + 1) % allBtns.length];
+          allBtns.forEach((b) => b.classList.remove("active"));
+          nextBtn.classList.add("active");
+          const lbl = $("cmd-cross-label");
+          if (lbl && renderer.selectedUnit) lbl.textContent = `${renderer.selectedUnit.name}：${nextBtn.dataset.label}`;
+          audio.playSfx(0);
+          return true;
+        }
+      }
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); next(); }
       else if (e.key === "Escape") { e.preventDefault(); finish(); }
     };
@@ -1609,9 +1629,14 @@ function showUnitStatus(unit) {
   img.className = port.isHD ? "port-img" : "port-img pixel-blink";
 
   const w = engine.getEquippedWeapon(unit);
+  const hpPct = Math.round((unit.hp / Math.max(1, unit.hpMax)) * 100);
+  const mpPct = unit.mpMax > 0 ? Math.round((unit.mp / unit.mpMax) * 100) : 0;
   $("u-name-line").textContent = `${unit.name}　Lv.${unit.level}　${unit.className.replace(/\s+/g, "")}`;
-  $("u-hp-line").textContent = `生命 ${unit.hp}/${unit.hpMax}　經驗 ${unit.exp}/100`;
-  $("u-mp-line").textContent = `法術 ${unit.mp}/${unit.mpMax}　武器：${w ? w.name : "無"}`;
+  $("u-hp-line").textContent = `生命 ${unit.hp}/${unit.hpMax}`;
+  $("u-hp-bar").style.width = `${hpPct}%`;
+  $("u-hp-bar").style.background = unit.faction === "ally" ? (hpPct > 35 ? "#4ade80" : "#facc15") : "#f87171";
+  $("u-mp-line").textContent = `法術 ${unit.mp}/${unit.mpMax}　${w ? w.name : "徒手"}`;
+  $("u-mp-bar").style.width = `${mpPct}%`;
   // Live DOS combat forecast when hovering a valid enemy target in attack/special mode!
   if (
     (actionState === "attack" || actionState === "special") &&
@@ -1643,95 +1668,112 @@ function updateBattleHud() {
 
 function openUnitCommandMenu(unit) {
   actionState = "cmd";
+  $("battle-sub-win").classList.add("hidden");
   const win = $("battle-cmd-win");
-  // Position right beside the selected unit on screen (authentic Shining Force / DFORCE feel!)
-  const ux = Math.round((unit.x * 24 - renderer.camX) * renderer.scale);
-  const uy = Math.round((unit.y * 24 - renderer.camY) * renderer.scale);
-  const menuW = 152, menuH = 210;
-  const leftPx = ux + 56 + menuW < 710 ? Math.max(10, ux + 54) : Math.max(10, ux - menuW - 10);
-  const topPx = Math.max(46, Math.min(470 - menuH, uy - 24));
-  win.style.right = "auto";
-  win.style.left = `${leftPx}px`;
-  win.style.top = `${topPx}px`;
-  win.innerHTML = `<div class="dos-win-title">${unit.name}</div>`;
+  // Authentic 1995 Shining Force / DFORCE 4-Way Cross Pure-Icon Ring — fixed at bottom-center (never covers units!)
+  // Top = 戰鬥(17), Left = 魔法(11), Right = 道具(12), Bottom = 待機/休息(18)
+  win.classList.add("dos-cross-wrap");
+  win.style.left = "";
+  win.style.right = "";
+  win.style.top = "";
+  win.innerHTML = "";
 
   const targets = engine.computeAttackTargets(unit);
   const spAttack = engine.getSpecialAttack(unit);
   const spTargets = spAttack ? engine.computeSpecialTargets(unit) : [];
   const nearChest = engine.getNearbyChest(unit);
 
-  // Classic 2x2 ICON.BLK 4-way primary battle command grid (攻擊 / 法術 / 道具 / 待機)
-  const grid = document.createElement("div");
-  grid.className = "dos-icon-bar";
-  const primaryCmds = [
-    { label: "攻擊", icon: 14, disabled: !targets.length, fn: () => enterAttackMode(unit) },
-    { label: "法術", icon: 13, disabled: !unit.spells.length || unit.silenceTurns > 0, fn: () => openSpellMenu(unit) },
-    { label: "道具", icon: 11, disabled: !unit.inventory.length, fn: () => openItemMenu(unit) },
-    { label: "待機", icon: 22, fn: () => { unit.acted = true; clearSelection(); updateBattleHud(); checkPhaseOver(); } },
-  ];
-  let firstActive = false;
-  for (const c of primaryCmds) {
-    const b = document.createElement("button");
-    b.className = `dos-icon-cmd ${!c.disabled && !firstActive ? "active" : ""}`;
-    if (!c.disabled && !firstActive) firstActive = true;
-    b.disabled = !!c.disabled;
-    b.innerHTML = `${iconSpan(c.icon)}<span>${c.label}</span>`;
-    b.onclick = () => { audio.playSfx(0); win.classList.add("hidden"); c.fn(); };
-    grid.appendChild(b);
-  }
-  win.appendChild(grid);
+  const labelEl = document.createElement("div");
+  labelEl.className = "dos-win dos-cross-label";
+  labelEl.id = "cmd-cross-label";
 
-  // Contextual extras: 必殺技 (SYS.TAB special_attacks), 搜尋 (Chests), 取消
-  const extraCmds = [];
-  if (spAttack) {
-    extraCmds.push({
-      label: `★ ${spAttack.name}`,
-      icon: 15,
-      gold: true,
-      disabled: !spTargets.length,
+  const crossGrid = document.createElement("div");
+  crossGrid.className = "dos-cross-grid";
+  const slots = [
+    { dir: "up",    col: 2, row: 1, label: "戰鬥", icon: 17, disabled: !targets.length, fn: () => enterAttackMode(unit) },
+    { dir: "left",  col: 1, row: 2, label: "魔法", icon: 11, disabled: !unit.spells.length || unit.silenceTurns > 0, fn: () => openSpellMenu(unit) },
+    { dir: "right", col: 3, row: 2, label: "道具", icon: 12, disabled: !unit.inventory.length, fn: () => openItemMenu(unit) },
+    { dir: "down",  col: 2, row: 3, label: "待機", icon: 18, disabled: false, fn: () => { unit.acted = true; clearSelection(); updateBattleHud(); checkPhaseOver(); } },
+  ];
+
+  let firstActive = false;
+  for (const s of slots) {
+    const b = document.createElement("button");
+    b.className = `dos-cross-btn ${!s.disabled && !firstActive ? "active" : ""}`;
+    b.dataset.dir = s.dir;
+    b.dataset.label = s.label;
+    b.style.gridColumn = String(s.col);
+    b.style.gridRow = String(s.row);
+    b.disabled = !!s.disabled;
+    b.innerHTML = iconSpan(s.icon);
+    if (!s.disabled && !firstActive) {
+      firstActive = true;
+      labelEl.textContent = `${unit.name}：${s.label}`;
+    }
+    b.onmouseenter = () => {
+      if (b.disabled) return;
+      win.querySelectorAll(".dos-cross-btn").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      labelEl.textContent = `${unit.name}：${s.label}`;
+    };
+    b.onclick = () => { audio.playSfx(0); win.classList.add("hidden"); s.fn(); };
+    crossGrid.appendChild(b);
+  }
+  win.appendChild(crossGrid);
+  win.appendChild(labelEl);
+
+  // Compact bottom icon strip for 狀況(10), 必殺技, 搜尋寶箱, 取消(6)
+  const extras = document.createElement("div");
+  extras.className = "dos-cross-extras";
+  const extraList = [
+    { label: "狀況", icon: 10, show: true, fn: () => openUnitDetailModal(unit) },
+    {
+      label: spAttack ? spAttack.name : "必殺",
+      icon: 14,
+      show: !!spAttack && spTargets.length > 0,
       fn: () => {
         actionState = "special";
         renderer.moveTiles.clear(); renderer.spellTiles.clear(); renderer.aoeTiles.clear(); renderer.previewPath = [];
         renderer.attackTiles = new Set(spTargets.map((t) => `${t.x},${t.y}`));
       },
-    });
-  }
-  if (nearChest) {
-    extraCmds.push({
+    },
+    {
       label: "搜尋寶箱",
-      icon: 10,
-      gold: true,
+      icon: 12,
+      show: !!nearChest,
       fn: () => {
         const res = engine.searchChest(unit);
         audio.playSfx(res.ok ? 6 : 2);
         if (res.ok) renderer.addFloatText(unit.x, unit.y, `獲得 ${res.itemName}！`, "#fff2a6");
-        clearSelection();
-        updateBattleHud();
-        checkPhaseOver();
+        clearSelection(); updateBattleHud(); checkPhaseOver();
       },
-    });
-  }
-  extraCmds.push({
-    label: "狀況",
-    icon: 2,
-    fn: () => { openUnitDetailModal(unit); },
-  });
-  extraCmds.push({
-    label: unit.moved ? "取消移動" : "取消",
-    icon: 6,
-    fn: () => {
-      if (unit.moved) { engine.undoMove(unit); enterMoveMode(unit); }
-      else clearSelection();
     },
-  });
-  for (const c of extraCmds) {
-    const b = document.createElement("button");
-    b.className = `dos-item ${c.gold ? "gold" : ""}`;
-    b.disabled = !!c.disabled;
-    b.innerHTML = `${iconSpan(c.icon)}<span>${c.label}</span>`;
-    b.onclick = () => { audio.playSfx(0); win.classList.add("hidden"); c.fn(); };
-    win.appendChild(b);
+    {
+      label: unit.moved ? "取消移動" : "取消",
+      icon: 6,
+      show: true,
+      fn: () => {
+        if (unit.moved) { engine.undoMove(unit); enterMoveMode(unit); }
+        else clearSelection();
+      },
+    },
+  ];
+  for (const ex of extraList) {
+    if (!ex.show) continue;
+    const eb = document.createElement("button");
+    eb.className = "dos-cross-btn";
+    eb.dataset.label = ex.label;
+    eb.title = ex.label;
+    eb.innerHTML = iconSpan(ex.icon);
+    eb.onmouseenter = () => {
+      win.querySelectorAll(".dos-cross-btn").forEach((x) => x.classList.remove("active"));
+      eb.classList.add("active");
+      labelEl.textContent = `${unit.name}：${ex.label}`;
+    };
+    eb.onclick = () => { audio.playSfx(0); win.classList.add("hidden"); ex.fn(); };
+    extras.appendChild(eb);
   }
+  win.appendChild(extras);
   win.classList.remove("hidden");
 }
 
@@ -1836,19 +1878,20 @@ function openBattleConditionModal() {
 function openBattleSystemMenu() {
   $("battle-sub-win").classList.add("hidden");
   const win = $("battle-cmd-win");
+  win.classList.remove("dos-cross-wrap");
   win.style.left = "auto";
   win.style.top = "64px";
   win.style.right = "14px";
   win.innerHTML = `<div class="dos-win-title">戰場選單</div>`;
   const cmds = [
-    { label: "結束回合", icon: 22, gold: true, fn: () => runEnemyPhase() },
-    { label: "部隊一覽", icon: 2,  fn: () => openRosterOverviewModal() },
-    { label: "戰場狀況", icon: 15, fn: () => openBattleConditionModal() },
-    { label: `大地圖顯示：${renderer.showMinimap ? "開" : "關"}`, icon: 7, fn: () => { renderer.showMinimap = !renderer.showMinimap; } },
+    { label: "結束回合", icon: 18, gold: true, fn: () => runEnemyPhase() },
+    { label: "部隊一覽", icon: 10, fn: () => openRosterOverviewModal() },
+    { label: "戰場狀況", icon: 9,  fn: () => openBattleConditionModal() },
+    { label: `大地圖顯示：${renderer.showMinimap ? "開" : "關"}`, icon: 19, fn: () => { renderer.showMinimap = !renderer.showMinimap; } },
     { label: "存入資料", icon: 3,  fn: () => openSaveModal("save") },
     { label: "載入資料", icon: 4,  fn: () => openSaveModal("load") },
     { label: "系統設定", icon: 5,  fn: () => openSettingsModal() },
-    { label: "返回大地圖", icon: 7, fn: () => { engine.syncPartyFromBattle(false); audio.playBgm(0); showScreen("world"); } },
+    { label: "返回大地圖", icon: 21, fn: () => { engine.syncPartyFromBattle(false); audio.playBgm(0); showScreen("world"); } },
     { label: "回到標題", icon: 6,  fn: () => { audio.stopBgm(); showScreen("title"); } },
   ];
   cmds.forEach((c, i) => {
@@ -1940,7 +1983,7 @@ function openItemMenu(unit) {
       <div style="font-size:11px;color:#cbe8e0;padding:2px 4px 6px;">${loader.getItemDescription(it.item_id, engine.heroName)}</div>`;
     const acts = [
       {
-        label: staffSpell ? `使用（免MP施放${staffSpell.name}）` : "使用",
+        label: staffSpell ? `使用（免MP施放${staffSpell.name}）` : "使用", icon: 13,
         disabled: !isConsumable && !staffSpell,
         fn: () => {
           sub.classList.add("hidden");
@@ -1963,7 +2006,7 @@ function openItemMenu(unit) {
         },
       },
       {
-        label: "裝備", disabled: !canEquip,
+        label: "裝備", icon: 14, disabled: !canEquip,
         fn: () => {
           sub.classList.add("hidden");
           if (engine.equipWeaponInBattle(unit, idx)) {
@@ -1975,7 +2018,7 @@ function openItemMenu(unit) {
         },
       },
       {
-        label: `移交${adjAllies.length ? `（${adjAllies[0].name}）` : "（無鄰近隊友）"}`,
+        label: `移交${adjAllies.length ? `（${adjAllies[0].name}）` : "（無鄰近隊友）"}`, icon: 15,
         disabled: !adjAllies.length,
         fn: () => {
           sub.classList.add("hidden");
@@ -1986,7 +2029,7 @@ function openItemMenu(unit) {
         },
       },
       {
-        label: "丟棄", disabled: false,
+        label: "丟棄", icon: 16, disabled: false,
         fn: () => {
           engine.discardItemInBattle(unit, idx);
           audio.playSfx(2);
@@ -1994,13 +2037,13 @@ function openItemMenu(unit) {
           else { sub.classList.add("hidden"); openUnitCommandMenu(unit); }
         },
       },
-      { label: "返回", disabled: false, fn: () => showItemList() },
+      { label: "返回", icon: 6, disabled: false, fn: () => showItemList() },
     ];
     for (const a of acts) {
       const b = document.createElement("button");
       b.className = "dos-item";
       b.disabled = a.disabled;
-      b.textContent = a.label;
+      b.innerHTML = `${iconSpan(a.icon)}<span>${a.label}</span>`;
       b.onclick = () => { audio.playSfx(0); a.fn(); };
       sub.appendChild(b);
     }
@@ -2407,25 +2450,6 @@ function bindEvents() {
   };
   $("btn-town-buildings").onclick = () => { audio.playSfx(0); openTownBuildingsModal(); };
   $("btn-town-exit").onclick = () => { audio.playSfx(2); audio.playBgm(0); showScreen("world"); };
-  const tCanvas = $("town-canvas");
-  tCanvas.addEventListener("click", (e) => {
-    if (!$("town-shop-win").classList.contains("hidden")) return;
-    const r = tCanvas.getBoundingClientRect();
-    const cx = ((e.clientX - r.left) / r.width) * 720;
-    const cy = ((e.clientY - r.top) / r.height) * 480;
-    const clickedNpc = townState.npcs.find((n) => Math.hypot(n.x - cx, n.y - cy) < 36);
-    if (clickedNpc) {
-      townState.heroX = clickedNpc.x;
-      townState.heroY = Math.min(365, clickedNpc.y + 38);
-      renderTownInterior();
-      interactTownNpc(clickedNpc);
-    } else if (cy >= 265 && cy <= 395) {
-      townState.heroX = Math.max(40, Math.min(680, cx));
-      townState.heroY = Math.max(288, Math.min(365, cy));
-      townState.step++;
-      renderTownInterior();
-    }
-  });
 
   // Scenario Editor Controls
   $("btn-ed-slot-prev").onclick = () => { audio.playSfx(0); loadEditorSlot(editorState.slot > 1 ? editorState.slot - 1 : 9); };
@@ -2610,7 +2634,7 @@ function bindEvents() {
       const rect = bCanvas.getBoundingClientRect();
       const sx = (e.clientX - rect.left) * (bCanvas.width / rect.width);
       const sy = (e.clientY - rect.top) * (bCanvas.height / rect.height);
-      if (sx >= 8 && sx <= 120 && sy >= 8 && sy <= 120) {
+      if (renderer.showMinimap && sx >= 8 && sx <= 120 && sy >= 8 && sy <= 120) {
         renderer.centerOnTile(Math.max(0, Math.min(35, Math.floor((sx - 10) / 3))), Math.max(0, Math.min(35, Math.floor((sy - 10) / 3))));
         return;
       }
@@ -2619,10 +2643,34 @@ function bindEvents() {
     }
   });
 
-  // Helper: authentic DOS keyboard navigation for any visible .dos-item / .dos-icon-cmd menu container
+  // Helper: authentic DOS keyboard navigation for .dos-item, .dos-icon-cmd, and 4-way .dos-cross-btn!
   function handleDosMenuKey(containerId, e, onEsc = null) {
     const box = $(containerId);
     if (!box || box.classList.contains("hidden")) return false;
+    // Direct 4-way directional mapping for authentic Shining Force / DFORCE cross ring!
+    if (box.classList.contains("dos-cross-wrap")) {
+      const dirMap = { ArrowUp: "up", w: "up", ArrowDown: "down", s: "down", ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right" };
+      const targetDir = dirMap[e.key];
+      if (targetDir) {
+        const targetBtn = box.querySelector(`.dos-cross-btn[data-dir="${targetDir}"]:not(:disabled)`);
+        if (targetBtn) {
+          e.preventDefault();
+          box.querySelectorAll(".dos-cross-btn").forEach((b) => b.classList.remove("active"));
+          targetBtn.classList.add("active");
+          const lbl = $("cmd-cross-label");
+          if (lbl && renderer.selectedUnit) lbl.textContent = `${renderer.selectedUnit.name}：${targetBtn.dataset.label}`;
+          audio.playSfx(0);
+          return true;
+        }
+      }
+      if (e.key === "Enter" || e.key === " ") {
+        const act = box.querySelector(".dos-cross-btn.active:not(:disabled)") || box.querySelector(".dos-cross-btn:not(:disabled)");
+        if (act) { e.preventDefault(); act.click(); return true; }
+      }
+      if (e.key === "Escape" && onEsc) { e.preventDefault(); onEsc(); return true; }
+      return false;
+    }
+
     const btns = Array.from(box.querySelectorAll("button.dos-item:not(:disabled), button.dos-icon-cmd:not(:disabled)"));
     if (!btns.length) return false;
     let cur = btns.findIndex((b) => b.classList.contains("active"));
@@ -2801,6 +2849,12 @@ function bindEvents() {
       if (e.key === "p" || e.key === "P") {
         e.preventDefault();
         renderer.paused = !renderer.paused;
+        audio.playSfx(0);
+        return;
+      }
+      if (e.key === "m" || e.key === "M") {
+        e.preventDefault();
+        renderer.showMinimap = !renderer.showMinimap;
         audio.playSfx(0);
         return;
       }

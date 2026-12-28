@@ -192,15 +192,15 @@ export const MID_BATTLE_EVENTS = {
     effect: 'none',
   },
   11: {
-    turn: 3,
-    generalId: 4,
-    text: '【歷史事件・呂布奇襲】\n呂布：「劉備！趁你出征之際，徐州已是我的囊中之物了！」',
+    turn: 2,
+    generalId: 0,
+    text: '【小沛平賊戰】\n劉備：「董梁率賊兵騷擾徐州邊境，諸將速速平定賊寇，切莫讓百姓受苦！」',
     effect: 'none',
   },
   12: {
     turn: 2,
     generalId: 69,
-    text: '【廣陵之戰】\n紀靈：「奉仲家皇帝袁術之命前來討伐！劉備，乖乖交出徐州吧！」',
+    text: '【廣陵之戰・呂布窺伺徐州】\n紀靈：「奉仲家皇帝袁術之命前來討伐！聽說呂布已在後方虎視眈眈，劉備你腹背受敵了！」',
     effect: 'none',
   },
   13: {
@@ -235,8 +235,8 @@ export const MID_BATTLE_EVENTS = {
   },
   18: {
     turn: 3,
-    generalId: 125,
-    text: '【歷史事件・官渡伏兵】\n劉備：「敵軍陣形已亂，全軍趁勢突破！」（我軍援軍抵達，全體回復兵力與士氣！）',
+    generalId: 0,
+    text: '【歷史事件・官渡突破】\n劉備：「敵軍陣形已亂，全軍趁勢突破！」（我軍援軍抵達，全體回復兵力與士氣！）',
     effect: 'ally_heal',
     reinforcements: [
       { generalId: 256, faction: 'ally', classKey: 'light_cavalry', level: 12 },
@@ -267,16 +267,16 @@ export const MID_BATTLE_EVENTS = {
     effect: 'none',
   },
   23: {
-    turn: 3,
-    generalId: 125,
-    text: '【歷史事件・火燒博望坡】\n諸葛亮：「敵軍已入伏擊圈！放火！」（熊熊烈火席捲敵陣，全體敵軍兵力大減！）',
-    effect: 'enemy_fire',
+    turn: 2,
+    generalId: 18,
+    text: '【新野・曹仁八門陣】\n曹仁：「劉備休走！布下八門金鎖陣，今日定將新野一舉拿下！」',
+    effect: 'none',
   },
   24: {
-    turn: 2,
+    turn: 3,
     generalId: 16,
-    text: '【新野防衛戰】\n夏侯惇：「我代曹丞相行令，今日必將新野踏為平地，消滅劉備！」',
-    effect: 'none',
+    text: '【歷史事件・火燒博望坡】\n夏侯惇：「糟了！中了諸葛亮的火計埋伏！」（熊熊烈火席捲敵陣，全體敵軍兵力大減！）',
+    effect: 'enemy_fire',
   },
   25: {
     turn: 2,
@@ -302,9 +302,9 @@ export const MID_BATTLE_EVENTS = {
   },
   28: {
     turn: 2,
-    generalId: 125,
-    text: '【歷史事件・借東風火攻】\n諸葛亮：「東南風已起，火攻正逢其時！」（天候轉晴，全體敵軍遭火計重創！）',
-    effect: 'enemy_fire',
+    generalId: 0,
+    text: '【江陵奪城戰】\n劉備：「赤壁大勝後曹軍潰退，趁陳矯孤守江陵，全軍一舉奪下荊州重鎮！」（我軍士氣大振！）',
+    effect: 'ally_heal',
   },
   29: {
     turn: 2,

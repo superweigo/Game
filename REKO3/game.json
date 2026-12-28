@@ -14,5 +14,9 @@
       { "src": "assets/faces_hd/face_000.png", "alt": "劉備" },
       { "src": "assets/faces_hd/face_002.png", "alt": "張飛" }
     ]
+  },
+  "save": {
+    "type": "localStorage",
+    "prefixes": ["reko3_web_"]
   }
 }

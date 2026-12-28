@@ -88,11 +88,11 @@
           <span id="world-gold">金錢：500 G</span>
         </div>
         <div id="world-cmd-win" class="dos-win floating-cmd hidden" style="top:50px;left:12px;">
-          <button id="btn-w-town" class="dos-item active"><span class="df-icon" style="background-position:-336px -24px;"></span>進入城鎮</button>
-          <button id="btn-w-waterfall" class="dos-item"><span class="df-icon" style="background-position:-240px -24px;"></span>修行瀑布</button>
-          <button id="btn-w-party" class="dos-item"><span class="df-icon" style="background-position:-48px 0px;"></span>部隊裝備</button>
-          <button id="btn-w-deploy" class="dos-item gold"><span class="df-icon" style="background-position:-360px 0px;"></span>出征作戰</button>
-          <button id="btn-w-editor" class="dos-item"><span class="df-icon" style="background-position:-288px 0px;"></span>設計戰場</button>
+          <button id="btn-w-town" class="dos-item active"><span class="df-icon" style="background-position:-96px -24px;"></span>進入城鎮</button>
+          <button id="btn-w-waterfall" class="dos-item"><span class="df-icon" style="background-position:-288px -24px;"></span>修行瀑布</button>
+          <button id="btn-w-party" class="dos-item"><span class="df-icon" style="background-position:-336px 0px;"></span>部隊裝備</button>
+          <button id="btn-w-deploy" class="dos-item gold"><span class="df-icon" style="background-position:-24px -24px;"></span>出征作戰</button>
+          <button id="btn-w-editor" class="dos-item"><span class="df-icon" style="background-position:-72px -24px;"></span>設計戰場</button>
           <button id="btn-w-save" class="dos-item"><span class="df-icon" style="background-position:-72px 0px;"></span>存入資料</button>
           <button id="btn-w-load" class="dos-item"><span class="df-icon" style="background-position:-96px 0px;"></span>載入資料</button>
           <button id="btn-w-title" class="dos-item"><span class="df-icon" style="background-position:-144px 0px;"></span>回到標題</button>
@@ -108,14 +108,14 @@
           <span id="town-name-bar">聖克魯茲城</span>
           <span id="town-gold-bar">金錢：500 G</span>
         </div>
-        <div id="town-cmd-win" class="dos-win floating-cmd" style="top:50px;left:12px;min-width:148px;">
-          <button id="btn-town-palace" class="dos-item active"><span class="df-icon" style="background-position:-336px -24px;"></span>王宮／打聽</button>
-          <button id="btn-town-shop" class="dos-item"><span class="df-icon" style="background-position:-264px 0px;"></span>武器道具店</button>
-          <button id="btn-town-inn" class="dos-item"><span class="df-icon" style="background-position:-24px 0px;"></span>旅店休息</button>
-          <button id="btn-town-church" class="dos-item"><span class="df-icon" style="background-position:-312px 0px;"></span>聖域教會</button>
-          <button id="btn-town-tea" class="dos-item"><span class="df-icon" style="background-position:-120px 0px;"></span>酒館喝茶</button>
-          <button id="btn-town-buildings" class="dos-item"><span class="df-icon" style="background-position:-168px 0px;"></span>民家建築</button>
-          <button id="btn-town-exit" class="dos-item gold"><span class="df-icon" style="background-position:-144px 0px;"></span>離開城鎮</button>
+        <div id="town-cmd-win" class="dos-win town-icon-bar">
+          <button id="btn-town-palace" class="dos-icon-cmd active"><span class="df-icon" style="background-position:-216px 0px;"></span><span>王宮打聽</span></button>
+          <button id="btn-town-shop" class="dos-icon-cmd"><span class="df-icon" style="background-position:-168px 0px;"></span><span>道具店</span></button>
+          <button id="btn-town-inn" class="dos-icon-cmd"><span class="df-icon" style="background-position:-48px -24px;"></span><span>旅店休息</span></button>
+          <button id="btn-town-church" class="dos-icon-cmd"><span class="df-icon" style="background-position:-360px -24px;"></span><span>聖域教會</span></button>
+          <button id="btn-town-tea" class="dos-icon-cmd"><span class="df-icon" style="background-position:-144px -24px;"></span><span>酒館喝茶</span></button>
+          <button id="btn-town-buildings" class="dos-icon-cmd"><span class="df-icon" style="background-position:-96px -24px;"></span><span>民家建築</span></button>
+          <button id="btn-town-exit" class="dos-icon-cmd"><span class="df-icon" style="background-position:-144px 0px;"></span><span>離開城鎮</span></button>
         </div>
         <div id="town-shop-win" class="dos-win world-sub-win hidden"></div>
         <div id="town-msg-bar" class="dos-win dos-dlg-box">
@@ -205,14 +205,16 @@
           <div id="hud-terrain-line">平地　防+0%</div>
         </div>
 
-        <!-- Floating DOS Unit Status Box (bottom-left, only shown when hovering/selecting a unit) -->
+        <!-- Floating DOS Unit Status Box (bottom-left, authentic compact HP/MP bar box) -->
         <div id="unit-status-box" class="dos-win unit-mini hidden">
           <div class="u-port"><img id="u-portrait" class="port-img" alt="" /></div>
           <div class="u-info">
             <div id="u-name-line" class="u-name"></div>
             <div id="u-hp-line"></div>
+            <div class="dos-hp-bar-track"><div id="u-hp-bar" class="dos-hp-bar-fill" style="background:#4ade80;width:100%;"></div></div>
             <div id="u-mp-line"></div>
-            <div id="u-stat-line"></div>
+            <div class="dos-hp-bar-track"><div id="u-mp-bar" class="dos-hp-bar-fill" style="background:#38bdf8;width:100%;"></div></div>
+            <div id="u-stat-line" style="color:#fff2a6;font-size:11px;"></div>
           </div>
         </div>
 

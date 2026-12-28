@@ -18,6 +18,7 @@
       --gold-dim: #b38e3d;
       --text-main: #f3f1ea;
       --text-muted: #a6aec4;
+      --emerald: #6ee7a8;
       --shadow-heavy: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
 
@@ -69,7 +70,7 @@
       width: 100%;
       max-width: 1260px;
       margin: 0 auto;
-      padding: 44px 24px 36px;
+      padding: 40px 24px 36px;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -79,7 +80,7 @@
     /* Header */
     .hero {
       text-align: center;
-      margin-bottom: 40px;
+      margin-bottom: 32px;
     }
 
     .eyebrow {
@@ -130,7 +131,7 @@
       font-size: clamp(14px, 2vw, 16px);
       letter-spacing: 0.04em;
       max-width: 580px;
-      margin: 0 auto 20px;
+      margin: 0 auto 18px;
       line-height: 1.65;
     }
 
@@ -139,6 +140,7 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 10px;
+      margin-bottom: 20px;
     }
 
     .meta-pill {
@@ -149,6 +151,60 @@
       padding: 5px 12px;
       border-radius: 8px;
       letter-spacing: 0.04em;
+    }
+
+    /* Global Save Toolbar */
+    .save-toolbar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: rgba(18, 24, 44, 0.72);
+      border: 1px solid rgba(245, 206, 105, 0.24);
+      backdrop-filter: blur(8px);
+    }
+
+    .toolbar-label {
+      font-size: 12.5px;
+      color: var(--gold-bright);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-right: 4px;
+    }
+
+    .tool-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #eef1f8;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      background: rgba(245, 206, 105, 0.16);
+      border-color: rgba(245, 206, 105, 0.55);
+      color: #fff8dc;
+    }
+
+    .tool-btn:active {
+      transform: scale(0.97);
+    }
+
+    .tool-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     /* Dynamic Game Grid */
@@ -183,13 +239,11 @@
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
                   border-color 0.28s ease,
                   box-shadow 0.28s ease;
-      text-decoration: none;
-      color: inherit;
       outline: none;
     }
 
     .game-card:hover,
-    .game-card:focus-visible,
+    .game-card:focus-within,
     .game-card.is-selected {
       transform: translateY(-6px);
       border-color: var(--card-border-active);
@@ -218,7 +272,7 @@
     .corner.bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; border-bottom-left-radius: 4px; }
     .corner.br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
 
-    /* Artwork Stage */
+    /* Clickable Artwork Stage */
     .art-stage {
       position: relative;
       height: 236px;
@@ -227,6 +281,8 @@
       justify-content: center;
       overflow: hidden;
       border-bottom: 1px solid rgba(245, 206, 105, 0.2);
+      text-decoration: none;
+      color: inherit;
     }
 
     .art-stage::before {
@@ -280,7 +336,7 @@
       gap: 5px;
     }
 
-    /* Art Mode 1: Square cover */
+    /* Art Modes */
     .art-square {
       position: relative;
       z-index: 1;
@@ -297,7 +353,6 @@
       transform: scale(1.06) rotate(-1.5deg);
     }
 
-    /* Art Mode 2: Wide full-bleed key art */
     .art-wide-wrap {
       position: absolute;
       inset: 0;
@@ -325,7 +380,6 @@
       transform: scale(1.06);
     }
 
-    /* Art Mode 3: Triptych portraits */
     .art-triptych {
       position: relative;
       z-index: 1;
@@ -367,7 +421,6 @@
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75), 0 0 24px rgba(245, 206, 105, 0.3);
     }
 
-    /* Art Mode 4: Auto Monogram Fallback */
     .art-monogram {
       position: relative;
       z-index: 1;
@@ -394,7 +447,7 @@
 
     /* Card Content */
     .card-body {
-      padding: 22px 24px 24px;
+      padding: 20px 22px 22px;
       display: flex;
       flex-direction: column;
       flex: 1;
@@ -408,11 +461,19 @@
       margin-bottom: 6px;
     }
 
+    .card-title-link {
+      text-decoration: none;
+      color: #fffaf0;
+    }
+
+    .card-title-link:hover {
+      color: var(--gold-bright);
+    }
+
     .card-title {
       font-size: 23px;
       font-weight: 800;
       letter-spacing: 0.04em;
-      color: #fffaf0;
     }
 
     .card-code {
@@ -427,20 +488,20 @@
       font-size: 13px;
       color: var(--gold-bright);
       opacity: 0.88;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       letter-spacing: 0.04em;
     }
 
     .tag-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 7px;
+      margin-bottom: 12px;
     }
 
     .tag {
       font-size: 12px;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 6px;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -448,11 +509,74 @@
     }
 
     .card-desc {
-      font-size: 14px;
-      line-height: 1.72;
+      font-size: 13.8px;
+      line-height: 1.7;
       color: var(--text-muted);
-      margin-bottom: 20px;
+      margin-bottom: 16px;
       flex: 1;
+    }
+
+    /* Per-Game Save Bar */
+    .save-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      border-radius: 11px;
+      background: rgba(9, 12, 22, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .save-status {
+      font-size: 12px;
+      color: #8f98b0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .save-status.has-save {
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    .save-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .save-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.07);
+      color: #e6ebf5;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .save-btn:hover:not(:disabled) {
+      background: rgba(245, 206, 105, 0.18);
+      border-color: rgba(245, 206, 105, 0.6);
+      color: #fff7d6;
+    }
+
+    .save-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .save-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
     }
 
     .card-footer {
@@ -460,7 +584,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      padding-top: 16px;
+      padding-top: 14px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
@@ -482,19 +606,20 @@
       font-weight: 800;
       letter-spacing: 0.06em;
       white-space: nowrap;
+      text-decoration: none;
       color: #161108;
       background: linear-gradient(180deg, #ffe58f 0%, #f0be4a 100%);
       box-shadow: 0 6px 18px rgba(240, 190, 74, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.65);
       transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .game-card:hover .play-btn,
+    .play-btn:hover,
     .game-card.is-selected .play-btn {
       filter: brightness(1.07);
       box-shadow: 0 8px 24px rgba(245, 206, 105, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.8);
     }
 
-    .game-card:active .play-btn {
+    .play-btn:active {
       transform: scale(0.97);
     }
 
@@ -530,12 +655,46 @@
       border-radius: 5px;
     }
 
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 9999;
+      max-width: min(420px, calc(100vw - 32px));
+      padding: 13px 18px;
+      border-radius: 12px;
+      background: rgba(16, 22, 40, 0.96);
+      border: 1.5px solid rgba(245, 206, 105, 0.6);
+      color: #fffaf0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.is-error {
+      border-color: rgba(239, 98, 98, 0.8);
+      color: #ffd6d6;
+    }
+
     @media (max-width: 760px) {
       .page-shell {
-        padding: 28px 16px 28px;
+        padding: 26px 16px 28px;
       }
       .hero {
-        margin-bottom: 28px;
+        margin-bottom: 24px;
+      }
+      .save-toolbar {
+        width: 100%;
       }
       .game-grid {
         grid-template-columns: 1fr;
@@ -545,7 +704,7 @@
         height: 215px;
       }
       .card-body {
-        padding: 20px;
+        padding: 18px;
       }
       .card-footer {
         flex-direction: column;
@@ -574,7 +733,14 @@
       <div class="meta-strip">
         <span class="meta-pill" id="game-count-pill">收錄作品：載入中…</span>
         <span class="meta-pill">HTML5 免安裝</span>
-        <span class="meta-pill">支援電腦與手機觸控</span>
+        <span class="meta-pill">首頁整合存檔備份／還原</span>
+      </div>
+
+      <div class="save-toolbar" aria-label="全部遊戲存檔管理">
+        <span class="toolbar-label">存檔管理中心</span>
+        <button type="button" class="tool-btn" id="btn-export-all">💾 全部遊戲一鍵備份</button>
+        <button type="button" class="tool-btn" id="btn-import-all">📂 匯入存檔備份</button>
+        <button type="button" class="tool-btn" id="btn-refresh-saves" title="重新掃描瀏覽器存檔狀態">↻ 更新狀態</button>
       </div>
     </header>
 
@@ -588,18 +754,37 @@
         <kbd>←</kbd> <kbd>→</kbd> 切換遊戲
         <kbd>Enter</kbd> 開始遊玩
       </div>
-      <div>Classic Remake Web Arcade · Auto-Generated Menu</div>
+      <div>Classic Remake Web Arcade · Auto-Generated Menu &amp; Save Center</div>
     </footer>
   </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     (function () {
       const STORAGE_KEY = 'remake_arcade_last_played';
       const grid = document.getElementById('game-grid');
       const countPill = document.getElementById('game-count-pill');
+      const toastEl = document.getElementById('toast');
+      const btnExportAll = document.getElementById('btn-export-all');
+      const btnImportAll = document.getElementById('btn-import-all');
+      const btnRefreshSaves = document.getElementById('btn-refresh-saves');
 
-      let cards = [];
+      let gamesList = [];
+      let cardViews = [];
       let selectedIndex = 0;
+      let toastTimer = null;
+
+      /* ---------- Utilities ---------- */
+      function showToast(message, isError = false) {
+        toastEl.textContent = message;
+        toastEl.classList.toggle('is-error', Boolean(isError));
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('is-visible');
+        }, 3800);
+      }
 
       function createEl(tag, className, text) {
         const el = document.createElement(tag);
@@ -608,6 +793,440 @@
         return el;
       }
 
+      function downloadJson(obj, filename) {
+        const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      function pickJsonFile() {
+        return new Promise((resolve) => {
+          const input = document.createElement('input');
+          input.type = 'file';
+          input.accept = '.json,application/json';
+          input.onchange = async () => {
+            const file = input.files && input.files[0];
+            if (!file) {
+              resolve(null);
+              return;
+            }
+            try {
+              const text = await file.text();
+              resolve({ file, data: JSON.parse(text), rawText: text });
+            } catch (err) {
+              showToast('匯入失敗：檔案不是有效的 JSON 格式。', true);
+              resolve(null);
+            }
+          };
+          input.click();
+        });
+      }
+
+      function uint8ToBase64(bytes) {
+        let binary = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(binary);
+      }
+
+      function base64ToUint8(b64) {
+        const binary = atob(b64);
+        const len = binary.length;
+        const out = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          out[i] = binary.charCodeAt(i);
+        }
+        return out;
+      }
+
+      /* ---------- Storage Adapters ---------- */
+      function getSaveConfig(game) {
+        return game.save || { type: 'localStorage', prefixes: [`${(game.id || game.folder).toLowerCase()}_`] };
+      }
+
+      function readLocalStorageSave(cfg) {
+        const prefixes = Array.isArray(cfg.prefixes) ? cfg.prefixes : [];
+        const entries = {};
+        let count = 0;
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (!key) continue;
+            if (prefixes.some((p) => key.startsWith(p))) {
+              entries[key] = localStorage.getItem(key);
+              count++;
+            }
+          }
+        } catch (err) {
+          console.warn('localStorage read failed:', err);
+        }
+        return { count, entries };
+      }
+
+      function writeLocalStorageSave(entries) {
+        let written = 0;
+        for (const [key, val] of Object.entries(entries)) {
+          const strVal = typeof val === 'string' ? val : JSON.stringify(val);
+          localStorage.setItem(key, strVal);
+          written++;
+        }
+        return written;
+      }
+
+      async function idbExists(dbName) {
+        if (!('indexedDB' in window)) return false;
+        if (typeof indexedDB.databases === 'function') {
+          try {
+            const dbs = await indexedDB.databases();
+            return dbs.some((d) => d && d.name === dbName);
+          } catch (e) {}
+        }
+        return null; // unknown
+      }
+
+      function openGodotIdb(dbName, storeName, dbVersion, createIfMissing) {
+        return new Promise((resolve, reject) => {
+          const req = dbVersion ? indexedDB.open(dbName, dbVersion) : indexedDB.open(dbName);
+          let aborted = false;
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!createIfMissing && !db.objectStoreNames.contains(storeName)) {
+              aborted = true;
+              req.transaction.abort();
+              return;
+            }
+            if (!db.objectStoreNames.contains(storeName)) {
+              const store = db.createObjectStore(storeName);
+              try {
+                store.createIndex('timestamp', 'timestamp', { unique: false });
+              } catch (e) {}
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => {
+            if (aborted) resolve(null);
+            else reject(req.error);
+          };
+        });
+      }
+
+      async function readGodotIdbSave(cfg) {
+        const dbName = cfg.dbName || '/userfs';
+        const storeName = cfg.storeName || 'FILE_DATA';
+        const dbVersion = cfg.dbVersion || 21;
+
+        const exists = await idbExists(dbName);
+        if (exists === false) {
+          return { count: 0, entries: [] };
+        }
+
+        let db = null;
+        try {
+          db = await openGodotIdb(dbName, storeName, dbVersion, false);
+        } catch (e) {
+          return { count: 0, entries: [] };
+        }
+        if (!db || !db.objectStoreNames.contains(storeName)) {
+          if (db) db.close();
+          return { count: 0, entries: [] };
+        }
+
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readonly');
+          const store = tx.objectStore(storeName);
+          const entries = [];
+          let fileCount = 0;
+
+          const cursorReq = store.openCursor();
+          cursorReq.onsuccess = (ev) => {
+            const cursor = ev.target.result;
+            if (cursor) {
+              const val = cursor.value || {};
+              let contentsBase64 = null;
+              if (val.contents instanceof Uint8Array) {
+                contentsBase64 = uint8ToBase64(val.contents);
+                fileCount++;
+              } else if (ArrayBuffer.isView(val.contents)) {
+                contentsBase64 = uint8ToBase64(new Uint8Array(val.contents.buffer, val.contents.byteOffset, val.contents.byteLength));
+                fileCount++;
+              }
+              entries.push({
+                key: cursor.key,
+                mode: val.mode,
+                timestamp: val.timestamp instanceof Date ? val.timestamp.toISOString() : val.timestamp,
+                contentsBase64,
+              });
+              cursor.continue();
+            } else {
+              db.close();
+              resolve({ count: fileCount, entries });
+            }
+          };
+          cursorReq.onerror = () => {
+            db.close();
+            reject(cursorReq.error);
+          };
+        });
+      }
+
+      async function writeGodotIdbSave(cfg, entries) {
+        const dbName = cfg.dbName || '/userfs';
+        const storeName = cfg.storeName || 'FILE_DATA';
+        const dbVersion = cfg.dbVersion || 21;
+
+        const db = await openGodotIdb(dbName, storeName, dbVersion, true);
+        if (!db) throw new Error('無法開啟 IndexedDB');
+
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          let fileCount = 0;
+
+          for (const item of entries) {
+            const record = {
+              mode: item.mode,
+              timestamp: item.timestamp ? new Date(item.timestamp) : new Date(),
+            };
+            if (typeof item.contentsBase64 === 'string') {
+              record.contents = base64ToUint8(item.contentsBase64);
+              fileCount++;
+            }
+            store.put(record, item.key);
+          }
+
+          tx.oncomplete = () => {
+            db.close();
+            resolve(fileCount || entries.length);
+          };
+          tx.onerror = () => {
+            db.close();
+            reject(tx.error);
+          };
+        });
+      }
+
+      async function readGameSave(game) {
+        const cfg = getSaveConfig(game);
+        if (cfg.type === 'godot_idbfs') {
+          return await readGodotIdbSave(cfg);
+        }
+        return readLocalStorageSave(cfg);
+      }
+
+      async function exportSingleGame(game) {
+        const cfg = getSaveConfig(game);
+        const snap = await readGameSave(game);
+        if (!snap.count) {
+          showToast(`《${game.title}》目前沒有本機存檔可匯出。`, true);
+          return;
+        }
+        const dateTag = new Date().toISOString().slice(0, 10);
+        const payload = {
+          format: 'arcade_game_save_v1',
+          gameId: game.id,
+          gameFolder: game.folder,
+          gameTitle: game.title,
+          storageType: cfg.type,
+          saveConfig: cfg,
+          exportedAt: new Date().toISOString(),
+          count: snap.count,
+          entries: snap.entries,
+        };
+        downloadJson(payload, `${game.id}_save_${dateTag}.json`);
+        showToast(`✅ 已匯出《${game.title}》共 ${snap.count} 筆存檔！`);
+      }
+
+      async function applySingleGamePayload(targetGame, parsed) {
+        const cfg = getSaveConfig(targetGame);
+
+        // Unified arcade single-game backup
+        if (parsed && parsed.format === 'arcade_game_save_v1') {
+          if (parsed.gameId && parsed.gameId !== targetGame.id) {
+            const ok = window.confirm(
+              `此備份檔屬於《${parsed.gameTitle || parsed.gameId}》，確定要匯入到《${targetGame.title}》嗎？`
+            );
+            if (!ok) return null;
+          }
+          if (parsed.storageType === 'godot_idbfs' || cfg.type === 'godot_idbfs') {
+            if (!Array.isArray(parsed.entries)) throw new Error('Godot 存檔格式不正確');
+            return await writeGodotIdbSave(parsed.saveConfig || cfg, parsed.entries);
+          }
+          if (!parsed.entries || typeof parsed.entries !== 'object') throw new Error('localStorage 存檔格式不正確');
+          return writeLocalStorageSave(parsed.entries);
+        }
+
+        // Compatible with REKO3 in-game backup format (reko3_web_backup_v1)
+        if (parsed && parsed.format === 'reko3_web_backup_v1' && parsed.slots && typeof parsed.slots === 'object') {
+          return writeLocalStorageSave(parsed.slots);
+        }
+
+        // Compatible with DFORCE in-game single-slot export (raw object with party/stage/hero)
+        if (targetGame.id === 'dforce' && parsed && typeof parsed === 'object' && !Array.isArray(parsed) && (parsed.party || parsed.stageIndex !== undefined || parsed.heroName)) {
+          const jsonStr = JSON.stringify(parsed);
+          localStorage.setItem('dforce_web_save_slot_0', jsonStr);
+          localStorage.setItem('dforce_web_save_v2', jsonStr);
+          return 1;
+        }
+
+        throw new Error('無法辨識的存檔備份格式');
+      }
+
+      async function importSingleGame(game) {
+        const picked = await pickJsonFile();
+        if (!picked) return;
+        try {
+          const parsed = picked.data;
+          // If user picked a full-arcade backup inside a single game's Import button, extract this game!
+          if (parsed && parsed.format === 'arcade_full_backup_v1' && parsed.games && parsed.games[game.id]) {
+            const count = await applySingleGamePayload(game, parsed.games[game.id]);
+            if (count !== null) {
+              showToast(`✅ 已從整合備份還原《${game.title}》共 ${count} 筆存檔！`);
+              await refreshAllSaveStatuses();
+            }
+            return;
+          }
+          const count = await applySingleGamePayload(game, parsed);
+          if (count !== null) {
+            showToast(`✅ 已成功匯入《${game.title}》共 ${count} 筆存檔！`);
+            await refreshAllSaveStatuses();
+          }
+        } catch (err) {
+          showToast(`匯入《${game.title}》失敗：${err.message || err}`, true);
+        }
+      }
+
+      async function exportAllGames() {
+        const gamesBundle = {};
+        let totalGames = 0;
+        let totalItems = 0;
+
+        for (const game of gamesList) {
+          const cfg = getSaveConfig(game);
+          const snap = await readGameSave(game);
+          if (snap.count > 0) {
+            gamesBundle[game.id] = {
+              format: 'arcade_game_save_v1',
+              gameId: game.id,
+              gameFolder: game.folder,
+              gameTitle: game.title,
+              storageType: cfg.type,
+              saveConfig: cfg,
+              count: snap.count,
+              entries: snap.entries,
+            };
+            totalGames++;
+            totalItems += snap.count;
+          }
+        }
+
+        if (!totalGames) {
+          showToast('目前所有遊戲都還沒有本機存檔可備份。', true);
+          return;
+        }
+
+        const dateTag = new Date().toISOString().slice(0, 10);
+        const fullPayload = {
+          format: 'arcade_full_backup_v1',
+          exportedAt: new Date().toISOString(),
+          gameCount: totalGames,
+          games: gamesBundle,
+        };
+        downloadJson(fullPayload, `arcade_all_saves_${dateTag}.json`);
+        showToast(`✅ 已打包備份 ${totalGames} 款遊戲（共 ${totalItems} 筆存檔）！`);
+      }
+
+      async function importAllGames() {
+        const picked = await pickJsonFile();
+        if (!picked) return;
+        const parsed = picked.data;
+
+        try {
+          // Case A: Full arcade backup
+          if (parsed && parsed.format === 'arcade_full_backup_v1' && parsed.games && typeof parsed.games === 'object') {
+            let restoredGames = 0;
+            let restoredItems = 0;
+            for (const [gid, gPayload] of Object.entries(parsed.games)) {
+              const target = gamesList.find((g) => g.id === gid) || {
+                id: gid,
+                folder: gPayload.gameFolder || gid,
+                title: gPayload.gameTitle || gid,
+                save: gPayload.saveConfig,
+              };
+              const count = await applySingleGamePayload(target, gPayload);
+              if (count) {
+                restoredGames++;
+                restoredItems += count;
+              }
+            }
+            showToast(`✅ 已還原 ${restoredGames} 款遊戲的存檔（共 ${restoredItems} 筆）！`);
+            await refreshAllSaveStatuses();
+            return;
+          }
+
+          // Case B: User chose a single-game backup via top Import button — auto-route it!
+          if (parsed && parsed.format === 'arcade_game_save_v1' && parsed.gameId) {
+            const target = gamesList.find((g) => g.id === parsed.gameId);
+            if (!target) {
+              showToast(`找不到對應的遊戲「${parsed.gameTitle || parsed.gameId}」。`, true);
+              return;
+            }
+            const count = await applySingleGamePayload(target, parsed);
+            if (count !== null) {
+              showToast(`✅ 已自動辨識並還原《${target.title}》共 ${count} 筆存檔！`);
+              await refreshAllSaveStatuses();
+            }
+            return;
+          }
+
+          // Case C: REKO3 in-game backup file
+          if (parsed && parsed.format === 'reko3_web_backup_v1') {
+            const target = gamesList.find((g) => g.id === 'reko3');
+            if (target) {
+              const count = await applySingleGamePayload(target, parsed);
+              showToast(`✅ 已自動辨識並還原《${target.title}》共 ${count} 筆存檔！`);
+              await refreshAllSaveStatuses();
+              return;
+            }
+          }
+
+          showToast('無法辨識的備份檔格式，請選擇由本遊戲館或遊戲內匯出的 JSON 檔。', true);
+        } catch (err) {
+          showToast(`匯入失敗：${err.message || err}`, true);
+        }
+      }
+
+      async function refreshAllSaveStatuses() {
+        await Promise.all(
+          cardViews.map(async ({ game, statusEl, exportBtn }) => {
+            try {
+              const snap = await readGameSave(game);
+              if (snap.count > 0) {
+                statusEl.textContent = `💾 已有 ${snap.count} 筆存檔`;
+                statusEl.classList.add('has-save');
+                exportBtn.disabled = false;
+              } else {
+                statusEl.textContent = '尚無本機存檔';
+                statusEl.classList.remove('has-save');
+                exportBtn.disabled = true;
+              }
+            } catch (e) {
+              statusEl.textContent = '無法讀取存檔';
+              statusEl.classList.remove('has-save');
+              exportBtn.disabled = true;
+            }
+          })
+        );
+      }
+
+      /* ---------- Card Rendering ---------- */
       function renderArt(art, game) {
         const type = (art && art.type) || 'monogram';
 
@@ -650,29 +1269,47 @@
         return createEl('div', 'art-monogram', (art && art.text) || (game.code || 'GAME').slice(0, 4));
       }
 
+      function markLastPlayed(gameId) {
+        try {
+          localStorage.setItem(STORAGE_KEY, gameId);
+        } catch (e) {}
+      }
+
       function buildCard(game, idx) {
-        const a = createEl('a', 'game-card');
-        a.href = game.href || `./${game.folder}/index.html`;
-        a.dataset.gameId = game.id || game.folder;
+        const href = game.href || `./${game.folder}/index.html`;
+        const gameId = game.id || game.folder;
+
+        const card = createEl('article', 'game-card');
+        card.dataset.gameId = gameId;
+        card.dataset.href = href;
+        card.tabIndex = 0;
 
         ['tl', 'tr', 'bl', 'br'].forEach((pos) => {
           const c = createEl('span', `corner ${pos}`);
           c.setAttribute('aria-hidden', 'true');
-          a.appendChild(c);
+          card.appendChild(c);
         });
 
-        const stage = createEl('div', 'art-stage');
+        const stage = createEl('a', 'art-stage');
+        stage.href = href;
+        stage.tabIndex = -1;
         if (game.stageBackground) {
           stage.style.background = game.stageBackground;
         }
+        stage.addEventListener('click', () => markLastPlayed(gameId));
         stage.appendChild(createEl('span', 'game-badge', game.badge || `REMAKE ${String(idx + 1).padStart(2, '0')}`));
         stage.appendChild(createEl('span', 'last-played-badge', '● 上次遊玩'));
         stage.appendChild(renderArt(game.art, game));
-        a.appendChild(stage);
+        card.appendChild(stage);
 
         const body = createEl('div', 'card-body');
         const titleRow = createEl('div', 'card-title-row');
-        titleRow.appendChild(createEl('h2', 'card-title', game.title || game.folder));
+        const titleLink = createEl('a', 'card-title-link');
+        titleLink.href = href;
+        titleLink.tabIndex = -1;
+        titleLink.addEventListener('click', () => markLastPlayed(gameId));
+        titleLink.appendChild(createEl('h2', 'card-title', game.title || game.folder));
+        titleRow.appendChild(titleLink);
         titleRow.appendChild(createEl('span', 'card-code', game.code || game.folder));
         body.appendChild(titleRow);
 
@@ -686,20 +1323,52 @@
 
         body.appendChild(createEl('p', 'card-desc', game.description || ''));
 
+        // Per-game save bar
+        const saveBar = createEl('div', 'save-bar');
+        const statusEl = createEl('span', 'save-status', '檢查存檔中…');
+        const saveActions = createEl('div', 'save-actions');
+
+        const exportBtn = createEl('button', 'save-btn', '匯出');
+        exportBtn.type = 'button';
+        exportBtn.disabled = true;
+        exportBtn.title = `匯出《${game.title}》的本機存檔為 JSON 檔`;
+        exportBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          exportSingleGame(game);
+        });
+
+        const importBtn = createEl('button', 'save-btn', '匯入');
+        importBtn.type = 'button';
+        importBtn.title = `匯入《${game.title}》的存檔備份 JSON 檔`;
+        importBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          importSingleGame(game);
+        });
+
+        saveActions.appendChild(exportBtn);
+        saveActions.appendChild(importBtn);
+        saveBar.appendChild(statusEl);
+        saveBar.appendChild(saveActions);
+        body.appendChild(saveBar);
+
         const footer = createEl('div', 'card-footer');
         footer.appendChild(createEl('span', 'card-note', game.note || '免安裝 · 瀏覽器直接遊玩'));
-        footer.appendChild(createEl('span', 'play-btn', '▶ 開始遊玩'));
+
+        const playBtn = createEl('a', 'play-btn', '▶ 開始遊玩');
+        playBtn.href = href;
+        playBtn.addEventListener('click', () => markLastPlayed(gameId));
+        footer.appendChild(playBtn);
         body.appendChild(footer);
 
-        a.appendChild(body);
-        return a;
+        card.appendChild(body);
+        return { game, card, statusEl, exportBtn };
       }
 
       function updateSelection(idx) {
-        if (!cards.length) return;
-        selectedIndex = (idx + cards.length) % cards.length;
-        cards.forEach((card, i) => {
-          card.classList.toggle('is-selected', i === selectedIndex);
+        if (!cardViews.length) return;
+        selectedIndex = (idx + cardViews.length) % cardViews.length;
+        cardViews.forEach((v, i) => {
+          v.card.classList.toggle('is-selected', i === selectedIndex);
         });
       }
 
@@ -707,68 +1376,72 @@
         try {
           const lastId = localStorage.getItem(STORAGE_KEY);
           if (lastId) {
-            const idx = cards.findIndex((c) => c.dataset.gameId === lastId);
+            const idx = cardViews.findIndex((v) => v.card.dataset.gameId === lastId);
             if (idx >= 0) {
-              cards[idx].classList.add('was-last-played');
+              cardViews[idx].card.classList.add('was-last-played');
               selectedIndex = idx;
             }
           }
         } catch (e) {}
 
-        cards.forEach((card, i) => {
-          card.addEventListener('mouseenter', () => updateSelection(i));
-          card.addEventListener('focus', () => updateSelection(i));
-          card.addEventListener('click', () => {
-            try {
-              localStorage.setItem(STORAGE_KEY, card.dataset.gameId);
-            } catch (e) {}
-          });
+        cardViews.forEach((v, i) => {
+          v.card.addEventListener('mouseenter', () => updateSelection(i));
+          v.card.addEventListener('focus', () => updateSelection(i));
         });
 
         window.addEventListener('keydown', (e) => {
-          if (!cards.length) return;
+          if (!cardViews.length) return;
+          if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+
           if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
             e.preventDefault();
             updateSelection(selectedIndex + 1);
-            cards[selectedIndex].focus({ preventScroll: true });
+            cardViews[selectedIndex].card.focus({ preventScroll: true });
           } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
             e.preventDefault();
             updateSelection(selectedIndex - 1);
-            cards[selectedIndex].focus({ preventScroll: true });
-          } else if (e.key === 'Enter' || e.key === ' ') {
-            if (document.activeElement && document.activeElement.classList.contains('game-card')) {
-              return;
-            }
+            cardViews[selectedIndex].card.focus({ preventScroll: true });
+          } else if (e.key === 'Enter') {
+            if (document.activeElement && document.activeElement.tagName === 'A') return;
             e.preventDefault();
-            const target = cards[selectedIndex];
+            const target = cardViews[selectedIndex];
             if (target) {
-              try {
-                localStorage.setItem(STORAGE_KEY, target.dataset.gameId);
-              } catch (err) {}
-              window.location.href = target.getAttribute('href');
+              markLastPlayed(target.card.dataset.gameId);
+              window.location.href = target.card.dataset.href;
             }
           }
         });
+
+        window.addEventListener('focus', refreshAllSaveStatuses);
+        window.addEventListener('pageshow', refreshAllSaveStatuses);
       }
+
+      btnExportAll.addEventListener('click', exportAllGames);
+      btnImportAll.addEventListener('click', importAllGames);
+      btnRefreshSaves.addEventListener('click', async () => {
+        await refreshAllSaveStatuses();
+        showToast('已更新所有遊戲的本機存檔狀態。');
+      });
 
       async function init() {
         try {
           const resp = await fetch('./games.json', { cache: 'no-cache' });
           if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
           const data = await resp.json();
-          const games = Array.isArray(data.games) ? data.games : [];
+          gamesList = Array.isArray(data.games) ? data.games : [];
 
-          countPill.textContent = `收錄作品：${games.length} 款`;
+          countPill.textContent = `收錄作品：${gamesList.length} 款`;
           grid.innerHTML = '';
 
-          if (!games.length) {
+          if (!gamesList.length) {
             grid.appendChild(createEl('div', 'status-box', '目前尚未找到任何遊戲資料夾（需包含 index.html）。'));
             return;
           }
 
-          cards = games.map((g, i) => buildCard(g, i));
-          cards.forEach((c) => grid.appendChild(c));
+          cardViews = gamesList.map((g, i) => buildCard(g, i));
+          cardViews.forEach((v) => grid.appendChild(v.card));
           bindInteractions();
+          await refreshAllSaveStatuses();
         } catch (err) {
           countPill.textContent = '選單載入失敗';
           grid.innerHTML = '';

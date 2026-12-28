@@ -1674,8 +1674,10 @@ export class BattleEngine {
             heals.push({ unit: u, amount: gain, terrain: it.name });
           }
           if (it.turnStartFullMorale && (u.morale ?? 100) < 100) {
+            const mGain = 100 - (u.morale ?? 100);
             u.morale = 100;
             u.confused = false;
+            heals.push({ unit: u, amount: mGain, terrain: it.name, isMorale: true });
           }
         }
         if (u.confused) {

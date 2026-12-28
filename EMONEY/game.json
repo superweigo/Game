@@ -12,5 +12,11 @@
     "src": "index.512x512.png",
     "alt": "魔島大富翁封面",
     "pixelated": true
+  },
+  "save": {
+    "type": "godot_idbfs",
+    "dbName": "/userfs",
+    "storeName": "FILE_DATA",
+    "dbVersion": 21
   }
 }

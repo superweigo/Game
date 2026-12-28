@@ -52,17 +52,6 @@
           "facing": "DL"
         }
       ]
-    },
-    {
-      "type": "indoor",
-      "pmapId": 4,
-      "location": "徐州",
-      "footer": "第一章　群雄割據",
-      "speakerName": "劉備",
-      "generalId": 0,
-      "lines": [
-        "信都議事廳"
-      ]
     }
   ],
   "5": [
@@ -164,8 +153,8 @@
       "pmapId": 17,
       "location": "徐州",
       "footer": "第一章　群雄割據",
-      "speakerName": "曹操",
-      "generalId": 8,
+      "speakerName": null,
+      "generalId": null,
       "lines": [
         "公孫瓚和袁紹的界橋之戰，由於劉備軍和趙雲的英勇善戰，公孫瓚高奏凱歌．\n　\n　\n　\n　可是由於連續幾個月的作戰，士兵非常疲憊．得知此事的董卓，想賣個人情，就以皇帝的名義勸兩人和好．正中兩人下懷，界橋之戰就這樣結束了．"
       ]
@@ -175,8 +164,8 @@
       "pmapId": 17,
       "location": "徐州",
       "footer": "第一章　群雄割據",
-      "speakerName": "夏侯惇",
-      "generalId": 16,
+      "speakerName": null,
+      "generalId": null,
       "lines": [
         "之後，在帝都發生了一件大事．呂布刺死了董卓．\n　呂布中了王允和貂蟬兩人的連環計，刺死了董卓．隨後呂布在董卓舊部面前吃了敗仗，逃離了帝都．"
       ]
@@ -184,18 +173,7 @@
     {
       "type": "indoor",
       "pmapId": 17,
-      "location": "徐州",
-      "footer": "第一章　群雄割據",
-      "speakerName": "夏侯淵",
-      "generalId": 17,
-      "lines": [
-        "陳留議事廳"
-      ]
-    },
-    {
-      "type": "indoor",
-      "pmapId": 17,
-      "location": "徐州",
+      "location": "陳留",
       "footer": "第一章　群雄割據",
       "speakerName": "曹洪",
       "generalId": 19,
@@ -211,7 +189,7 @@
     {
       "type": "indoor",
       "pmapId": 17,
-      "location": "徐州",
+      "location": "陳留",
       "footer": "第一章　群雄割據",
       "speakerName": "荀彧",
       "generalId": 68,
@@ -227,7 +205,7 @@
     {
       "type": "indoor",
       "pmapId": 2,
-      "location": "徐州",
+      "location": "陳留",
       "footer": "第一章　群雄割據",
       "speakerName": null,
       "generalId": null,
@@ -322,17 +300,6 @@
           "y": 272,
           "facing": "UR"
         }
-      ]
-    },
-    {
-      "type": "indoor",
-      "pmapId": 2,
-      "location": "徐州",
-      "footer": "第一章　群雄割據",
-      "speakerName": "劉備",
-      "generalId": 0,
-      "lines": [
-        "北海議事廳"
       ]
     }
   ],
@@ -618,8 +585,8 @@
       "pmapId": 4,
       "location": "徐州",
       "footer": "第一章　群雄割據",
-      "speakerName": "劉備",
-      "generalId": 0,
+      "speakerName": null,
+      "generalId": null,
       "lines": [
         "之後，在帝都發生了一件大事．呂布刺死了董卓．\n　呂布中了王允和貂蟬兩人的連環計，刺死了董卓．隨後呂布在董卓舊部面前吃了敗仗，逃離了帝都．"
       ]
@@ -809,18 +776,7 @@
     {
       "type": "indoor",
       "pmapId": 2,
-      "location": "徐州",
-      "footer": "第一章　群雄割據",
-      "speakerName": "劉備",
-      "generalId": 0,
-      "lines": [
-        "小沛議事廳"
-      ]
-    },
-    {
-      "type": "indoor",
-      "pmapId": 2,
-      "location": "徐州",
+      "location": "小沛",
       "footer": "第一章　群雄割據",
       "speakerName": "關羽",
       "generalId": 1,
@@ -836,7 +792,7 @@
     {
       "type": "indoor",
       "pmapId": 2,
-      "location": "徐州",
+      "location": "小沛",
       "footer": "第一章　群雄割據",
       "speakerName": "張飛",
       "generalId": 2,
@@ -852,7 +808,7 @@
     {
       "type": "indoor",
       "pmapId": 2,
-      "location": "徐州",
+      "location": "小沛",
       "footer": "第一章　群雄割據",
       "speakerName": "孫乾",
       "generalId": 63,
@@ -863,7 +819,7 @@
     {
       "type": "indoor",
       "pmapId": 4,
-      "location": "徐州",
+      "location": "小沛",
       "footer": "第一章　群雄割據",
       "speakerName": null,
       "generalId": null,
@@ -940,7 +896,7 @@
     {
       "type": "indoor",
       "pmapId": 4,
-      "location": "徐州",
+      "location": "小沛",
       "footer": "第一章　群雄割據",
       "speakerName": "劉備",
       "generalId": 0,
@@ -951,40 +907,13 @@
     {
       "type": "indoor",
       "pmapId": 4,
-      "location": "徐州",
+      "location": "小沛",
       "footer": "第一章　群雄割據",
       "speakerName": "關羽",
       "generalId": 1,
       "lines": [
         "對正處於旭日東昇之勢的曹操來說，也有令其擔心的人，那就是呂布和劉備．"
       ]
-    },
-    {
-      "type": "indoor",
-      "pmapId": 4,
-      "location": "徐州",
-      "footer": "第一章　群雄割據",
-      "speakerName": "張飛",
-      "generalId": 2,
-      "lines": [
-        "徐州議事廳"
-      ]
-    },
-    {
-      "type": "indoor",
-      "pmapId": 4,
-      "location": "徐州",
-      "footer": "第一章　群雄割據",
-      "speakerName": "糜竺",
-      "generalId": 64,
-      "lines": [
-        "徐州議事廳"
-      ],
-      "moveActor": {
-        "id": "g_4",
-        "toX": 152,
-        "toY": 240
-      }
     },
     {
       "type": "indoor",
@@ -1412,17 +1341,6 @@
       "lines": [
         "張遼，你去夏丘，按陳宮的吩咐阻止曹操軍前進．"
       ]
-    },
-    {
-      "type": "indoor",
-      "pmapId": 4,
-      "location": "徐州",
-      "footer": "第一章　群雄割據",
-      "speakerName": "荀彧",
-      "generalId": 68,
-      "lines": [
-        "徐州議事廳"
-      ]
     }
   ],
   "15": [
@@ -1527,28 +1445,6 @@
     },
     {
       "type": "indoor",
-      "pmapId": 2,
-      "location": "徐州",
-      "footer": "第一章　群雄割據",
-      "speakerName": "張飛",
-      "generalId": 2,
-      "lines": [
-        "下邳議事廳"
-      ]
-    },
-    {
-      "type": "indoor",
-      "pmapId": 2,
-      "location": "徐州",
-      "footer": "第一章　群雄割據",
-      "speakerName": "曹操",
-      "generalId": 8,
-      "lines": [
-        "徐州議事廳"
-      ]
-    },
-    {
-      "type": "indoor",
       "pmapId": 13,
       "location": "徐州",
       "footer": "第一章　群雄割據",
@@ -1589,8 +1485,8 @@
       "pmapId": 13,
       "location": "徐州",
       "footer": "第一章　群雄割據",
-      "speakerName": "劉備",
-      "generalId": 0,
+      "speakerName": null,
+      "generalId": null,
       "lines": [
         "呂布被殺，曹操顧忌的強大敵人沒有了，曹操開始隨心所欲地操縱朝廷．一天，曹操勸獻帝去打獵，在獵場，曹操冷不防奪過獻帝手中的弓箭，並射中了獵物．"
       ]
@@ -1600,27 +1496,16 @@
       "pmapId": 13,
       "location": "徐州",
       "footer": "第一章　群雄割據",
-      "speakerName": "關羽",
-      "generalId": 1,
+      "speakerName": null,
+      "generalId": null,
       "lines": [
         "百官以為獵物是獻帝射中的，曹操為顯示是自己射的，從獻帝手中奪去了獵物，這一舉動使皇帝丟盡了面子，曹操這一蔑視獻帝的舉動，招致了忠臣們的反感．"
       ]
     },
     {
       "type": "indoor",
-      "pmapId": 13,
-      "location": "徐州",
-      "footer": "第一章　群雄割據",
-      "speakerName": "張飛",
-      "generalId": 2,
-      "lines": [
-        "許昌劉備官邸"
-      ]
-    },
-    {
-      "type": "indoor",
       "pmapId": 5,
-      "location": "徐州",
+      "location": "許昌劉備",
       "footer": "第一章　群雄割據",
       "speakerName": null,
       "generalId": null,
@@ -1704,24 +1589,8 @@
     },
     {
       "type": "indoor",
-      "pmapId": 5,
-      "location": "徐州",
-      "footer": "第一章　群雄割據",
-      "speakerName": "使者",
-      "generalId": 364,
-      "lines": [
-        "許昌議事廳"
-      ],
-      "moveActor": {
-        "id": "g_364",
-        "toX": 152,
-        "toY": 240
-      }
-    },
-    {
-      "type": "indoor",
       "pmapId": 1,
-      "location": "徐州",
+      "location": "許昌",
       "footer": "第一章　群雄割據",
       "speakerName": null,
       "generalId": null,
@@ -1774,10 +1643,10 @@
     {
       "type": "indoor",
       "pmapId": 1,
-      "location": "徐州",
+      "location": "許昌",
       "footer": "第一章　群雄割據",
-      "speakerName": "劉備",
-      "generalId": 0,
+      "speakerName": null,
+      "generalId": null,
       "lines": [
         "第一章　徐州攻防戰"
       ]
@@ -1891,34 +1760,7 @@
     {
       "type": "indoor",
       "pmapId": 2,
-      "location": "徐州",
-      "footer": "第一章　群雄割據",
-      "speakerName": "關羽",
-      "generalId": 1,
-      "lines": [
-        "下邳議事廳"
-      ]
-    },
-    {
-      "type": "indoor",
-      "pmapId": 2,
-      "location": "徐州",
-      "footer": "第一章　群雄割據",
-      "speakerName": "張飛",
-      "generalId": 2,
-      "lines": [
-        "許昌宮殿"
-      ],
-      "moveActor": {
-        "id": "g_81",
-        "toX": 168,
-        "toY": 240
-      }
-    },
-    {
-      "type": "indoor",
-      "pmapId": 2,
-      "location": "徐州",
+      "location": "許昌",
       "footer": "第一章　群雄割據",
       "speakerName": "孫乾",
       "generalId": 63,
@@ -1934,7 +1776,7 @@
     {
       "type": "indoor",
       "pmapId": 2,
-      "location": "徐州",
+      "location": "許昌",
       "footer": "第一章　群雄割據",
       "speakerName": "簡雍",
       "generalId": 82,
@@ -2003,17 +1845,6 @@
           "y": 256,
           "facing": "UL"
         }
-      ]
-    },
-    {
-      "type": "indoor",
-      "pmapId": 5,
-      "location": "徐州",
-      "footer": "第一章　群雄割據",
-      "speakerName": "劉備",
-      "generalId": 0,
-      "lines": [
-        "鄴城議事廳"
       ]
     }
   ],
@@ -2090,21 +1921,10 @@
     {
       "type": "indoor",
       "pmapId": 2,
-      "location": "新野",
+      "location": "古城",
       "footer": "第二章　臥龍出世",
-      "speakerName": "劉備",
-      "generalId": 0,
-      "lines": [
-        "古城議事廳"
-      ]
-    },
-    {
-      "type": "indoor",
-      "pmapId": 2,
-      "location": "新野",
-      "footer": "第二章　臥龍出世",
-      "speakerName": "張飛",
-      "generalId": 2,
+      "speakerName": null,
+      "generalId": null,
       "lines": [
         "在這裡敘述關羽的動向．關羽的確如糜竺所說的那樣在曹營．劉備等敗給曹操的時候，關羽在下邳正被曹軍圍困．由於張遼的力勸，關羽有條件地投降了曹操．"
       ]
@@ -2112,7 +1932,7 @@
     {
       "type": "indoor",
       "pmapId": 2,
-      "location": "新野",
+      "location": "古城",
       "footer": "第二章　臥龍出世",
       "speakerName": "趙雲",
       "generalId": 53,
@@ -2123,7 +1943,7 @@
     {
       "type": "indoor",
       "pmapId": 2,
-      "location": "新野",
+      "location": "古城",
       "footer": "第二章　臥龍出世",
       "speakerName": "簡雍",
       "generalId": 82,
@@ -2342,8 +2162,8 @@
       "pmapId": 4,
       "location": "新野",
       "footer": "第二章　臥龍出世",
-      "speakerName": "劉表",
-      "generalId": 94,
+      "speakerName": null,
+      "generalId": null,
       "lines": [
         "袁紹在官渡被曹操打敗．儘管他擁有比曹操更強大的兵力，但是由於心胸狹窄，不能相信有才能的部下，故在官渡之戰中敗北．袁紹軍是因為從內部崩潰而敗的．曹操招降了袁紹軍的武將，形成了更強大的勢力．"
       ]
@@ -2372,19 +2192,8 @@
     },
     {
       "type": "indoor",
-      "pmapId": 4,
-      "location": "新野",
-      "footer": "第二章　臥龍出世",
-      "speakerName": "劉表",
-      "generalId": 94,
-      "lines": [
-        "襄陽議事廳"
-      ]
-    },
-    {
-      "type": "indoor",
       "pmapId": 2,
-      "location": "新野",
+      "location": "襄陽",
       "footer": "第二章　臥龍出世",
       "speakerName": null,
       "generalId": null,
@@ -2453,7 +2262,7 @@
     {
       "type": "indoor",
       "pmapId": 8,
-      "location": "新野",
+      "location": "襄陽",
       "footer": "第二章　臥龍出世",
       "speakerName": null,
       "generalId": null,
@@ -2482,7 +2291,7 @@
     {
       "type": "indoor",
       "pmapId": 6,
-      "location": "新野",
+      "location": "襄陽",
       "footer": "第二章　臥龍出世",
       "speakerName": null,
       "generalId": null,
@@ -2535,7 +2344,7 @@
     {
       "type": "indoor",
       "pmapId": 2,
-      "location": "新野",
+      "location": "襄陽",
       "footer": "第二章　臥龍出世",
       "speakerName": null,
       "generalId": null,
@@ -2992,8 +2801,8 @@
       "pmapId": 5,
       "location": "新野",
       "footer": "第二章　臥龍出世",
-      "speakerName": "曹仁",
-      "generalId": 18,
+      "speakerName": null,
+      "generalId": null,
       "lines": [
         "此時曹操軍消滅了袁紹軍的殘餘部隊，得到了袁紹的全部地盤．如此，曹操就得到了中國北方的全部領土．\n　曹操的下一個目標是劉備等所在的荊州，另外還有東吳．"
       ]
@@ -3276,21 +3085,10 @@
       "pmapId": 1,
       "location": "新野",
       "footer": "第二章　臥龍出世",
-      "speakerName": "曹操",
-      "generalId": 8,
+      "speakerName": null,
+      "generalId": null,
       "lines": [
         "第二章　曹操南征"
-      ]
-    },
-    {
-      "type": "indoor",
-      "pmapId": 1,
-      "location": "新野",
-      "footer": "第二章　臥龍出世",
-      "speakerName": "夏侯惇",
-      "generalId": 16,
-      "lines": [
-        "許昌宮殿"
       ]
     }
   ],
@@ -3516,17 +3314,6 @@
       "pmapId": 2,
       "location": "新野",
       "footer": "第二章　臥龍出世",
-      "speakerName": "趙雲",
-      "generalId": 53,
-      "lines": [
-        "新野議事廳"
-      ]
-    },
-    {
-      "type": "indoor",
-      "pmapId": 2,
-      "location": "新野",
-      "footer": "第二章　臥龍出世",
       "speakerName": "伊籍",
       "generalId": 113,
       "lines": [
@@ -3618,17 +3405,6 @@
       "generalId": 0,
       "lines": [
         "主公，您說什麼呀．我願南征取孔明首級獻給您．"
-      ]
-    },
-    {
-      "type": "indoor",
-      "pmapId": 3,
-      "location": "新野",
-      "footer": "第二章　臥龍出世",
-      "speakerName": "關羽",
-      "generalId": 1,
-      "lines": [
-        "江夏議事廳"
       ]
     }
   ],
@@ -3729,18 +3505,7 @@
     {
       "type": "indoor",
       "pmapId": 0,
-      "location": "成都",
-      "footer": "第三章　赤壁入蜀",
-      "speakerName": "孫權",
-      "generalId": 141,
-      "lines": [
-        "東吳宮殿"
-      ]
-    },
-    {
-      "type": "indoor",
-      "pmapId": 0,
-      "location": "成都",
+      "location": "東吳",
       "footer": "第三章　赤壁入蜀",
       "speakerName": "周瑜",
       "generalId": 142,
@@ -3756,7 +3521,7 @@
     {
       "type": "indoor",
       "pmapId": 0,
-      "location": "成都",
+      "location": "東吳",
       "footer": "第三章　赤壁入蜀",
       "speakerName": "甘寧",
       "generalId": 147,
@@ -3767,10 +3532,10 @@
     {
       "type": "indoor",
       "pmapId": 0,
-      "location": "成都",
+      "location": "東吳",
       "footer": "第三章　赤壁入蜀",
-      "speakerName": "呂蒙",
-      "generalId": 148,
+      "speakerName": null,
+      "generalId": null,
       "lines": [
         "第三章　荊州南部征服戰"
       ],
@@ -3783,7 +3548,7 @@
     {
       "type": "indoor",
       "pmapId": 9,
-      "location": "成都",
+      "location": "東吳",
       "footer": "第三章　赤壁入蜀",
       "speakerName": null,
       "generalId": null,
@@ -3820,7 +3585,7 @@
     {
       "type": "indoor",
       "pmapId": 5,
-      "location": "成都",
+      "location": "東吳",
       "footer": "第三章　赤壁入蜀",
       "speakerName": null,
       "generalId": null,
@@ -4061,8 +3826,8 @@
       "pmapId": 5,
       "location": "成都",
       "footer": "第三章　赤壁入蜀",
-      "speakerName": "劉備",
-      "generalId": 0,
+      "speakerName": null,
+      "generalId": null,
       "lines": [
         "劉備剛占領南部四郡不久，劉琦就病死了．劉琦的死是荊州的出借期限．\n　當然，吳將要劉備歸還荊州．但是，孔明說服吳的使者魯肅接受荊州已從劉琦轉由劉備繼承的事實．"
       ]
@@ -4072,27 +3837,16 @@
       "pmapId": 5,
       "location": "成都",
       "footer": "第三章　赤壁入蜀",
-      "speakerName": "諸葛亮",
-      "generalId": 125,
+      "speakerName": null,
+      "generalId": null,
       "lines": [
         "這樣下去荊州將弄不到手了．於是周瑜設下美人計，以孫權的妹妹誘騙劉備來吳假結婚，扣住劉備，索要荊州．可是，在孔明和趙雲的策動下，這個計策以大失敗而告終，劉備娶到了孫權之妹為妻．\n　可是，吳和周瑜對荊州的野心還沒有破滅．"
       ]
     },
     {
       "type": "indoor",
-      "pmapId": 5,
-      "location": "成都",
-      "footer": "第三章　赤壁入蜀",
-      "speakerName": "關羽",
-      "generalId": 1,
-      "lines": [
-        "江陵議事廳"
-      ]
-    },
-    {
-      "type": "indoor",
       "pmapId": 0,
-      "location": "成都",
+      "location": "江陵",
       "footer": "第三章　赤壁入蜀",
       "speakerName": null,
       "generalId": null,
@@ -4190,7 +3944,7 @@
     {
       "type": "indoor",
       "pmapId": 0,
-      "location": "成都",
+      "location": "江陵",
       "footer": "第三章　赤壁入蜀",
       "speakerName": "孫權",
       "generalId": 141,
@@ -5014,17 +4768,6 @@
       "pmapId": 1,
       "location": "成都",
       "footer": "第三章　赤壁入蜀",
-      "speakerName": "劉璋",
-      "generalId": 188,
-      "lines": [
-        "成都宮殿"
-      ]
-    },
-    {
-      "type": "indoor",
-      "pmapId": 1,
-      "location": "成都",
-      "footer": "第三章　赤壁入蜀",
       "speakerName": "黃權",
       "generalId": 23,
       "lines": [
@@ -5323,8 +5066,8 @@
       "pmapId": 0,
       "location": "成都",
       "footer": "第三章　赤壁入蜀",
-      "speakerName": "曹操",
-      "generalId": 8,
+      "speakerName": null,
+      "generalId": null,
       "lines": [
         "曹操為了能對抗取得益州的劉備，決定先進攻漢中．曹操希望能先於劉備奪取漢中，並以此地為根據地，進攻劉備．\n　於是，開始實施進攻劉備的計畫．"
       ]
@@ -5935,18 +5678,7 @@
     {
       "type": "indoor",
       "pmapId": 16,
-      "location": "成都",
-      "footer": "第三章　赤壁入蜀",
-      "speakerName": "劉備",
-      "generalId": 0,
-      "lines": [
-        "鄴城宮殿"
-      ]
-    },
-    {
-      "type": "indoor",
-      "pmapId": 16,
-      "location": "成都",
+      "location": "鄴城",
       "footer": "第三章　赤壁入蜀",
       "speakerName": "諸葛亮",
       "generalId": 125,
@@ -5957,7 +5689,7 @@
     {
       "type": "indoor",
       "pmapId": 16,
-      "location": "成都",
+      "location": "鄴城",
       "footer": "第三章　赤壁入蜀",
       "speakerName": "龐統",
       "generalId": 132,
@@ -6253,19 +5985,8 @@
     },
     {
       "type": "indoor",
-      "pmapId": 22,
-      "location": "成都",
-      "footer": "第三章　赤壁入蜀",
-      "speakerName": "司馬懿",
-      "generalId": 213,
-      "lines": [
-        "鄴城曹操官邸"
-      ]
-    },
-    {
-      "type": "indoor",
       "pmapId": 5,
-      "location": "成都",
+      "location": "鄴城曹操",
       "footer": "第三章　赤壁入蜀",
       "speakerName": null,
       "generalId": null,
@@ -6360,17 +6081,6 @@
       "pmapId": 5,
       "location": "成都",
       "footer": "第三章　赤壁入蜀",
-      "speakerName": "張飛",
-      "generalId": 2,
-      "lines": [
-        "成都議事廳"
-      ]
-    },
-    {
-      "type": "indoor",
-      "pmapId": 5,
-      "location": "成都",
-      "footer": "第三章　赤壁入蜀",
       "speakerName": "劉備",
       "generalId": 0,
       "lines": [
@@ -6398,8 +6108,8 @@
       "pmapId": 5,
       "location": "成都",
       "footer": "第三章　赤壁入蜀",
-      "speakerName": "趙雲",
-      "generalId": 53,
+      "speakerName": null,
+      "generalId": null,
       "lines": [
         "此時，已經擔任東吳都督的陸遜正在江陵向武將們講解自己的策略．\n　東吳歷任都督是周瑜、魯肅、呂蒙，現在是陸遜．陸遜以前從未指揮過戰役，這次任命是破格提拔．"
       ],
@@ -6414,8 +6124,8 @@
       "pmapId": 5,
       "location": "成都",
       "footer": "第三章　赤壁入蜀",
-      "speakerName": "使者",
-      "generalId": 364,
+      "speakerName": null,
+      "generalId": null,
       "lines": [
         "使關羽失去荊州的主要原因不是呂蒙，而是陸遜．陸遜向呂蒙講授了如何使關羽疏忽大意，並趁機奪取荊州的計謀．呂蒙對陸遜的睿智深為驚異，並舉薦他為自己的後任．"
       ]
@@ -6529,18 +6239,7 @@
     {
       "type": "indoor",
       "pmapId": 5,
-      "location": "成都",
-      "footer": "第三章　赤壁入蜀",
-      "speakerName": "韓當",
-      "generalId": 44,
-      "lines": [
-        "江陵議事廳"
-      ]
-    },
-    {
-      "type": "indoor",
-      "pmapId": 5,
-      "location": "成都",
+      "location": "江陵",
       "footer": "第三章　赤壁入蜀",
       "speakerName": "周泰",
       "generalId": 162,
@@ -6619,18 +6318,7 @@
     {
       "type": "indoor",
       "pmapId": 4,
-      "location": "許昌",
-      "footer": "第四章　漢室中興",
-      "speakerName": "劉備",
-      "generalId": 0,
-      "lines": [
-        "襄陽議事廳"
-      ]
-    },
-    {
-      "type": "indoor",
-      "pmapId": 4,
-      "location": "許昌",
+      "location": "襄陽",
       "footer": "第四章　漢室中興",
       "speakerName": "諸葛亮",
       "generalId": 125,
@@ -6646,7 +6334,7 @@
     {
       "type": "indoor",
       "pmapId": 4,
-      "location": "許昌",
+      "location": "襄陽",
       "footer": "第四章　漢室中興",
       "speakerName": "張飛",
       "generalId": 2,
@@ -6662,7 +6350,7 @@
     {
       "type": "indoor",
       "pmapId": 4,
-      "location": "許昌",
+      "location": "襄陽",
       "footer": "第四章　漢室中興",
       "speakerName": "黃忠",
       "generalId": 169,
@@ -6673,7 +6361,7 @@
     {
       "type": "indoor",
       "pmapId": 4,
-      "location": "許昌",
+      "location": "襄陽",
       "footer": "第四章　漢室中興",
       "speakerName": "陸遜",
       "generalId": 150,
@@ -7251,18 +6939,7 @@
     {
       "type": "indoor",
       "pmapId": 0,
-      "location": "許昌",
-      "footer": "第四章　漢室中興",
-      "speakerName": "獻帝",
-      "generalId": 382,
-      "lines": [
-        "洛陽宮殿"
-      ]
-    },
-    {
-      "type": "indoor",
-      "pmapId": 0,
-      "location": "許昌",
+      "location": "洛陽",
       "footer": "第四章　漢室中興",
       "speakerName": "劉備",
       "generalId": 0,
@@ -7273,7 +6950,7 @@
     {
       "type": "indoor",
       "pmapId": 0,
-      "location": "許昌",
+      "location": "洛陽",
       "footer": "第四章　漢室中興",
       "speakerName": "諸葛亮",
       "generalId": 125,
@@ -7284,10 +6961,10 @@
     {
       "type": "indoor",
       "pmapId": 0,
-      "location": "許昌",
+      "location": "洛陽",
       "footer": "第四章　漢室中興",
-      "speakerName": "龐統",
-      "generalId": 132,
+      "speakerName": null,
+      "generalId": null,
       "lines": [
         "曹丕丟掉許昌後，在魏國最後的堡壘－鄴城集結全部兵馬，決心在此與蜀一決雌雄．\n　另一方面，劉備在許昌重新派兵點將，蜀魏的最後決戰終於展開了．"
       ],

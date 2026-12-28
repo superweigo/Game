@@ -1919,16 +1919,18 @@ export class Reko3Renderer {
     const { ctx } = this;
     const t = banner.tick;
     const maxT = banner.maxTick || 36;
-    const alpha = t < 6 ? t / 6 : t > maxT - 8 ? (maxT - t) / 8 : 1;
+    const alpha = t < 5 ? t / 5 : t > maxT - 7 ? (maxT - t) / 7 : 1;
     if (alpha <= 0.01) return;
-    const bw = 186;
-    const bh = 36;
-    const bx = vp.x + Math.round((vp.w - bw) / 2);
-    const by = vp.y + Math.round((vp.h - bh) / 2) - 10;
+    // Authentic 1995 REKO3 top-right battlefield turn / recovery / movement notification box
+    const textStr = banner.text || '';
+    const bw = Math.min(vp.w - 16, Math.max(156, textStr.length * 13 + 24));
+    const bh = 32;
+    const bx = vp.x + vp.w - bw - 8;
+    const by = vp.y + 8;
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     this.drawKoeiPopup(bx, by, bw, bh);
-    this.drawCenteredText(banner.text, bx + bw / 2, by + 11, banner.color || UI_COLORS.TEXT_YELLOW, 14);
+    this.drawCenteredText(textStr, bx + bw / 2, by + 9, banner.color || UI_COLORS.TEXT_YELLOW, 13);
     ctx.restore();
   }
 

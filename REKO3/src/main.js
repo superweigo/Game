@@ -1,11 +1,11 @@
 import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=33';
-import { Reko3Renderer } from './renderer.js?v=55';
-import { BattleEngine } from './engine/battle.js?v=56';
+import { Reko3Renderer } from './renderer.js?v=57';
+import { BattleEngine } from './engine/battle.js?v=57';
 import { UNIT_CLASSES } from './engine/classes.js?v=40';
 import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=38';
-import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=51';
+import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=57';
 import { STAGES } from './engine/stages.js?v=33';
-import { CampController } from './camp.js?v=56';
+import { CampController } from './camp.js?v=58';
 import { WorldMapController } from './worldmap.js?v=53';
 import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=49';
 import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=54';
@@ -968,13 +968,36 @@ async function main() {
       if (scene !== 'BATTLE' || engine.result) break;
       const heals = engine.endCurrentPhase();
       if (engine.phase === 'PLAYER' && heals.length > 0) {
+        // Authentic 1995 REKO3: Focus and display EACH recovering general ONE BY ONE with top-right notification!
         for (const h of heals) {
-          addFloatText(
-            h.unit.hx,
-            h.unit.hy,
-            h.isBurn ? `火傷-${h.amount}` : h.isExp ? `EXP+${h.amount}` : `+${h.amount}`,
-            h.isBurn ? '#ff7733' : h.isExp ? '#ffe866' : '#66ff88'
-          );
+          if (scene !== 'BATTLE') break;
+          centerCameraOn(h.unit.hx, h.unit.hy);
+          ui.cursor = { hx: h.unit.hx, hy: h.unit.hy };
+          const uName = h.unit.general?.name || '我軍';
+          let bannerText = '';
+          let bannerColor = '#66ff88';
+          if (h.isBurn) {
+            audio.sfxFire();
+            addFloatText(h.unit.hx, h.unit.hy, `火傷-${h.amount}`, '#ff7733');
+            bannerText = `${uName} 因火勢損失 ${h.amount} 兵力`;
+            bannerColor = '#ff7733';
+          } else if (h.isMorale) {
+            audio.sfxHeal();
+            addFloatText(h.unit.hx, h.unit.hy, `士氣+${h.amount}`, '#66ffee');
+            bannerText = `${uName} 士氣值恢復 ${h.amount}（${h.terrain}）`;
+            bannerColor = '#66ffee';
+          } else if (h.isExp) {
+            audio.sfxHeal();
+            addFloatText(h.unit.hx, h.unit.hy, `EXP+${h.amount}`, '#ffe866');
+            bannerText = `${uName} 演奏支援（EXP+${h.amount}）`;
+            bannerColor = '#ffe866';
+          } else {
+            audio.sfxHeal();
+            addFloatText(h.unit.hx, h.unit.hy, `+${h.amount}`, '#66ff88');
+            bannerText = `${uName} 兵力恢復 ${h.amount}（${h.terrain}）`;
+          }
+          ui.phaseBanner = { text: bannerText, color: bannerColor, tick: 0, maxTick: 28 };
+          await delay(420);
         }
       }
       if (engine.phase === 'PLAYER' && engine.lastRecovered?.length > 0) {
@@ -1026,7 +1049,10 @@ async function main() {
         if (ev.reinforcements && engine.spawnReinforcements) {
           engine.spawnReinforcements(ev.reinforcements);
         }
-        setDialogue(ev.text, '▼ 繼續戰鬥', ev.generalId);
+        // Guard: Never show a portrait for a general who is not alive on this battlefield!
+        const speakerPresent = engine.units.some((u) => u.alive && u.general?.id === ev.generalId);
+        const safeSpeakerId = speakerPresent ? ev.generalId : 0;
+        setDialogue(ev.text, '▼ 繼續戰鬥', safeSpeakerId);
       } else if (engine.pendingTurnEventMsg) {
         const tev = engine.pendingTurnEventMsg;
         engine.pendingTurnEventMsg = null;
@@ -1034,20 +1060,7 @@ async function main() {
       } else if (engine.pendingWeatherMsg) {
         const wMsg = engine.pendingWeatherMsg;
         engine.pendingWeatherMsg = null;
-        setDialogue(`第 ${engine.turn} 回合　${wMsg}`, '');
-        setTimeout(() => {
-          if (scene === 'BATTLE' && ui.mode === 'IDLE' && ui.messageText.includes(wMsg)) {
-            setDialogue('', '');
-          }
-        }, 1250);
-      } else {
-        const turnMsg = `第 ${engine.turn} 回合　我軍行動階段`;
-        setDialogue(turnMsg, '');
-        setTimeout(() => {
-          if (scene === 'BATTLE' && ui.mode === 'IDLE' && ui.messageText === turnMsg) {
-            setDialogue('', '');
-          }
-        }, 850);
+        ui.phaseBanner = { text: `第 ${engine.turn} 回合　${wMsg}`, color: '#88ddff', tick: 0, maxTick: 48 };
       }
       ui.mode = 'IDLE';
     }
@@ -1334,10 +1347,9 @@ async function main() {
           scene = 'TITLE';
           return;
         }
-        // Authentic 1995 REKO3 consecutive battles (汜水關→虎牢關, 界橋→信都, 徐州→下邳, 博望坡→長坂坡, 長沙→成都, 成都→漢中):
-        // Do NOT return to town — immediately ask "現在儲存嗎？" and proceed to the next battle!
-        const CONSECUTIVE_NEXT_STAGES = new Set([0, 2, 6, 18, 28, 38]);
-        if (CONSECUTIVE_NEXT_STAGES.has(wonStageId)) {
+        // Authentic 1995 REKO3 consecutive battles (NOTE: Stage 2 信都 leads to 清河/巨鹿 route choice, so NEVER bypass branch choices!):
+        const CONSECUTIVE_NEXT_STAGES = new Set([0, 6, 18, 28, 38]);
+        if (CONSECUTIVE_NEXT_STAGES.has(wonStageId) && !camp.hasStoryBranchChoice(wonStageId)) {
           scene = 'CAMP';
           camp.subView = 'MAP';
           const msg =

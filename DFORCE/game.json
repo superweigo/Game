@@ -12,5 +12,9 @@
     "src": "assets_hd/images/pcx360/pcx360_00.png",
     "alt": "光明戰史 Dragon Force 主視覺",
     "pixelated": false
+  },
+  "save": {
+    "type": "localStorage",
+    "prefixes": ["dforce_"]
   }
 }

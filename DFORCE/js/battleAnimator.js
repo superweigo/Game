@@ -19,27 +19,32 @@ export class BattleAnimator {
 
   _drawHpHud(ctx, W, leftUnit, leftHp, rightUnit, rightHp) {
     const drawBox = (x, unit, hpVal, isAlly) => {
-      ctx.fillStyle = "rgba(8, 12, 22, 0.82)";
-      ctx.fillRect(x, 4, 136, 22);
-      ctx.strokeStyle = "#c8a253";
+      // Authentic FRAME.BLK emerald-teal + silver-taupe pipe border HUD
+      ctx.fillStyle = "rgba(27, 120, 103, 0.92)";
+      ctx.fillRect(x, 4, 138, 22);
+      ctx.strokeStyle = "#483636";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, 4, 138, 22);
+      ctx.strokeStyle = "#d8cccc";
       ctx.lineWidth = 1;
-      ctx.strokeRect(x + 0.5, 4.5, 135, 21);
+      ctx.strokeRect(x + 1, 5, 136, 20);
 
-      ctx.font = "bold 9px 'Microsoft JhengHei', sans-serif";
-      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 9px PMingLiU, serif";
+      ctx.fillStyle = "#fff2a6";
       ctx.textAlign = "left";
       ctx.fillText(`${unit.name} Lv.${unit.level}`, x + 4, 14);
+      ctx.fillStyle = "#ffffff";
       ctx.textAlign = "right";
-      ctx.fillText(`${hpVal}/${unit.hpMax}`, x + 132, 14);
+      ctx.fillText(`${hpVal}/${unit.hpMax}`, x + 134, 14);
 
       const ratio = Math.max(0, Math.min(1, hpVal / Math.max(1, unit.hpMax)));
-      ctx.fillStyle = "rgba(255,255,255,0.16)";
-      ctx.fillRect(x + 4, 18, 128, 5);
+      ctx.fillStyle = "#0a2a24";
+      ctx.fillRect(x + 4, 18, 130, 5);
       ctx.fillStyle = isAlly ? (ratio > 0.35 ? "#4ade80" : "#facc15") : "#f87171";
-      ctx.fillRect(x + 4, 18, Math.round(128 * ratio), 5);
+      ctx.fillRect(x + 4, 18, Math.round(130 * ratio), 5);
     };
-    drawBox(6, leftUnit, leftHp, leftUnit.faction === "ally");
-    drawBox(W - 142, rightUnit, rightHp, rightUnit.faction === "ally");
+    drawBox(5, leftUnit, leftHp, leftUnit.faction === "ally");
+    drawBox(W - 143, rightUnit, rightHp, rightUnit.faction === "ally");
   }
 
   /**
@@ -216,9 +221,13 @@ export class BattleAnimator {
       }
       const mf = frames[i];
       if (mf && mf.res) {
-        const mx = Math.max(0, Math.min(W - mf.w, mf.x));
-        const my = Math.max(0, Math.min(H - mf.h, mf.y));
-        ctx.drawImage(mf.res.img, mx, my, mf.w, mf.h);
+        // MAGIC1/2 native y coords are authored in 360x200 space; remap cleanly into 360x144 canvas!
+        const scaleY = H / 200;
+        const mw = Math.round(mf.w * scaleY);
+        const mh = Math.round(mf.h * scaleY);
+        const mx = Math.max(0, Math.min(W - mw, mf.x));
+        const my = Math.max(12, Math.min(H - mh - 4, Math.round(mf.y * scaleY)));
+        ctx.drawImage(mf.res.img, mx, my, mw, mh);
       }
       await new Promise((r) => setTimeout(r, Math.max(16, Math.round(80 * this.speedMultiplier))));
     }

@@ -21,6 +21,12 @@
         "pixelated": true
       },
       "stageBackground": "radial-gradient(circle at 50% 45%, rgba(76, 141, 255, 0.34), transparent 64%), linear-gradient(135deg, #16204a 0%, #0e132c 55%, #1d1742 100%)",
+      "save": {
+        "type": "godot_idbfs",
+        "dbName": "/userfs",
+        "storeName": "FILE_DATA",
+        "dbVersion": 21
+      },
       "order": 1,
       "badge": "REMAKE 01"
     },
@@ -56,6 +62,12 @@
         ]
       },
       "stageBackground": "radial-gradient(circle at 50% 45%, rgba(224, 90, 71, 0.32), transparent 64%), linear-gradient(135deg, #2d1418 0%, #16121f 55%, #2b1d12 100%)",
+      "save": {
+        "type": "localStorage",
+        "prefixes": [
+          "reko3_web_"
+        ]
+      },
       "order": 2,
       "badge": "REMAKE 02"
     },
@@ -80,6 +92,12 @@
         "pixelated": false
       },
       "stageBackground": "radial-gradient(circle at 50% 45%, rgba(145, 92, 255, 0.34), transparent 64%), linear-gradient(135deg, #1a153a 0%, #0f1328 55%, #2a183b 100%)",
+      "save": {
+        "type": "localStorage",
+        "prefixes": [
+          "dforce_"
+        ]
+      },
       "order": 3,
       "badge": "REMAKE 03"
     }

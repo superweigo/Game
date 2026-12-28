@@ -2976,6 +2976,10 @@ export class CampController {
     this.inventory[itemId] = (this.inventory[itemId] || 0) + qty;
   }
 
+  hasStoryBranchChoice(wonStageId) {
+    return [2, 7, 8, 12, 15, 18, 20, 21, 23, 24, 25, 28, 32, 36, 37, 40, 44, 47, 49, 51].includes(wonStageId);
+  }
+
   checkStoryBranchChoice(wonStageId) {
     const BRANCHES = {
       2: {
@@ -3072,16 +3076,15 @@ export class CampController {
         },
       },
       21: {
-        text: '荊州群龍無首，眾將勸諫順勢接管荊州．\n是否趁機奪取荊州？（是：野心＋ / 否：人望＋）',
+        text: '汝南戰後劉備南下荊州投奔同宗劉表，景升兄盛情款待並請劉備駐守新野防備曹操！\n【是】欣然接受駐守新野（獲劉表軍資 400、人望＋10）\n【否】謙辭再三後方勉力受命（人望＋15）',
         onYes: () => {
-          this.campaignFlags.ambition = (this.campaignFlags.ambition || 0) + 20;
-          this.gold += 600;
-          this.activeDialogue = { generalId: 0, text: '亂世之中唯有先據險要，方能匡扶漢室！（野心提升、獲軍資 600）' };
+          this.gold += 400;
+          this.campaignFlags.reputation = (this.campaignFlags.reputation || 0) + 10;
+          this.activeDialogue = { generalId: 0, text: '承蒙景升兄厚愛，備定竭力鎮守新野以保荊州北境！（獲得軍資 400）' };
         },
         onNo: () => {
-          this.campaignFlags.reputation = (this.campaignFlags.reputation || 0) + 20;
-          this.addItemToArmy('rice', 1);
-          this.activeDialogue = { generalId: 0, text: '景升兄臨終託孤，備寧死不為不義之事！（人望大幅提升、百姓獻上「恢復米」）' };
+          this.campaignFlags.reputation = (this.campaignFlags.reputation || 0) + 15;
+          this.activeDialogue = { generalId: 0, text: '備乃敗軍之將，何敢當此重任……既承兄長相託，定當盡忠職守！（人望＋15）' };
         },
       },
       23: {
@@ -3093,6 +3096,19 @@ export class CampController {
         onNo: () => {
           this.campaignFlags.reputation = (this.campaignFlags.reputation || 0) + 15;
           this.activeDialogue = { generalId: 125, text: '見將軍為天下蒼生落淚，亮豈敢再辭！願隨主公復興漢室！（人望＋15）' };
+        },
+      },
+      24: {
+        text: '博望坡大勝後傳來劉表病危消息，荊州群龍無首，眾將勸諫順勢接管荊州．\n是否趁機奪取荊州？（是：野心＋、獲軍資 600 / 否：人望＋、獲恢復米）',
+        onYes: () => {
+          this.campaignFlags.ambition = (this.campaignFlags.ambition || 0) + 20;
+          this.gold += 600;
+          this.activeDialogue = { generalId: 0, text: '亂世之中唯有先據險要，方能匡扶漢室！（野心提升、獲軍資 600）' };
+        },
+        onNo: () => {
+          this.campaignFlags.reputation = (this.campaignFlags.reputation || 0) + 20;
+          this.addItemToArmy('rice', 1);
+          this.activeDialogue = { generalId: 0, text: '景升兄臨終託孤，備寧死不為不義之事！（人望大幅提升、百姓獻上「恢復米」）' };
         },
       },
       25: {

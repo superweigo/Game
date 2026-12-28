@@ -145,6 +145,20 @@ def normalize_art(art: dict, folder_name: str) -> dict:
     return result
 
 
+def detect_save_config(game_dir: Path, folder_name: str) -> dict:
+    if (game_dir / "index.wasm").is_file():
+        return {
+            "type": "godot_idbfs",
+            "dbName": "/userfs",
+            "storeName": "FILE_DATA",
+            "dbVersion": 21,
+        }
+    return {
+        "type": "localStorage",
+        "prefixes": [f"{folder_name.lower()}_"],
+    }
+
+
 def scan_game(game_dir: Path, fallback_idx: int) -> dict:
     folder_name = game_dir.name
     index_path = game_dir / "index.html"
@@ -171,6 +185,7 @@ def scan_game(game_dir: Path, fallback_idx: int) -> dict:
     auto_desc = extract_readme_summary(game_dir / "README.md") or f"點擊下方按鈕即可在瀏覽器直接啟動《{auto_title}》。"
     art_cfg = normalize_art(custom["art"], folder_name) if "art" in custom else detect_art(game_dir, folder_name)
     stage_bg = custom.get("stageBackground") or ACCENT_PRESETS[fallback_idx % len(ACCENT_PRESETS)]["bg"]
+    save_cfg = custom.get("save") or detect_save_config(game_dir, folder_name)
 
     return {
         "id": custom.get("id", folder_name.lower()),
@@ -184,6 +199,7 @@ def scan_game(game_dir: Path, fallback_idx: int) -> dict:
         "href": f"./{folder_name}/index.html",
         "art": art_cfg,
         "stageBackground": stage_bg,
+        "save": save_cfg,
         "order": int(custom.get("order", 100)),
     }
 

@@ -442,8 +442,13 @@ export class TacticsEngine {
       this.units.push(this._createUnit(cid, "ally", pos.x, pos.y));
     }
 
+    const roster = (this.stage.enemy_roster || []).filter((r) => r && r.char_id > 0);
     for (const eu of this.stage.units || []) {
-      const cid = eu.resolved_char_id != null ? eu.resolved_char_id : 31;
+      let cid = eu.resolved_char_id;
+      if (cid == null && roster.length) {
+        cid = roster[(eu.roster_index || 0) % roster.length].char_id;
+      }
+      if (cid == null) cid = Math.min(83, 31 + this.stageId);
       const pos = this._findFreePassableTile(eu.x, eu.y, 1);
       const u = this._createUnit(cid, "enemy", pos.x, pos.y, eu.drop_item_id || 0);
       u.aiFlags = eu.flags || 0;
