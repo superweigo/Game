@@ -17,6 +17,12 @@
         </div>
       </div>
 
+      <!-- 0. Original DOS Cutscene Movie Player (OPEN / DIE / END / END1 .dfmov) -->
+      <div id="movie-screen" class="screen hidden" style="background:#000;cursor:pointer;">
+        <canvas id="movie-canvas" width="320" height="200" style="width:100%;height:100%;display:block;image-rendering:pixelated;"></canvas>
+        <div style="position:absolute;right:10px;bottom:8px;font-size:12px;color:#fff2a6;text-shadow:1px 1px 0 #000;">[點擊 / Enter / ESC 略過動畫]</div>
+      </div>
+
       <!-- 1. Title Screen (PCX360_00 + Classic DOS Floating Menu) -->
       <div id="title-screen" class="screen hidden">
         <img id="title-bg-img" class="full-art" alt="光明戰史" />
@@ -82,15 +88,80 @@
           <span id="world-loc-name">聖克魯茲城</span>
           <span id="world-gold">金錢：500 G</span>
         </div>
-        <div id="world-cmd-win" class="dos-win floating-cmd" style="top:44px;left:12px;">
-          <button id="btn-w-town" class="dos-item">進入城鎮</button>
-          <button id="btn-w-party" class="dos-item">部隊裝備</button>
-          <button id="btn-w-deploy" class="dos-item gold">出征作戰</button>
-          <button id="btn-w-save" class="dos-item">存入資料</button>
-          <button id="btn-w-load" class="dos-item">載入資料</button>
-          <button id="btn-w-title" class="dos-item">回到標題</button>
+        <div id="world-cmd-win" class="dos-win floating-cmd" style="top:50px;left:12px;">
+          <button id="btn-w-town" class="dos-item active"><span class="df-icon" style="background-position:-336px -24px;"></span>進入城鎮</button>
+          <button id="btn-w-waterfall" class="dos-item"><span class="df-icon" style="background-position:-240px -24px;"></span>修行瀑布</button>
+          <button id="btn-w-party" class="dos-item"><span class="df-icon" style="background-position:-48px 0px;"></span>部隊裝備</button>
+          <button id="btn-w-deploy" class="dos-item gold"><span class="df-icon" style="background-position:-360px 0px;"></span>出征作戰</button>
+          <button id="btn-w-editor" class="dos-item"><span class="df-icon" style="background-position:-288px 0px;"></span>設計戰場</button>
+          <button id="btn-w-save" class="dos-item"><span class="df-icon" style="background-position:-72px 0px;"></span>存入資料</button>
+          <button id="btn-w-load" class="dos-item"><span class="df-icon" style="background-position:-96px 0px;"></span>載入資料</button>
+          <button id="btn-w-title" class="dos-item"><span class="df-icon" style="background-position:-144px 0px;"></span>回到標題</button>
         </div>
+        <div id="world-hint" class="dos-win world-hint-bar">方向鍵 / 點擊移動勇者　[Enter 進入據點]　[M 切換選單]</div>
         <div id="world-sub-win" class="dos-win world-sub-win hidden"></div>
+      </div>
+
+      <!-- 4B. Walkable Town Interior Screen (BG.LZS + CHR.BLK Hero & NPCs) -->
+      <div id="town-screen" class="screen hidden">
+        <canvas id="town-canvas" width="720" height="480"></canvas>
+        <div class="dos-win world-top-bar">
+          <span id="town-name-bar">聖克魯茲城</span>
+          <span id="town-gold-bar">金錢：500 G</span>
+        </div>
+        <div id="town-shop-win" class="dos-win world-sub-win hidden"></div>
+        <div id="town-msg-bar" class="dos-win dos-dlg-box">
+          <div class="dlg-port"><img id="town-npc-face" class="port-img pixel-blink" alt="" /></div>
+          <div class="dlg-body">
+            <div id="town-npc-name" class="dlg-spk">城鎮廣場</div>
+            <div id="town-npc-text">使用方向鍵或滑鼠移動勇者，靠近旅店、神父、武器店主或村民按 Enter 交談。</div>
+            <div class="story-foot">
+              <span>[↑↓←→ / 點擊 移動]　[Enter 交談]</span>
+              <button id="btn-town-exit" class="dos-mini-btn gold">離開城鎮 [ESC]</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4C. Built-in Scenario Editor Screen (設計戰場: 玩家01-09) -->
+      <div id="editor-screen" class="screen hidden">
+        <canvas id="editor-canvas" width="432" height="432"></canvas>
+        <div class="dos-win editor-panel">
+          <div class="dos-win-title">設計戰場（自訂關卡）</div>
+          <div class="ed-row">
+            <button id="btn-ed-slot-prev" class="dos-mini-btn">◀</button>
+            <span id="ed-slot-label" style="color:#fff2a6;font-weight:700;">玩家01</span>
+            <button id="btn-ed-slot-next" class="dos-mini-btn">▶</button>
+          </div>
+          <div class="ed-row">
+            <button id="btn-ed-map-prev" class="dos-mini-btn">◀</button>
+            <span id="ed-map-label">底圖 01</span>
+            <button id="btn-ed-map-next" class="dos-mini-btn">▶</button>
+          </div>
+          <div class="ed-row">
+            <button id="btn-ed-bg-prev" class="dos-mini-btn">◀</button>
+            <span id="ed-bg-label">戰場背景 01</span>
+            <button id="btn-ed-bg-next" class="dos-mini-btn">▶</button>
+          </div>
+          <div class="ed-row">
+            <button id="btn-ed-mode-tile" class="dos-mini-btn gold">繪製地形</button>
+            <button id="btn-ed-mode-enemy" class="dos-mini-btn">放置敵軍</button>
+            <button id="btn-ed-mode-erase" class="dos-mini-btn">清除敵軍</button>
+          </div>
+          <div id="ed-enemy-bar" class="ed-row hidden">
+            <button id="btn-ed-en-prev" class="dos-mini-btn">◀</button>
+            <span id="ed-enemy-label" style="font-size:12px;">巴薩卡</span>
+            <button id="btn-ed-en-next" class="dos-mini-btn">▶</button>
+          </div>
+          <div style="font-size:11px;color:#cbe8e0;margin:2px 0;">點擊下方圖塊選擇畫筆，左鍵塗畫地圖：</div>
+          <canvas id="editor-palette" width="224" height="168" class="ed-palette"></canvas>
+          <div id="ed-status" style="font-size:11px;color:#fff2a6;min-height:18px;margin-top:4px;"></div>
+          <div class="ed-row" style="margin-top:auto;">
+            <button id="btn-ed-save" class="dos-mini-btn">儲存</button>
+            <button id="btn-ed-play" class="dos-mini-btn gold">試玩</button>
+            <button id="btn-ed-exit" class="dos-mini-btn">返回</button>
+          </div>
+        </div>
       </div>
 
       <!-- 5. Music Room (PCX360_02/03 animated band + DOS song window) -->
@@ -151,6 +222,7 @@
           <div class="dlg-body">
             <div id="dlg-speaker" class="dlg-spk"></div>
             <div id="dlg-text"></div>
+            <canvas id="dlg-bitmap-canvas" width="580" height="52" class="hidden" style="image-rendering:pixelated;max-width:100%;display:block;"></canvas>
             <div class="story-foot">
               <span id="dlg-progress"></span>
               <span>[Enter / 點擊 下一句]　[ESC 跳過]</span>

@@ -17,6 +17,12 @@ export class MapRenderer {
     this.tilesetImg = null;
     this.chrImg = null;
     this.stautImg = null;
+    this.pauseImg = null;
+    this.fireImg = null;
+    this.markImg = null;
+    this.icon16Img = null;
+    this.paused = false;
+    this.showGrid = true; // toggleable via 系統設定 -> 地圖網點
 
     this.hoverTile = { x: -1, y: -1 };
     this.selectedUnit = null;
@@ -28,18 +34,27 @@ export class MapRenderer {
     this.previewPath = [];
     this.floatTexts = [];
     this.animTime = 0;
-    this.walkingAnim = null; // { unit, path, segIdx, t, onDone }
+    this.walkingAnim = null;
+    this.edgeScrollDir = { x: 0, y: 0 }; // continuous mouse edge-scroll vector (-1..1)
   }
 
   async loadMapAssets(mapId) {
-    const [ts, chr, staut] = await Promise.all([
+    const [ts, chr, staut, pause, fire, mark, icon16] = await Promise.all([
       this.loader.loadImage(this.loader.getMapTilesetRelPath(mapId)),
       this.loader.loadImage("images/sheets/chr.png"),
       this.loader.loadImage("images/sheets/staut.png"),
+      this.loader.loadImage("images/sheets/pause.png"),
+      this.loader.loadImage("images/sheets/fire.png"),
+      this.loader.loadImage("images/sheets/mark.png"),
+      this.loader.loadImage("images/sheets/16x16.png"),
     ]);
     this.tilesetImg = ts ? ts.img : null;
     this.chrImg = chr ? chr.img : null;
     this.stautImg = staut ? staut.img : null;
+    this.pauseImg = pause ? pause.img : null;
+    this.fireImg = fire ? fire.img : null;
+    this.markImg = mark ? mark.img : null;
+    this.icon16Img = icon16 ? icon16.img : null;
   }
 
   ensureTileVisible(tx, ty, marginTiles = 2) {
@@ -120,6 +135,17 @@ export class MapRenderer {
   update(dt) {
     this.animTime += dt;
 
+    // Continuous smooth camera edge-scrolling when mouse is near canvas border!
+    if ((this.edgeScrollDir.x !== 0 || this.edgeScrollDir.y !== 0) && this.engine.map) {
+      const speedPx = 220 * dt; // pixels per second in native map coords
+      const viewW = this.canvas.width / this.scale;
+      const viewH = this.canvas.height / this.scale;
+      const mapW = this.engine.map.width * TILE_PX;
+      const mapH = this.engine.map.height * TILE_PX;
+      this.camX = Math.max(0, Math.min(Math.max(0, mapW - viewW), this.camX + this.edgeScrollDir.x * speedPx));
+      this.camY = Math.max(0, Math.min(Math.max(0, mapH - viewH), this.camY + this.edgeScrollDir.y * speedPx));
+    }
+
     if (this.walkingAnim) {
       const wa = this.walkingAnim;
       wa.t += dt * 7.5;
@@ -188,20 +214,22 @@ export class MapRenderer {
       }
     }
 
-    // Subtle grid lines
-    ctx.strokeStyle = "rgba(0,0,0,0.16)";
-    ctx.lineWidth = 0.5;
-    for (let y = y0; y <= y1 + 1; y++) {
-      ctx.beginPath();
-      ctx.moveTo(x0 * TILE_PX, y * TILE_PX);
-      ctx.lineTo((x1 + 1) * TILE_PX, y * TILE_PX);
-      ctx.stroke();
-    }
-    for (let x = x0; x <= x1 + 1; x++) {
-      ctx.beginPath();
-      ctx.moveTo(x * TILE_PX, y0 * TILE_PX);
-      ctx.lineTo(x * TILE_PX, (y1 + 1) * TILE_PX);
-      ctx.stroke();
+    // Subtle grid lines (toggleable via 系統設定 -> 地圖網點)
+    if (this.showGrid) {
+      ctx.strokeStyle = "rgba(0,0,0,0.22)";
+      ctx.lineWidth = 0.5;
+      for (let y = y0; y <= y1 + 1; y++) {
+        ctx.beginPath();
+        ctx.moveTo(x0 * TILE_PX, y * TILE_PX);
+        ctx.lineTo((x1 + 1) * TILE_PX, y * TILE_PX);
+        ctx.stroke();
+      }
+      for (let x = x0; x <= x1 + 1; x++) {
+        ctx.beginPath();
+        ctx.moveTo(x * TILE_PX, y0 * TILE_PX);
+        ctx.lineTo(x * TILE_PX, (y1 + 1) * TILE_PX);
+        ctx.stroke();
+      }
     }
 
     // 2. Highlight overlays (Move = blue, Attack = red, Spell = purple, AoE = amber)
@@ -224,6 +252,41 @@ export class MapRenderer {
         else ctx.lineTo(px, py);
       }
       ctx.stroke();
+    }
+
+    // 3B. Draw Battlefield Treasure Chests (16X16.BLK) & Animated Braziers (FIRE.BLK)
+    if (this.engine.chests && this.engine.chests.length) {
+      for (const ch of this.engine.chests) {
+        const px = ch.x * TILE_PX;
+        const py = ch.y * TILE_PX;
+        if (this.icon16Img) {
+          const idx = ch.opened ? 3 : 2;
+          ctx.drawImage(this.icon16Img, (idx % 8) * 16, Math.floor(idx / 8) * 16, 16, 16, px + 4, py + 4, 16, 16);
+        } else {
+          ctx.fillStyle = ch.opened ? "#6b7280" : "#f59e0b";
+          ctx.fillRect(px + 5, py + 6, 14, 12);
+        }
+        if (!ch.opened) {
+          ctx.strokeStyle = `rgba(255, 242, 166, ${0.45 + 0.45 * Math.sin(this.animTime * 6)})`;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(px + 3, py + 3, 18, 18);
+        }
+      }
+    }
+
+    // Animated FIRE.BLK flame braziers flanking the Boss position
+    const bossUnit = this.engine.units
+      .filter((u) => u.faction === "enemy" && u.alive)
+      .sort((a, b) => b.level - a.level || b.hpMax - a.hpMax)[0];
+    if (bossUnit && this.fireImg) {
+      const fFrame = Math.floor(this.animTime * 7) % 4;
+      const fw = Math.max(16, Math.floor(this.fireImg.width / 4));
+      const fh = Math.min(24, this.fireImg.height);
+      const bx1 = Math.max(0, bossUnit.x - 1) * TILE_PX;
+      const bx2 = Math.min(map.width - 1, bossUnit.x + 1) * TILE_PX;
+      const by = bossUnit.y * TILE_PX;
+      ctx.drawImage(this.fireImg, fFrame * fw, 0, fw, fh, bx1 + 4, by + 2, 16, 18);
+      ctx.drawImage(this.fireImg, ((fFrame + 2) % 4) * fw, 0, fw, fh, bx2 + 4, by + 2, 16, 18);
     }
 
     // 4. Units (sorted by Y for clean overlap)
@@ -272,13 +335,23 @@ export class MapRenderer {
       // Status effect icon badge from STAUT.BLK (15x 16x16 icons)
       if (this.stautImg) {
         let iconIdx = -1;
-        if (u.sleepTurns > 0) iconIdx = 2;
+        if (u.poisonTurns > 0) iconIdx = 0;
+        else if (u.paralyzeTurns > 0) iconIdx = 1;
+        else if (u.sleepTurns > 0) iconIdx = 2;
         else if (u.silenceTurns > 0) iconIdx = 3;
         else if (u.blindTurns > 0) iconIdx = 4;
         else if (u.atkBuff > 0 || u.defBuff > 0) iconIdx = 6;
         if (iconIdx >= 0) {
           ctx.drawImage(this.stautImg, iconIdx * 16, 0, 16, 16, drawX + 13, drawY - 3, 10, 10);
         }
+      }
+
+      // Faction leader / Boss emblem from MARK.BLK
+      if (this.markImg && (u.charId === this.engine.getHeroCharId() || (bossUnit && u.uid === bossUnit.uid))) {
+        const mw = Math.min(16, this.markImg.width);
+        const mh = Math.min(16, this.markImg.height);
+        const mx = u.faction === "ally" ? 0 : Math.min(this.markImg.width - mw, mw);
+        ctx.drawImage(this.markImg, mx, 0, mw, mh, drawX + 1, drawY - 4, 10, 10);
       }
 
       // Selected highlight box
@@ -329,6 +402,54 @@ export class MapRenderer {
 
     // 7. Tactical Minimap (MAP_BOX.BLK style) in top-left corner
     this._drawMinimap(ctx, map);
+
+    // 8. Off-screen reachable tile directional arrows (shows player they can scroll!)
+    this._drawOffscreenIndicators(ctx, x0, y0, x1, y1);
+
+    // 9. Authentic PAUSE.BLK Overlay when battle is paused [P]
+    if (this.paused) {
+      ctx.save();
+      ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
+      ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      if (this.pauseImg) {
+        const pw = Math.min(240, this.pauseImg.width * 2);
+        const ph = Math.min(96, this.pauseImg.height * 2);
+        ctx.drawImage(this.pauseImg, (this.canvas.width - pw) / 2, (this.canvas.height - ph) / 2 - 12, pw, ph);
+      }
+      ctx.font = "bold 16px PMingLiU, serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fff2a6";
+      ctx.fillText("遊戲暫停 — 按 [P] 繼續", this.canvas.width / 2, this.canvas.height / 2 + 54);
+      ctx.restore();
+    }
+  }
+
+  _drawOffscreenIndicators(ctx, x0, y0, x1, y1) {
+    const activeSet = this.moveTiles.size ? this.moveTiles : this.attackTiles.size ? this.attackTiles : this.spellTiles;
+    if (!activeSet || !activeSet.size) return;
+    let hasL = false, hasR = false, hasU = false, hasD = false;
+    for (const k of activeSet) {
+      const [x, y] = k.split(",").map(Number);
+      if (x < x0) hasL = true;
+      if (x > x1) hasR = true;
+      if (y < y0) hasU = true;
+      if (y > y1) hasD = true;
+    }
+    const alpha = 0.65 + 0.35 * Math.sin(this.animTime * 7);
+    ctx.save();
+    ctx.fillStyle = `rgba(255, 242, 166, ${alpha})`;
+    ctx.strokeStyle = "#000";
+    ctx.lineWidth = 3;
+    ctx.font = "bold 24px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const W = this.canvas.width, H = this.canvas.height;
+    const drawArrow = (ch, x, y) => { ctx.strokeText(ch, x, y); ctx.fillText(ch, x, y); };
+    if (hasL) drawArrow("◀", 18, H / 2);
+    if (hasR) drawArrow("▶", W - 18, H / 2);
+    if (hasU) drawArrow("▲", W / 2, 18);
+    if (hasD) drawArrow("▼", W / 2, H - 18);
+    ctx.restore();
   }
 
   _drawMinimap(ctx, map) {

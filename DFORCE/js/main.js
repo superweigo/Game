@@ -13,23 +13,64 @@ import { AudioEngine } from "./audioEngine.js";
 import { TacticsEngine, TERRAIN_NAMES } from "./tacticsEngine.js";
 import { MapRenderer } from "./renderer.js";
 import { BattleAnimator } from "./battleAnimator.js";
+import { MoviePlayer } from "./moviePlayer.js";
+import { BitmapFontRenderer } from "./bitmapFont.js";
 
 const loader = new DataLoader();
 const audio = new AudioEngine();
+const bitmapFont = new BitmapFontRenderer();
 let engine = null;
 let renderer = null;
 let battleAnim = null;
+let moviePlayer = null;
+let useBitmapFont = false;
+let msgSpeed = "fast"; // "fast" (18ms/char) | "slow" (50ms/char)
+let winRgb = [27, 120, 103]; // Original SYS.TAB RGB window background color
 
-let mode = "loading"; // "title" | "create" | "story" | "world" | "music" | "battle"
+function applyWinRgb() {
+  document.documentElement.style.setProperty("--dos-win-bg", `rgb(${winRgb[0]}, ${winRgb[1]}, ${winRgb[2]})`);
+  try { localStorage.setItem("dforce_win_rgb", JSON.stringify(winRgb)); } catch {}
+}
+
+let mode = "loading"; // "title" | "create" | "story" | "world" | "town" | "editor" | "music" | "battle"
 let actionState = "idle"; // "idle" | "move" | "cmd" | "attack" | "spell" | "enemy_turn"
 let activeMoveData = null;
 let activeSpell = null;
 let titleCursor = 0;
 let storyIdx = 0;
 let worldLocations = [];
+let worldHero = { x: 10, y: 50, facing: 0, step: 0 };
+let worldMenuActive = false;
+let townState = {
+  name: "聖克魯茲城",
+  bgId: 1,
+  heroX: 360,
+  heroY: 360,
+  facing: 0,
+  step: 0,
+  npcs: [
+    { id: "inn", name: "旅店老闆", charId: 35, x: 150, y: 300, talkId: 1170 },
+    { id: "church", name: "聖域神父", charId: 36, x: 305, y: 295, talkId: 1169 },
+    { id: "shop", name: "武器店主", charId: 37, x: 465, y: 295, talkId: 1171 },
+    { id: "villager", name: "城鎮居民", charId: 38, x: 605, y: 330, talkId: 541 },
+  ],
+};
+let editorReturnScreen = "world";
+let editorState = {
+  slot: 1,
+  mapId: 0,
+  battleBgId: 1,
+  mode: "tile", // "tile" | "enemy" | "erase"
+  brushTile: 0,
+  enemyCharId: 31,
+  grid: null,
+  enemies: [],
+  painting: false,
+};
 let musicBandTimer = null;
 let musicBandFrame = 0;
 let cursorTile = { x: 18, y: 4 };
+let bossTalkDone = false;
 let isDragging = false;
 let dragMoved = false;
 let lastMouse = { x: 0, y: 0 };
@@ -47,27 +88,68 @@ const STORY_SLIDES = [
   { img: "images/story/story_07.png", text: "劍與魔法交織的命運之戰——《光明戰史》正式揭開序幕！" },
 ];
 
+// Authentic TALK.BLK dialogue sequences across all 31 campaign & bonus stages!
 const STAGE_DIALOGUES = {
   0: [81, 82, 83, 84, 86, 88, 89, 90, 91, 92],
   1: [95, 96, 97, 99, 100, 101, 104, 105],
+  2: [106, 107, 108],
   3: [292, 293, 295],
+  4: [305, 306],
   5: [399, 424, 425],
   6: [325, 326, 332],
   7: [509, 518],
+  8: [541, 565, 571],
+  9: [590, 591],
   10: [611, 612, 615],
+  11: [647, 648],
   12: [728, 732],
+  13: [750, 751],
+  14: [770, 771],
+  15: [790, 791],
+  16: [810, 811],
+  17: [830, 831],
   18: [846, 847, 849, 850],
+  19: [880, 881],
+  20: [910, 911],
   21: [1032, 1038, 1040],
+  22: [1050, 1051],
+  23: [1070, 1071],
+  24: [1090, 1091],
+  25: [1105, 1106],
+  26: [1120, 1121],
+  27: [1135, 1136],
+  28: [1145, 1146],
   29: [1155, 1156, 1157],
   30: [1426, 1159, 1160, 1161, 1162, 1163, 1164, 1165, 1166, 1167, 1168],
 };
 
 const ENDING_EPILOGUES = [1158, 1231, 1232, 1206, 1226, 1235];
 
+// Mid-battle Boss encounter dialogues across all 31 stages (TALK.BLK)
+const BOSS_BATTLE_DIALOGUES = {
+  0: [93, 94],   1: [102, 103], 2: [109, 110], 3: [296, 297], 4: [307, 308],
+  5: [426, 427], 6: [333, 334], 7: [519, 520], 8: [572, 573], 9: [592, 593],
+  10: [616, 617], 11: [649, 650], 12: [733, 734], 13: [752, 753], 14: [772, 773],
+  15: [792, 793], 16: [812, 813], 17: [832, 833], 18: [851, 852], 19: [882, 883],
+  20: [912, 913], 21: [1041, 1042], 22: [1052, 1053], 23: [1072, 1073], 24: [1092, 1093],
+  25: [1107, 1108], 26: [1122, 1123], 27: [1137, 1138], 28: [1147, 1148], 29: [1157, 1158],
+  30: [1167, 1168],
+};
+
+// Post-battle victory / companion recruitment dialogues across stages 0..28 (TALK.BLK)
+const STAGE_VICTORY_DIALOGUES = {
+  0: [95],   1: [104],  2: [111],  3: [298],  4: [309],
+  5: [428],  6: [335],  7: [521],  8: [574],  9: [594],
+  10: [618], 11: [651], 12: [735], 13: [754], 14: [774],
+  15: [794], 16: [814], 17: [834], 18: [853], 19: [884],
+  20: [914], 21: [1043], 22: [1054], 23: [1074], 24: [1094],
+  25: [1109], 26: [1124], 27: [1139], 28: [1149],
+};
+
 function iconSpan(iconIdx) {
   const col = iconIdx % 16;
   const row = Math.floor(iconIdx / 16);
-  return `<span class="df-icon" style="background-position:-${col * 20}px -${row * 20}px;"></span>`;
+  return `<span class="df-icon" style="background-position:-${col * 24}px -${row * 24}px;"></span>`;
 }
 
 function triggerIrisWipe() {
@@ -83,8 +165,9 @@ function triggerIrisWipe() {
 function showScreen(next) {
   if (mode !== next && mode !== "loading") triggerIrisWipe();
   mode = next;
-  ["loading", "title", "create", "story", "world", "music", "battle"].forEach((s) => {
-    $(`${s}-screen`).classList.toggle("hidden", s !== next);
+  ["loading", "movie", "title", "create", "story", "world", "town", "editor", "music", "battle"].forEach((s) => {
+    const el = $(`${s}-screen`);
+    if (el) el.classList.toggle("hidden", s !== next);
   });
   if (next !== "music" && musicBandTimer) {
     clearInterval(musicBandTimer);
@@ -94,9 +177,33 @@ function showScreen(next) {
     drawWorldMap();
     updateWorldTop();
   }
+  if (next === "town") {
+    renderTownInterior();
+  }
+  if (next === "editor") {
+    renderEditor();
+  }
   if (next === "title") {
+    $("title-bg-img").src = loader.resolveImageUrl("images/pcx360/pcx360_00.png").url;
     renderTitleMenu();
   }
+}
+
+async function playMovie(dfmovUrl, bgmId = null, fps = 12) {
+  const prev = mode;
+  showScreen("movie");
+  if (bgmId != null) audio.playBgm(bgmId);
+  const el = $("movie-screen");
+  const stopNow = () => { moviePlayer.stop(); };
+  const onKey = (e) => {
+    if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); stopNow(); }
+  };
+  el.onclick = stopNow;
+  window.addEventListener("keydown", onKey);
+  await moviePlayer.play(dfmovUrl, fps);
+  el.onclick = null;
+  window.removeEventListener("keydown", onKey);
+  return prev;
 }
 
 /* --------------------------------------------------------------------------
@@ -107,10 +214,17 @@ async function boot() {
     await loader.init((msg) => {
       $("loading-text").textContent = msg;
     });
+    await bitmapFont.init();
+    try {
+      const savedRgb = JSON.parse(localStorage.getItem("dforce_win_rgb") || "null");
+      if (Array.isArray(savedRgb) && savedRgb.length === 3) winRgb = savedRgb;
+    } catch {}
+    applyWinRgb();
     engine = new TacticsEngine(loader);
     renderer = new MapRenderer($("battle-canvas"), loader, engine);
     renderer.scale = 2; // Exact 2x of native 360x240 -> 720x480!
     battleAnim = new BattleAnimator($("cutscene-canvas"), loader);
+    moviePlayer = new MoviePlayer($("movie-canvas"));
 
     $("title-bg-img").src = loader.resolveImageUrl("images/pcx360/pcx360_00.png").url;
 
@@ -146,12 +260,12 @@ async function boot() {
  * ------------------------------------------------------------------------ */
 function getTitleItems() {
   return [
-    { label: "開始遊戲", action: () => { audio.unlock(); audio.playSfx(0); openCreateScreen(); } },
-    { label: "繼續遊戲", disabled: !engine.hasSave(), action: () => { audio.unlock(); audio.playSfx(0); openSaveModal("load"); } },
-    { label: "系統設定", action: () => { audio.unlock(); audio.playSfx(0); openSettingsModal(); } },
-    { label: "音樂欣賞", action: () => { audio.unlock(); audio.playSfx(0); showScreen("music"); } },
-    { label: "選擇戰場", action: () => { audio.unlock(); audio.playSfx(0); openStageSelectModal(); } },
-    { label: "離開遊戲", action: () => { audio.unlock(); audio.playSfx(2); showQuitConfirm(); } },
+    { label: "開始遊戲", icon: 1, action: () => { audio.unlock(); audio.playSfx(0); openCreateScreen(); } },
+    { label: "繼續遊戲", icon: 4, disabled: !engine.hasSave(), action: () => { audio.unlock(); audio.playSfx(0); openSaveModal("load"); } },
+    { label: "系統設定", icon: 5, action: () => { audio.unlock(); audio.playSfx(0); openSettingsModal(); } },
+    { label: "音樂欣賞", icon: 16, action: () => { audio.unlock(); audio.playSfx(0); showScreen("music"); } },
+    { label: "選擇戰場", icon: 15, action: () => { audio.unlock(); audio.playSfx(0); openStageSelectModal(); } },
+    { label: "離開遊戲", icon: 6, action: () => { audio.unlock(); audio.playSfx(2); showQuitConfirm(); } },
   ];
 }
 
@@ -163,7 +277,7 @@ function renderTitleMenu() {
     const btn = document.createElement("button");
     btn.className = `dos-item ${idx === titleCursor ? "active" : ""}`;
     btn.disabled = !!it.disabled;
-    btn.textContent = `${idx === titleCursor ? "▶ " : "　"}${it.label}`;
+    btn.innerHTML = `${iconSpan(it.icon)}<span>${it.label}</span>`;
     btn.onmouseenter = () => {
       if (!it.disabled && titleCursor !== idx) {
         titleCursor = idx;
@@ -238,9 +352,10 @@ function initCreateScreen() {
 /* --------------------------------------------------------------------------
  * 3. Opening Story (All 8 STORY.LZS scenes)
  * ------------------------------------------------------------------------ */
-function showStoryIntro() {
+async function showStoryIntro() {
   audio.unlock();
-  audio.playBgm(0);
+  // Play original OPEN.LZS DOS opening movie before the 8-slide Story prologue!
+  await playMovie("assets/movies/open.dfmov", 0, 12);
   storyIdx = 0;
   showScreen("story");
   renderStorySlide();
@@ -274,9 +389,54 @@ function initWorldLocations() {
     }
   }
   worldLocations = Array.from(seen.values()).sort((a, b) => a.id - b.id);
+  if (worldLocations.length) {
+    worldHero.x = worldLocations[0].x;
+    worldHero.y = worldLocations[0].y;
+  }
+}
+
+function isWorldLandWalkable(wx, wy) {
+  // Authentic BIGMAP.TAB land/road passability: hero walks on land corridors near BIGMAP cells & roads
+  const cells = loader.specs.worldMap.bigmap_tab.cells || [];
+  for (const c of cells) {
+    if (Math.hypot(c.x - wx, c.y - wy) <= 4.5) return true;
+  }
+  for (let i = 0; i < worldLocations.length - 1; i++) {
+    const a = worldLocations[i], b = worldLocations[i + 1];
+    const abx = b.x - a.x, aby = b.y - a.y;
+    const len2 = abx * abx + aby * aby || 1;
+    const t = Math.max(0, Math.min(1, ((wx - a.x) * abx + (wy - a.y) * aby) / len2));
+    const px = a.x + abx * t, py = a.y + aby * t;
+    if (Math.hypot(wx - px, wy - py) <= 2.8) return true;
+  }
+  return false;
+}
+
+function tryMoveWorldHero(nx, ny) {
+  const cx = Math.max(2, Math.min(62, nx));
+  const cy = Math.max(2, Math.min(62, ny));
+  if (isWorldLandWalkable(cx, cy)) {
+    worldHero.x = cx; worldHero.y = cy;
+    return true;
+  }
+  // Smooth wall-sliding along X or Y if hitting ocean/mountain boundary
+  if (isWorldLandWalkable(cx, worldHero.y)) { worldHero.x = cx; return true; }
+  if (isWorldLandWalkable(worldHero.x, cy)) { worldHero.y = cy; return true; }
+  return false;
+}
+
+function getNearestWorldLocation(maxDist = 3.2) {
+  let best = null, bestIdx = -1, bestD = maxDist;
+  worldLocations.forEach((loc, idx) => {
+    const d = Math.hypot(loc.x - worldHero.x, loc.y - worldHero.y);
+    if (d < bestD) { bestD = d; best = loc; bestIdx = idx; }
+  });
+  return best ? { loc: best, idx: bestIdx } : null;
 }
 
 function updateWorldTop() {
+  const near = getNearestWorldLocation(4.0);
+  if (near) $("world-loc-name").textContent = near.loc.name;
   $("world-gold").textContent = `金錢：${engine.gold} G　已破關：${engine.clearedStages.size}/31`;
 }
 
@@ -327,6 +487,428 @@ async function drawWorldMap() {
       ctx.fillText(loc.name, px + 10, py + 4);
     }
   });
+
+  // Draw walkable CHR.BLK hero sprite on the 64x64 World Map!
+  const chrRes = await loader.loadImage("images/sheets/chr.png");
+  const hx = (worldHero.x / 64) * W;
+  const hy = (worldHero.y / 64) * H;
+  ctx.fillStyle = "rgba(0,0,0,0.45)";
+  ctx.beginPath();
+  ctx.ellipse(hx, hy + 11, 10, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (chrRes) {
+    const baseIdx = Math.max(0, (engine.getHeroCharId() - 1) * 4);
+    const spIdx = baseIdx + ((worldHero.facing + (worldHero.step & 1)) % 4);
+    const sx = (spIdx % 16) * 24, sy = Math.floor(spIdx / 16) * 24;
+    ctx.drawImage(chrRes.img, sx, sy, 24, 24, hx - 14, hy - 18, 28, 28);
+  }
+  const near = getNearestWorldLocation(3.5);
+  if (near) {
+    ctx.strokeStyle = "#fff2a6";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(hx - 15, hy - 19, 30, 30);
+  }
+}
+
+function enterWorldLocationAtHero() {
+  const near = getNearestWorldLocation(3.5);
+  if (!near) {
+    openTownInterior("聖克魯茲城", 1);
+    return;
+  }
+  const { loc, idx } = near;
+  if (loc.name.includes("瀑布")) {
+    enterTrainingWaterfall();
+  } else if (loc.name.includes("城") || loc.name.includes("村") || loc.name.includes("鎮")) {
+    openTownInterior(loc.name, 1 + (idx % 6));
+  } else {
+    openWorldDeploy(Math.min(30, idx));
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * 4B. Walkable Town Interior (BG.LZS + CHR.BLK Hero & 4 Interactive NPCs)
+ * ------------------------------------------------------------------------ */
+function openTownInterior(name = "聖克魯茲城", bgId = 1) {
+  townState.name = name;
+  townState.bgId = bgId;
+  townState.heroX = 360;
+  townState.heroY = 350;
+  townState.facing = 0;
+  $("town-name-bar").textContent = name;
+  $("town-gold-bar").textContent = `金錢：${engine.gold} G`;
+  $("town-shop-win").classList.add("hidden");
+  $("town-npc-face").src = loader.resolveImageUrl(loader.getPortraitRelPath(engine.getHeroCharId())).url;
+  $("town-npc-name").textContent = `${name}廣場`;
+  $("town-npc-text").textContent = "使用方向鍵或點擊移動勇者，靠近旅店老闆、神父、武器店主或居民按 Enter 交談。";
+  showScreen("town");
+}
+
+async function renderTownInterior() {
+  const canvas = $("town-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = "#0e1d1a";
+  ctx.fillRect(0, 0, W, H);
+
+  // Top 56%: Original BG.LZS town backdrop
+  const bgRes = await loader.loadImage(loader.getTownBgRelPath(townState.bgId));
+  if (bgRes) ctx.drawImage(bgRes.img, 0, 0, W, 270);
+
+  // Bottom walkable cobblestone town plaza (y = 270..400)
+  for (let y = 270; y < 405; y += 24) {
+    for (let x = 0; x < W; x += 24) {
+      ctx.fillStyle = ((x / 24 + y / 24) & 1) ? "#365048" : "#2f4740";
+      ctx.fillRect(x, y, 24, 24);
+      ctx.strokeStyle = "rgba(0,0,0,0.22)";
+      ctx.strokeRect(x, y, 24, 24);
+    }
+  }
+
+  const chrRes = await loader.loadImage("images/sheets/chr.png");
+  const drawSprite = (charId, x, y, label, highlight = false, facing = 0, step = 0) => {
+    ctx.fillStyle = "rgba(0,0,0,0.4)";
+    ctx.beginPath();
+    ctx.ellipse(x, y + 14, 12, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (chrRes) {
+      const spIdx = Math.max(0, (charId - 1) * 4) + ((facing + (step & 1)) % 4);
+      const sx = (spIdx % 16) * 24, sy = Math.floor(spIdx / 16) * 24;
+      ctx.drawImage(chrRes.img, sx, sy, 24, 24, x - 18, y - 22, 36, 36);
+    }
+    if (highlight) {
+      ctx.strokeStyle = "#fff2a6";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x - 20, y - 24, 40, 40);
+    }
+    ctx.font = "bold 11px PMingLiU, serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#000";
+    ctx.fillText(label, x + 1, y - 27);
+    ctx.fillStyle = highlight ? "#fff2a6" : "#e2f5f0";
+    ctx.fillText(label, x, y - 28);
+    ctx.textAlign = "left";
+  };
+
+  for (const npc of townState.npcs) {
+    const near = Math.hypot(npc.x - townState.heroX, npc.y - townState.heroY) < 58;
+    drawSprite(npc.charId, npc.x, npc.y, npc.name, near, 0, 0);
+  }
+  drawSprite(engine.getHeroCharId(), townState.heroX, townState.heroY, engine.heroName, false, townState.facing, townState.step);
+}
+
+function moveTownHero(dx, dy) {
+  townState.heroX = Math.max(40, Math.min(680, townState.heroX + dx));
+  townState.heroY = Math.max(288, Math.min(365, townState.heroY + dy));
+  townState.step++;
+  if (dx < 0) townState.facing = 1;
+  else if (dx > 0) townState.facing = 3;
+  else if (dy < 0) townState.facing = 2;
+  else townState.facing = 0;
+  renderTownInterior();
+}
+
+function interactTownNpc(specificNpc = null) {
+  const npc = specificNpc || townState.npcs.find((n) => Math.hypot(n.x - townState.heroX, n.y - townState.heroY) < 62);
+  if (!npc) return;
+  $("town-npc-name").textContent = npc.name;
+  $("town-npc-face").src = loader.resolveImageUrl(loader.getPortraitRelPath(npc.charId)).url;
+
+  if (npc.id === "inn") {
+    engine.restAtInn();
+    audio.playSfx(4);
+    $("town-npc-text").textContent = "歡迎光臨旅店！好好休息一晚，全體夥伴的 HP 與 MP 已完全恢復！";
+  } else if (npc.id === "church") {
+    engine.restAtInn();
+    audio.playSfx(6);
+    $("town-npc-text").textContent = loader.getDialogueText(1169, engine.heroName) || "願光明女神祝福你們！全體異常與傷勢已淨化。";
+    openTownChurchModal();
+  } else if (npc.id === "shop") {
+    audio.playSfx(0);
+    $("town-npc-text").textContent = loader.getDialogueText(1171, engine.heroName) || "歡迎光臨武器道具店，請隨意挑選！";
+    openTownShopModal();
+  } else {
+    audio.playSfx(0);
+    const rumors = [541, 106, 292, 325, 1170];
+    const rid = rumors[Math.floor(Math.random() * rumors.length)];
+    $("town-npc-text").textContent = loader.getDialogueText(rid, engine.heroName) || "聽說東邊的修行瀑布是聖騎士團鍛鍊實力的秘境喔！";
+  }
+  $("town-gold-bar").textContent = `金錢：${engine.gold} G`;
+}
+
+function openTownShopModal() {
+  const win = $("town-shop-win");
+  // Tiered town shop inventory based on town progression & stages cleared!
+  const tier = Math.min(4, Math.floor((townState.bgId + engine.clearedStages.size) / 3));
+  const maxPriceByTier = [350, 900, 2000, 4500, 99999];
+  const priceCap = maxPriceByTier[tier] || 99999;
+  const shopItems = loader.specs.rules.items.filter(
+    (it) => it.buy_price > 0 && it.item_id <= 51 && (it.item_id >= 36 || it.buy_price <= priceCap)
+  );
+  win.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;" class="dos-win-title">
+      <span>${townState.name}武器道具店（等級 ${tier + 1}）</span>
+      <div>
+        <button id="btn-ts-buy" class="dos-mini-btn gold">購買</button>
+        <button id="btn-ts-sell" class="dos-mini-btn">賣出</button>
+        <button id="btn-ts-close" class="dos-mini-btn">關閉</button>
+      </div>
+    </div>
+    <div id="ts-rows" class="dos-list" style="max-height:220px;"></div>
+  `;
+  $("btn-ts-close").onclick = () => win.classList.add("hidden");
+  const showBuy = () => {
+    const box = $("ts-rows"); box.innerHTML = "";
+    for (const it of shopItems) {
+      const btn = document.createElement("button");
+      btn.className = "dos-item";
+      btn.style.justifyContent = "space-between";
+      btn.innerHTML = `<span style="display:flex;align-items:center;gap:5px;">${iconSpan(52 + it.item_id)}${it.name} ${it.atk_bonus ? "(攻+" + it.atk_bonus + ")" : ""}</span><span style="color:#ffe878;">${it.buy_price}G</span>`;
+      btn.onmouseenter = () => { $("town-npc-text").textContent = `${it.name}：${loader.getItemDescription(it.item_id, engine.heroName)}`; };
+      btn.onclick = () => {
+        const res = engine.buyItem(it.item_id, engine.getHeroCharId());
+        $("town-npc-text").textContent = res.msg;
+        $("town-gold-bar").textContent = `金錢：${engine.gold} G`;
+        audio.playSfx(res.ok ? 0 : 2);
+      };
+      box.appendChild(btn);
+    }
+  };
+  const showSell = () => {
+    const box = $("ts-rows"); box.innerHTML = "";
+    for (const cid of engine.rosterIds) {
+      const st = engine.getOrInitAllyState(cid);
+      st.inventory.forEach((it, idx) => {
+        const meta = loader.itemById.get(it.item_id);
+        const btn = document.createElement("button");
+        btn.className = "dos-item";
+        btn.style.justifyContent = "space-between";
+        btn.innerHTML = `<span>${st.name}：${it.item_name}</span><span style="color:#86efac;">+${meta ? meta.sell_price : 5}G</span>`;
+        btn.onclick = () => {
+          const res = engine.sellItemFromAlly(cid, idx);
+          $("town-npc-text").textContent = res.msg;
+          $("town-gold-bar").textContent = `金錢：${engine.gold} G`;
+          audio.playSfx(0);
+          showSell();
+        };
+        box.appendChild(btn);
+      });
+    }
+  };
+  $("btn-ts-buy").onclick = showBuy;
+  $("btn-ts-sell").onclick = showSell;
+  showBuy();
+  win.classList.remove("hidden");
+}
+
+function openTownChurchModal() {
+  const win = $("town-shop-win");
+  const renderChurch = () => {
+    win.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;" class="dos-win-title">
+        <span>聖域教會（祈禱／進階轉職 Lv.10+）</span>
+        <div>
+          <button id="btn-ch-save" class="dos-mini-btn">存入資料</button>
+          <button id="btn-ch-close" class="dos-mini-btn">關閉</button>
+        </div>
+      </div>
+      <div id="ch-rows" class="dos-list" style="max-height:220px;"></div>
+    `;
+    $("btn-ch-close").onclick = () => win.classList.add("hidden");
+    $("btn-ch-save").onclick = () => { audio.playSfx(0); openSaveModal("save"); };
+    const box = $("ch-rows");
+    // 1. Fallen Allies Revival section
+    if (engine.fallenAllies.size > 0) {
+      for (const cid of Array.from(engine.fallenAllies)) {
+        const st = engine.getOrInitAllyState(cid);
+        const rBtn = document.createElement("button");
+        rBtn.className = "dos-item gold";
+        rBtn.style.justifyContent = "space-between";
+        rBtn.innerHTML = `<span>✟ 復活陣亡夥伴：${st.name}</span><span>${engine.gold >= 100 ? "100 G" : "免費"}</span>`;
+        rBtn.onclick = () => {
+          const res = engine.reviveAlly(cid);
+          audio.playSfx(res.ok ? 6 : 2);
+          $("town-npc-text").textContent = res.msg;
+          $("town-gold-bar").textContent = `金錢：${engine.gold} G`;
+          renderChurch();
+        };
+        box.appendChild(rBtn);
+      }
+    }
+    // 2. Lv.10+ Class Promotion section
+    for (const cid of engine.rosterIds) {
+      const st = engine.getOrInitAllyState(cid);
+      const ready = engine.canPromote(cid);
+      const btn = document.createElement("button");
+      btn.className = `dos-item ${ready ? "gold" : ""}`;
+      btn.style.justifyContent = "space-between";
+      btn.disabled = !ready;
+      const cls = st.className.replace(/\s+/g, "");
+      btn.innerHTML = `<span>${st.name}（${cls}）Lv.${st.level}</span><span>${st.promoted ? "已轉職" : ready ? "★ 可轉職" : "需 Lv.10"}</span>`;
+      btn.onclick = () => {
+        const res = engine.promoteAlly(cid);
+        audio.playSfx(res.ok ? 6 : 2);
+        $("town-npc-text").textContent = res.msg;
+        renderChurch();
+      };
+      box.appendChild(btn);
+    }
+  };
+  renderChurch();
+  win.classList.remove("hidden");
+}
+
+/* --------------------------------------------------------------------------
+ * 4C. Training Waterfall (修行的瀑布: DF_0E.LZS + TALK #1430 + Repeatable Battle)
+ * ------------------------------------------------------------------------ */
+async function enterTrainingWaterfall() {
+  audio.unlock();
+  await playMovie("assets/movies/df_0e.dfmov", 22, 12);
+  await startStage(28, [1430]);
+}
+
+/* --------------------------------------------------------------------------
+ * 4D. Built-in Scenario Editor (設計戰場: 玩家01–09, SYS.TAB[0..4])
+ * ------------------------------------------------------------------------ */
+function openScenarioEditor(fromScreen = "world") {
+  editorReturnScreen = fromScreen;
+  loadEditorSlot(editorState.slot);
+  showScreen("editor");
+}
+
+function loadEditorSlot(slot) {
+  editorState.slot = Math.max(1, Math.min(9, slot));
+  const raw = localStorage.getItem(`dforce_custom_stage_${editorState.slot}`);
+  if (raw) {
+    try {
+      const saved = JSON.parse(raw);
+      editorState.mapId = saved.mapId || 0;
+      editorState.battleBgId = saved.battleBgId || 1;
+      editorState.grid = saved.grid;
+      editorState.enemies = saved.enemies || [];
+    } catch {
+      raw && localStorage.removeItem(`dforce_custom_stage_${editorState.slot}`);
+    }
+  }
+  if (!editorState.grid || !raw) {
+    const base = loader.specs.maps.maps[editorState.mapId];
+    editorState.grid = base.grid.map((r) => [...r]);
+    editorState.enemies = [{ charId: 31, x: 18, y: 12 }, { charId: 33, x: 15, y: 15 }, { charId: 34, x: 21, y: 15 }];
+  }
+  updateEditorLabels();
+  renderEditor();
+}
+
+function updateEditorLabels() {
+  $("ed-slot-label").textContent = `玩家0${editorState.slot}`;
+  $("ed-map-label").textContent = `底圖 ${String(editorState.mapId + 1).padStart(2, "0")}`;
+  $("ed-bg-label").textContent = `戰場背景 ${String(editorState.battleBgId).padStart(2, "0")}`;
+  const ch = loader.charById.get(editorState.enemyCharId);
+  $("ed-enemy-label").textContent = ch ? `${ch.name} (Lv${ch.level})` : `#${editorState.enemyCharId}`;
+  $("btn-ed-mode-tile").classList.toggle("gold", editorState.mode === "tile");
+  $("btn-ed-mode-enemy").classList.toggle("gold", editorState.mode === "enemy");
+  $("btn-ed-mode-erase").classList.toggle("gold", editorState.mode === "erase");
+  $("ed-enemy-bar").classList.toggle("hidden", editorState.mode !== "enemy");
+  $("ed-status").textContent = `敵軍數量：${editorState.enemies.length}　畫筆圖塊：#${editorState.brushTile}`;
+}
+
+async function renderEditor() {
+  const canvas = $("editor-canvas");
+  if (!canvas || !editorState.grid) return;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  const mapSpec = loader.specs.maps.maps[editorState.mapId];
+  const tileRes = await loader.loadImage(`images/map_tiles/map_${String(editorState.mapId).padStart(2, "0")}.png`);
+  const tImg = tileRes ? tileRes.img : null;
+
+  ctx.fillStyle = "#081210";
+  ctx.fillRect(0, 0, 432, 432);
+  for (let y = 0; y < 36; y++) {
+    for (let x = 0; x < 36; x++) {
+      const tid = editorState.grid[y][x];
+      if (tImg) {
+        const sx = (tid % 16) * 24, sy = Math.floor(tid / 16) * 24;
+        ctx.drawImage(tImg, sx, sy, 24, 24, x * 12, y * 12, 12, 12);
+      } else {
+        ctx.fillStyle = (tid & 1) ? "#2b5e4c" : "#1f4739";
+        ctx.fillRect(x * 12, y * 12, 12, 12);
+      }
+    }
+  }
+  // Draw player spawn markers (blue) & enemies (red)
+  const spawns = [{ x: 18, y: 28 }, { x: 17, y: 29 }, { x: 19, y: 29 }, { x: 18, y: 30 }, { x: 16, y: 30 }, { x: 20, y: 30 }];
+  ctx.fillStyle = "rgba(56, 189, 248, 0.85)";
+  for (const sp of spawns) ctx.fillRect(sp.x * 12 + 2, sp.y * 12 + 2, 8, 8);
+  ctx.fillStyle = "#ef4444";
+  ctx.strokeStyle = "#fff2a6";
+  ctx.lineWidth = 1;
+  for (const en of editorState.enemies) {
+    ctx.fillRect(en.x * 12 + 1, en.y * 12 + 1, 10, 10);
+    ctx.strokeRect(en.x * 12 + 1, en.y * 12 + 1, 10, 10);
+  }
+
+  // Render tile palette (8x6 = 48 tiles visible at 28x28)
+  const pal = $("editor-palette");
+  const pctx = pal.getContext("2d");
+  pctx.imageSmoothingEnabled = false;
+  pctx.fillStyle = "#091d19";
+  pctx.fillRect(0, 0, pal.width, pal.height);
+  const totalTiles = Math.min(48, (mapSpec && mapSpec.tile_terrain_cost ? mapSpec.tile_terrain_cost.length : 48));
+  for (let i = 0; i < totalTiles; i++) {
+    const px = (i % 8) * 28, py = Math.floor(i / 8) * 28;
+    if (tImg) pctx.drawImage(tImg, (i % 16) * 24, Math.floor(i / 16) * 24, 24, 24, px + 2, py + 2, 24, 24);
+    if (i === editorState.brushTile) {
+      pctx.strokeStyle = "#fff2a6";
+      pctx.lineWidth = 2;
+      pctx.strokeRect(px + 1, py + 1, 26, 26);
+    }
+  }
+}
+
+function applyEditorCanvasAt(clientX, clientY) {
+  const canvas = $("editor-canvas");
+  const r = canvas.getBoundingClientRect();
+  const tx = Math.floor(((clientX - r.left) / r.width) * 36);
+  const ty = Math.floor(((clientY - r.top) / r.height) * 36);
+  if (tx < 0 || ty < 0 || tx >= 36 || ty >= 36) return;
+  if (editorState.mode === "tile") {
+    editorState.grid[ty][tx] = editorState.brushTile;
+  } else if (editorState.mode === "enemy") {
+    if (!editorState.enemies.some((e) => e.x === tx && e.y === ty) && editorState.enemies.length < 30) {
+      editorState.enemies.push({ charId: editorState.enemyCharId, x: tx, y: ty });
+      audio.playSfx(0);
+    }
+  } else if (editorState.mode === "erase") {
+    editorState.enemies = editorState.enemies.filter((e) => !(e.x === tx && e.y === ty));
+  }
+  updateEditorLabels();
+  renderEditor();
+}
+
+async function testPlayCustomStage() {
+  const custom = {
+    title: `玩家0${editorState.slot}`,
+    mapId: editorState.mapId,
+    battleBgId: editorState.battleBgId,
+    grid: editorState.grid,
+    enemies: editorState.enemies,
+  };
+  audio.unlock();
+  engine.loadCustomStage(custom);
+  await renderer.loadMapAssets(engine.mapId);
+  showScreen("battle");
+  clearSelection();
+  const hero = engine.units.find((u) => u.faction === "ally" && u.alive);
+  if (hero) {
+    cursorTile = { x: hero.x, y: hero.y };
+    renderer.hoverTile = { ...cursorTile };
+    renderer.centerOnTile(hero.x, hero.y);
+  }
+  audio.playBgm(14);
+  updateBattleHud();
+  flashPhaseBanner(`自訂戰場【${custom.title}】開戰！`);
 }
 
 function openWorldTown() {
@@ -408,10 +990,32 @@ function openWorldParty() {
         <button id="btn-wsub-close" class="dos-mini-btn">關閉</button>
       </div>
     </div>
-    <div id="party-rows" class="dos-list" style="max-height:365px;"></div>
+    <div id="party-rows" class="dos-list" style="max-height:255px;"></div>
+    <div class="dos-win-title" style="margin-top:6px;">部隊倉庫（${engine.convoy.length} 件，點擊領取給主角）</div>
+    <div id="convoy-rows" class="bpm-grid" style="max-height:80px;overflow-y:auto;"></div>
   `;
   $("btn-wsub-close").onclick = () => win.classList.add("hidden");
   $("btn-all-allies").onclick = () => { engine.unlockAllAllies(); audio.playSfx(6); openWorldParty(); };
+  const cBox = $("convoy-rows");
+  if (!engine.convoy.length) {
+    cBox.innerHTML = `<span style="font-size:12px;color:#cbe8e0;">倉庫目前為空</span>`;
+  } else {
+    engine.convoy.forEach((itemId, cIdx) => {
+      const meta = loader.itemById.get(itemId);
+      const cb = document.createElement("button");
+      cb.className = "bpm-cell";
+      cb.textContent = `領取：${meta ? meta.name : "道具#" + itemId}`;
+      cb.onclick = () => {
+        // Assign to first ally with bag space (starting with hero)
+        const targetCid = engine.rosterIds.find((id) => engine.getOrInitAllyState(id).inventory.length < 4);
+        if (targetCid == null) { audio.playSfx(2); return; }
+        const res = engine.transferConvoyToAlly(cIdx, targetCid);
+        audio.playSfx(res.ok ? 0 : 2);
+        openWorldParty();
+      };
+      cBox.appendChild(cb);
+    });
+  }
   const box = $("party-rows");
   for (const cid of engine.rosterIds) {
     const st = engine.getOrInitAllyState(cid);
@@ -531,7 +1135,7 @@ function openSaveModal(saveMode) {
     btn.disabled = saveMode === "load" && s.empty;
     btn.innerHTML = s.empty
       ? `<span>槽位 ${s.slot + 1}：— 空白 —</span><span></span>`
-      : `<span>槽位 ${s.slot + 1}：${s.heroName}｜${s.stageTitle}</span><span style="color:#9db4dc;font-size:11px;">${s.gold}G</span>`;
+      : `<span>槽位 ${s.slot + 1}：${s.heroName}｜${s.stageTitle}（${s.partyCount || 6}人）</span><span style="color:#cbe8e0;font-size:11px;">${s.savedAt ? s.savedAt.slice(5, 16) + " " : ""}${s.gold}G</span>`;
     btn.onclick = () => {
       if (saveMode === "save") {
         engine.saveToLocalStorage(s.slot);
@@ -565,6 +1169,63 @@ function openSettingsModal() {
           render();
         },
       },
+      {
+        label: `美術畫風：${loader.useHdArt ? "風格 C HD 重繪" : "原版 1995 256色像素"}`,
+        fn: () => {
+          loader.setUseHdArt(!loader.useHdArt);
+          $("title-bg-img").src = loader.resolveImageUrl("images/pcx360/pcx360_00.png").url;
+          render();
+        },
+      },
+      {
+        label: `訊息顯示速度：${msgSpeed === "fast" ? "快速" : "慢速"}`,
+        fn: () => {
+          msgSpeed = msgSpeed === "fast" ? "slow" : "fast";
+          render();
+        },
+      },
+      {
+        label: `地圖網點：${renderer && renderer.showGrid ? "開啟" : "關閉"}`,
+        fn: () => {
+          if (renderer) renderer.showGrid = !renderer.showGrid;
+          render();
+        },
+      },
+      {
+        label: `字型樣式：${useBitmapFont ? "原版 16×15 點陣 (FONT1616)" : "清晰明體"}`,
+        fn: () => {
+          useBitmapFont = !useBitmapFont;
+          document.body.classList.toggle("bitmap-font-mode", useBitmapFont);
+          render();
+        },
+      },
+      {
+        label: "結局畫面（重看破關動畫與結局）",
+        fn: () => {
+          modal.classList.add("hidden");
+          const ep = engine.getBranchingEndingDialogues();
+          playMovie("assets/movies/end.dfmov", 24, 10)
+            .then(() => playMovie("assets/movies/end1.dfmov", 24, 10))
+            .then(() => { showScreen("battle"); return playDialogueSequence(ep); })
+            .then(() => showScreen("title"));
+        },
+      },
+      {
+        label: "重播原版片頭動畫 (OPEN.LZS)",
+        fn: () => {
+          modal.classList.add("hidden");
+          playMovie("assets/movies/open.dfmov", 0, 12).then(() => showScreen("title"));
+        },
+      },
+      {
+        label: "播放原版過場動畫 (DF_0D / DF_0E)",
+        fn: () => {
+          modal.classList.add("hidden");
+          playMovie("assets/movies/df_0d.dfmov", 22, 12)
+            .then(() => playMovie("assets/movies/df_0e.dfmov", 22, 12))
+            .then(() => showScreen("title"));
+        },
+      },
     ];
     for (const r of rows) {
       const b = document.createElement("button");
@@ -573,6 +1234,27 @@ function openSettingsModal() {
       b.onclick = () => { audio.playSfx(0); r.fn(); };
       body.appendChild(b);
     }
+    // Original SYS.TAB RGB Window Background Color Tuner (R-/R+ G-/G+ B-/B+)
+    const rgbBox = document.createElement("div");
+    rgbBox.style.cssText = "padding:6px 8px;border-top:1px solid rgba(255,255,255,0.2);margin-top:4px;font-size:12px;";
+    rgbBox.innerHTML = `<div style="color:#fff2a6;margin-bottom:4px;">遊戲視窗底色：R:${winRgb[0]} G:${winRgb[1]} B:${winRgb[2]}</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;">
+        <button class="dos-mini-btn" data-c="0" data-d="-15">R-</button><button class="dos-mini-btn" data-c="0" data-d="15">R+</button>
+        <button class="dos-mini-btn" data-c="1" data-d="-15">G-</button><button class="dos-mini-btn" data-c="1" data-d="15">G+</button>
+        <button class="dos-mini-btn" data-c="2" data-d="-15">B-</button><button class="dos-mini-btn" data-c="2" data-d="15">B+</button>
+        <button class="dos-mini-btn gold" id="btn-rgb-reset">還原</button>
+      </div>`;
+    rgbBox.querySelectorAll("button[data-c]").forEach((btn) => {
+      btn.onclick = () => {
+        const c = Number(btn.dataset.c), d = Number(btn.dataset.d);
+        winRgb[c] = Math.max(8, Math.min(200, winRgb[c] + d));
+        applyWinRgb(); audio.playSfx(0); render();
+      };
+    });
+    rgbBox.querySelector("#btn-rgb-reset").onclick = () => {
+      winRgb = [27, 120, 103]; applyWinRgb(); audio.playSfx(0); render();
+    };
+    body.appendChild(rgbBox);
   };
   render();
   modal.classList.remove("hidden");
@@ -580,9 +1262,29 @@ function openSettingsModal() {
 
 function openStageSelectModal() {
   const modal = $("system-modal");
-  $("sys-modal-title").textContent = "選擇戰場（原版 31 關）";
+  $("sys-modal-title").textContent = "選擇戰場（原版 31 關／設計戰場）";
   const body = $("sys-modal-body");
   body.innerHTML = "";
+  const edBtn = document.createElement("button");
+  edBtn.className = "dos-item gold";
+  edBtn.innerHTML = `${iconSpan(12)}<span>★ 設計戰場（自訂玩家01–09）</span>`;
+  edBtn.onclick = () => {
+    audio.playSfx(0);
+    modal.classList.add("hidden");
+    openScenarioEditor("title");
+  };
+  body.appendChild(edBtn);
+
+  const wfBtn = document.createElement("button");
+  wfBtn.className = "dos-item gold";
+  wfBtn.innerHTML = `${iconSpan(26)}<span>★ 修行的瀑布（練功關卡）</span>`;
+  wfBtn.onclick = () => {
+    audio.playSfx(0);
+    modal.classList.add("hidden");
+    enterTrainingWaterfall();
+  };
+  body.appendChild(wfBtn);
+
   loader.specs.stages.stages.slice(0, 31).forEach((st) => {
     const btn = document.createElement("button");
     btn.className = "dos-item";
@@ -600,8 +1302,14 @@ function openStageSelectModal() {
 /* --------------------------------------------------------------------------
  * 7. Tactical Battle (Full-bleed 360x240 DOS canvas + floating command menus)
  * ------------------------------------------------------------------------ */
-async function startStage(stageId) {
+async function startStage(stageId, customDialogues = null) {
   audio.unlock();
+  if (stageId === 29 && !customDialogues) {
+    // Original DF_0D.LZS pre-final-boss dramatic cutscene!
+    await playMovie("assets/movies/df_0d.dfmov", 23, 12);
+  }
+  bossTalkDone = false;
+  if (renderer) renderer.paused = false;
   engine.loadStage(stageId, engine.selectedDeployIds);
   await renderer.loadMapAssets(engine.mapId);
   showScreen("battle");
@@ -618,7 +1326,7 @@ async function startStage(stageId) {
   audio.playBgm(mapBgm ? mapBgm.bgm_track_id : 14);
   updateBattleHud();
 
-  const dlgIds = STAGE_DIALOGUES[engine.stageId];
+  const dlgIds = customDialogues || STAGE_DIALOGUES[engine.stageId];
   if (dlgIds && dlgIds.length) {
     await playDialogueSequence(dlgIds);
   }
@@ -635,8 +1343,17 @@ function flashPhaseBanner(text) {
 function playDialogueSequence(ids) {
   return new Promise((resolve) => {
     let idx = 0;
+    let typeTimer = null;
+    let fullText = "";
+    let typingDone = true;
     const modal = $("dialogue-modal");
+    const stopTyping = () => {
+      if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
+      typingDone = true;
+      $("dlg-text").textContent = fullText;
+    };
     const renderOne = () => {
+      if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
       const id = ids[idx];
       const raw = loader.dialogueById.get(id);
       if (!raw) { finish(); return; }
@@ -649,10 +1366,31 @@ function playDialogueSequence(ids) {
       pImg.src = port.url;
       pImg.className = port.isHD ? "port-img" : "port-img pixel-blink";
       $("dlg-speaker").textContent = loader.getSpeakerName(spkId, engine.heroName);
-      $("dlg-text").textContent = loader.getDialogueText(id, engine.heroName);
+      const bmpCanvas = $("dlg-bitmap-canvas");
+      fullText = loader.getDialogueText(id, engine.heroName);
+      if (useBitmapFont && bitmapFont.ready && raw.glyph_ids && raw.glyph_ids.length) {
+        $("dlg-text").classList.add("hidden");
+        bmpCanvas.classList.remove("hidden");
+        bitmapFont.drawGlyphIds(bmpCanvas, raw.glyph_ids, { scale: 1, color: "#ffffff", shadow: "#0a2a24" });
+        typingDone = true;
+      } else {
+        $("dlg-text").classList.remove("hidden");
+        bmpCanvas.classList.add("hidden");
+        // Authentic DOS typewriter speed (快速 / 慢速)
+        let pos = 0;
+        typingDone = false;
+        $("dlg-text").textContent = "";
+        const ms = msgSpeed === "slow" ? 50 : 18;
+        typeTimer = setInterval(() => {
+          pos++;
+          $("dlg-text").textContent = fullText.slice(0, pos);
+          if (pos >= fullText.length) stopTyping();
+        }, ms);
+      }
       $("dlg-progress").textContent = `${idx + 1} / ${ids.length}`;
     };
     const next = () => {
+      if (!typingDone) { stopTyping(); return; }
       audio.playSfx(0);
       idx++;
       if (idx >= ids.length) finish();
@@ -663,6 +1401,7 @@ function playDialogueSequence(ids) {
       else if (e.key === "Escape") { e.preventDefault(); finish(); }
     };
     const finish = () => {
+      if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
       window.removeEventListener("keydown", onKey);
       modal.onclick = null;
       modal.classList.add("hidden");
@@ -723,29 +1462,79 @@ function updateBattleHud() {
 function openUnitCommandMenu(unit) {
   actionState = "cmd";
   const win = $("battle-cmd-win");
-  win.style.top = "60px";
+  win.style.top = "64px";
   win.style.right = "14px";
   win.innerHTML = `<div class="dos-win-title">${unit.name}</div>`;
 
   const targets = engine.computeAttackTargets(unit);
-  const cmds = [
-    { label: "攻擊", disabled: !targets.length, fn: () => enterAttackMode(unit) },
-    { label: "法術", disabled: !unit.spells.length || unit.silenceTurns > 0, fn: () => openSpellMenu(unit) },
-    { label: "道具", disabled: !unit.inventory.length, fn: () => openItemMenu(unit) },
-    { label: "待機", fn: () => { unit.acted = true; clearSelection(); updateBattleHud(); checkPhaseOver(); } },
-    {
-      label: unit.moved ? "取消移動" : "取消",
-      fn: () => {
-        if (unit.moved) { engine.undoMove(unit); enterMoveMode(unit); }
-        else clearSelection();
-      },
-    },
+  const spAttack = engine.getSpecialAttack(unit);
+  const spTargets = spAttack ? engine.computeSpecialTargets(unit) : [];
+  const nearChest = engine.getNearbyChest(unit);
+
+  // Classic 2x2 ICON.BLK 4-way primary battle command grid (攻擊 / 法術 / 道具 / 待機)
+  const grid = document.createElement("div");
+  grid.className = "dos-icon-bar";
+  const primaryCmds = [
+    { label: "攻擊", icon: 14, disabled: !targets.length, fn: () => enterAttackMode(unit) },
+    { label: "法術", icon: 13, disabled: !unit.spells.length || unit.silenceTurns > 0, fn: () => openSpellMenu(unit) },
+    { label: "道具", icon: 11, disabled: !unit.inventory.length, fn: () => openItemMenu(unit) },
+    { label: "待機", icon: 22, fn: () => { unit.acted = true; clearSelection(); updateBattleHud(); checkPhaseOver(); } },
   ];
-  for (const c of cmds) {
+  let firstActive = false;
+  for (const c of primaryCmds) {
     const b = document.createElement("button");
-    b.className = "dos-item";
+    b.className = `dos-icon-cmd ${!c.disabled && !firstActive ? "active" : ""}`;
+    if (!c.disabled && !firstActive) firstActive = true;
     b.disabled = !!c.disabled;
-    b.textContent = c.label;
+    b.innerHTML = `${iconSpan(c.icon)}<span>${c.label}</span>`;
+    b.onclick = () => { audio.playSfx(0); win.classList.add("hidden"); c.fn(); };
+    grid.appendChild(b);
+  }
+  win.appendChild(grid);
+
+  // Contextual extras: 必殺技 (SYS.TAB special_attacks), 搜尋 (Chests), 取消
+  const extraCmds = [];
+  if (spAttack) {
+    extraCmds.push({
+      label: `★ ${spAttack.name}`,
+      icon: 15,
+      gold: true,
+      disabled: !spTargets.length,
+      fn: () => {
+        actionState = "special";
+        renderer.moveTiles.clear(); renderer.spellTiles.clear(); renderer.aoeTiles.clear(); renderer.previewPath = [];
+        renderer.attackTiles = new Set(spTargets.map((t) => `${t.x},${t.y}`));
+      },
+    });
+  }
+  if (nearChest) {
+    extraCmds.push({
+      label: "搜尋寶箱",
+      icon: 10,
+      gold: true,
+      fn: () => {
+        const res = engine.searchChest(unit);
+        audio.playSfx(res.ok ? 6 : 2);
+        if (res.ok) renderer.addFloatText(unit.x, unit.y, `獲得 ${res.itemName}！`, "#fff2a6");
+        clearSelection();
+        updateBattleHud();
+        checkPhaseOver();
+      },
+    });
+  }
+  extraCmds.push({
+    label: unit.moved ? "取消移動" : "取消",
+    icon: 6,
+    fn: () => {
+      if (unit.moved) { engine.undoMove(unit); enterMoveMode(unit); }
+      else clearSelection();
+    },
+  });
+  for (const c of extraCmds) {
+    const b = document.createElement("button");
+    b.className = `dos-item ${c.gold ? "gold" : ""}`;
+    b.disabled = !!c.disabled;
+    b.innerHTML = `${iconSpan(c.icon)}<span>${c.label}</span>`;
     b.onclick = () => { audio.playSfx(0); win.classList.add("hidden"); c.fn(); };
     win.appendChild(b);
   }
@@ -754,25 +1543,24 @@ function openUnitCommandMenu(unit) {
 
 function openBattleSystemMenu() {
   const win = $("battle-cmd-win");
-  win.style.top = "60px";
+  win.style.top = "64px";
   win.style.right = "14px";
   win.innerHTML = `<div class="dos-win-title">戰場選單</div>`;
   const cmds = [
-    { label: "結束回合", gold: true, fn: () => runEnemyPhase() },
-    { label: "存入資料", fn: () => openSaveModal("save") },
-    { label: "載入資料", fn: () => openSaveModal("load") },
-    { label: "系統設定", fn: () => openSettingsModal() },
-    { label: "返回大地圖", fn: () => { audio.playBgm(0); showScreen("world"); } },
-    { label: "回到標題", fn: () => { audio.stopBgm(); showScreen("title"); } },
-    { label: "取消", fn: () => {} },
+    { label: "結束回合", icon: 22, gold: true, fn: () => runEnemyPhase() },
+    { label: "存入資料", icon: 3, fn: () => openSaveModal("save") },
+    { label: "載入資料", icon: 4, fn: () => openSaveModal("load") },
+    { label: "系統設定", icon: 5, fn: () => openSettingsModal() },
+    { label: "返回大地圖", icon: 7, fn: () => { audio.playBgm(0); showScreen("world"); } },
+    { label: "回到標題", icon: 6, fn: () => { audio.stopBgm(); showScreen("title"); } },
   ];
-  for (const c of cmds) {
+  cmds.forEach((c, i) => {
     const b = document.createElement("button");
-    b.className = `dos-item ${c.gold ? "gold" : ""}`;
-    b.textContent = c.label;
+    b.className = `dos-item ${c.gold ? "gold" : ""} ${i === 0 ? "active" : ""}`;
+    b.innerHTML = `${iconSpan(c.icon)}<span>${c.label}</span>`;
     b.onclick = () => { audio.playSfx(0); win.classList.add("hidden"); c.fn(); };
     win.appendChild(b);
-  }
+  });
   win.classList.remove("hidden");
 }
 
@@ -800,24 +1588,28 @@ function enterAttackMode(unit) {
 
 function openSpellMenu(unit) {
   const sub = $("battle-sub-win");
-  sub.innerHTML = `<div class="dos-win-title">法術（MP ${unit.mp}/${unit.mpMax}）</div>`;
+  sub.innerHTML = `<div class="dos-win-title">法術（可選施放等級｜MP ${unit.mp}/${unit.mpMax}）</div>`;
+  const rankLabels = ["一級", "二級", "三級", "四級"];
   for (const sp of unit.spells) {
-    const info = engine.getSpellLevelInfo(sp.spell_id, sp.level);
-    if (!info) continue;
-    const btn = document.createElement("button");
-    btn.className = "dos-item";
-    btn.disabled = unit.mp < info.info.mp_cost;
-    btn.innerHTML = `${iconSpan(26 + sp.spell_id)}<span>${sp.spell_name} Lv${sp.level} (MP${info.info.mp_cost})</span>`;
-    btn.onclick = () => {
-      sub.classList.add("hidden");
-      actionState = "spell";
-      activeSpell = { spellId: sp.spell_id, level: sp.level, info: info.info, name: sp.spell_name };
-      renderer.moveTiles.clear();
-      renderer.attackTiles.clear();
-      renderer.spellTiles = new Set(engine.computeSpellTiles(unit, sp.spell_id, sp.level).map((t) => `${t.x},${t.y}`));
-      audio.playSfx(0);
-    };
-    sub.appendChild(btn);
+    const maxRank = Math.max(1, Math.min(4, sp.level || 1));
+    for (let lv = 1; lv <= maxRank; lv++) {
+      const info = engine.getSpellLevelInfo(sp.spell_id, lv);
+      if (!info) continue;
+      const btn = document.createElement("button");
+      btn.className = "dos-item";
+      btn.disabled = unit.mp < info.info.mp_cost;
+      btn.innerHTML = `${iconSpan(26 + sp.spell_id)}<span>${sp.spell_name} ${rankLabels[lv - 1] || "Lv" + lv} (MP${info.info.mp_cost})</span>`;
+      btn.onclick = () => {
+        sub.classList.add("hidden");
+        actionState = "spell";
+        activeSpell = { spellId: sp.spell_id, level: lv, info: info.info, name: sp.spell_name };
+        renderer.moveTiles.clear();
+        renderer.attackTiles.clear();
+        renderer.spellTiles = new Set(engine.computeSpellTiles(unit, sp.spell_id, lv).map((t) => `${t.x},${t.y}`));
+        audio.playSfx(0);
+      };
+      sub.appendChild(btn);
+    }
   }
   sub.classList.remove("hidden");
 }
@@ -836,8 +1628,15 @@ function openItemMenu(unit) {
     btn.onclick = () => {
       sub.classList.add("hidden");
       if (isConsumable) {
-        const msg = engine.useConsumable(unit, idx);
+        const res = engine.useConsumable(unit, idx);
+        const msg = typeof res === "object" && res ? res.msg : res;
         audio.playSfx(4);
+        if (res && res.retreat) {
+          clearSelection();
+          audio.playBgm(0);
+          showScreen("world");
+          return;
+        }
         renderer.addFloatText(unit.x, unit.y, msg, "#86efac");
         clearSelection();
         updateBattleHud();
@@ -861,9 +1660,9 @@ async function handleTileConfirm(tx, ty) {
   const clickedUnit = engine.getUnitAt(tx, ty);
   const key = `${tx},${ty}`;
 
-  if (actionState === "attack" && renderer.selectedUnit) {
+  if ((actionState === "attack" || actionState === "special") && renderer.selectedUnit) {
     if (renderer.attackTiles.has(key) && clickedUnit) {
-      await executeAttackSequence(renderer.selectedUnit, clickedUnit);
+      await executeAttackSequence(renderer.selectedUnit, clickedUnit, actionState === "special");
       return;
     }
     openUnitCommandMenu(renderer.selectedUnit);
@@ -925,9 +1724,18 @@ async function handleTileConfirm(tx, ty) {
   }
 }
 
-async function executeAttackSequence(attacker, defender) {
+async function executeAttackSequence(attacker, defender, isSpecial = false) {
+  // Mid-battle Boss encounter dialogue (TALK.BLK) on first engagement with Stage Boss!
+  if (!bossTalkDone && defender.faction === "enemy") {
+    const boss = engine.units.filter((u) => u.faction === "enemy" && u.alive).sort((a, b) => b.level - a.level || b.hpMax - a.hpMax)[0];
+    const bDlg = BOSS_BATTLE_DIALOGUES[engine.stageId];
+    if (boss && defender.uid === boss.uid && bDlg && bDlg.length) {
+      bossTalkDone = true;
+      await playDialogueSequence(bDlg);
+    }
+  }
   const bgId = engine.getBattleBgId(defender.x, defender.y);
-  const events = engine.resolvePhysicalAttack(attacker, defender);
+  const events = isSpecial ? engine.resolveSpecialAttack(attacker, defender) : engine.resolvePhysicalAttack(attacker, defender);
   await playPhysicalCutscene(attacker, defender, bgId, events);
   for (const ev of events) {
     if (ev.type === "attack" || ev.type === "counter") {
@@ -950,15 +1758,17 @@ async function playPhysicalCutscene(attacker, defender, bgId, events) {
   const hit1 = events.find((e) => e.type === "attack");
   const hit2 = events.find((e) => e.type === "counter");
   let msg = hit1
-    ? `${attacker.name} 發動攻擊！${hit1.miss ? "但是落空了！" : `給予 ${defender.name} ${hit1.damage}${hit1.crit ? "（會心一擊！）" : ""} 點傷害${hit1.killed ? "，將其擊倒！" : "。"}`}`
+    ? `${attacker.name} ${hit1.specialName ? `使出必殺技【${hit1.specialName}】！` : "發動攻擊！"}${hit1.miss ? "但是落空了！" : `給予 ${defender.name} ${hit1.damage}${hit1.crit ? "（會心一擊！）" : ""} 點傷害${hit1.killed ? "，將其擊倒！" : "。"}`}`
     : "";
   if (hit2) {
     msg += `\n${defender.name} 展開反擊！${hit2.miss ? "落空了！" : `造成 ${hit2.damage} 點傷害${hit2.killed ? "，我方倒下！" : "。"}`}`;
   }
   $("cs-log").textContent = msg;
   modal.classList.remove("hidden");
+  const attRange = engine.getAttackRange(attacker);
+  const defRange = engine.getAttackRange(defender);
   await Promise.race([
-    battleAnim.playPhysical(attacker, defender, bgId, events).then(() => new Promise((r) => setTimeout(r, 240))),
+    battleAnim.playPhysical(attacker, defender, bgId, events, attRange, defRange).then(() => new Promise((r) => setTimeout(r, 240))),
     new Promise((r) => { modal.onclick = () => r(); }),
   ]);
   modal.onclick = null;
@@ -971,8 +1781,9 @@ async function playMagicCutscene(caster, bgId, spellId, spellName, events, level
   const modal = $("battle-cutscene");
   $("cs-log").textContent = `${caster.name} 詠唱了法術【${spellName}】！`;
   modal.classList.remove("hidden");
+  const primaryTarget = (events && events.find((e) => e.target)) ? events.find((e) => e.target).target : null;
   await Promise.race([
-    battleAnim.playMagic(caster, null, bgId, spellId, level).then(() => new Promise((r) => setTimeout(r, 200))),
+    battleAnim.playMagic(caster, primaryTarget, bgId, spellId, level).then(() => new Promise((r) => setTimeout(r, 200))),
     new Promise((r) => { modal.onclick = () => r(); }),
   ]);
   modal.onclick = null;
@@ -991,16 +1802,26 @@ function checkPhaseOver() {
       $("btn-next-stage").classList.toggle("hidden", engine.stageId >= 30);
       $("result-modal").classList.remove("hidden");
     };
-    if (isFinal) playDialogueSequence(ENDING_EPILOGUES).then(showRes);
-    else showRes();
+    if (isFinal) {
+      const epilogueIds = engine.getBranchingEndingDialogues();
+      playMovie("assets/movies/end.dfmov", 24, 10)
+        .then(() => playMovie("assets/movies/end1.dfmov", 24, 10))
+        .then(() => { showScreen("battle"); return playDialogueSequence(epilogueIds); })
+        .then(showRes);
+    } else if (STAGE_VICTORY_DIALOGUES[engine.stageId]) {
+      playDialogueSequence(STAGE_VICTORY_DIALOGUES[engine.stageId]).then(showRes);
+    } else showRes();
     return;
   }
   if (engine.phase === "defeat") {
     audio.playSfx(7);
-    $("result-title").textContent = "全軍覆沒";
-    $("result-desc").textContent = "我方部隊全滅，請重新整編再戰。";
-    $("btn-next-stage").classList.add("hidden");
-    $("result-modal").classList.remove("hidden");
+    playMovie("assets/movies/die.dfmov", 25, 12).then(() => {
+      showScreen("battle");
+      $("result-title").textContent = "全軍覆沒";
+      $("result-desc").textContent = "我方部隊全滅，請重新整編再戰。";
+      $("btn-next-stage").classList.add("hidden");
+      $("result-modal").classList.remove("hidden");
+    });
     return;
   }
   if (engine.phase === "player" && !engine.units.some((u) => u.faction === "ally" && u.alive && !u.acted)) {
@@ -1046,9 +1867,17 @@ async function runEnemyPhase() {
   }
 
   engine.startPlayerPhase();
+  const reinf = engine.checkTurnReinforcements();
   actionState = "idle";
   updateBattleHud();
-  flashPhaseBanner(`第 ${engine.turn} 回合 — 我方行動`);
+  if (reinf.length) {
+    audio.playSfx(5);
+    flashPhaseBanner(`！敵軍增援部隊出現！`);
+    renderer.centerOnTile(reinf[0].x, reinf[0].y);
+    await new Promise((r) => setTimeout(r, 1200));
+  } else {
+    flashPhaseBanner(`第 ${engine.turn} 回合 — 我方行動`);
+  }
   const hero = engine.units.find((u) => u.faction === "ally" && u.alive);
   if (hero) {
     cursorTile = { x: hero.x, y: hero.y };
@@ -1096,9 +1925,11 @@ function bindEvents() {
   $("story-box").onclick = () => advanceStory();
 
   // World
-  $("btn-w-town").onclick = () => { audio.playSfx(0); openWorldTown(); };
+  $("btn-w-town").onclick = () => { audio.playSfx(0); openTownInterior($("world-loc-name").textContent || "聖克魯茲城", 1); };
+  $("btn-w-waterfall").onclick = () => { audio.playSfx(0); enterTrainingWaterfall(); };
   $("btn-w-party").onclick = () => { audio.playSfx(0); openWorldParty(); };
   $("btn-w-deploy").onclick = () => { audio.playSfx(0); openWorldDeploy(engine.stageId); };
+  $("btn-w-editor").onclick = () => { audio.playSfx(0); openScenarioEditor("world"); };
   $("btn-w-save").onclick = () => { audio.playSfx(0); openSaveModal("save"); };
   $("btn-w-load").onclick = () => { audio.playSfx(0); openSaveModal("load"); };
   $("btn-w-title").onclick = () => { audio.stopBgm(); showScreen("title"); };
@@ -1115,15 +1946,88 @@ function bindEvents() {
     const r = wCanvas.getBoundingClientRect();
     const mx = ((e.clientX - r.left) / r.width) * 64;
     const my = ((e.clientY - r.top) / r.height) * 64;
+    if (tryMoveWorldHero(mx, my)) {
+      worldHero.step++;
+      drawWorldMap();
+      updateWorldTop();
+    } else {
+      audio.playSfx(2);
+    }
     const idx = worldLocations.findIndex((l) => Math.hypot(l.x - mx, l.y - my) < 3.5);
     if (idx >= 0) {
       audio.playSfx(0);
-      if (worldLocations[idx].name.includes("城") || worldLocations[idx].name.includes("村") || worldLocations[idx].name.includes("鎮")) {
-        openWorldTown();
-      } else {
-        openWorldDeploy(Math.min(30, idx));
-      }
+      enterWorldLocationAtHero();
     }
+  });
+
+  // Town Interior Free-Roam Controls
+  $("btn-town-exit").onclick = () => { audio.playSfx(2); showScreen("world"); };
+  const tCanvas = $("town-canvas");
+  tCanvas.addEventListener("click", (e) => {
+    if (!$("town-shop-win").classList.contains("hidden")) return;
+    const r = tCanvas.getBoundingClientRect();
+    const cx = ((e.clientX - r.left) / r.width) * 720;
+    const cy = ((e.clientY - r.top) / r.height) * 480;
+    const clickedNpc = townState.npcs.find((n) => Math.hypot(n.x - cx, n.y - cy) < 36);
+    if (clickedNpc) {
+      townState.heroX = clickedNpc.x;
+      townState.heroY = Math.min(365, clickedNpc.y + 38);
+      renderTownInterior();
+      interactTownNpc(clickedNpc);
+    } else if (cy >= 265 && cy <= 395) {
+      townState.heroX = Math.max(40, Math.min(680, cx));
+      townState.heroY = Math.max(288, Math.min(365, cy));
+      townState.step++;
+      renderTownInterior();
+    }
+  });
+
+  // Scenario Editor Controls
+  $("btn-ed-slot-prev").onclick = () => { audio.playSfx(0); loadEditorSlot(editorState.slot > 1 ? editorState.slot - 1 : 9); };
+  $("btn-ed-slot-next").onclick = () => { audio.playSfx(0); loadEditorSlot(editorState.slot < 9 ? editorState.slot + 1 : 1); };
+  $("btn-ed-map-prev").onclick = () => {
+    audio.playSfx(0);
+    editorState.mapId = (editorState.mapId + 30) % 31;
+    editorState.grid = loader.specs.maps.maps[editorState.mapId].grid.map((r) => [...r]);
+    updateEditorLabels(); renderEditor();
+  };
+  $("btn-ed-map-next").onclick = () => {
+    audio.playSfx(0);
+    editorState.mapId = (editorState.mapId + 1) % 31;
+    editorState.grid = loader.specs.maps.maps[editorState.mapId].grid.map((r) => [...r]);
+    updateEditorLabels(); renderEditor();
+  };
+  $("btn-ed-bg-prev").onclick = () => { audio.playSfx(0); editorState.battleBgId = editorState.battleBgId > 1 ? editorState.battleBgId - 1 : 99; updateEditorLabels(); };
+  $("btn-ed-bg-next").onclick = () => { audio.playSfx(0); editorState.battleBgId = editorState.battleBgId < 99 ? editorState.battleBgId + 1 : 1; updateEditorLabels(); };
+  $("btn-ed-mode-tile").onclick = () => { editorState.mode = "tile"; updateEditorLabels(); };
+  $("btn-ed-mode-enemy").onclick = () => { editorState.mode = "enemy"; updateEditorLabels(); };
+  $("btn-ed-mode-erase").onclick = () => { editorState.mode = "erase"; updateEditorLabels(); };
+  $("btn-ed-en-prev").onclick = () => { editorState.enemyCharId = editorState.enemyCharId > 31 ? editorState.enemyCharId - 1 : 83; updateEditorLabels(); };
+  $("btn-ed-en-next").onclick = () => { editorState.enemyCharId = editorState.enemyCharId < 83 ? editorState.enemyCharId + 1 : 31; updateEditorLabels(); };
+  $("btn-ed-save").onclick = () => {
+    localStorage.setItem(`dforce_custom_stage_${editorState.slot}`, JSON.stringify({
+      mapId: editorState.mapId, battleBgId: editorState.battleBgId, grid: editorState.grid, enemies: editorState.enemies,
+    }));
+    audio.playSfx(6);
+    $("ed-status").textContent = `已儲存至「玩家0${editorState.slot}」！`;
+  };
+  $("btn-ed-play").onclick = () => { audio.playSfx(0); testPlayCustomStage(); };
+  $("btn-ed-exit").onclick = () => { audio.playSfx(2); showScreen(editorReturnScreen); };
+
+  const edCanvas = $("editor-canvas");
+  edCanvas.addEventListener("mousedown", (e) => { editorState.painting = true; applyEditorCanvasAt(e.clientX, e.clientY); });
+  edCanvas.addEventListener("mousemove", (e) => { if (editorState.painting) applyEditorCanvasAt(e.clientX, e.clientY); });
+  window.addEventListener("mouseup", () => { editorState.painting = false; });
+  $("editor-palette").addEventListener("click", (e) => {
+    const pal = $("editor-palette");
+    const r = pal.getBoundingClientRect();
+    const col = Math.floor(((e.clientX - r.left) / r.width) * 8);
+    const row = Math.floor(((e.clientY - r.top) / r.height) * 6);
+    editorState.brushTile = Math.max(0, Math.min(47, row * 8 + col));
+    editorState.mode = "tile";
+    audio.playSfx(0);
+    updateEditorLabels();
+    renderEditor();
   });
 
   // Music Room
@@ -1159,14 +2063,36 @@ function bindEvents() {
     isDragging = true; dragMoved = false; lastMouse = { x: e.clientX, y: e.clientY };
   });
 
+  bCanvas.addEventListener("mouseleave", () => {
+    renderer.edgeScrollDir = { x: 0, y: 0 };
+  });
+
   window.addEventListener("mousemove", (e) => {
-    if (mode !== "battle") return;
+    if (mode !== "battle") {
+      if (renderer) renderer.edgeScrollDir = { x: 0, y: 0 };
+      return;
+    }
     if (isDragging) {
       const dx = e.clientX - lastMouse.x, dy = e.clientY - lastMouse.y;
       if (Math.abs(dx) + Math.abs(dy) > 4) dragMoved = true;
       renderer.panBy(dx, dy);
       lastMouse = { x: e.clientX, y: e.clientY };
     }
+    // Mouse edge-scrolling: moving cursor within 36px of any battle-canvas edge pans camera!
+    const rect = bCanvas.getBoundingClientRect();
+    const rx = e.clientX - rect.left;
+    const ry = e.clientY - rect.top;
+    const edge = 36;
+    const menuOpen = !$("battle-cmd-win").classList.contains("hidden") || !$("battle-sub-win").classList.contains("hidden") || !$("dialogue-modal").classList.contains("hidden");
+    if (!menuOpen && rx >= 0 && ry >= 0 && rx <= rect.width && ry <= rect.height) {
+      renderer.edgeScrollDir = {
+        x: rx < edge ? -1 : rx > rect.width - edge ? 1 : 0,
+        y: ry < edge ? -1 : ry > rect.height - edge ? 1 : 0,
+      };
+    } else {
+      renderer.edgeScrollDir = { x: 0, y: 0 };
+    }
+
     const t = renderer.screenToTile(e.clientX, e.clientY);
     if (t.x >= 0 && t.y >= 0 && t.x < engine.map.width && t.y < engine.map.height) {
       cursorTile = t;
@@ -1191,6 +2117,13 @@ function bindEvents() {
     }
   });
 
+  // Mouse wheel also scrolls map vertically (Shift+Wheel horizontally)
+  bCanvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    if (e.shiftKey) renderer.panBy(-e.deltaY * 0.6, 0);
+    else renderer.panBy(-e.deltaX * 0.6, -e.deltaY * 0.6);
+  }, { passive: false });
+
   window.addEventListener("mouseup", (e) => {
     if (!isDragging) return;
     isDragging = false;
@@ -1207,16 +2140,16 @@ function bindEvents() {
     }
   });
 
-  // Helper: authentic DOS keyboard navigation for any visible .dos-item menu container
+  // Helper: authentic DOS keyboard navigation for any visible .dos-item / .dos-icon-cmd menu container
   function handleDosMenuKey(containerId, e, onEsc = null) {
     const box = $(containerId);
     if (!box || box.classList.contains("hidden")) return false;
-    const btns = Array.from(box.querySelectorAll("button.dos-item:not(:disabled)"));
+    const btns = Array.from(box.querySelectorAll("button.dos-item:not(:disabled), button.dos-icon-cmd:not(:disabled)"));
     if (!btns.length) return false;
     let cur = btns.findIndex((b) => b.classList.contains("active"));
     if (cur < 0) cur = 0;
 
-    if (e.key === "ArrowDown" || e.key === "s") {
+    if (e.key === "ArrowDown" || e.key === "s" || e.key === "ArrowRight" || e.key === "d") {
       e.preventDefault();
       btns.forEach((b) => b.classList.remove("active"));
       const next = (cur + 1) % btns.length;
@@ -1225,7 +2158,7 @@ function bindEvents() {
       audio.playSfx(0);
       return true;
     }
-    if (e.key === "ArrowUp" || e.key === "w") {
+    if (e.key === "ArrowUp" || e.key === "w" || e.key === "ArrowLeft" || e.key === "a") {
       e.preventDefault();
       btns.forEach((b) => b.classList.remove("active"));
       const prev = (cur - 1 + btns.length) % btns.length;
@@ -1282,13 +2215,58 @@ function bindEvents() {
       else if (e.key === "Escape") { e.preventDefault(); startStage(0); }
       return;
     }
-    // 4. World Map
+    // 4. World Map Free-Roam + Menu
     if (mode === "world") {
       if (!$("world-sub-win").classList.contains("hidden")) {
         if (e.key === "Escape") { $("world-sub-win").classList.add("hidden"); audio.playSfx(2); }
         return;
       }
-      if (handleDosMenuKey("world-cmd-win", e)) return;
+      if (e.key === "m" || e.key === "M" || e.key === "Escape") {
+        e.preventDefault();
+        worldMenuActive = !worldMenuActive;
+        $("world-cmd-win").classList.toggle("hidden", !worldMenuActive);
+        audio.playSfx(0);
+        return;
+      }
+      if (worldMenuActive && handleDosMenuKey("world-cmd-win", e)) return;
+      let dx = 0, dy = 0;
+      if (e.key === "ArrowUp" || e.key === "w") { dy = -1.5; worldHero.facing = 2; }
+      else if (e.key === "ArrowDown" || e.key === "s") { dy = 1.5; worldHero.facing = 0; }
+      else if (e.key === "ArrowLeft" || e.key === "a") { dx = -1.5; worldHero.facing = 1; }
+      else if (e.key === "ArrowRight" || e.key === "d") { dx = 1.5; worldHero.facing = 3; }
+      if (dx || dy) {
+        e.preventDefault();
+        if (tryMoveWorldHero(worldHero.x + dx, worldHero.y + dy)) {
+          worldHero.step++;
+          drawWorldMap();
+          updateWorldTop();
+        }
+        return;
+      }
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        audio.playSfx(0);
+        enterWorldLocationAtHero();
+      }
+      return;
+    }
+    // 4B. Walkable Town Interior
+    if (mode === "town") {
+      if (!$("town-shop-win").classList.contains("hidden")) {
+        if (e.key === "Escape") { $("town-shop-win").classList.add("hidden"); audio.playSfx(2); }
+        return;
+      }
+      if (e.key === "Escape") { e.preventDefault(); audio.playSfx(2); showScreen("world"); return; }
+      if (e.key === "ArrowLeft" || e.key === "a") { e.preventDefault(); moveTownHero(-14, 0); return; }
+      if (e.key === "ArrowRight" || e.key === "d") { e.preventDefault(); moveTownHero(14, 0); return; }
+      if (e.key === "ArrowUp" || e.key === "w") { e.preventDefault(); moveTownHero(0, -10); return; }
+      if (e.key === "ArrowDown" || e.key === "s") { e.preventDefault(); moveTownHero(0, 10); return; }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); interactTownNpc(); return; }
+      return;
+    }
+    // 4C. Scenario Editor
+    if (mode === "editor") {
+      if (e.key === "Escape") { e.preventDefault(); audio.playSfx(2); showScreen(editorReturnScreen); }
       return;
     }
     // 5. Music Room
@@ -1299,6 +2277,13 @@ function bindEvents() {
     }
     // 6. Tactical Battle
     if (mode === "battle" && actionState !== "enemy_turn" && $("dialogue-modal").classList.contains("hidden")) {
+      if (e.key === "p" || e.key === "P") {
+        e.preventDefault();
+        renderer.paused = !renderer.paused;
+        audio.playSfx(0);
+        return;
+      }
+      if (renderer.paused) return;
       // If Spell/Item submenu is open, route keys there first
       if (handleDosMenuKey("battle-sub-win", e, () => {
         $("battle-sub-win").classList.add("hidden");
@@ -1327,6 +2312,18 @@ function bindEvents() {
         renderer.ensureTileVisible(cursorTile.x, cursorTile.y, 2);
         updateBattleHud();
         showUnitStatus(engine.getUnitAt(cursorTile.x, cursorTile.y) || renderer.selectedUnit);
+        // Live update path preview / spell AoE when moving cursor by keyboard!
+        if (actionState === "move" && activeMoveData && renderer.selectedUnit) {
+          const k = `${cursorTile.x},${cursorTile.y}`;
+          renderer.previewPath = renderer.moveTiles.has(k)
+            ? engine.reconstructPath(activeMoveData.parent, renderer.selectedUnit.x, renderer.selectedUnit.y, cursorTile.x, cursorTile.y)
+            : [];
+        } else if (actionState === "spell" && activeSpell) {
+          const k = `${cursorTile.x},${cursorTile.y}`;
+          renderer.aoeTiles = renderer.spellTiles.has(k)
+            ? new Set(engine.getAoeTiles(cursorTile.x, cursorTile.y, activeSpell.info.aoe_radius).map((p) => `${p.x},${p.y}`))
+            : new Set();
+        }
         return;
       }
       if (e.key === "Enter" || e.key === " ") {

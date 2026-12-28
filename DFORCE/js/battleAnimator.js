@@ -37,43 +37,91 @@ export class BattleAnimator {
     drawBox(W - 142, rightUnit, rightHp, rightUnit.faction === "ally");
   }
 
-  async _playSwing(bgRes, fgRes, actor, target, actorFrames, targetIdle, delays, hitEvent, hpState, actorOnRight) {
+  /**
+   * Compute authentic Shining Force / DFORCE battle placement:
+   *  - Enemy (front-view, facing RIGHT): stands on LEFT midground (centerX ~ 92, feetY ~ H - 18)
+   *  - Ally  (back-view,  facing LEFT):  stands on RIGHT foreground platform (centerX ~ 262, feetY ~ H - 4)
+   *  - NEVER horizontally flipped! Both ACK1[0..30] (allies) and ACK1[31..63]/ACK2 (enemies)
+   *    are already natively drawn facing each other in this exact perspective.
+   */
+  _drawCombatant(ctx, frame, baseFrame, onRight, W, H, offsetX = 0, offsetY = 0) {
+    if (!frame || !frame.res) return;
+    const f0 = baseFrame || frame;
+    const maxH = H - 26;
+    const fitScale = f0.h > maxH ? maxH / f0.h : 1;
+
+    const drawW = Math.round(frame.w * fitScale);
+    const drawH = Math.round(frame.h * fitScale);
+    const baseW = Math.round(f0.w * fitScale);
+    const baseH = Math.round(f0.h * fitScale);
+
+    // Preserve authentic frame-to-frame animation delta relative to idle frame 0
+    const relDx = Math.round((frame.x - f0.x) * fitScale);
+    const relDy = Math.round((frame.y - f0.y) * fitScale);
+
+    const anchorCenterX = onRight ? Math.round(W * 0.73) : Math.round(W * 0.26);
+    const anchorFeetY = onRight ? H - 4 : H - 18;
+
+    let x = anchorCenterX - Math.round(baseW / 2) + relDx + offsetX;
+    let y = anchorFeetY - baseH + relDy + offsetY;
+    x = Math.max(2, Math.min(W - drawW - 2, x));
+    y = Math.max(24, Math.min(H - drawH - 2, y));
+
+    ctx.drawImage(frame.res.img, x, y, drawW, drawH);
+  }
+
+  async _playSwing(bgRes, fgRes, actor, target, actorFrames, targetIdle, delays, hitEvent, hpState, actorOnRight, isRanged = false) {
     const ctx = this.ctx;
     const W = this.canvas.width;
     const H = this.canvas.height;
     const total = Math.max(1, actorFrames.length);
     const impactFrame = Math.floor(total / 2);
+    const actorBase = actorFrames[0] || null;
 
     for (let i = 0; i < total; i++) {
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, W, H);
       if (bgRes) ctx.drawImage(bgRes.img, 0, 0, W, H);
-      if (fgRes) ctx.drawImage(fgRes.img, 0, H - 48, 160, 48);
+      // FG0 foreground platform sits on the RIGHT-BOTTOM under the Ally!
+      if (fgRes) ctx.drawImage(fgRes.img, W - 160, H - 48, 160, 48);
 
       if (i === impactFrame && hitEvent && !hitEvent.miss) {
         if (actorOnRight) hpState.left = Math.max(0, hpState.left - hitEvent.damage);
         else hpState.right = Math.max(0, hpState.right - hitEvent.damage);
       }
 
-      if (targetIdle && targetIdle.res) {
-        const dx = actorOnRight ? 52 : W - 52 - targetIdle.w;
-        const dy = Math.min(H - targetIdle.h - 6, Math.max(28, targetIdle.y));
-        const shake = i >= impactFrame && hitEvent && !hitEvent.miss ? (i % 2 === 0 ? -4 : 4) : 0;
-        ctx.drawImage(targetIdle.res.img, dx + shake, dy, targetIdle.w, targetIdle.h);
+      // Authentic melee dash toward opponent (Ally on Right dashes LEFT; Enemy on Left dashes RIGHT)
+      const lungeProgress = i <= impactFrame ? i / Math.max(1, impactFrame) : (total - 1 - i) / Math.max(1, total - 1 - impactFrame);
+      const dashX = isRanged ? 0 : (actorOnRight ? -Math.round(lungeProgress * 42) : Math.round(lungeProgress * 42));
+      const shake = i >= impactFrame && hitEvent && !hitEvent.miss ? (i % 2 === 0 ? -4 : 4) : 0;
+
+      // Draw LEFT midground (Enemy) first, then RIGHT foreground (Ally) on top for authentic depth!
+      if (actorOnRight) {
+        // Target is Enemy (Left), Actor is Ally (Right)
+        this._drawCombatant(ctx, targetIdle, targetIdle, false, W, H, shake, 0);
+        this._drawCombatant(ctx, actorFrames[i], actorBase, true, W, H, dashX, 0);
+      } else {
+        // Actor is Enemy (Left), Target is Ally (Right)
+        this._drawCombatant(ctx, actorFrames[i], actorBase, false, W, H, dashX, 0);
+        this._drawCombatant(ctx, targetIdle, targetIdle, true, W, H, shake, 0);
       }
 
-      const af = actorFrames[i];
-      if (af && af.res) {
+      // Draw flying arrow/bolt projectile for ranged weapons!
+      if (isRanged && i > 0 && i <= impactFrame) {
+        const prog = i / Math.max(1, impactFrame);
+        const startX = actorOnRight ? Math.round(W * 0.68) : Math.round(W * 0.30);
+        const endX = actorOnRight ? Math.round(W * 0.26) : Math.round(W * 0.72);
+        const px = startX + (endX - startX) * prog;
+        const py = 74 - Math.sin(prog * Math.PI) * 18;
         ctx.save();
-        const ax = Math.min(W - af.w - 4, Math.max(8, af.x));
-        const ay = Math.min(H - af.h - 4, Math.max(24, af.y));
-        if (actorOnRight) {
-          ctx.drawImage(af.res.img, ax, ay, af.w, af.h);
-        } else {
-          ctx.translate(W, 0);
-          ctx.scale(-1, 1);
-          ctx.drawImage(af.res.img, ax, ay, af.w, af.h);
-        }
+        ctx.strokeStyle = "#fff2a6";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(px - (actorOnRight ? -14 : 14), py);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(px - 2, py - 2, 4, 4);
         ctx.restore();
       }
 
@@ -91,7 +139,7 @@ export class BattleAnimator {
     }
   }
 
-  async playPhysical(attacker, defender, bgId, events) {
+  async playPhysical(attacker, defender, bgId, events, attRange = 1, defRange = 1) {
     const bgRes = await this.loader.loadImage(this.loader.getBattleBgRelPath(bgId));
     const fgRes = await this.loader.loadImage(this.loader.getFgRelPath(bgId % 64));
     const ackAtt = this.loader.getAckAnimation(attacker.charId);
@@ -108,7 +156,6 @@ export class BattleAnimator {
     const hit2 = events.find((e) => e.type === "counter");
     const attOnRight = attacker.faction === "ally";
 
-    // Reconstruct pre-hit HP values for smooth HP bar drain
     const attPreHp = attacker.hp + (hit2 && !hit2.miss ? hit2.damage : 0);
     const defPreHp = defender.hp + (hit1 && !hit1.miss ? hit1.damage : 0);
     const hpState = {
@@ -117,12 +164,11 @@ export class BattleAnimator {
     };
 
     const attDelays = this.loader.specs.rules.animation_frame_delays.entries[attacker.charId] || [];
-    await this._playSwing(bgRes, fgRes, attacker, defender, attFrames, defFrames[0] || null, attDelays, hit1, hpState, attOnRight);
+    await this._playSwing(bgRes, fgRes, attacker, defender, attFrames, defFrames[0] || null, attDelays, hit1, hpState, attOnRight, attRange >= 2);
 
-    // Animate defender counterattack if it happened!
     if (hit2) {
       const defDelays = this.loader.specs.rules.animation_frame_delays.entries[defender.charId] || [];
-      await this._playSwing(bgRes, fgRes, defender, attacker, defFrames, attFrames[0] || null, defDelays, hit2, hpState, !attOnRight);
+      await this._playSwing(bgRes, fgRes, defender, attacker, defFrames, attFrames[0] || null, defDelays, hit2, hpState, !attOnRight, defRange >= 2);
     }
   }
 
@@ -131,17 +177,40 @@ export class BattleAnimator {
     const W = this.canvas.width;
     const H = this.canvas.height;
     const bgRes = await this.loader.loadImage(this.loader.getBattleBgRelPath(bgId));
+    const fgRes = await this.loader.loadImage(this.loader.getFgRelPath(bgId % 64));
+    const ackCaster = caster ? this.loader.getAckAnimation(caster.charId) : null;
+    const ackTarget = target ? this.loader.getAckAnimation(target.charId) : null;
+    const casterIdle = ackCaster && ackCaster.frames[0]
+      ? { ...ackCaster.frames[0], res: await this.loader.loadImage(ackCaster.frames[0].path) }
+      : null;
+    const targetIdle = ackTarget && ackTarget.frames[0]
+      ? { ...ackTarget.frames[0], res: await this.loader.loadImage(ackTarget.frames[0].path) }
+      : null;
+
     const magAnim = this.loader.getMagicAnimation(spellId, level);
     const frames = magAnim
       ? await Promise.all(magAnim.frames.map((f) => this.loader.loadImage(f.path).then((r) => ({ ...f, res: r }))))
       : [];
 
+    const casterOnRight = !caster || caster.faction === "ally";
     for (let i = 0; i < Math.max(1, frames.length); i++) {
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, W, H);
       if (bgRes) ctx.drawImage(bgRes.img, 0, 0, W, H);
+      if (fgRes) ctx.drawImage(fgRes.img, W - 160, H - 48, 160, 48);
+      if (casterOnRight) {
+        if (targetIdle) this._drawCombatant(ctx, targetIdle, targetIdle, false, W, H, 0, 0);
+        if (casterIdle) this._drawCombatant(ctx, casterIdle, casterIdle, true, W, H, 0, 0);
+      } else {
+        if (casterIdle) this._drawCombatant(ctx, casterIdle, casterIdle, false, W, H, 0, 0);
+        if (targetIdle) this._drawCombatant(ctx, targetIdle, targetIdle, true, W, H, 0, 0);
+      }
       const mf = frames[i];
-      if (mf && mf.res) ctx.drawImage(mf.res.img, mf.x, mf.y, mf.w, mf.h);
+      if (mf && mf.res) {
+        const mx = Math.max(0, Math.min(W - mf.w, mf.x));
+        const my = Math.max(0, Math.min(H - mf.h, mf.y));
+        ctx.drawImage(mf.res.img, mx, my, mf.w, mf.h);
+      }
       await new Promise((r) => setTimeout(r, Math.max(16, Math.round(80 * this.speedMultiplier))));
     }
   }

@@ -82,6 +82,12 @@ export class DataLoader {
     this.hdManifest = {};
     this.assetsManifest = {};
     this.imageCache = new Map();
+    this.useHdArt = true; // toggleable between Style C HD and 100% Original 256-color Pixel Art
+  }
+
+  setUseHdArt(flag) {
+    this.useHdArt = !!flag;
+    this.imageCache.clear();
   }
 
   async init(onProgress = () => {}) {
@@ -172,7 +178,7 @@ export class DataLoader {
   }
 
   resolveImageUrl(relPath) {
-    if (this.hdManifest && this.hdManifest[relPath]) {
+    if (this.useHdArt && this.hdManifest && this.hdManifest[relPath]) {
       return { url: this.hdManifest[relPath], isHD: true };
     }
     return { url: `assets/${relPath}`, isHD: false };

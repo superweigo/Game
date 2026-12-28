@@ -32,6 +32,34 @@ export const TERRAIN_NAMES = [
   "平地", "草地", "道路", "森林", "丘陵", "高山", "淺灘", "深水", "城牆", "障礙",
 ];
 
+// Authentic Class Promotion table (Lv.10+ at Town Church)
+const PROMOTION_MAP = {
+  "勇者": "聖勇者",
+  "劍士": "聖劍士",
+  "騎士": "聖騎士",
+  "弓箭手": "神射手",
+  "魔法師": "大魔導師",
+  "僧侶": "大祭司",
+  "戰士": "狂戰士",
+  "鳥人": "天馬騎士",
+  "忍者": "影武者",
+  "龍人": "龍騎士",
+};
+
+// Authentic SYS.TAB special_attacks for secret companions & Hero
+const SPECIAL_ATTACKS = {
+  1:  { name: "光明必殺斬", mult: 1.45, range: 1, mpCost: 4, minLv: 5, status: null },
+  2:  { name: "光明必殺斬", mult: 1.45, range: 1, mpCost: 4, minLv: 5, status: null },
+  26: { name: "魔神之鎚＋", mult: 1.45, range: 1, mpCost: 0, minLv: 1, status: "sleep" },
+  27: { name: "語言攻擊",   mult: 1.35, range: 2, mpCost: 0, minLv: 1, status: "silence" },
+  28: { name: "Ｈ本攻擊",   mult: 1.40, range: 2, mpCost: 0, minLv: 1, status: "blind" },
+  29: { name: "月寶冠攻擊", mult: 1.50, range: 3, mpCost: 0, minLv: 1, status: null },
+  30: { name: "愛的攻擊",   mult: 1.40, range: 2, mpCost: 0, minLv: 1, status: "def_down" },
+};
+
+// Stage treasure chest loot pool (rare weapons, stat seeds, secret items)
+const CHEST_LOOT_POOL = [37, 45, 46, 47, 49, 50, 51, 14, 18, 22, 27, 32, 63, 64, 65, 66, 67];
+
 // Progressive ally recruitment by stage cleared (all 29 allies 3..30)
 const RECRUIT_BY_STAGE = {
   0: [4, 11],       // 妮娜, 虎
@@ -62,6 +90,8 @@ export class TacticsEngine {
     this.nextUid = 1;
     this.gold = 500;
     this.clearedStages = new Set();
+    this.fallenAllies = new Set(); // tracks casualties for authentic branching endings!
+    this.chests = []; // battlefield treasure chests for 搜尋 command
     this.convoy = [36, 36, 38, 44]; // shared party item bag
     // Canonical Stage 0 starting party from TALK.BLK[91]: 主角, 凱伊(3), 多爾卡(21), 索菲亞(8), 羅伊(5), 吉斯(13)
     this.rosterIds = [1, 3, 21, 8, 5, 13];
@@ -137,11 +167,83 @@ export class TacticsEngine {
       def: base.stats.def,
       agi: base.stats.agi,
       move: Math.max(3, base.stats.move || 5),
+      promoted: false,
       inventory: base.inventory.map((it) => ({ ...it })),
       spells: base.spells.map((sp) => ({ ...sp })),
     };
     this.partyState.set(charId, st);
     return st;
+  }
+
+  canPromote(charId) {
+    const st = this.getOrInitAllyState(charId);
+    return st.level >= 10 && !st.promoted;
+  }
+
+  promoteAlly(charId) {
+    const st = this.getOrInitAllyState(charId);
+    if (st.promoted) return { ok: false, msg: `${st.name} 已經完成轉職！` };
+    if (st.level < 10) return { ok: false, msg: `${st.name} 需達 Lv.10 以上才可轉職（目前 Lv.${st.level}）。` };
+    const rawCls = st.className.replace(/\s+/g, "");
+    const nextCls = PROMOTION_MAP[rawCls] || `聖${rawCls}`;
+    st.promoted = true;
+    st.className = nextCls;
+    st.hpMax += 10; st.hp = st.hpMax;
+    if (st.mpMax > 0) { st.mpMax += 6; st.mp = st.mpMax; }
+    st.atk += 4; st.def += 4; st.agi += 3;
+    st.move = Math.min(8, st.move + 1);
+    return { ok: true, msg: `★ ${st.name} 成功轉職為【${nextCls}】！全能力大幅提升！` };
+  }
+
+  reviveAlly(charId) {
+    if (!this.fallenAllies.has(charId)) return { ok: false, msg: "該夥伴並未陣亡。" };
+    const cost = this.gold >= 100 ? 100 : 0;
+    this.gold -= cost;
+    this.fallenAllies.delete(charId);
+    const st = this.getOrInitAllyState(charId);
+    st.hp = st.hpMax;
+    st.mp = st.mpMax;
+    return { ok: true, msg: `★ 光明神蹟降臨！${st.name} 已於教會復活（花費 ${cost} G）！` };
+  }
+
+  _initStageChests() {
+    this.chests = [];
+    if (!this.map || this.stageId === 30) return;
+    // Place 2-3 authentic treasure chests on reachable passable tiles per stage
+    const candidates = [
+      { x: 6 + (this.stageId * 3) % 10, y: 8 + (this.stageId * 5) % 14 },
+      { x: 22 + (this.stageId * 4) % 9, y: 10 + (this.stageId * 3) % 14 },
+      { x: 14 + (this.stageId * 7) % 10, y: 18 + (this.stageId * 2) % 10 },
+    ];
+    candidates.forEach((c, idx) => {
+      const pos = this._findFreePassableTile(c.x, c.y, 1);
+      if (this.chests.some((ch) => ch.x === pos.x && ch.y === pos.y)) return;
+      const itemId = CHEST_LOOT_POOL[(this.stageId * 3 + idx) % CHEST_LOOT_POOL.length];
+      this.chests.push({ x: pos.x, y: pos.y, itemId, opened: false });
+    });
+  }
+
+  getNearbyChest(unit) {
+    if (!unit) return null;
+    return this.chests.find((c) => !c.opened && Math.abs(c.x - unit.x) + Math.abs(c.y - unit.y) <= 1) || null;
+  }
+
+  searchChest(unit) {
+    const chest = this.getNearbyChest(unit);
+    if (!chest) return { ok: false, msg: "附近沒有可搜尋的寶箱。" };
+    chest.opened = true;
+    unit.acted = true;
+    const item = this.loader.itemById.get(chest.itemId);
+    const name = item ? item.name : `秘寶 #${chest.itemId}`;
+    if (unit.inventory.length < 4) {
+      unit.inventory.push({ slot: unit.inventory.length, item_id: chest.item_id || chest.itemId, item_name: name, equipped: false });
+    } else {
+      this.convoy.push(chest.itemId);
+    }
+    this.gold += 80;
+    const msg = `${unit.name} 打開寶箱，獲得「${name}」與 80 G！`;
+    this.addLog(`★ ${msg}`);
+    return { ok: true, itemName: name, msg };
   }
 
   restAtInn() {
@@ -222,6 +324,60 @@ export class TacticsEngine {
     return true;
   }
 
+  getBranchingEndingDialogues() {
+    // Authentic TALK.BLK branching epilogues based on whether key allies survived!
+    return [
+      1158,
+      this.fallenAllies.has(22) ? 1205 : 1204, // 涼子
+      this.fallenAllies.has(21) ? 1208 : 1206, // 多爾卡 (平魔大將軍 vs 戰死)
+      this.fallenAllies.has(18) ? 1214 : 1213, // 凱莉 (大商人 vs 山賊)
+      this.fallenAllies.has(9)  ? 1225 : 1224, // 艾魯 (重建大聖堂 vs 重病離世)
+      1226, // 娜塔夏
+      1231, // 羅伊
+      1232, // 琪琪
+      1235, // 主角
+    ];
+  }
+
+  loadCustomStage(customStage) {
+    // Play a user-created scenario from 設計戰場 (SYS.TAB 0..4, 玩家01..09)
+    const maps = this.loader.specs.maps.maps;
+    const baseMap = maps[customStage.mapId % maps.length];
+    this.stageId = customStage.slotId != null ? 31 + customStage.slotId : 31;
+    this.mapId = customStage.mapId % maps.length;
+    this.stage = {
+      stage_id: this.stageId,
+      title: customStage.title || `玩家自訂關卡`,
+      battleBgId: customStage.battleBgId || 1,
+      enemy_roster: [{ slot: 0, char_id: 31, name: "巴薩卡" }],
+      player_spawns: [{ x: 18, y: 28 }, { x: 17, y: 29 }, { x: 19, y: 29 }, { x: 18, y: 30 }, { x: 16, y: 30 }, { x: 20, y: 30 }],
+      units: customStage.enemies || [],
+    };
+    this.map = {
+      ...baseMap,
+      grid: customStage.grid.map((row) => [...row]),
+    };
+    this.turn = 1;
+    this.phase = "player";
+    this.units = [];
+    this.combatLog = [];
+    const chosen = this.selectedDeployIds.slice(0, 6);
+    chosen.forEach((cid, i) => {
+      const sp = this.stage.player_spawns[i] || { x: 18 + (i % 3), y: 28 + Math.floor(i / 3) };
+      const pos = this._findFreePassableTile(sp.x, sp.y, 1);
+      this.units.push(this._createUnit(cid, "ally", pos.x, pos.y));
+    });
+    for (const eu of this.stage.units) {
+      const pos = this._findFreePassableTile(eu.x, eu.y, 1);
+      this.units.push(this._createUnit(eu.charId || 31, "enemy", pos.x, pos.y, 36));
+    }
+    if (!this.units.some((u) => u.faction === "enemy")) {
+      const pos = this._findFreePassableTile(18, 16, 1);
+      this.units.push(this._createUnit(31, "enemy", pos.x, pos.y, 36));
+    }
+    this.addLog(`【自訂戰場】${this.stage.title} 試玩開始！`);
+  }
+
   loadStage(stageId, deployIds = null) {
     const stages = this.loader.specs.stages.stages;
     const maps = this.loader.specs.maps.maps;
@@ -248,14 +404,22 @@ export class TacticsEngine {
     for (const eu of this.stage.units || []) {
       const cid = eu.resolved_char_id != null ? eu.resolved_char_id : 31;
       const pos = this._findFreePassableTile(eu.x, eu.y, 1);
-      this.units.push(this._createUnit(cid, "enemy", pos.x, pos.y, eu.drop_item_id || 0));
+      const u = this._createUnit(cid, "enemy", pos.x, pos.y, eu.drop_item_id || 0);
+      u.aiFlags = eu.flags || 0;
+      u.param5 = eu.param_5 || 0;
+      u.isGuard = ((u.aiFlags & 1) !== 0) || u.param5 >= 2;
+      this.units.push(u);
     }
+    // Mark the highest-level enemy as Stage Boss (holds ground until approached)
+    const stageBoss = this.units.filter((u) => u.faction === "enemy").sort((a, b) => b.level - a.level || b.hpMax - a.hpMax)[0];
+    if (stageBoss) stageBoss.isGuard = true;
 
     if (!this.units.some((u) => u.faction === "enemy")) {
       const pos = this._findFreePassableTile(18, 18, 1);
       this.units.push(this._createUnit(31, "enemy", pos.x, pos.y, 36));
     }
 
+    this._initStageChests();
     this.addLog(`【第 ${this.stageId + 1} 關】${this.stage.title || "戰場 " + (this.stageId + 1)} 開戰！`);
   }
 
@@ -287,11 +451,19 @@ export class TacticsEngine {
       def: saved ? saved.def : base.stats.def,
       agi: saved ? saved.agi : base.stats.agi,
       move: saved ? saved.move : Math.max(3, base.stats.move || 5),
+      critRate: Math.max(3, Math.min(35, base.crit_or_action_rate || 6)),
+      baseRange: base.attack_type_or_range >= 2 && base.attack_type_or_range <= 4 ? base.attack_type_or_range : 1,
+      specialUsed: false,
       atkBuff: 0,
       defBuff: 0,
       sleepTurns: 0,
       silenceTurns: 0,
       blindTurns: 0,
+      poisonTurns: 0,
+      paralyzeTurns: 0,
+      aiFlags: 0,
+      param5: 0,
+      isGuard: false,
       inventory: saved ? JSON.parse(JSON.stringify(saved.inventory)) : base.inventory.map((it) => ({ ...it })),
       spells: saved ? JSON.parse(JSON.stringify(saved.spells)) : base.spells.map((sp) => ({ ...sp })),
       dropItemId,
@@ -361,6 +533,7 @@ export class TacticsEngine {
   }
 
   getBattleBgId(x, y) {
+    if (this.stage && this.stage.battleBgId) return this.stage.battleBgId;
     const tid = this.getTileId(x, y);
     const mapping = this.map.battle_bg_mapping || [];
     const bg = mapping[tid % mapping.length];
@@ -376,7 +549,56 @@ export class TacticsEngine {
 
   getAttackRange(unit) {
     const w = this.getEquippedWeapon(unit);
-    return w ? Math.max(1, w.attack_range || 1) : 1;
+    const wRange = w ? Math.max(1, w.attack_range || 1) : 1;
+    return Math.max(wRange, unit.baseRange || 1);
+  }
+
+  getSpecialAttack(unit) {
+    if (!unit || unit.faction !== "ally") return null;
+    const sp = SPECIAL_ATTACKS[unit.charId];
+    if (!sp || unit.level < sp.minLv) return null;
+    if (sp.mpCost > 0 && unit.mp < sp.mpCost) return null;
+    if (sp.mpCost === 0 && unit.specialUsed) return null;
+    return sp;
+  }
+
+  computeSpecialTargets(unit) {
+    const sp = this.getSpecialAttack(unit);
+    if (!sp) return [];
+    return this.units.filter(
+      (o) => o.alive && o.faction !== unit.faction && Math.abs(o.x - unit.x) + Math.abs(o.y - unit.y) <= sp.range
+    );
+  }
+
+  resolveSpecialAttack(attacker, defender) {
+    const sp = this.getSpecialAttack(attacker);
+    if (!sp) return this.resolvePhysicalAttack(attacker, defender);
+    if (sp.mpCost > 0) attacker.mp -= sp.mpCost;
+    else attacker.specialUsed = true;
+
+    const baseHit = this._calcPhysicalHit(attacker, defender);
+    const dmg = Math.max(4, Math.round((baseHit.miss ? attacker.atk : baseHit.damage) * sp.mult));
+    defender.hp = Math.max(0, defender.hp - dmg);
+    const killed = defender.hp <= 0;
+    const events = [{ type: "attack", attacker, defender, damage: dmg, crit: true, miss: false, killed, specialName: sp.name }];
+
+    if (killed) {
+      defender.alive = false;
+      this.addLog(`★ ${attacker.name} 使出必殺技【${sp.name}】對 ${defender.name} 造成 ${dmg} 傷害並擊倒！`);
+      const lvUp = this.grantExp(attacker, defender.rewardExp, defender.rewardGold);
+      if (lvUp) events.push({ type: "levelup", unit: attacker, gains: lvUp });
+    } else {
+      if (sp.status === "sleep") defender.sleepTurns = 1;
+      else if (sp.status === "silence") defender.silenceTurns = 2;
+      else if (sp.status === "blind") defender.blindTurns = 2;
+      else if (sp.status === "def_down") defender.defBuff -= 6;
+      this.addLog(`★ ${attacker.name} 使出必殺技【${sp.name}】造成 ${dmg} 傷害！`);
+      const lvUp = this.grantExp(attacker, Math.max(12, Math.floor(defender.rewardExp / 2)), 0);
+      if (lvUp) events.push({ type: "levelup", unit: attacker, gains: lvUp });
+    }
+    attacker.acted = true;
+    this._checkBattleEnd();
+    return events;
   }
 
   computeMoveRange(unit) {
@@ -488,6 +710,7 @@ export class TacticsEngine {
 
     if (defender.hp <= 0) {
       defender.alive = false;
+      if (defender.faction === "ally") this.fallenAllies.add(defender.charId);
       this.addLog(`${attacker.name} 攻擊 ${defender.name} 造成 ${hit1.damage} 傷害並擊倒！`);
       if (attacker.faction === "ally") {
         // Enemy item drop!
@@ -508,13 +731,27 @@ export class TacticsEngine {
       }
     } else {
       this.addLog(hit1.miss ? `${attacker.name} 攻擊落空！` : `${attacker.name} 攻擊 ${defender.name} 造成 ${hit1.damage}${hit1.crit ? " (會心!)" : ""} 傷害。`);
+      // Authentic monster weapon status infliction (毒蠍尾 #56 / 毒牙 #58 / 蠍子尾 #52)
+      if (!hit1.miss) {
+        const wAtt = this.getEquippedWeapon(attacker);
+        if (wAtt && (wAtt.item_id === 56 || wAtt.item_id === 58 || wAtt.item_id === 52) && Math.random() < 0.35) {
+          if (wAtt.item_id === 56) {
+            defender.paralyzeTurns = 2;
+            this.addLog(`！${defender.name} 受到麻痺效果！`);
+          } else {
+            defender.poisonTurns = 3;
+            this.addLog(`！${defender.name} 中毒了！`);
+          }
+        }
+      }
       const dist = Math.abs(attacker.x - defender.x) + Math.abs(attacker.y - defender.y);
-      if (defender.sleepTurns <= 0 && dist <= this.getAttackRange(defender)) {
+      if (defender.sleepTurns <= 0 && defender.paralyzeTurns <= 0 && dist <= this.getAttackRange(defender)) {
         const hit2 = this._calcPhysicalHit(defender, attacker);
         attacker.hp = Math.max(0, attacker.hp - hit2.damage);
         events.push({ type: "counter", attacker: defender, defender: attacker, damage: hit2.damage, crit: hit2.crit, miss: hit2.miss, killed: attacker.hp <= 0 });
         if (attacker.hp <= 0) {
           attacker.alive = false;
+          if (attacker.faction === "ally") this.fallenAllies.add(attacker.charId);
           this.addLog(`${defender.name} 反擊 ${attacker.name} 造成 ${hit2.damage} 傷害並擊倒！`);
         } else {
           this.addLog(hit2.miss ? `${defender.name} 反擊落空！` : `${defender.name} 反擊 ${attacker.name} 造成 ${hit2.damage} 傷害。`);
@@ -532,7 +769,10 @@ export class TacticsEngine {
   }
 
   _calcPhysicalHit(att, def) {
-    if (att.blindTurns > 0 && Math.random() < 0.45) {
+    // Authentic AGI-based evasion & blind accuracy check
+    const agiDiff = (def.agi || 5) - (att.agi || 5);
+    const evadeChance = Math.max(0.02, Math.min(0.30, 0.04 + agiDiff * 0.008));
+    if ((att.blindTurns > 0 && Math.random() < 0.45) || Math.random() < evadeChance) {
       return { damage: 0, crit: false, miss: true };
     }
     const wAtt = this.getEquippedWeapon(att);
@@ -541,7 +781,8 @@ export class TacticsEngine {
     const terrainPct = this.getTerrainDefBonus(def.x, def.y, def.moveType);
     const effDef = Math.floor((def.def + (wDef ? wDef.def_bonus : 0) + def.defBuff) * (1 + terrainPct / 100));
 
-    const crit = Math.random() < Math.min(0.25, 0.06 + (att.agi - def.agi) * 0.004);
+    const baseCrit = (att.critRate || 6) / 100;
+    const crit = Math.random() < Math.min(0.38, baseCrit + Math.max(0, -agiDiff) * 0.006);
     const variance = Math.floor(Math.random() * 5) - 2;
     let dmg = Math.max(1, effAtk - Math.floor(effDef / 2) + variance);
     if (crit) dmg = Math.floor(dmg * 1.5);
@@ -574,6 +815,7 @@ export class TacticsEngine {
         this.addLog(`${caster.name} 施展 ${spell.name}，${target.name} 恢復 ${actual} HP！`);
       } else if (spell.effect_type === "cure_status") {
         target.sleepTurns = 0; target.silenceTurns = 0; target.blindTurns = 0;
+        target.poisonTurns = 0; target.paralyzeTurns = 0;
         events.push({ type: "buff", caster, target, spellId, spellName: spell.name, text: "異常解除" });
       } else if (spell.effect_type === "buff_atk") {
         target.atkBuff += 8;
@@ -609,7 +851,10 @@ export class TacticsEngine {
           const dmg = 25 + Math.floor(Math.random() * 20);
           target.hp = Math.max(0, target.hp - dmg);
           const killed = target.hp <= 0;
-          if (killed) target.alive = false;
+          if (killed) {
+            target.alive = false;
+            if (target.faction === "ally") this.fallenAllies.add(target.charId);
+          }
           events.push({ type: "magic_dmg", caster, target, spellId, spellName: spell.name, damage: dmg, killed });
         } else {
           target.sleepTurns = 2;
@@ -632,7 +877,10 @@ export class TacticsEngine {
         const dmg = ok ? target.hp : Math.max(5, 10 + level * 6);
         target.hp = Math.max(0, target.hp - dmg);
         const killed = target.hp <= 0;
-        if (killed) target.alive = false;
+        if (killed) {
+          target.alive = false;
+          if (target.faction === "ally") this.fallenAllies.add(target.charId);
+        }
         events.push({ type: "magic_dmg", caster, target, spellId, spellName: spell.name, damage: dmg, killed });
         this.addLog(`${caster.name} 施展 ${spell.name} 對 ${target.name} 造成 ${dmg} 傷害${killed ? "（即死！）" : ""}`);
       } else {
@@ -640,7 +888,10 @@ export class TacticsEngine {
         const dmg = Math.max(4, basePow + level * 12 + Math.floor(caster.level * 1.2) + Math.floor(Math.random() * 6) - 2);
         target.hp = Math.max(0, target.hp - dmg);
         const killed = target.hp <= 0;
-        if (killed) target.alive = false;
+        if (killed) {
+          target.alive = false;
+          if (target.faction === "ally") this.fallenAllies.add(target.charId);
+        }
         events.push({ type: "magic_dmg", caster, target, spellId, spellName: spell.name, damage: dmg, killed });
         this.addLog(`${caster.name} 施展 ${spell.name} Lv${level} 對 ${target.name} 造成 ${dmg} 傷害${killed ? "並擊倒！" : ""}`);
         if (killed && caster.faction === "ally") {
@@ -686,6 +937,35 @@ export class TacticsEngine {
       const heal = unit.hpMax - unit.hp;
       unit.hp = unit.hpMax;
       msg = `使用恢復果，HP 全回復 (+${heal})`;
+    } else if (id === 38) {
+      unit.poisonTurns = 0;
+      msg = `使用解毒草，解除中毒狀態！`;
+    } else if (id === 39) {
+      unit.paralyzeTurns = 0; unit.silenceTurns = 0;
+      msg = `使用滿月草，解除麻痺與封魔！`;
+    } else if (id === 40) {
+      unit.sleepTurns = 0;
+      msg = `使用鬧鐘，驅散沉睡狀態！`;
+    } else if (id === 41) {
+      unit.poisonTurns = 0; unit.paralyzeTurns = 0; unit.sleepTurns = 0; unit.silenceTurns = 0; unit.blindTurns = 0;
+      const adjEnemy = this.units.find((u) => u.alive && u.faction !== unit.faction && Math.abs(u.x - unit.x) + Math.abs(u.y - unit.y) <= 2);
+      if (adjEnemy) {
+        adjEnemy.hp = Math.max(1, adjEnemy.hp - 25);
+        msg = `使用聖水驅魔！對 ${adjEnemy.name} 造成 25 點神聖傷害！`;
+      } else {
+        const heal = Math.min(unit.hpMax - unit.hp, 18);
+        unit.hp += heal;
+        msg = `使用聖水淨化全身並恢復 ${heal} HP！`;
+      }
+    } else if (id === 42) {
+      unit.defBuff += 10;
+      msg = `使用神秘守護，防禦力大幅上升 (+10)！`;
+    } else if (id === 43) {
+      unit.inventory.splice(slotIdx, 1);
+      unit.acted = true;
+      msg = `使用魯拉之葉，部隊瞬間撤退回大地圖！`;
+      this.addLog(`${unit.name} ${msg}`);
+      return { msg, retreat: true };
     } else if (id === 44 || id === 45) {
       const gain = id === 45 ? unit.mpMax - unit.mp : Math.min(unit.mpMax - unit.mp, 20);
       unit.mp += gain;
@@ -699,6 +979,7 @@ export class TacticsEngine {
       msg = `使用 ${entry.item_name}，能力永久提升！`;
     } else {
       unit.sleepTurns = 0; unit.silenceTurns = 0; unit.blindTurns = 0;
+      unit.poisonTurns = 0; unit.paralyzeTurns = 0;
       msg = `使用 ${entry.item_name}`;
     }
 
@@ -710,16 +991,23 @@ export class TacticsEngine {
 
   grantExp(unit, expGain, goldGain = 0) {
     this.gold += goldGain;
-    unit.exp += expGain;
+    // Scale EXP using DFORCE.ORI scaling_curve_59_0xaed9
+    const curve = this.loader.specs.rules.curves_and_stage_tables.scaling_curve_59_0xaed9 || [];
+    const scaleFactor = curve[Math.min(curve.length - 1, unit.level)] || 10;
+    const adjustedExp = Math.max(8, Math.round(expGain * (1 + Math.max(0, 12 - scaleFactor * 0.15) * 0.04)));
+    unit.exp += adjustedExp;
+    const baseChar = this.loader.charById.get(unit.charId);
+    const gTraits = baseChar && baseChar.growth_or_traits ? baseChar.growth_or_traits : [2, 2, 2, 2, 2];
     let gains = null;
     while (unit.exp >= 100 && unit.level < 99) {
       unit.exp -= 100;
       unit.level += 1;
-      const dHp = 3 + Math.floor(Math.random() * 4);
-      const dMp = unit.mpMax > 0 ? 1 + Math.floor(Math.random() * 3) : 0;
-      const dAtk = 1 + Math.floor(Math.random() * 3);
-      const dDef = 1 + Math.floor(Math.random() * 2);
-      const dAgi = 1 + Math.floor(Math.random() * 2);
+      // Character-specific growth rates from CHARACTE.TAB +31..+35!
+      const dHp = Math.max(2, Math.min(9, 2 + Math.floor((gTraits[0] || 2) * 0.7) + Math.floor(Math.random() * 3)));
+      const dMp = unit.mpMax > 0 ? Math.max(1, Math.min(6, Math.floor((gTraits[1] || 2) * 0.6) + Math.floor(Math.random() * 3))) : 0;
+      const dAtk = Math.max(1, Math.min(5, Math.floor((gTraits[2] || 2) * 0.65) + Math.floor(Math.random() * 2)));
+      const dDef = Math.max(1, Math.min(4, Math.floor((gTraits[3] || 2) * 0.55) + Math.floor(Math.random() * 2)));
+      const dAgi = Math.max(1, Math.min(4, Math.floor((gTraits[4] || 2) * 0.55) + Math.floor(Math.random() * 2)));
       unit.hpMax += dHp; unit.hp += dHp;
       unit.mpMax += dMp; unit.mp += dMp;
       unit.atk += dAtk; unit.def += dDef; unit.agi += dAgi;
@@ -758,11 +1046,37 @@ export class TacticsEngine {
     for (const u of this.units) {
       if (u.faction === "enemy" && u.alive) {
         u.acted = false; u.moved = false;
+        if (u.poisonTurns > 0) {
+          const pd = Math.max(2, Math.floor(u.hpMax * 0.1));
+          u.hp = Math.max(1, u.hp - pd);
+          u.poisonTurns--;
+          this.addLog(`${u.name} 因中毒損失 ${pd} HP！`);
+        }
         if (u.sleepTurns > 0) u.sleepTurns--;
         if (u.silenceTurns > 0) u.silenceTurns--;
         if (u.blindTurns > 0) u.blindTurns--;
+        if (u.paralyzeTurns > 0) u.paralyzeTurns--;
       }
     }
+  }
+
+  checkTurnReinforcements() {
+    // Authentic mid-battle enemy reinforcements on major campaign stages (Turn 4)
+    if (this.turn !== 4 || this.stageId === 0 || this.stageId === 30) return [];
+    const roster = this.stage && this.stage.enemy_roster ? this.stage.enemy_roster : [];
+    if (!roster.length) return [];
+    const spawned = [];
+    for (let i = 0; i < Math.min(2, roster.length); i++) {
+      const cid = roster[i].char_id;
+      const pos = this._findFreePassableTile(17 + i * 2, 2, 1);
+      const u = this._createUnit(cid, "enemy", pos.x, pos.y, 36);
+      this.units.push(u);
+      spawned.push(u);
+    }
+    if (spawned.length) {
+      this.addLog(`！敵軍增援部隊（${spawned.map((u) => u.name).join("、")}）出現在戰場上！`);
+    }
+    return spawned;
   }
 
   startPlayerPhase() {
@@ -772,6 +1086,17 @@ export class TacticsEngine {
       if (u.faction === "ally" && u.alive) {
         u.acted = false; u.moved = false;
         u.prevX = u.x; u.prevY = u.y;
+        if (u.poisonTurns > 0) {
+          const pd = Math.max(2, Math.floor(u.hpMax * 0.1));
+          u.hp = Math.max(1, u.hp - pd);
+          u.poisonTurns--;
+          this.addLog(`${u.name} 因中毒損失 ${pd} HP！`);
+        }
+        if (u.paralyzeTurns > 0) {
+          u.paralyzeTurns--;
+          u.acted = true;
+          this.addLog(`${u.name} 處於麻痺狀態，本回合無法行動！`);
+        }
         if (u.sleepTurns > 0) u.sleepTurns--;
         if (u.silenceTurns > 0) u.silenceTurns--;
         if (u.blindTurns > 0) u.blindTurns--;
@@ -781,13 +1106,21 @@ export class TacticsEngine {
   }
 
   decideEnemyAction(enemy) {
-    if (!enemy.alive || enemy.sleepTurns > 0) return { action: "wait" };
+    if (!enemy.alive || enemy.sleepTurns > 0 || enemy.paralyzeTurns > 0) return { action: "wait" };
     const allies = this.units.filter((u) => u.alive && u.faction === "ally");
     const peers = this.units.filter((u) => u.alive && u.faction === "enemy");
     if (!allies.length) return { action: "wait" };
 
-    const { reachable, parent } = this.computeMoveRange(enemy);
     const atkRange = this.getAttackRange(enemy);
+    // Authentic STG.TAB Guard AI: stationary guards & Bosses hold ground until player enters perimeter!
+    if (enemy.isGuard) {
+      const closest = Math.min(...allies.map((a) => Math.abs(a.x - enemy.x) + Math.abs(a.y - enemy.y)));
+      if (closest > enemy.move + atkRange + 2) {
+        return { action: "wait", dest: { x: enemy.x, y: enemy.y }, path: [{ x: enemy.x, y: enemy.y }] };
+      }
+    }
+
+    const { reachable, parent } = this.computeMoveRange(enemy);
 
     // Check usable spells (heal wounded peer OR cast offensive spell on ally)
     const usableSpells = enemy.silenceTurns > 0
@@ -796,6 +1129,7 @@ export class TacticsEngine {
           .map((sp) => ({ sp, data: this.getSpellLevelInfo(sp.spell_id, sp.level) }))
           .filter((x) => x.data && enemy.mp >= x.data.info.mp_cost);
 
+    const isRangedOrCaster = atkRange >= 2 || usableSpells.some((x) => x.data.spell.effect_type.startsWith("damage"));
     let bestMove = null, bestScore = -1e9, bestAction = "move", bestTarget = null, bestSpellPlan = null;
 
     for (const tile of reachable) {
@@ -809,9 +1143,13 @@ export class TacticsEngine {
       }
 
       const terrainDef = this.getTerrainDefBonus(tile.x, tile.y, enemy.moveType);
-      // 1. Evaluate physical attack / advance
-      let score = -minDist * 10 + terrainDef * 0.2;
-      if (attackableTarget) score += 500 + (attackableTarget.hpMax - attackableTarget.hp) * 2;
+      // 1. Evaluate physical attack / advance (with ranged kiting & low-HP focus-fire!)
+      let score = -minDist * 10 + terrainDef * 0.25;
+      if (attackableTarget) {
+        const lowHpBonus = attackableTarget.hp <= attackableTarget.hpMax * 0.5 ? 55 : 0;
+        const kiteBonus = isRangedOrCaster ? (minDist >= 2 ? minDist * 22 : -45) : 0;
+        score += 500 + (attackableTarget.hpMax - attackableTarget.hp) * 2 + lowHpBonus + kiteBonus;
+      }
       if (score > bestScore) {
         bestScore = score;
         bestMove = tile;
@@ -820,15 +1158,18 @@ export class TacticsEngine {
         bestSpellPlan = null;
       }
 
-      // 2. Evaluate spellcasting from this tile
+      // 2. Evaluate spellcasting from this tile (healers prioritize Boss; mages kite at max range!)
       for (const { sp, data } of usableSpells) {
         const isHeal = data.spell.effect_type.startsWith("heal");
         const isDmg = data.spell.effect_type.startsWith("damage") || data.spell.effect_type === "instant_death";
         const r = Math.max(1, data.info.cast_range || 2);
         if (isHeal) {
-          const wounded = peers.find((p) => p.hp < p.hpMax * 0.55 && Math.abs(p.x - tile.x) + Math.abs(p.y - tile.y) <= r);
+          const wounded = peers
+            .filter((p) => p.hp < p.hpMax * 0.65 && Math.abs(p.x - tile.x) + Math.abs(p.y - tile.y) <= r)
+            .sort((a, b) => (b.isGuard ? 1 : 0) - (a.isGuard ? 1 : 0) || (a.hp / a.hpMax) - (b.hp / b.hpMax))[0];
           if (wounded) {
-            const spScore = 620 + (wounded.hpMax - wounded.hp) * 2;
+            const bossBonus = wounded.isGuard ? 180 : 0;
+            const spScore = 620 + bossBonus + (wounded.hpMax - wounded.hp) * 2 + (minDist >= 2 ? 25 : -20);
             if (spScore > bestScore) {
               bestScore = spScore;
               bestMove = tile;
@@ -838,9 +1179,12 @@ export class TacticsEngine {
             }
           }
         } else if (isDmg) {
-          const tgt = allies.find((a) => Math.abs(a.x - tile.x) + Math.abs(a.y - tile.y) <= r);
+          const tgt = allies
+            .filter((a) => Math.abs(a.x - tile.x) + Math.abs(a.y - tile.y) <= r)
+            .sort((a, b) => a.hp - b.hp)[0];
           if (tgt) {
-            const spScore = 580 + sp.level * 30 + (tgt.hpMax - tgt.hp) * 2;
+            const kiteBonus = minDist >= 2 ? minDist * 20 : -40;
+            const spScore = 580 + sp.level * 30 + (tgt.hpMax - tgt.hp) * 2 + kiteBonus;
             if (spScore > bestScore) {
               bestScore = spScore;
               bestMove = tile;
@@ -904,6 +1248,7 @@ export class TacticsEngine {
       turn: this.turn,
       gold: this.gold,
       clearedStages: Array.from(this.clearedStages),
+      fallenAllies: Array.from(this.fallenAllies),
       convoy: this.convoy,
       rosterIds: this.rosterIds,
       selectedDeployIds: this.selectedDeployIds,
@@ -930,6 +1275,7 @@ export class TacticsEngine {
             heroName: d.heroName || "主角",
             stageId: d.stageId || 0,
             stageTitle: d.stageTitle || `第 ${(d.stageId || 0) + 1} 關`,
+            partyCount: (d.rosterIds || []).length || 6,
             gold: d.gold ?? 500,
           });
         } catch {
@@ -958,6 +1304,7 @@ export class TacticsEngine {
     this.heroName = data.heroName || "主角";
     this.gold = data.gold ?? 500;
     this.clearedStages = new Set(data.clearedStages || []);
+    this.fallenAllies = new Set(data.fallenAllies || []);
     this.convoy = data.convoy || [36, 36];
     this.rosterIds = data.rosterIds || [1, 3, 21, 8, 5, 13];
     this.selectedDeployIds = data.selectedDeployIds || [this.getHeroCharId(), 3, 21, 8, 5, 13];

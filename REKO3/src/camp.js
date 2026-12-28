@@ -202,6 +202,7 @@ export const CAMP_LAYOUT = {
   CHEAT_HOOK1: { x: 0, y: 16, w: 16, h: 14 },      // c. 左上邊框下第一金勾：除劉備外我軍全員Lv.99
   CHEAT_HOOK2: { x: 0, y: 30, w: 16, h: 14 },      // d. 左上邊框下第二金勾：開啟隱藏音樂模式
   CHEAT_SMALL_BEAD: { x: 0, y: 46, w: 16, h: 18 }, // e. 第二金勾下第二個小珠：神兵寶書極限強化（攻12382/防13930無敵）
+  CHEAT_MID_GEM: { x: 0, y: 168, w: 18, h: 26 },   // f. 左側邊框正中央藍寶石：隱藏修改器（自由調整武將等級與武器／兵書／名馬／道具）
 };
 
 const SAVE_KEY = 'reko3_web_save_v1';
@@ -1629,6 +1630,20 @@ export class CampController {
           : '【密技e】已恢復一般寶物效果。';
         return;
       }
+      // f. 左側邊框正中央藍寶石：隱藏修改器（自由修改武將等級、武器、兵書、名馬與道具）
+      if (this.hit(p, CAMP_LAYOUT.CHEAT_MID_GEM)) {
+        this.activeDialogue = null;
+        this.subView = 'CHEAT_EDITOR';
+        this.cheatEditorGid = this.cheatEditorGid ?? 0;
+        if (!this.roster[this.cheatEditorGid]) this.cheatEditorGid = 0;
+        this.cheatEditorTab = this.cheatEditorTab || 'level';
+        this.cheatEditorRosterPage = this.cheatEditorRosterPage || 0;
+        this.cheatEditorItemPage = 0;
+        this.cheatEditorMsg = '點選左側武將與上方分頁即可即時修改！';
+        this.audio?.sfxLevelUp();
+        this.statusMsg = '【密技f】隱藏修改器已開啟！';
+        return;
+      }
     }
 
     // Authentic 1995 REKO3 4 Bottom-Right Camp Icons (exact MAIN.EXE labels: 劇情情報 / 武將 / 全體圖 / 功能)
@@ -2262,6 +2277,151 @@ export class CampController {
       return;
     }
 
+    // === Hidden Cheat f Editor (自由修改武將等級／武器／兵書／名馬／道具) ===
+    if (this.subView === 'CHEAT_EDITOR') {
+      const mv = CAMP_LAYOUT.MAIN_VIEW;
+      const wx = mv.x + 6;
+      const wy = mv.y + 6;
+      const tabs = [
+        { id: 'level', label: '等級' },
+        { id: 'weapon', label: '武器' },
+        { id: 'book', label: '兵書' },
+        { id: 'horse', label: '名馬' },
+        { id: 'item', label: '道具' },
+      ];
+      // Close button
+      if (this.hit(p, { x: wx + 436, y: wy + 6, w: 56, h: 22 })) {
+        this.audio?.sfxCancel();
+        this.subView = 'MAP';
+        return;
+      }
+      // Top Tabs
+      for (let i = 0; i < tabs.length; i++) {
+        if (this.hit(p, { x: wx + 154 + i * 55, y: wy + 6, w: 52, h: 22 })) {
+          this.cheatEditorTab = tabs[i].id;
+          this.cheatEditorItemPage = 0;
+          this.audio?.sfxSelect();
+          return;
+        }
+      }
+      // Left Roster List (8 per page)
+      const allGids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
+      const maxRPage = Math.max(0, Math.ceil(allGids.length / 8) - 1);
+      const rPage = Math.min(this.cheatEditorRosterPage || 0, maxRPage);
+      if (this.hit(p, { x: wx + 10, y: wy + 278, w: 60, h: 22 })) {
+        this.cheatEditorRosterPage = Math.max(0, rPage - 1);
+        this.audio?.sfxSelect();
+        return;
+      }
+      if (this.hit(p, { x: wx + 76, y: wy + 278, w: 60, h: 22 })) {
+        this.cheatEditorRosterPage = Math.min(maxRPage, rPage + 1);
+        this.audio?.sfxSelect();
+        return;
+      }
+      const pageGids = allGids.slice(rPage * 8, rPage * 8 + 8);
+      for (let i = 0; i < pageGids.length; i++) {
+        if (this.hit(p, { x: wx + 8, y: wy + 34 + i * 30, w: 136, h: 27 })) {
+          this.cheatEditorGid = pageGids[i];
+          this.audio?.sfxSelect();
+          return;
+        }
+      }
+      // Right Panel Actions
+      const gid = this.roster[this.cheatEditorGid] ? this.cheatEditorGid : 0;
+      const st = this.roster[gid];
+      const gen = this.generals[gid];
+      if (!st || !gen) return;
+      if (!st.equipment) st.equipment = { weapon: null, horse: null, book: null };
+      if (!st.bag) st.bag = [];
+
+      const rx = wx + 154;
+      const tab = this.cheatEditorTab || 'level';
+      if (tab === 'level') {
+        const lvBtns = [
+          { x: rx + 6,   y: wy + 122, w: 72, h: 28, delta: -10 },
+          { x: rx + 84,  y: wy + 122, w: 72, h: 28, delta: -1 },
+          { x: rx + 162, y: wy + 122, w: 72, h: 28, delta: 1 },
+          { x: rx + 240, y: wy + 122, w: 72, h: 28, delta: 10 },
+          { x: rx + 6,   y: wy + 158, w: 150, h: 28, setTo: 1 },
+          { x: rx + 162, y: wy + 158, w: 150, h: 28, setTo: 99 },
+        ];
+        for (const b of lvBtns) {
+          if (this.hit(p, b)) {
+            const nextLv = b.setTo !== undefined ? b.setTo : Math.max(1, Math.min(99, (st.level || 1) + b.delta));
+            st.level = nextLv;
+            st.exp = 0;
+            this.audio?.sfxLevelUp();
+            this.cheatEditorMsg = `${gen.name} 等級已調整為 Lv.${nextLv}！`;
+            return;
+          }
+        }
+        // Sync all generals to this level
+        if (this.hit(p, { x: rx + 6, y: wy + 196, w: 306, h: 28 })) {
+          const targetLv = st.level || 1;
+          for (const gKey of Object.keys(this.roster)) {
+            this.roster[gKey].level = targetLv;
+            this.roster[gKey].exp = 0;
+          }
+          this.audio?.sfxLevelUp();
+          this.cheatEditorMsg = `我軍全員 ${allGids.length} 名武將已同步設為 Lv.${targetLv}！`;
+          return;
+        }
+      } else {
+        const list = this._getCheatItemsForTab(tab);
+        const perPage = 10;
+        const maxIPage = Math.max(0, Math.ceil(list.length / perPage) - 1);
+        const iPage = Math.min(this.cheatEditorItemPage || 0, maxIPage);
+        const shown = list.slice(iPage * perPage, iPage * perPage + perPage);
+        for (let i = 0; i < shown.length; i++) {
+          const col = i % 2;
+          const row = Math.floor(i / 2);
+          const bx = rx + 6 + col * 164;
+          const by = wy + 104 + row * 31;
+          if (this.hit(p, { x: bx, y: by, w: 158, h: 27 })) {
+            const it = shown[i];
+            if (tab === 'weapon' || tab === 'book' || tab === 'horse') {
+              st.equipment[tab] = it.id;
+              this.audio?.sfxGold();
+              this.cheatEditorMsg = `已為 ${gen.name} 裝備「${it.name}」！`;
+            } else {
+              this.inventory[it.id] = (this.inventory[it.id] || 0) + 1;
+              if (st.bag.length < 8) {
+                st.bag.push(it.id);
+                this.cheatEditorMsg = `已加入「${it.name}」至 ${gen.name} 道具欄 (${st.bag.length}/8) 與軍需庫！`;
+              } else {
+                this.cheatEditorMsg = `${gen.name} 道具欄已滿(8/8)，已改加入軍需庫「${it.name}」+1！`;
+              }
+              this.audio?.sfxGold();
+            }
+            return;
+          }
+        }
+        // Bottom action bar: prev / next / clear or unequip
+        if (this.hit(p, { x: rx + 6, y: wy + 278, w: 68, h: 22 })) {
+          this.cheatEditorItemPage = Math.max(0, iPage - 1);
+          this.audio?.sfxSelect();
+          return;
+        }
+        if (this.hit(p, { x: rx + 80, y: wy + 278, w: 68, h: 22 })) {
+          this.cheatEditorItemPage = Math.min(maxIPage, iPage + 1);
+          this.audio?.sfxSelect();
+          return;
+        }
+        if (this.hit(p, { x: rx + 168, y: wy + 278, w: 156, h: 22 })) {
+          if (tab === 'weapon' || tab === 'book' || tab === 'horse') {
+            st.equipment[tab] = null;
+            this.cheatEditorMsg = `已卸下 ${gen.name} 的${tab === 'weapon' ? '武器' : tab === 'book' ? '兵書' : '名馬'}！`;
+          } else {
+            st.bag = [];
+            this.cheatEditorMsg = `已清空 ${gen.name} 的個人道具欄！`;
+          }
+          this.audio?.sfxCancel();
+          return;
+        }
+      }
+      return;
+    }
+
     // === Authentic 1995 DOS Save / Load Menu (Screenshot #3: Olive-green strips inside navy frame!) ===
     if (this.subView === 'SAVE_MENU') {
       const mv = CAMP_LAYOUT.MAIN_VIEW;
@@ -2713,6 +2873,8 @@ export class CampController {
         }
       } else if (this.subView === 'MUSIC_ROOM') {
         this.renderMusicRoom(renderer, mv);
+      } else if (this.subView === 'CHEAT_EDITOR') {
+        this.renderCheatEditor(renderer, mv);
       } else if (this.subView === 'FUNC_MENU') {
         this.renderFuncMenu(renderer, mv);
       } else if (this.subView === 'GENERAL_SUB') {
@@ -3832,6 +3994,151 @@ export class CampController {
     renderer.drawText('欣賞音效', mv.x + 278, mv.y + 195, '#88ffcc', 12);
     renderer.drawKoeiPopup(mv.x + 348, mv.y + 188, 62, 28);
     renderer.drawText('返回', mv.x + 365, mv.y + 195, UI_COLORS.TEXT_YELLOW, 12);
+  }
+
+  _getCheatItemsForTab(tab) {
+    const all = Object.values(ITEMS);
+    if (tab === 'weapon') return all.filter((it) => it.slot === 'weapon');
+    if (tab === 'book') return all.filter((it) => it.slot === 'book');
+    if (tab === 'horse') return all.filter((it) => it.slot === 'horse');
+    return all.filter((it) => !it.slot);
+  }
+
+  // Hidden Cheat f Editor UI (自由修改武將等級、武器、兵書、名馬與全套道具!)
+  renderCheatEditor(renderer, mv) {
+    const { ctx } = renderer;
+    const wx = mv.x + 6;
+    const wy = mv.y + 6;
+    const ww = 500;
+    const wh = 308;
+    renderer.drawKoeiPopup(wx, wy, ww, wh);
+    renderer.drawText('密技f 隱藏修改器', wx + 12, wy + 10, UI_COLORS.TEXT_YELLOW, 13);
+
+    const tabs = [
+      { id: 'level', label: '等級' },
+      { id: 'weapon', label: '武器' },
+      { id: 'book', label: '兵書' },
+      { id: 'horse', label: '名馬' },
+      { id: 'item', label: '道具' },
+    ];
+    const curTab = this.cheatEditorTab || 'level';
+    tabs.forEach((t, i) => {
+      const tx = wx + 154 + i * 55;
+      const active = curTab === t.id;
+      ctx.fillStyle = active ? '#2b5cc8' : '#122458';
+      ctx.fillRect(tx, wy + 6, 52, 22);
+      ctx.strokeStyle = active ? '#ffee66' : '#7cb8f0';
+      ctx.lineWidth = active ? 1.5 : 1;
+      ctx.strokeRect(tx + 0.5, wy + 6.5, 51, 21);
+      renderer.drawCenteredText(t.label, tx + 26, wy + 11, active ? '#ffee66' : '#ffffff', 12);
+    });
+    renderer.drawGreyButton(wx + 436, wy + 6, 56, 22, '返回', false, false);
+
+    // Left column: Recruited generals list (8 per page)
+    const allGids = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
+    const maxRPage = Math.max(0, Math.ceil(allGids.length / 8) - 1);
+    const rPage = Math.min(this.cheatEditorRosterPage || 0, maxRPage);
+    const pageGids = allGids.slice(rPage * 8, rPage * 8 + 8);
+    const curGid = this.roster[this.cheatEditorGid] ? this.cheatEditorGid : 0;
+
+    pageGids.forEach((gid, i) => {
+      const g = this.generals[gid];
+      const st = this.roster[gid];
+      const ry = wy + 34 + i * 30;
+      const sel = gid === curGid;
+      ctx.fillStyle = sel ? '#2654b8' : 'rgba(10, 22, 58, 0.85)';
+      ctx.fillRect(wx + 8, ry, 136, 27);
+      ctx.strokeStyle = sel ? '#ffee66' : '#5888c8';
+      ctx.lineWidth = sel ? 1.5 : 1;
+      ctx.strokeRect(wx + 8.5, ry + 0.5, 135, 26);
+      renderer.drawText(g?.name || `#${gid}`, wx + 14, ry + 7, sel ? '#ffee66' : '#ffffff', 12);
+      renderer.drawText(`Lv.${st?.level || 1}`, wx + 100, ry + 7, '#88ffaa', 12);
+    });
+    renderer.drawGreyButton(wx + 10, wy + 278, 60, 22, '▲上頁', rPage === 0, false);
+    renderer.drawGreyButton(wx + 76, wy + 278, 60, 22, '▼下頁', rPage >= maxRPage, false);
+
+    // Right column: Selected general header + active tab editor
+    const rx = wx + 154;
+    const g = this.generals[curGid];
+    const st = this.roster[curGid];
+    if (!g || !st) return;
+    const eq = st.equipment || { weapon: null, horse: null, book: null };
+    const cls = UNIT_CLASSES[st.classKey] || UNIT_CLASSES.light_infantry;
+
+    renderer.drawKoeiPopup(rx, wy + 34, 338, 64);
+    const face = this.getFace(g.faceId);
+    if (face) {
+      ctx.drawImage(face, 0, 0, face.width, face.height, rx + 8, wy + 40, 42, 52);
+      ctx.strokeStyle = '#d8b454';
+      ctx.strokeRect(rx + 8, wy + 40, 42, 52);
+    }
+    renderer.drawText(`${g.name}　${cls.name}　Lv.${st.level || 1}`, rx + 58, wy + 42, UI_COLORS.TEXT_YELLOW, 13);
+    const wName = eq.weapon && ITEMS[eq.weapon] ? ITEMS[eq.weapon].name : '無';
+    const bName = eq.book && ITEMS[eq.book] ? ITEMS[eq.book].name : '無';
+    const hName = eq.horse && ITEMS[eq.horse] ? ITEMS[eq.horse].name : '無';
+    renderer.drawText(`武：${wName}　書：${bName}`, rx + 58, wy + 62, '#aaddff', 11);
+    renderer.drawText(`馬：${hName}　道具欄：${(st.bag || []).length}/8`, rx + 58, wy + 78, '#88ffcc', 11);
+
+    if (curTab === 'level') {
+      const lvBtns = [
+        { x: rx + 6,   y: wy + 122, w: 72,  h: 28, label: '-10' },
+        { x: rx + 84,  y: wy + 122, w: 72,  h: 28, label: '-1' },
+        { x: rx + 162, y: wy + 122, w: 72,  h: 28, label: '+1' },
+        { x: rx + 240, y: wy + 122, w: 72,  h: 28, label: '+10' },
+        { x: rx + 6,   y: wy + 158, w: 150, h: 28, label: '設為 Lv.1' },
+        { x: rx + 162, y: wy + 158, w: 150, h: 28, label: '設為 Lv.99' },
+        { x: rx + 6,   y: wy + 196, w: 306, h: 28, label: '我軍全員同步設為此等級' },
+      ];
+      lvBtns.forEach((b) => {
+        renderer.drawKoeiPopup(b.x, b.y, b.w, b.h);
+        renderer.drawCenteredText(b.label, b.x + b.w / 2, b.y + 8, '#ffffff', 12);
+      });
+      renderer.drawText(this.cheatEditorMsg || '', rx + 8, wy + 244, '#ffee66', 11);
+    } else {
+      const list = this._getCheatItemsForTab(curTab);
+      const perPage = 10;
+      const maxIPage = Math.max(0, Math.ceil(list.length / perPage) - 1);
+      const iPage = Math.min(this.cheatEditorItemPage || 0, maxIPage);
+      const shown = list.slice(iPage * perPage, iPage * perPage + perPage);
+      shown.forEach((it, i) => {
+        const col = i % 2;
+        const row = Math.floor(i / 2);
+        const bx = rx + 6 + col * 164;
+        const by = wy + 104 + row * 31;
+        const isEquipped = (curTab === 'weapon' && eq.weapon === it.id)
+          || (curTab === 'book' && eq.book === it.id)
+          || (curTab === 'horse' && eq.horse === it.id);
+        ctx.fillStyle = isEquipped ? '#2c6848' : 'rgba(12, 26, 68, 0.9)';
+        ctx.fillRect(bx, by, 158, 27);
+        ctx.strokeStyle = isEquipped ? '#ffee66' : '#6ea8e0';
+        ctx.lineWidth = isEquipped ? 1.5 : 1;
+        ctx.strokeRect(bx + 0.5, by + 0.5, 157, 26);
+        renderer.drawItemIcon(it, bx + 5, by + 7, 13);
+        const bonusTag = it.warBonus ? `+${it.warBonus}武`
+          : it.moveBonus ? `+${it.moveBonus}移`
+          : it.intelBonus ? `+${it.intelBonus}防`
+          : it.turnStartFullHp && it.turnStartFullMorale ? '全回'
+          : it.turnStartFullHp ? '回兵'
+          : it.turnStartFullMorale ? '回士'
+          : '';
+        renderer.drawText(it.name, bx + 22, by + 7, isEquipped ? '#ffee66' : '#ffffff', 11);
+        if (bonusTag) {
+          renderer.drawText(bonusTag, bx + 114, by + 8, '#88ffaa', 10);
+        }
+      });
+      renderer.drawText(this.cheatEditorMsg || '', rx + 8, wy + 262, '#ffee66', 10);
+      renderer.drawGreyButton(rx + 6, wy + 278, 68, 22, `◀(${iPage + 1}/${maxIPage + 1})`, iPage === 0, false);
+      renderer.drawGreyButton(rx + 80, wy + 278, 68, 22, '下頁▶', iPage >= maxIPage, false);
+      renderer.drawGreyButton(
+        rx + 168,
+        wy + 278,
+        156,
+        22,
+        curTab === 'item' ? '清空此將道具欄' : '卸下目前裝備',
+        false,
+        false
+      );
+    }
   }
 
   // Authentic 1995 DOS Save / Load Screen (100% match to DOSBox Screenshot #3: Navy outer frame + Olive-green woven strips + Timestamps!)

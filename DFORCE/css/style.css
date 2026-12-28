@@ -1,6 +1,8 @@
 /* ==========================================================================
-   《光明戰史》DFORCE — Authentic 1995 DOS 360x240 (3:2) Retro Frame Stylesheet
-   Zero web chrome, zero glassmorphism, classic double-bevel DOS RPG windows.
+   《光明戰史》DFORCE — 100% Authentic Original DOS FRAME.BLK + ICON.BLK Style
+   - Rounded 3D Silver-Taupe Pipe Border (#523f3f / #9a8888 / #ffffff)
+   - Signature Emerald-Teal Interior (#1e7c6a -> #155c4e) from FRAME.BLK & 16X16.BLK
+   - Original 24x24 ICON.BLK command buttons (Shining Force / DFORCE style)
    ========================================================================== */
 
 * { box-sizing: border-box; user-select: none; }
@@ -8,14 +10,13 @@
 html, body {
   margin: 0; padding: 0; width: 100%; height: 100%;
   background: #000000;
-  color: #f8f4e8;
+  color: #ffffff;
   overflow: hidden;
   font-family: "PMingLiU", "MingLiU", "Noto Serif TC", "Microsoft JhengHei", serif;
 }
 
 .hidden { display: none !important; }
 
-/* Pitch-black letterbox stage scaling 720x480 (3:2) crisply to fit any monitor */
 #crt-stage {
   width: 100vw;
   height: 100vh;
@@ -31,8 +32,9 @@ html, body {
   height: min(100vh, calc(100vw / 1.5));
   background: #000;
   overflow: hidden;
-  box-shadow: 0 0 0 2px #262016;
+  box-shadow: 0 0 0 2px #3b2d2d;
   font-size: 14px;
+  cursor: url("../assets/images/sheets/mouse_cursor.png") 0 0, auto;
 }
 
 .screen {
@@ -48,26 +50,34 @@ html, body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  image-rendering: auto;
 }
 
-/* Authentic 1995 DOS RPG Window (FRAME.BLK style: deep royal navy + double gold/white bevel) */
+/* ==========================================================================
+   Authentic FRAME.BLK Window:
+   Outer dark outline (#4a3838) -> Silver pipe (#a89696 -> #ffffff -> #8c7878)
+   -> Inner dark outline (#4a3838) -> Emerald-Teal fill (#1e7c6a)
+   ========================================================================== */
+:root {
+  --dos-win-bg: rgb(27, 120, 103);
+}
+
 .dos-win {
-  background: linear-gradient(180deg, #102052 0%, #091334 100%);
-  border: 2px solid #e8d498;
-  box-shadow:
-    inset 0 0 0 2px #365296,
-    inset 0 0 0 3px #081028,
-    3px 3px 0 rgba(0, 0, 0, 0.85);
-  color: #f8f4e8;
-  padding: 8px 10px;
+  background-color: var(--dos-win-bg);
+  border: 14px solid transparent;
+  border-image: url("../assets/images/sheets/frame_9slice.png") 16 / 14px stretch;
+  image-rendering: pixelated;
+  color: #ffffff;
+  padding: 4px 6px;
+  text-shadow: 1px 1px 0 #0a2a24;
+  filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.72));
 }
 
 .dos-win-title {
-  color: #ffe878;
+  color: #fff2a6;
   font-weight: 700;
   font-size: 14px;
-  border-bottom: 1px solid #4868b0;
+  border-bottom: 2px solid #483636;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
   padding-bottom: 4px;
   margin-bottom: 6px;
   letter-spacing: 1px;
@@ -81,64 +91,107 @@ html, body {
   font-size: 16px;
 }
 
-/* Classic DOS Menu Items (keyboard + mouse highlight) */
+/* Original Menu Items (Beige-framed hover/active highlight matching ICON.BLK) */
 .dos-item {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   width: 100%;
   text-align: left;
   background: transparent;
-  border: 1px solid transparent;
-  color: #f8f4e8;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  color: #ffffff;
   font-family: inherit;
   font-size: 14px;
-  padding: 4px 10px;
+  padding: 4px 8px;
   cursor: pointer;
   letter-spacing: 1px;
+  text-shadow: 1px 1px 0 #0a2a24;
 }
 
 .dos-item:hover:not(:disabled),
 .dos-item.active {
-  background: #23428c;
-  border-color: #ffe878;
-  color: #fffbe0;
+  background: linear-gradient(180deg, #a68c74 0%, #7d6452 100%);
+  border-color: #fff2a6;
+  box-shadow: inset 0 0 0 1px #483636;
+  color: #fffbe6;
 }
 
-.dos-item.gold { color: #ffe878; font-weight: 700; }
-.dos-item:disabled { color: #64748b; cursor: not-allowed; }
+.dos-item.gold { color: #fff2a6; font-weight: 700; }
+.dos-item:disabled { color: #7fa89f; opacity: 0.55; cursor: not-allowed; }
+
+/* Original ICON.BLK 24x24 Command Grid (Battle / World icon bar!) */
+.dos-icon-bar {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+
+.dos-icon-cmd {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 5px 6px;
+  background: linear-gradient(180deg, #8e7c74 0%, #695852 100%);
+  border: 2px solid #d8cccc;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px #483636;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  text-shadow: 1px 1px 0 #261a1a;
+}
+
+.dos-icon-cmd:hover:not(:disabled),
+.dos-icon-cmd.active {
+  background: linear-gradient(180deg, #c9a46a 0%, #9b7440 100%);
+  border-color: #fff2a6;
+  color: #fffbe6;
+}
+
+.dos-icon-cmd:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 
 .dos-mini-btn {
-  background: #172e6b;
-  border: 1px solid #d4bc7c;
-  color: #f8f4e8;
+  background: linear-gradient(180deg, #8e7c74 0%, #695852 100%);
+  border: 2px solid #d8cccc;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px #483636;
+  color: #ffffff;
   font-family: inherit;
   font-size: 13px;
   padding: 3px 10px;
   cursor: pointer;
+  text-shadow: 1px 1px 0 #261a1a;
 }
-.dos-mini-btn:hover { background: #26489e; border-color: #ffe878; }
-.dos-mini-btn.gold { color: #ffe878; font-weight: 700; }
+.dos-mini-btn:hover { background: linear-gradient(180deg, #c9a46a 0%, #9b7440 100%); border-color: #fff2a6; }
+.dos-mini-btn.gold { color: #fff2a6; font-weight: 700; }
 
-/* Title Menu positioned in lower-right like classic DOS SRPG */
+/* Title Menu (Original lower-right FRAME.BLK icon+label box) */
 .title-cmd-win {
   position: absolute;
-  right: 24px;
-  bottom: 24px;
-  width: 158px;
+  right: 22px;
+  bottom: 22px;
+  width: 176px;
   display: flex;
   flex-direction: column;
   gap: 2px;
   z-index: 5;
 }
 
-/* Classic DOS Bottom Dialogue Box */
+/* Classic Bottom Dialogue Box (FRAME.BLK emerald-teal + portrait) */
 .dos-dlg-box {
   position: absolute;
   left: 10px;
   right: 10px;
   bottom: 10px;
-  min-height: 92px;
+  min-height: 94px;
   display: flex;
   gap: 12px;
   align-items: flex-start;
@@ -149,8 +202,10 @@ html, body {
   width: 72px;
   height: 72px;
   flex-shrink: 0;
-  border: 2px solid #d4bc7c;
-  background: #081024;
+  border: 2px solid #d8cccc;
+  outline: 2px solid #483636;
+  border-radius: 4px;
+  background: #0d3a32;
   overflow: hidden;
 }
 
@@ -161,7 +216,7 @@ html, body {
 }
 
 .dlg-spk {
-  color: #ffe878;
+  color: #fff2a6;
   font-weight: 700;
   margin-bottom: 3px;
 }
@@ -184,13 +239,12 @@ html, body {
   96%, 99% { object-position: bottom; }
 }
 
-/* Gender / Naming Overlay inside 3:2 frame */
 .floating-cmd {
   position: absolute;
-  min-width: 124px;
+  min-width: 138px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   z-index: 20;
 }
 
@@ -204,44 +258,74 @@ html, body {
 .name-input-bar { display: flex; gap: 6px; margin-bottom: 6px; }
 .dos-input {
   width: 140px; padding: 3px 8px; font-family: inherit; font-size: 15px;
-  background: #050a1c; color: #ffe878; border: 1px solid #d4bc7c;
+  background: #0d3a32; color: #fff2a6; border: 2px solid #d8cccc;
 }
 .bpm-row, .bpm-grid { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 5px; }
 .bpm-cell {
   padding: 2px 5px; font-size: 13px; font-family: inherit;
-  background: #14285c; color: #f8f4e8; border: 1px solid #4868b0; cursor: pointer;
+  background: #144f44; color: #ffffff; border: 1px solid #a89696; cursor: pointer;
 }
-.bpm-cell:hover, .bpm-cell.active { background: #2b4fa8; border-color: #ffe878; color: #ffe878; }
+.bpm-cell:hover, .bpm-cell.active { background: #a68c74; border-color: #fff2a6; color: #fffbe6; }
 
-/* Story Screen (320x120 centered upper viewport) */
+/* Story Screen */
 .story-viewport {
   position: absolute;
   left: 24px; right: 24px; top: 20px; bottom: 120px;
-  border: 2px solid #d4bc7c;
+  border: 3px solid #d8cccc;
+  outline: 2px solid #483636;
+  border-radius: 6px;
   background: #05070e;
   overflow: hidden;
 }
 .story-viewport img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .story-foot {
   display: flex; justify-content: space-between; margin-top: 6px;
-  font-size: 12px; color: #9db4dc;
+  font-size: 12px; color: #cbe8e0;
 }
 
 /* World Map */
 #world-canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
 .world-top-bar {
   position: absolute; top: 8px; left: 12px; right: 12px;
-  display: flex; justify-content: space-between; padding: 4px 12px;
-  font-size: 13px; color: #ffe878; z-index: 15;
+  display: flex; justify-content: space-between; padding: 6px 14px;
+  font-size: 13px; color: #fff2a6; z-index: 15;
 }
 .world-sub-win {
-  position: absolute; top: 44px; right: 12px; bottom: 12px; width: 410px;
+  position: absolute; top: 50px; right: 12px; bottom: 12px; width: 416px;
   overflow-y: auto; z-index: 20;
+}
+.world-hint-bar {
+  position: absolute; left: 12px; bottom: 10px;
+  padding: 4px 12px; font-size: 12px; color: #cbe8e0; z-index: 15;
+}
+
+/* Town Interior Free-Roam */
+#town-canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; cursor: pointer; }
+
+/* Scenario Editor (設計戰場) */
+#editor-screen { background: #0a1412; }
+#editor-canvas {
+  position: absolute; left: 12px; top: 24px;
+  width: 432px; height: 432px;
+  border: 2px solid #d8cccc; outline: 2px solid #483636;
+  image-rendering: pixelated; cursor: crosshair;
+}
+.editor-panel {
+  position: absolute; right: 10px; top: 12px; bottom: 12px; width: 256px;
+  display: flex; flex-direction: column; gap: 5px; z-index: 10;
+}
+.ed-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+}
+.ed-palette {
+  width: 224px; height: 168px; align-self: center;
+  border: 2px solid #d8cccc; background: #091d19;
+  image-rendering: pixelated; cursor: pointer;
 }
 
 /* Music Room */
 .music-win {
-  position: absolute; right: 14px; top: 14px; bottom: 14px; width: 250px;
+  position: absolute; right: 14px; top: 14px; bottom: 14px; width: 256px;
   display: flex; flex-direction: column; z-index: 10;
 }
 .dos-list {
@@ -249,40 +333,40 @@ html, body {
 }
 .music-foot { display: flex; gap: 6px; justify-content: space-between; margin-top: 6px; }
 
-/* Battle Screen (Pure full-bleed canvas + floating DOS windows) */
+/* Battle Screen */
 #battle-canvas {
   width: 100%; height: 100%; display: block; image-rendering: pixelated; cursor: pointer;
 }
 
 .phase-banner {
   position: absolute; top: 44%; left: 50%; transform: translate(-50%, -50%);
-  padding: 10px 32px; font-size: 19px; font-weight: 700; color: #ffe878;
+  padding: 12px 34px; font-size: 19px; font-weight: 700; color: #fff2a6;
   letter-spacing: 3px; z-index: 35; pointer-events: none;
 }
 
 .terrain-mini {
-  position: absolute; top: 8px; right: 8px; padding: 5px 10px;
+  position: absolute; top: 8px; right: 8px; padding: 6px 12px;
   font-size: 12px; line-height: 1.45; z-index: 12; pointer-events: none;
 }
 
 .unit-mini {
-  position: absolute; left: 8px; bottom: 8px; width: 266px;
-  display: flex; gap: 8px; align-items: center; padding: 6px 8px; z-index: 15;
+  position: absolute; left: 8px; bottom: 8px; width: 274px;
+  display: flex; gap: 8px; align-items: center; padding: 7px 10px; z-index: 15;
   pointer-events: none;
 }
 .u-port {
-  width: 58px; height: 58px; flex-shrink: 0; border: 1px solid #d4bc7c;
-  background: #081024; overflow: hidden;
+  width: 58px; height: 58px; flex-shrink: 0; border: 2px solid #d8cccc;
+  outline: 1px solid #483636; border-radius: 3px;
+  background: #0d3a32; overflow: hidden;
 }
 .u-info { flex: 1; font-size: 12px; line-height: 1.45; }
-.u-name { color: #ffe878; font-weight: 700; font-size: 13px; }
+.u-name { color: #fff2a6; font-weight: 700; font-size: 13px; }
 
 .floating-sub {
-  position: absolute; right: 14px; bottom: 14px; width: 248px; max-height: 290px;
+  position: absolute; right: 14px; bottom: 14px; width: 254px; max-height: 290px;
   overflow-y: auto; z-index: 25;
 }
 
-/* In-frame Battle Cutscene (exact 360x144 top + 360x96 bottom DOS box) */
 .inframe-overlay {
   position: absolute; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 40;
 }
@@ -296,7 +380,7 @@ html, body {
 }
 #cutscene-canvas {
   width: 100%;
-  height: 60%; /* 144 / 240 = 60% exact DOS ratio! */
+  height: 60%;
   display: block;
   image-rendering: pixelated;
 }
@@ -313,13 +397,13 @@ html, body {
 
 /* ICON.BLK 24x24 inline sprite icon */
 .df-icon {
-  display: inline-block; width: 20px; height: 20px; flex-shrink: 0;
+  display: inline-block; width: 24px; height: 24px; flex-shrink: 0;
   background-image: url("../assets/images/sheets/icon.png");
-  background-size: 320px auto; /* 16 cols x 20px */
+  background-size: 384px auto; /* 16 cols x 24px exact 1:1 */
   background-repeat: no-repeat; image-rendering: pixelated;
+  border-radius: 2px;
 }
 
-/* CIRCLE.TAB Circular Iris-Wipe */
 .iris-overlay {
   position: absolute; inset: 0; background: #000; z-index: 90; pointer-events: none;
   animation: irisFlash 0.34s ease-in-out forwards;
@@ -328,4 +412,15 @@ html, body {
   0% { clip-path: circle(0% at 50% 50%); opacity: 1; }
   45% { clip-path: circle(110% at 50% 50%); opacity: 0.95; }
   100% { clip-path: circle(0% at 50% 50%); opacity: 0; }
+}
+
+/* Global Original 16x15 Bitmap Font Aesthetic Mode (FONT1616.BLK) */
+body.bitmap-font-mode #game-frame,
+body.bitmap-font-mode button,
+body.bitmap-font-mode input {
+  font-family: "MingLiU", "PMingLiU", "SimSun", monospace;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  letter-spacing: 1.5px;
+  text-rendering: optimizeSpeed;
 }
