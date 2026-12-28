@@ -1,0 +1,87 @@
+{
+  "games": [
+    {
+      "id": "emoney",
+      "folder": "EMONEY",
+      "code": "EMONEY",
+      "title": "魔島大富翁",
+      "subtitle": "HD 網頁重製版 · HTML5 / PWA",
+      "tags": [
+        "奇幻大富翁",
+        "策略經營",
+        "支援手機橫屏"
+      ],
+      "description": "重溫經典奇幻魔島棋盤對決！擲骰佔領領地、投資建設、運用事件與道具擊敗對手，完整支援電腦與行動裝置瀏覽器遊玩。",
+      "note": "首次啟動約需載入 60 MB 資源\n載入後將自動快取加速",
+      "href": "./EMONEY/index.html",
+      "art": {
+        "type": "square",
+        "src": "./EMONEY/index.512x512.png",
+        "alt": "魔島大富翁封面",
+        "pixelated": true
+      },
+      "stageBackground": "radial-gradient(circle at 50% 45%, rgba(76, 141, 255, 0.34), transparent 64%), linear-gradient(135deg, #16204a 0%, #0e132c 55%, #1d1742 100%)",
+      "order": 1,
+      "badge": "REMAKE 01"
+    },
+    {
+      "id": "reko3",
+      "folder": "REKO3",
+      "code": "REKO3",
+      "title": "三國志英傑傳",
+      "subtitle": "高清像素重製版 · 16:10 經典戰棋",
+      "tags": [
+        "回合制戰棋",
+        "三國劇情 RPG",
+        "高清像素"
+      ],
+      "description": "經典三國戰棋神作重生！化身劉備與關羽、張飛一同征戰亂世，完整重現營帳整備、計謀策略、單挑演出與經典歷史戰役。",
+      "note": "輕量快速啟動 · 瀏覽器本地存檔\n原生 16:10 像素比例呈現",
+      "href": "./REKO3/index.html",
+      "art": {
+        "type": "triptych",
+        "images": [
+          {
+            "src": "./REKO3/assets/faces_hd/face_001.png",
+            "alt": "關羽"
+          },
+          {
+            "src": "./REKO3/assets/faces_hd/face_000.png",
+            "alt": "劉備"
+          },
+          {
+            "src": "./REKO3/assets/faces_hd/face_002.png",
+            "alt": "張飛"
+          }
+        ]
+      },
+      "stageBackground": "radial-gradient(circle at 50% 45%, rgba(224, 90, 71, 0.32), transparent 64%), linear-gradient(135deg, #2d1418 0%, #16121f 55%, #2b1d12 100%)",
+      "order": 2,
+      "badge": "REMAKE 02"
+    },
+    {
+      "id": "dforce",
+      "folder": "DFORCE",
+      "code": "DFORCE",
+      "title": "光明戰史",
+      "subtitle": "Dragon Force · Web HD 重製版",
+      "tags": [
+        "經典戰棋 RPG",
+        "原版 MIDI 音樂",
+        "HD 手繪重製"
+      ],
+      "description": "1995 年台灣經典 DOS 戰棋名作重生！踏上聖克魯茲大陸，體驗原版注音創角、51 場戰役、法術動畫與完整 27 首 MIDI 樂曲。",
+      "note": "純前端引擎 · 瀏覽器本地存檔\n內建 HD 圖資與音樂欣賞室",
+      "href": "./DFORCE/index.html",
+      "art": {
+        "type": "wide",
+        "src": "./DFORCE/assets_hd/images/pcx360/pcx360_00.png",
+        "alt": "光明戰史 Dragon Force 主視覺",
+        "pixelated": false
+      },
+      "stageBackground": "radial-gradient(circle at 50% 45%, rgba(145, 92, 255, 0.34), transparent 64%), linear-gradient(135deg, #1a153a 0%, #0f1328 55%, #2a183b 100%)",
+      "order": 3,
+      "badge": "REMAKE 03"
+    }
+  ]
+}

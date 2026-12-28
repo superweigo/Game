@@ -1,0 +1,103 @@
+{
+  "executables": {
+    "DFORCE.EXE": {
+      "size": 89617,
+      "note": "Packed DOS MZ executable (runtime loader)"
+    },
+    "DFORCE.ORI": {
+      "size": 137792,
+      "note": "Unpacked original DOS MZ executable",
+      "referenced_files": [
+        "PASS WORD ERROR! E",
+        "TAB\\CIRCLE.TAB",
+        "TAB\\color.tab",
+        "TAB\\pal.TAB",
+        "data\\16x16.blk",
+        "data\\END1.lzs",
+        "data\\FONT8X16.BLK",
+        "data\\VOC.BLK",
+        "data\\ack1.lzs",
+        "data\\ack2.lzs",
+        "data\\bg.lzs",
+        "data\\bigicon.blk",
+        "data\\bigmap.lzs",
+        "data\\bmap1.lzs",
+        "data\\bmap2.lzs",
+        "data\\chr.blk",
+        "data\\curce.blk",
+        "data\\df_0d.lzs",
+        "data\\df_0e.lzs",
+        "data\\die.lzs",
+        "data\\end.lzs",
+        "data\\face1.lzs",
+        "data\\face2.lzs",
+        "data\\facebg1.lzs",
+        "data\\facebg2.lzs",
+        "data\\fg0.lzs",
+        "data\\fg1.lzs",
+        "data\\fire.blk",
+        "data\\font1616.BLK",
+        "data\\font1616.blk",
+        "data\\frame.blk",
+        "data\\gm.lzs",
+        "data\\icon.blk",
+        "data\\la.lzs",
+        "data\\magic1.lzs",
+        "data\\magic2.lzs",
+        "data\\map.lzs",
+        "data\\map_box.blk",
+        "data\\mask.blk",
+        "data\\midi.lzsV",
+        "data\\mouse.blk",
+        "data\\name.blk",
+        "data\\name1616.blk",
+        "data\\open.lzs",
+        "data\\pause.BLK",
+        "data\\pc.lzs",
+        "data\\pcx360.lzs",
+        "data\\sb.lzs",
+        "data\\story.lzs",
+        "data\\talk.blk",
+        "data\\tmap.blk",
+        "data\\word.lzs",
+        "sound.cfg",
+        "tab\\CHARACTE.TAB",
+        "tab\\SYS.tab",
+        "tab\\bigmap.tab_[V",
+        "tab\\chr_type.tab",
+        "tab\\map_type.tab",
+        "tab\\name.tab",
+        "tab\\save.tab"
+      ]
+    },
+    "SETUP.EXE": {
+      "size": 37043,
+      "note": "DOS sound hardware configuration utility"
+    }
+  },
+  "scripts": {
+    "PLAY.BAT": "dforce",
+    "inst.bat": "@echo off\r\nif \"%2\"==\"INS\" goto newstart\r\nif \"%2\"==\"ins\" goto newstart\r\n:start\r\ncls\r\nEcho ┌───────────────────────────────────┐\r\necho │    Dragon Force Install Program   │\r\necho │ Program need 10M Hard Disk space. │\r\necho │    Press Ctrl+break to cancel     │\r\nEcho └───────────────────────────────────┘\u0007\r\nmdir c:\\DForce /m /f10000000\r\nif errorlevel 8 goto driveH\r\nif errorlevel 7 goto driveG\r\nif errorlevel 6 goto driveF\r\nif errorlevel 5 goto driveE\r\nif errorlevel 4 goto driveD\r\nif errorlevel 3 goto driveC\r\nif errorlevel 2 goto driveB\r\nif errorlevel 1 goto driveA\r\ngoto help\r\n\r\n:driveA\r\ncopy a:install.bat inst.bat\r\ninst A: INS\r\n\r\n:driveB\r\ncopy b:install.bat inst.bat\r\ninst B: INS\r\n\r\n:driveC\r\ncopy c:install.bat inst.bat\r\ninst C: INS\r\n\r\n:driveD\r\ncopy d:install.bat inst.bat\r\ninst D: INS\r\n\r\n:driveE\r\ncopy e:install.bat inst.bat\r\ninst E: INS\r\n\r\n:driveF\r\ncopy f:install.bat inst.bat\r\ninst F: INS\r\n\r\n:driveG\r\ncopy g:install.bat inst.bat\r\ninst G: INS\r\n\r\n:driveH\r\ncopy h:install.bat inst.bat\r\ninst H: INS\r\n\r\n:NewStart\r\ncls\r\necho Loading....\r\n%1DEARJ x -vv -y %1DForce.001\r\n\r\nSetup\r\ncls\r\nEcho Install Complete !!\r\nECHO Type Play to start.\u0007\r\ngoto end\r\n\r\n:help\r\necho \u0007\r\necho     Target path error, or not enough disk space !!!\u0007\r\necho  \r\n:end\r\n"
+  },
+  "sound_cfg": {
+    "raw_hex": "0201013003200207000100",
+    "bytes": [
+      2,
+      1,
+      1,
+      48,
+      3,
+      32,
+      2,
+      7,
+      0,
+      1,
+      0
+    ],
+    "size": 11
+  },
+  "pass_doc": {
+    "content": "f3 a6 74 0a \r\nf3 a4 eb 0a",
+    "note": "Legacy DOS copy-protection / debug hex patch note"
+  }
+}

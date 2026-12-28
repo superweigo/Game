@@ -1,0 +1,1608 @@
+{
+  "sfx_bank": {
+    "source": "DATA/VOC.BLK",
+    "sfx_count": 108,
+    "entries": [
+      {
+        "sfx_id": 0,
+        "offset": 2048,
+        "size_bytes": 3304,
+        "sample_rate_hz": 8000,
+        "duration_ms": 413.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 1,
+        "offset": 5352,
+        "size_bytes": 3304,
+        "sample_rate_hz": 8000,
+        "duration_ms": 413.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 2,
+        "offset": 8656,
+        "size_bytes": 2945,
+        "sample_rate_hz": 8000,
+        "duration_ms": 368.1,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 3,
+        "offset": 11601,
+        "size_bytes": 2600,
+        "sample_rate_hz": 8000,
+        "duration_ms": 325.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 4,
+        "offset": 14201,
+        "size_bytes": 2522,
+        "sample_rate_hz": 8000,
+        "duration_ms": 315.2,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 5,
+        "offset": 16723,
+        "size_bytes": 5288,
+        "sample_rate_hz": 8000,
+        "duration_ms": 661.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 6,
+        "offset": 22011,
+        "size_bytes": 17089,
+        "sample_rate_hz": 11111,
+        "duration_ms": 1538.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 7,
+        "offset": 39100,
+        "size_bytes": 5066,
+        "sample_rate_hz": 10989,
+        "duration_ms": 461.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 8,
+        "offset": 44166,
+        "size_bytes": 11774,
+        "sample_rate_hz": 11363,
+        "duration_ms": 1036.2,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 9,
+        "offset": 55940,
+        "size_bytes": 22437,
+        "sample_rate_hz": 8000,
+        "duration_ms": 2804.6,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 10,
+        "offset": 78377,
+        "size_bytes": 3020,
+        "sample_rate_hz": 8000,
+        "duration_ms": 377.5,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 11,
+        "offset": 81397,
+        "size_bytes": 10622,
+        "sample_rate_hz": 8000,
+        "duration_ms": 1327.8,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 12,
+        "offset": 92019,
+        "size_bytes": 10131,
+        "sample_rate_hz": 8000,
+        "duration_ms": 1266.4,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 13,
+        "offset": 102150,
+        "size_bytes": 8640,
+        "sample_rate_hz": 8000,
+        "duration_ms": 1080.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 14,
+        "offset": 110790,
+        "size_bytes": 4024,
+        "sample_rate_hz": 8000,
+        "duration_ms": 503.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 15,
+        "offset": 114814,
+        "size_bytes": 4021,
+        "sample_rate_hz": 8000,
+        "duration_ms": 502.6,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 16,
+        "offset": 118835,
+        "size_bytes": 1160,
+        "sample_rate_hz": 8000,
+        "duration_ms": 145.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 17,
+        "offset": 119995,
+        "size_bytes": 5694,
+        "sample_rate_hz": 5917,
+        "duration_ms": 962.3,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 18,
+        "offset": 125689,
+        "size_bytes": 10899,
+        "sample_rate_hz": 8000,
+        "duration_ms": 1362.4,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 19,
+        "offset": 136588,
+        "size_bytes": 576,
+        "sample_rate_hz": 6250,
+        "duration_ms": 92.2,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 20,
+        "offset": 137164,
+        "size_bytes": 2004,
+        "sample_rate_hz": 7812,
+        "duration_ms": 256.5,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 21,
+        "offset": 139168,
+        "size_bytes": 465,
+        "sample_rate_hz": 6711,
+        "duration_ms": 69.3,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 22,
+        "offset": 139633,
+        "size_bytes": 1284,
+        "sample_rate_hz": 5988,
+        "duration_ms": 214.4,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 23,
+        "offset": 140917,
+        "size_bytes": 1025,
+        "sample_rate_hz": 8403,
+        "duration_ms": 122.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 24,
+        "offset": 141942,
+        "size_bytes": 2752,
+        "sample_rate_hz": 8000,
+        "duration_ms": 344.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 25,
+        "offset": 144694,
+        "size_bytes": 5142,
+        "sample_rate_hz": 8000,
+        "duration_ms": 642.8,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 26,
+        "offset": 149836,
+        "size_bytes": 2588,
+        "sample_rate_hz": 5000,
+        "duration_ms": 517.6,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 27,
+        "offset": 152424,
+        "size_bytes": 2208,
+        "sample_rate_hz": 14925,
+        "duration_ms": 147.9,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 28,
+        "offset": 154632,
+        "size_bytes": 2633,
+        "sample_rate_hz": 8000,
+        "duration_ms": 329.1,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 29,
+        "offset": 157265,
+        "size_bytes": 1918,
+        "sample_rate_hz": 11111,
+        "duration_ms": 172.6,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 30,
+        "offset": 159183,
+        "size_bytes": 5583,
+        "sample_rate_hz": 11111,
+        "duration_ms": 502.5,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 31,
+        "offset": 164766,
+        "size_bytes": 2774,
+        "sample_rate_hz": 10204,
+        "duration_ms": 271.9,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 32,
+        "offset": 167540,
+        "size_bytes": 2148,
+        "sample_rate_hz": 8000,
+        "duration_ms": 268.5,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 33,
+        "offset": 169688,
+        "size_bytes": 5385,
+        "sample_rate_hz": 11111,
+        "duration_ms": 484.7,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 34,
+        "offset": 175073,
+        "size_bytes": 1622,
+        "sample_rate_hz": 8196,
+        "duration_ms": 197.9,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 35,
+        "offset": 176695,
+        "size_bytes": 1404,
+        "sample_rate_hz": 8000,
+        "duration_ms": 175.5,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 36,
+        "offset": 178099,
+        "size_bytes": 2547,
+        "sample_rate_hz": 8547,
+        "duration_ms": 298.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 37,
+        "offset": 180646,
+        "size_bytes": 6785,
+        "sample_rate_hz": 14084,
+        "duration_ms": 481.8,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 38,
+        "offset": 187431,
+        "size_bytes": 4905,
+        "sample_rate_hz": 21739,
+        "duration_ms": 225.6,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 39,
+        "offset": 192336,
+        "size_bytes": 7505,
+        "sample_rate_hz": 12658,
+        "duration_ms": 592.9,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 40,
+        "offset": 199841,
+        "size_bytes": 3072,
+        "sample_rate_hz": 8000,
+        "duration_ms": 384.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 41,
+        "offset": 202913,
+        "size_bytes": 2918,
+        "sample_rate_hz": 8000,
+        "duration_ms": 364.8,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 42,
+        "offset": 205831,
+        "size_bytes": 1310,
+        "sample_rate_hz": 8000,
+        "duration_ms": 163.8,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 43,
+        "offset": 207141,
+        "size_bytes": 13985,
+        "sample_rate_hz": 10204,
+        "duration_ms": 1370.5,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 44,
+        "offset": 221126,
+        "size_bytes": 10131,
+        "sample_rate_hz": 8000,
+        "duration_ms": 1266.4,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 45,
+        "offset": 231257,
+        "size_bytes": 9191,
+        "sample_rate_hz": 11111,
+        "duration_ms": 827.2,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 46,
+        "offset": 240448,
+        "size_bytes": 5074,
+        "sample_rate_hz": 10989,
+        "duration_ms": 461.7,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 47,
+        "offset": 245522,
+        "size_bytes": 1890,
+        "sample_rate_hz": 8000,
+        "duration_ms": 236.2,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 48,
+        "offset": 247412,
+        "size_bytes": 3661,
+        "sample_rate_hz": 7692,
+        "duration_ms": 475.9,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 49,
+        "offset": 251073,
+        "size_bytes": 2000,
+        "sample_rate_hz": 8000,
+        "duration_ms": 250.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 50,
+        "offset": 253073,
+        "size_bytes": 4037,
+        "sample_rate_hz": 8000,
+        "duration_ms": 504.6,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 51,
+        "offset": 257110,
+        "size_bytes": 1916,
+        "sample_rate_hz": 8000,
+        "duration_ms": 239.5,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 52,
+        "offset": 259026,
+        "size_bytes": 2390,
+        "sample_rate_hz": 8000,
+        "duration_ms": 298.8,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 53,
+        "offset": 261416,
+        "size_bytes": 2437,
+        "sample_rate_hz": 8000,
+        "duration_ms": 304.6,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 54,
+        "offset": 263853,
+        "size_bytes": 2461,
+        "sample_rate_hz": 10204,
+        "duration_ms": 241.2,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 55,
+        "offset": 266314,
+        "size_bytes": 2416,
+        "sample_rate_hz": 8000,
+        "duration_ms": 302.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 56,
+        "offset": 268730,
+        "size_bytes": 2990,
+        "sample_rate_hz": 8000,
+        "duration_ms": 373.8,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 57,
+        "offset": 271720,
+        "size_bytes": 3460,
+        "sample_rate_hz": 8000,
+        "duration_ms": 432.5,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 58,
+        "offset": 275180,
+        "size_bytes": 3145,
+        "sample_rate_hz": 6993,
+        "duration_ms": 449.7,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 59,
+        "offset": 278325,
+        "size_bytes": 3720,
+        "sample_rate_hz": 8000,
+        "duration_ms": 465.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 60,
+        "offset": 282045,
+        "size_bytes": 3744,
+        "sample_rate_hz": 8000,
+        "duration_ms": 468.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 61,
+        "offset": 285789,
+        "size_bytes": 5046,
+        "sample_rate_hz": 8000,
+        "duration_ms": 630.8,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 62,
+        "offset": 290835,
+        "size_bytes": 2142,
+        "sample_rate_hz": 8695,
+        "duration_ms": 246.3,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 63,
+        "offset": 292977,
+        "size_bytes": 2170,
+        "sample_rate_hz": 8403,
+        "duration_ms": 258.2,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 64,
+        "offset": 295147,
+        "size_bytes": 2864,
+        "sample_rate_hz": 8000,
+        "duration_ms": 358.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 65,
+        "offset": 298011,
+        "size_bytes": 1962,
+        "sample_rate_hz": 8000,
+        "duration_ms": 245.2,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 66,
+        "offset": 299973,
+        "size_bytes": 2244,
+        "sample_rate_hz": 6535,
+        "duration_ms": 343.4,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 67,
+        "offset": 302217,
+        "size_bytes": 2190,
+        "sample_rate_hz": 8000,
+        "duration_ms": 273.8,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 68,
+        "offset": 304407,
+        "size_bytes": 1827,
+        "sample_rate_hz": 6493,
+        "duration_ms": 281.4,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 69,
+        "offset": 306234,
+        "size_bytes": 2142,
+        "sample_rate_hz": 6172,
+        "duration_ms": 347.1,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 70,
+        "offset": 308376,
+        "size_bytes": 2816,
+        "sample_rate_hz": 11111,
+        "duration_ms": 253.4,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 71,
+        "offset": 311192,
+        "size_bytes": 4784,
+        "sample_rate_hz": 8000,
+        "duration_ms": 598.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 72,
+        "offset": 315976,
+        "size_bytes": 4922,
+        "sample_rate_hz": 6711,
+        "duration_ms": 733.4,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 73,
+        "offset": 320898,
+        "size_bytes": 7844,
+        "sample_rate_hz": 6711,
+        "duration_ms": 1168.8,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 74,
+        "offset": 328742,
+        "size_bytes": 6962,
+        "sample_rate_hz": 6711,
+        "duration_ms": 1037.4,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 75,
+        "offset": 335704,
+        "size_bytes": 13800,
+        "sample_rate_hz": 9009,
+        "duration_ms": 1531.8,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 76,
+        "offset": 349504,
+        "size_bytes": 9060,
+        "sample_rate_hz": 8000,
+        "duration_ms": 1132.5,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 77,
+        "offset": 358564,
+        "size_bytes": 9306,
+        "sample_rate_hz": 8000,
+        "duration_ms": 1163.2,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 78,
+        "offset": 367870,
+        "size_bytes": 9899,
+        "sample_rate_hz": 8000,
+        "duration_ms": 1237.4,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 79,
+        "offset": 377769,
+        "size_bytes": 12218,
+        "sample_rate_hz": 8000,
+        "duration_ms": 1527.2,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 80,
+        "offset": 389987,
+        "size_bytes": 8385,
+        "sample_rate_hz": 8000,
+        "duration_ms": 1048.1,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 81,
+        "offset": 398372,
+        "size_bytes": 12673,
+        "sample_rate_hz": 14925,
+        "duration_ms": 849.1,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 82,
+        "offset": 411045,
+        "size_bytes": 10411,
+        "sample_rate_hz": 9345,
+        "duration_ms": 1114.1,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 83,
+        "offset": 421456,
+        "size_bytes": 11328,
+        "sample_rate_hz": 8000,
+        "duration_ms": 1416.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 84,
+        "offset": 432784,
+        "size_bytes": 12400,
+        "sample_rate_hz": 6250,
+        "duration_ms": 1984.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 85,
+        "offset": 445184,
+        "size_bytes": 16744,
+        "sample_rate_hz": 8000,
+        "duration_ms": 2093.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 86,
+        "offset": 461928,
+        "size_bytes": 9222,
+        "sample_rate_hz": 11111,
+        "duration_ms": 830.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 87,
+        "offset": 471150,
+        "size_bytes": 9067,
+        "sample_rate_hz": 11111,
+        "duration_ms": 816.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 88,
+        "offset": 480217,
+        "size_bytes": 12904,
+        "sample_rate_hz": 11111,
+        "duration_ms": 1161.4,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 89,
+        "offset": 493121,
+        "size_bytes": 13026,
+        "sample_rate_hz": 11111,
+        "duration_ms": 1172.4,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 90,
+        "offset": 506147,
+        "size_bytes": 6244,
+        "sample_rate_hz": 8000,
+        "duration_ms": 780.5,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 91,
+        "offset": 512391,
+        "size_bytes": 6356,
+        "sample_rate_hz": 8000,
+        "duration_ms": 794.5,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 92,
+        "offset": 518747,
+        "size_bytes": 10746,
+        "sample_rate_hz": 8000,
+        "duration_ms": 1343.2,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 93,
+        "offset": 529493,
+        "size_bytes": 13846,
+        "sample_rate_hz": 8000,
+        "duration_ms": 1730.8,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 94,
+        "offset": 543339,
+        "size_bytes": 11068,
+        "sample_rate_hz": 8000,
+        "duration_ms": 1383.5,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 95,
+        "offset": 554407,
+        "size_bytes": 14273,
+        "sample_rate_hz": 11111,
+        "duration_ms": 1284.6,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 96,
+        "offset": 568680,
+        "size_bytes": 11534,
+        "sample_rate_hz": 8000,
+        "duration_ms": 1441.8,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 97,
+        "offset": 580214,
+        "size_bytes": 8366,
+        "sample_rate_hz": 8000,
+        "duration_ms": 1045.8,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 98,
+        "offset": 588580,
+        "size_bytes": 5285,
+        "sample_rate_hz": 11111,
+        "duration_ms": 475.7,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 99,
+        "offset": 593865,
+        "size_bytes": 5261,
+        "sample_rate_hz": 11111,
+        "duration_ms": 473.5,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 100,
+        "offset": 599126,
+        "size_bytes": 12444,
+        "sample_rate_hz": 8000,
+        "duration_ms": 1555.5,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 101,
+        "offset": 611570,
+        "size_bytes": 10966,
+        "sample_rate_hz": 8064,
+        "duration_ms": 1359.9,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 102,
+        "offset": 622536,
+        "size_bytes": 7441,
+        "sample_rate_hz": 8000,
+        "duration_ms": 930.1,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 103,
+        "offset": 629977,
+        "size_bytes": 8913,
+        "sample_rate_hz": 8000,
+        "duration_ms": 1114.1,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 104,
+        "offset": 638890,
+        "size_bytes": 5641,
+        "sample_rate_hz": 5780,
+        "duration_ms": 976.0,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 105,
+        "offset": 644531,
+        "size_bytes": 18030,
+        "sample_rate_hz": 8000,
+        "duration_ms": 2253.8,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 106,
+        "offset": 662561,
+        "size_bytes": 2056,
+        "sample_rate_hz": 8333,
+        "duration_ms": 246.7,
+        "format": "pcm_u8_mono"
+      },
+      {
+        "sfx_id": 107,
+        "offset": 664617,
+        "size_bytes": 5811,
+        "sample_rate_hz": 6493,
+        "duration_ms": 895.0,
+        "format": "pcm_u8_mono"
+      }
+    ]
+  },
+  "bgm_banks": {
+    "GM.LZS": {
+      "driver": "General MIDI (XMIDI)",
+      "track_count": 27,
+      "tracks": [
+        {
+          "track_id": 0,
+          "title": "陷阱",
+          "size_bytes": 12656,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 1,
+          "title": "妖魔大軍的威脅",
+          "size_bytes": 12656,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 2,
+          "title": "激烈的死鬥",
+          "size_bytes": 6922,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 3,
+          "title": "大破壞",
+          "size_bytes": 7418,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 4,
+          "title": "神秘的敵人",
+          "size_bytes": 4942,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 5,
+          "title": "海的變奏曲",
+          "size_bytes": 20638,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 6,
+          "title": "全力反攻",
+          "size_bytes": 20746,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 7,
+          "title": "最終之戰",
+          "size_bytes": 11988,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 8,
+          "title": "傳說的終章",
+          "size_bytes": 3538,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 9,
+          "title": "勇士們的歡樂舞曲",
+          "size_bytes": 11156,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 10,
+          "title": "安息的戰士們",
+          "size_bytes": 11080,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 11,
+          "title": null,
+          "size_bytes": 10122,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 12,
+          "title": null,
+          "size_bytes": 7690,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 13,
+          "title": null,
+          "size_bytes": 2648,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 14,
+          "title": null,
+          "size_bytes": 13652,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 15,
+          "title": null,
+          "size_bytes": 10634,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 16,
+          "title": "兩吹攻擊",
+          "size_bytes": 16034,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 17,
+          "title": "中毒攻擊",
+          "size_bytes": 11028,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 18,
+          "title": "吸取法力",
+          "size_bytes": 15166,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 19,
+          "title": "瘋狂攻擊",
+          "size_bytes": 11922,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 20,
+          "title": "石化攻擊",
+          "size_bytes": 16620,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 21,
+          "title": "麻庳攻擊",
+          "size_bytes": 17216,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 22,
+          "title": "催眠攻擊",
+          "size_bytes": 16778,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 23,
+          "title": "封咒攻擊",
+          "size_bytes": 10886,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 24,
+          "title": "魔神之鐺",
+          "size_bytes": 8446,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 25,
+          "title": null,
+          "size_bytes": 15416,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 26,
+          "title": null,
+          "size_bytes": 4010,
+          "magic": "FORM"
+        }
+      ]
+    },
+    "LA.LZS": {
+      "driver": "Roland MT-32 / LA (XMIDI)",
+      "track_count": 27,
+      "tracks": [
+        {
+          "track_id": 0,
+          "title": "陷阱",
+          "size_bytes": 12640,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 1,
+          "title": "妖魔大軍的威脅",
+          "size_bytes": 12640,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 2,
+          "title": "激烈的死鬥",
+          "size_bytes": 6154,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 3,
+          "title": "大破壞",
+          "size_bytes": 7428,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 4,
+          "title": "神秘的敵人",
+          "size_bytes": 4968,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 5,
+          "title": "海的變奏曲",
+          "size_bytes": 20654,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 6,
+          "title": "全力反攻",
+          "size_bytes": 20782,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 7,
+          "title": "最終之戰",
+          "size_bytes": 11996,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 8,
+          "title": "傳說的終章",
+          "size_bytes": 3498,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 9,
+          "title": "勇士們的歡樂舞曲",
+          "size_bytes": 11160,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 10,
+          "title": "安息的戰士們",
+          "size_bytes": 11204,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 11,
+          "title": null,
+          "size_bytes": 10130,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 12,
+          "title": null,
+          "size_bytes": 7712,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 13,
+          "title": null,
+          "size_bytes": 2664,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 14,
+          "title": null,
+          "size_bytes": 13592,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 15,
+          "title": null,
+          "size_bytes": 10630,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 16,
+          "title": "兩吹攻擊",
+          "size_bytes": 15928,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 17,
+          "title": "中毒攻擊",
+          "size_bytes": 16794,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 18,
+          "title": "吸取法力",
+          "size_bytes": 15160,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 19,
+          "title": "瘋狂攻擊",
+          "size_bytes": 13350,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 20,
+          "title": "石化攻擊",
+          "size_bytes": 14520,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 21,
+          "title": "麻庳攻擊",
+          "size_bytes": 17210,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 22,
+          "title": "催眠攻擊",
+          "size_bytes": 16772,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 23,
+          "title": "封咒攻擊",
+          "size_bytes": 10884,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 24,
+          "title": "魔神之鐺",
+          "size_bytes": 8420,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 25,
+          "title": null,
+          "size_bytes": 15412,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 26,
+          "title": null,
+          "size_bytes": 4012,
+          "magic": "FORM"
+        }
+      ]
+    },
+    "SB.LZS": {
+      "driver": "Sound Blaster / AdLib OPL2 (XMIDI)",
+      "track_count": 27,
+      "tracks": [
+        {
+          "track_id": 0,
+          "title": "陷阱",
+          "size_bytes": 10762,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 1,
+          "title": "妖魔大軍的威脅",
+          "size_bytes": 10762,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 2,
+          "title": "激烈的死鬥",
+          "size_bytes": 6922,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 3,
+          "title": "大破壞",
+          "size_bytes": 6508,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 4,
+          "title": "神秘的敵人",
+          "size_bytes": 3372,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 5,
+          "title": "海的變奏曲",
+          "size_bytes": 20638,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 6,
+          "title": "全力反攻",
+          "size_bytes": 5356,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 7,
+          "title": "最終之戰",
+          "size_bytes": 11988,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 8,
+          "title": "傳說的終章",
+          "size_bytes": 3174,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 9,
+          "title": "勇士們的歡樂舞曲",
+          "size_bytes": 11156,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 10,
+          "title": "安息的戰士們",
+          "size_bytes": 11080,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 11,
+          "title": null,
+          "size_bytes": 10122,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 12,
+          "title": null,
+          "size_bytes": 7690,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 13,
+          "title": null,
+          "size_bytes": 2092,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 14,
+          "title": null,
+          "size_bytes": 9756,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 15,
+          "title": null,
+          "size_bytes": 10634,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 16,
+          "title": "兩吹攻擊",
+          "size_bytes": 16034,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 17,
+          "title": "中毒攻擊",
+          "size_bytes": 6528,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 18,
+          "title": "吸取法力",
+          "size_bytes": 5716,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 19,
+          "title": "瘋狂攻擊",
+          "size_bytes": 6058,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 20,
+          "title": "石化攻擊",
+          "size_bytes": 5602,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 21,
+          "title": "麻庳攻擊",
+          "size_bytes": 5768,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 22,
+          "title": "催眠攻擊",
+          "size_bytes": 16778,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 23,
+          "title": "封咒攻擊",
+          "size_bytes": 10886,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 24,
+          "title": "魔神之鐺",
+          "size_bytes": 5506,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 25,
+          "title": null,
+          "size_bytes": 4524,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 26,
+          "title": null,
+          "size_bytes": 3004,
+          "magic": "FORM"
+        }
+      ]
+    },
+    "PC.LZS": {
+      "driver": "PC Speaker (XMIDI)",
+      "track_count": 27,
+      "tracks": [
+        {
+          "track_id": 0,
+          "title": "陷阱",
+          "size_bytes": 1530,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 1,
+          "title": "妖魔大軍的威脅",
+          "size_bytes": 1530,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 2,
+          "title": "激烈的死鬥",
+          "size_bytes": 496,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 3,
+          "title": "大破壞",
+          "size_bytes": 944,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 4,
+          "title": "神秘的敵人",
+          "size_bytes": 800,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 5,
+          "title": "海的變奏曲",
+          "size_bytes": 2038,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 6,
+          "title": "全力反攻",
+          "size_bytes": 1092,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 7,
+          "title": "最終之戰",
+          "size_bytes": 1434,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 8,
+          "title": "傳說的終章",
+          "size_bytes": 1670,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 9,
+          "title": "勇士們的歡樂舞曲",
+          "size_bytes": 2196,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 10,
+          "title": "安息的戰士們",
+          "size_bytes": 984,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 11,
+          "title": null,
+          "size_bytes": 1246,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 12,
+          "title": null,
+          "size_bytes": 1722,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 13,
+          "title": null,
+          "size_bytes": 512,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 14,
+          "title": null,
+          "size_bytes": 1214,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 15,
+          "title": null,
+          "size_bytes": 1168,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 16,
+          "title": "兩吹攻擊",
+          "size_bytes": 938,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 17,
+          "title": "中毒攻擊",
+          "size_bytes": 914,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 18,
+          "title": "吸取法力",
+          "size_bytes": 1484,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 19,
+          "title": "瘋狂攻擊",
+          "size_bytes": 1222,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 20,
+          "title": "石化攻擊",
+          "size_bytes": 1910,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 21,
+          "title": "麻庳攻擊",
+          "size_bytes": 1928,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 22,
+          "title": "催眠攻擊",
+          "size_bytes": 1696,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 23,
+          "title": "封咒攻擊",
+          "size_bytes": 1854,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 24,
+          "title": "魔神之鐺",
+          "size_bytes": 880,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 25,
+          "title": null,
+          "size_bytes": 1238,
+          "magic": "FORM"
+        },
+        {
+          "track_id": 26,
+          "title": null,
+          "size_bytes": 736,
+          "magic": "FORM"
+        }
+      ]
+    }
+  },
+  "midi_drivers": {
+    "source": "DATA/MIDI.LZS",
+    "note": "Miles Sound System 16-bit DOS .ADV audio driver binaries (not needed for Web; use GM.LZS XMIDI -> WebAudio/MIDI)",
+    "driver_count": 11,
+    "drivers": [
+      {
+        "slot": 0,
+        "size_bytes": 13456,
+        "head_hex": "e981310000000000"
+      },
+      {
+        "slot": 1,
+        "size_bytes": 8306,
+        "head_hex": "2000436f70797269"
+      },
+      {
+        "slot": 2,
+        "size_bytes": 3622,
+        "head_hex": "0000400400000100"
+      },
+      {
+        "slot": 3,
+        "size_bytes": 14693,
+        "head_hex": "2d00436f70797269"
+      },
+      {
+        "slot": 4,
+        "size_bytes": 3622,
+        "head_hex": "0000400400000100"
+      },
+      {
+        "slot": 5,
+        "size_bytes": 14743,
+        "head_hex": "2d00436f70797269"
+      },
+      {
+        "slot": 6,
+        "size_bytes": 3622,
+        "head_hex": "0000400400000100"
+      },
+      {
+        "slot": 7,
+        "size_bytes": 10590,
+        "head_hex": "2000436f70797269"
+      },
+      {
+        "slot": 8,
+        "size_bytes": 3622,
+        "head_hex": "0000400400000100"
+      },
+      {
+        "slot": 9,
+        "size_bytes": 3248,
+        "head_hex": "e965094449475041"
+      },
+      {
+        "slot": 10,
+        "size_bytes": 4560,
+        "head_hex": "e9a00e4449475041"
+      }
+    ]
+  }
+}

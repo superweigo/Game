@@ -1,0 +1,18 @@
+{
+  "order": 2,
+  "code": "REKO3",
+  "title": "三國志英傑傳",
+  "subtitle": "高清像素重製版 · 16:10 經典戰棋",
+  "tags": ["回合制戰棋", "三國劇情 RPG", "高清像素"],
+  "description": "經典三國戰棋神作重生！化身劉備與關羽、張飛一同征戰亂世，完整重現營帳整備、計謀策略、單挑演出與經典歷史戰役。",
+  "note": "輕量快速啟動 · 瀏覽器本地存檔\n原生 16:10 像素比例呈現",
+  "stageBackground": "radial-gradient(circle at 50% 45%, rgba(224, 90, 71, 0.32), transparent 64%), linear-gradient(135deg, #2d1418 0%, #16121f 55%, #2b1d12 100%)",
+  "art": {
+    "type": "triptych",
+    "images": [
+      { "src": "assets/faces_hd/face_001.png", "alt": "關羽" },
+      { "src": "assets/faces_hd/face_000.png", "alt": "劉備" },
+      { "src": "assets/faces_hd/face_002.png", "alt": "張飛" }
+    ]
+  }
+}

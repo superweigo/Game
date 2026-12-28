@@ -1,0 +1,293 @@
+/**
+ * DFORCE Web Remake - Canvas 2D Tactical Map & Sprite Renderer
+ */
+
+const TILE_PX = 24;
+
+export class MapRenderer {
+  constructor(canvas, loader, engine) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext("2d");
+    this.loader = loader;
+    this.engine = engine;
+
+    this.scale = 2; // 24px -> 48px crisp pixel rendering
+    this.camX = 0;
+    this.camY = 0;
+    this.tilesetImg = null;
+    this.chrImg = null;
+
+    this.hoverTile = { x: -1, y: -1 };
+    this.selectedUnit = null;
+    this.moveTiles = new Set();
+    this.attackTiles = new Set();
+    this.spellTiles = new Set();
+    this.aoeTiles = new Set();
+    this.previewPath = [];
+    this.floatTexts = [];
+    this.animTime = 0;
+    this.walkingAnim = null; // { unit, path, segIdx, t, onDone }
+  }
+
+  async loadMapAssets(mapId) {
+    const [ts, chr] = await Promise.all([
+      this.loader.loadImage(this.loader.getMapTilesetRelPath(mapId)),
+      this.loader.loadImage("images/sheets/chr.png"),
+    ]);
+    this.tilesetImg = ts ? ts.img : null;
+    this.chrImg = chr ? chr.img : null;
+  }
+
+  centerOnTile(tx, ty) {
+    const viewW = this.canvas.width / this.scale;
+    const viewH = this.canvas.height / this.scale;
+    const mapW = this.engine.map.width * TILE_PX;
+    const mapH = this.engine.map.height * TILE_PX;
+    this.camX = Math.max(0, Math.min(Math.max(0, mapW - viewW), tx * TILE_PX + TILE_PX / 2 - viewW / 2));
+    this.camY = Math.max(0, Math.min(Math.max(0, mapH - viewH), ty * TILE_PX + TILE_PX / 2 - viewH / 2));
+  }
+
+  panBy(dxScreen, dyScreen) {
+    if (!this.engine.map) return;
+    const viewW = this.canvas.width / this.scale;
+    const viewH = this.canvas.height / this.scale;
+    const mapW = this.engine.map.width * TILE_PX;
+    const mapH = this.engine.map.height * TILE_PX;
+    this.camX = Math.max(0, Math.min(Math.max(0, mapW - viewW), this.camX - dxScreen / this.scale));
+    this.camY = Math.max(0, Math.min(Math.max(0, mapH - viewH), this.camY - dyScreen / this.scale));
+  }
+
+  screenToTile(clientX, clientY) {
+    const rect = this.canvas.getBoundingClientRect();
+    const sx = (clientX - rect.left) * (this.canvas.width / rect.width);
+    const sy = (clientY - rect.top) * (this.canvas.height / rect.height);
+    const wx = sx / this.scale + this.camX;
+    const wy = sy / this.scale + this.camY;
+    return {
+      x: Math.floor(wx / TILE_PX),
+      y: Math.floor(wy / TILE_PX),
+    };
+  }
+
+  addFloatText(tx, ty, text, color = "#ffe066") {
+    this.floatTexts.push({
+      wx: tx * TILE_PX + TILE_PX / 2,
+      wy: ty * TILE_PX,
+      text,
+      color,
+      life: 1.1,
+      maxLife: 1.1,
+    });
+  }
+
+  animateWalk(unit, path) {
+    return new Promise((resolve) => {
+      if (!path || path.length <= 1) {
+        if (path && path.length === 1) {
+          unit.x = path[0].x;
+          unit.y = path[0].y;
+        }
+        resolve();
+        return;
+      }
+      this.walkingAnim = { unit, path, segIdx: 0, t: 0, onDone: resolve };
+    });
+  }
+
+  update(dt) {
+    this.animTime += dt;
+
+    if (this.walkingAnim) {
+      const wa = this.walkingAnim;
+      wa.t += dt * 7.5;
+      while (wa.t >= 1 && wa.segIdx < wa.path.length - 1) {
+        wa.t -= 1;
+        wa.segIdx++;
+      }
+      if (wa.segIdx >= wa.path.length - 1) {
+        const last = wa.path[wa.path.length - 1];
+        wa.unit.x = last.x;
+        wa.unit.y = last.y;
+        const done = wa.onDone;
+        this.walkingAnim = null;
+        done();
+      } else {
+        const a = wa.path[wa.segIdx];
+        const b = wa.path[wa.segIdx + 1];
+        if (b.x > a.x) wa.unit.facing = 3;
+        else if (b.x < a.x) wa.unit.facing = 1;
+        else if (b.y > a.y) wa.unit.facing = 0;
+        else if (b.y < a.y) wa.unit.facing = 2;
+      }
+    }
+
+    for (let i = this.floatTexts.length - 1; i >= 0; i--) {
+      const ft = this.floatTexts[i];
+      ft.life -= dt;
+      ft.wy -= dt * 16;
+      if (ft.life <= 0) this.floatTexts.splice(i, 1);
+    }
+  }
+
+  render() {
+    const ctx = this.ctx;
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = "#0b0e16";
+    ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+    if (!this.engine.map) return;
+
+    ctx.save();
+    ctx.scale(this.scale, this.scale);
+    ctx.translate(-Math.floor(this.camX), -Math.floor(this.camY));
+
+    const map = this.engine.map;
+    const viewW = this.canvas.width / this.scale;
+    const viewH = this.canvas.height / this.scale;
+    const x0 = Math.max(0, Math.floor(this.camX / TILE_PX));
+    const y0 = Math.max(0, Math.floor(this.camY / TILE_PX));
+    const x1 = Math.min(map.width - 1, Math.ceil((this.camX + viewW) / TILE_PX));
+    const y1 = Math.min(map.height - 1, Math.ceil((this.camY + viewH) / TILE_PX));
+
+    // 1. Draw Map Tiles (104 tiles in 8x13 grid on map_XX.png)
+    for (let y = y0; y <= y1; y++) {
+      const row = map.grid[y];
+      for (let x = x0; x <= x1; x++) {
+        const tid = row[x];
+        if (this.tilesetImg && tid < 104) {
+          const sx = (tid % 8) * TILE_PX;
+          const sy = Math.floor(tid / 8) * TILE_PX;
+          ctx.drawImage(this.tilesetImg, sx, sy, TILE_PX, TILE_PX, x * TILE_PX, y * TILE_PX, TILE_PX, TILE_PX);
+        } else {
+          ctx.fillStyle = "#1b2838";
+          ctx.fillRect(x * TILE_PX, y * TILE_PX, TILE_PX, TILE_PX);
+        }
+      }
+    }
+
+    // Subtle grid lines
+    ctx.strokeStyle = "rgba(0,0,0,0.16)";
+    ctx.lineWidth = 0.5;
+    for (let y = y0; y <= y1 + 1; y++) {
+      ctx.beginPath();
+      ctx.moveTo(x0 * TILE_PX, y * TILE_PX);
+      ctx.lineTo((x1 + 1) * TILE_PX, y * TILE_PX);
+      ctx.stroke();
+    }
+    for (let x = x0; x <= x1 + 1; x++) {
+      ctx.beginPath();
+      ctx.moveTo(x * TILE_PX, y0 * TILE_PX);
+      ctx.lineTo(x * TILE_PX, (y1 + 1) * TILE_PX);
+      ctx.stroke();
+    }
+
+    // 2. Highlight overlays (Move = blue, Attack = red, Spell = purple, AoE = amber)
+    const pulse = 0.32 + 0.12 * Math.sin(this.animTime * 5);
+    this._drawTileSet(ctx, this.moveTiles, `rgba(60, 145, 255, ${pulse})`, "rgba(120, 195, 255, 0.75)");
+    this._drawTileSet(ctx, this.attackTiles, `rgba(255, 70, 70, ${pulse + 0.08})`, "rgba(255, 140, 140, 0.9)");
+    this._drawTileSet(ctx, this.spellTiles, `rgba(175, 90, 255, ${pulse})`, "rgba(215, 160, 255, 0.8)");
+    this._drawTileSet(ctx, this.aoeTiles, "rgba(255, 175, 45, 0.52)", "rgba(255, 230, 120, 0.95)");
+
+    // 3. Path preview line
+    if (this.previewPath.length > 1) {
+      ctx.strokeStyle = "rgba(255, 235, 120, 0.9)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < this.previewPath.length; i++) {
+        const px = this.previewPath[i].x * TILE_PX + TILE_PX / 2;
+        const py = this.previewPath[i].y * TILE_PX + TILE_PX / 2;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+
+    // 4. Units (sorted by Y for clean overlap)
+    const aliveUnits = this.engine.units.filter((u) => u.alive).sort((a, b) => a.y - b.y);
+    const frameToggle = Math.floor(this.animTime * 3.5) % 2;
+
+    for (const u of aliveUnits) {
+      let drawX = u.x * TILE_PX;
+      let drawY = u.y * TILE_PX;
+      if (this.walkingAnim && this.walkingAnim.unit.uid === u.uid) {
+        const wa = this.walkingAnim;
+        const a = wa.path[wa.segIdx];
+        const b = wa.path[Math.min(wa.path.length - 1, wa.segIdx + 1)];
+        drawX = (a.x + (b.x - a.x) * wa.t) * TILE_PX;
+        drawY = (a.y + (b.y - a.y) * wa.t) * TILE_PX;
+      }
+
+      // Faction ground ring
+      ctx.fillStyle = u.faction === "ally" ? "rgba(56, 161, 255, 0.45)" : "rgba(235, 65, 65, 0.45)";
+      ctx.beginPath();
+      ctx.ellipse(drawX + TILE_PX / 2, drawY + TILE_PX - 3, 9, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Draw CHR.BLK sprite (97 rows x 10 cols of 24x24)
+      ctx.save();
+      if (u.acted && u.faction === "ally") {
+        ctx.filter = "grayscale(70%) brightness(75%)";
+      }
+      if (this.chrImg) {
+        const row = Math.min(96, Math.max(0, u.charId));
+        const col = Math.min(9, (u.facing % 4) * 2 + frameToggle);
+        ctx.drawImage(this.chrImg, col * TILE_PX, row * TILE_PX, TILE_PX, TILE_PX, drawX, drawY - 2, TILE_PX, TILE_PX);
+      } else {
+        ctx.fillStyle = u.faction === "ally" ? "#3b82f6" : "#ef4444";
+        ctx.fillRect(drawX + 4, drawY + 4, 16, 16);
+      }
+      ctx.restore();
+
+      // Mini HP bar
+      const hpRatio = Math.max(0, Math.min(1, u.hp / Math.max(1, u.hpMax)));
+      ctx.fillStyle = "rgba(0,0,0,0.75)";
+      ctx.fillRect(drawX + 2, drawY + TILE_PX - 4, TILE_PX - 4, 3);
+      ctx.fillStyle = u.faction === "ally" ? (hpRatio > 0.35 ? "#4ade80" : "#facc15") : "#f87171";
+      ctx.fillRect(drawX + 2, drawY + TILE_PX - 4, Math.round((TILE_PX - 4) * hpRatio), 3);
+
+      // Selected highlight box
+      if (this.selectedUnit && this.selectedUnit.uid === u.uid) {
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(drawX + 0.5, drawY + 0.5, TILE_PX - 1, TILE_PX - 1);
+      }
+    }
+
+    // 5. Hover cursor
+    if (
+      this.hoverTile.x >= 0 &&
+      this.hoverTile.y >= 0 &&
+      this.hoverTile.x < map.width &&
+      this.hoverTile.y < map.height
+    ) {
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(this.hoverTile.x * TILE_PX + 0.5, this.hoverTile.y * TILE_PX + 0.5, TILE_PX - 1, TILE_PX - 1);
+    }
+
+    // 6. Floating damage / heal / level-up text
+    ctx.font = "bold 10px 'Microsoft JhengHei', sans-serif";
+    ctx.textAlign = "center";
+    for (const ft of this.floatTexts) {
+      ctx.globalAlpha = Math.max(0, Math.min(1, ft.life / ft.maxLife));
+      ctx.fillStyle = "#000";
+      ctx.fillText(ft.text, ft.wx + 1, ft.wy + 1);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.wx, ft.wy);
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  _drawTileSet(ctx, tileSet, fill, stroke) {
+    if (!tileSet || !tileSet.size) return;
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 0.8;
+    for (const key of tileSet) {
+      const [x, y] = key.split(",").map(Number);
+      ctx.fillRect(x * TILE_PX + 1, y * TILE_PX + 1, TILE_PX - 2, TILE_PX - 2);
+      ctx.strokeRect(x * TILE_PX + 1, y * TILE_PX + 1, TILE_PX - 2, TILE_PX - 2);
+    }
+  }
+}

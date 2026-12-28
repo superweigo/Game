@@ -1,0 +1,34 @@
+name: Auto-Generate Game Menu
+
+on:
+  push:
+    branches: [main, master]
+    paths-ignore:
+      - "games.json"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-menu:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate games.json from game folders
+        run: python3 generate_menu.py
+
+      - name: Commit updated games.json if changed
+        run: |
+          if [ -n "$(git status --porcelain games.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add games.json
+            git commit -m "chore: auto-update games.json menu"
+            git push
+          else
+            echo "games.json is already up to date."
+          fi

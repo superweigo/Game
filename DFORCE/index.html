@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>光明戰史 Dragon Force — Web HD 重製版</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Loading -->
+  <div id="loading-screen">
+    <div class="spinner"></div>
+    <div id="loading-text">初始化《光明戰史》Web 引擎...</div>
+  </div>
+
+  <!-- Title Screen -->
+  <div id="title-screen" class="hidden">
+    <img id="title-bg-img" alt="光明戰史 Dragon Force" />
+    <div class="title-menu">
+      <button id="btn-new-game" class="hero-btn primary">開始新遊戲</button>
+      <button id="btn-continue" class="hero-btn" disabled>繼續進度</button>
+      <button id="btn-world-direct" class="hero-btn">大地圖／城鎮</button>
+      <button id="btn-music-room" class="hero-btn">音樂欣賞</button>
+    </div>
+  </div>
+
+  <!-- Character Creation (Gender + NAME.TAB Bopomofo Naming) -->
+  <div id="create-screen" class="hidden">
+    <div class="modal-card wide">
+      <h2 class="gold-title">勇者誕生 — 選擇性別與姓名</h2>
+      <div class="dialogue-strip">
+        <div class="portrait-frame small"><img id="create-guide-face" class="portrait-img pixel-top" alt="引導者" /></div>
+        <div id="create-dialogue" class="dialogue-text"></div>
+      </div>
+      <div class="gender-row">
+        <button id="btn-gender-male" class="gender-card active">
+          <div class="portrait-frame"><img id="male-preview" class="portrait-img hd" alt="男勇者" /></div>
+          <div>男勇者（勇者）</div>
+        </button>
+        <button id="btn-gender-female" class="gender-card">
+          <div class="portrait-frame"><img id="female-preview" class="portrait-img pixel-top" alt="女勇者" /></div>
+          <div>女勇者（勇者）</div>
+        </button>
+      </div>
+      <div class="name-row">
+        <label for="hero-name-input">主角姓名（最多 5 字）：</label>
+        <input id="hero-name-input" type="text" maxlength="5" value="光明" class="text-input" />
+        <button id="btn-toggle-bopomofo" class="hud-btn">原版注音選字表</button>
+      </div>
+      <div id="bopomofo-picker" class="bopomofo-box hidden">
+        <div id="bopomofo-keys" class="bopomofo-keys"></div>
+        <div id="bopomofo-chars" class="bopomofo-chars"></div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-create-back" class="hud-btn">返回標題</button>
+        <button id="btn-create-confirm" class="hero-btn primary">踏上旅程 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Story Intro -->
+  <div id="story-screen" class="hidden">
+    <img id="story-img" alt="劇情畫面" />
+    <div class="story-box">
+      <div id="story-caption"></div>
+      <div class="story-actions">
+        <span id="story-progress" style="color:#a6b0c3;font-size:13px;"></span>
+        <div style="display:flex;gap:10px;">
+          <button id="btn-story-skip" class="hud-btn">跳過序章</button>
+          <button id="btn-story-next" class="hero-btn primary">下一幕 ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- World Map & Town Hub -->
+  <div id="world-screen" class="hidden">
+    <header class="top-hud">
+      <div class="hud-group">
+        <strong style="color:#f5c542;font-size:15px;">《光明戰史》聖克魯茲大陸</strong>
+        <span id="world-gold" style="color:#fde047;font-weight:700;">500 G</span>
+        <span id="world-cleared" style="color:#93c5fd;font-size:13px;">已通關：0 / 51</span>
+      </div>
+      <div class="hud-group">
+        <button id="btn-hub-town" class="hud-btn">🏰 城鎮／商店／旅店</button>
+        <button id="btn-hub-party" class="hud-btn">⚔️ 部隊與裝備</button>
+        <button id="btn-hub-deploy" class="hero-btn primary" style="padding:5px 14px;font-size:13px;">🚩 選擇關卡出征</button>
+        <button id="btn-hub-save" class="hud-btn">💾 存檔</button>
+        <button id="btn-hub-title" class="hud-btn">標題</button>
+      </div>
+    </header>
+    <div class="world-body">
+      <div class="world-map-pane">
+        <canvas id="world-canvas" width="640" height="440"></canvas>
+        <div id="world-hover-loc" class="world-loc-badge">點擊地圖上的據點或戰場</div>
+      </div>
+      <div id="hub-panel" class="hub-side-panel"></div>
+    </div>
+  </div>
+
+  <!-- Music & SFX Room -->
+  <div id="music-screen" class="hidden">
+    <div class="modal-card wide">
+      <h2 class="gold-title">音樂與音效欣賞（原版 27 首 MIDI + 108 筆 WAV）</h2>
+      <div id="music-guide-text" class="dialogue-text" style="margin-bottom:10px;"></div>
+      <div class="music-grid">
+        <div>
+          <div class="sub-title">BGM 曲目（GM.LZS）</div>
+          <div id="music-bgm-list" class="scroll-list"></div>
+        </div>
+        <div>
+          <div class="sub-title">音效試聽（VOC.BLK 108 筆）</div>
+          <div id="music-sfx-list" class="sfx-grid"></div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-music-stop" class="hud-btn">⏹ 停止播放</button>
+        <button id="btn-music-back" class="hero-btn primary">返回標題</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tactical Battle Screen -->
+  <div id="battle-screen" class="hidden">
+    <header class="top-hud">
+      <div class="hud-group">
+        <select id="stage-select" class="hud-select" title="切換關卡"></select>
+        <span id="hud-turn" style="font-weight:700;color:#f5c542;">回合 1</span>
+        <span id="hud-phase" class="phase-badge player">我方回合</span>
+        <span id="hud-counts" style="font-size:13px;color:#cbd5e1;"></span>
+      </div>
+      <div class="hud-group">
+        <span id="hud-terrain" style="font-size:12.5px;color:#a5f3fc;"></span>
+        <select id="bgm-select" class="hud-select" title="切換 BGM"></select>
+        <button id="btn-bgm" class="hud-btn">🎵 BGM</button>
+        <button id="btn-sfx" class="hud-btn">🔊 音效</button>
+        <button id="btn-save" class="hud-btn">💾 存檔</button>
+        <button id="btn-end-turn" class="hud-btn end-turn">結束回合 ▶</button>
+        <button id="btn-battle-world" class="hud-btn">大地圖</button>
+      </div>
+    </header>
+
+    <main id="canvas-wrap">
+      <canvas id="battle-canvas"></canvas>
+      <div id="submenu-panel" class="hidden"></div>
+    </main>
+
+    <footer class="bottom-panel">
+      <div>
+        <div id="unit-empty">點選地圖上的角色檢視能力或下達指令（滑鼠拖曳／方向鍵捲動、滾輪縮放、ESC／右鍵取消移動）</div>
+        <div id="unit-info" class="hidden">
+          <div class="portrait-frame">
+            <img id="unit-portrait" class="portrait-img" alt="角色頭像" />
+          </div>
+          <div class="unit-details">
+            <div class="unit-header">
+              <span id="unit-name"></span>
+              <span id="unit-lv"></span>
+            </div>
+            <div class="bars-row">
+              <div class="bar-wrap">
+                <div class="bar-label" id="unit-hp"></div>
+                <div class="bar-track"><div class="bar-fill hp" id="unit-hp-bar"></div></div>
+              </div>
+              <div class="bar-wrap">
+                <div class="bar-label" id="unit-mp"></div>
+                <div class="bar-track"><div class="bar-fill mp" id="unit-mp-bar"></div></div>
+              </div>
+            </div>
+            <div id="unit-stats"></div>
+            <div class="cmd-bar">
+              <button id="btn-act-move" class="cmd-btn">移動</button>
+              <button id="btn-act-undo" class="cmd-btn">取消移動</button>
+              <button id="btn-act-attack" class="cmd-btn">攻擊</button>
+              <button id="btn-act-spell" class="cmd-btn">法術</button>
+              <button id="btn-act-item" class="cmd-btn">道具</button>
+              <button id="btn-act-wait" class="cmd-btn">待機</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="combat-log"></div>
+    </footer>
+  </div>
+
+  <!-- Battle Cutscene Modal (Real ACK1/2 + MAGIC1/2 + BMAP + FG Canvas) -->
+  <div id="battle-cutscene" class="hidden">
+    <div class="cutscene-card">
+      <canvas id="cutscene-canvas" width="360" height="144"></canvas>
+      <div id="cs-log"></div>
+    </div>
+  </div>
+
+  <!-- Victory / Defeat Modal -->
+  <div id="result-modal" class="hidden">
+    <div class="result-card">
+      <h2 id="result-title" style="margin:0;color:#f5c542;"></h2>
+      <div id="result-desc"></div>
+      <div class="result-actions">
+        <button id="btn-result-world" class="hud-btn">返回大地圖整補</button>
+        <button id="btn-retry-stage" class="hud-btn">重玩本關</button>
+        <button id="btn-next-stage" class="hero-btn primary">進入下一關 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "order": 3,
+  "code": "DFORCE",
+  "title": "光明戰史",
+  "subtitle": "Dragon Force · Web HD 重製版",
+  "tags": ["經典戰棋 RPG", "原版 MIDI 音樂", "HD 手繪重製"],
+  "description": "1995 年台灣經典 DOS 戰棋名作重生！踏上聖克魯茲大陸，體驗原版注音創角、51 場戰役、法術動畫與完整 27 首 MIDI 樂曲。",
+  "note": "純前端引擎 · 瀏覽器本地存檔\n內建 HD 圖資與音樂欣賞室",
+  "stageBackground": "radial-gradient(circle at 50% 45%, rgba(145, 92, 255, 0.34), transparent 64%), linear-gradient(135deg, #1a153a 0%, #0f1328 55%, #2a183b 100%)",
+  "art": {
+    "type": "wide",
+    "src": "assets_hd/images/pcx360/pcx360_00.png",
+    "alt": "光明戰史 Dragon Force 主視覺",
+    "pixelated": false
+  }
+}

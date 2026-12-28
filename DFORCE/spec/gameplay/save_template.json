@@ -1,0 +1,204 @@
+{
+  "source": "TAB/SAVE.TAB",
+  "file_size": 125570,
+  "header_bytes": 130,
+  "slot_stride_bytes": 10240,
+  "note": "13 save-slot timestamp headers (130B) followed by 12 full 10,240-byte save slots + trailing 2,560-byte block. Each slot embeds a 514B game-state header + 91x68B CHARACTE snapshot + party/flags/map state.",
+  "timestamps": [
+    {
+      "slot": 0,
+      "active": true,
+      "month": 6,
+      "day": 14,
+      "weekday": 2,
+      "year": 1995,
+      "extra_bytes": [
+        14,
+        37,
+        37,
+        22
+      ],
+      "raw_hex": "01060e02cb070e252516"
+    },
+    {
+      "slot": 1,
+      "active": true,
+      "month": 6,
+      "day": 14,
+      "weekday": 2,
+      "year": 1995,
+      "extra_bytes": [
+        15,
+        18,
+        39,
+        22
+      ],
+      "raw_hex": "01060e02cb070f122716"
+    },
+    {
+      "slot": 2,
+      "active": true,
+      "month": 6,
+      "day": 4,
+      "weekday": 5,
+      "year": 2014,
+      "extra_bytes": [
+        47,
+        29,
+        54,
+        13
+      ],
+      "raw_hex": "01060405de072f1d360d"
+    },
+    {
+      "slot": 3,
+      "active": true,
+      "month": 7,
+      "day": 4,
+      "weekday": 5,
+      "year": 2014,
+      "extra_bytes": [
+        18,
+        45,
+        25,
+        14
+      ],
+      "raw_hex": "01070405de07122d190e"
+    },
+    {
+      "slot": 4,
+      "active": true,
+      "month": 8,
+      "day": 4,
+      "weekday": 5,
+      "year": 2014,
+      "extra_bytes": [
+        84,
+        32,
+        29,
+        14
+      ],
+      "raw_hex": "01080405de0754201d0e"
+    },
+    {
+      "slot": 5,
+      "active": true,
+      "month": 8,
+      "day": 4,
+      "weekday": 5,
+      "year": 2014,
+      "extra_bytes": [
+        20,
+        4,
+        48,
+        14
+      ],
+      "raw_hex": "01080405de071404300e"
+    },
+    {
+      "slot": 6,
+      "active": true,
+      "month": 8,
+      "day": 4,
+      "weekday": 5,
+      "year": 2014,
+      "extra_bytes": [
+        98,
+        15,
+        10,
+        15
+      ],
+      "raw_hex": "01080405de07620f0a0f"
+    },
+    {
+      "slot": 7,
+      "active": true,
+      "month": 1,
+      "day": 18,
+      "weekday": 1,
+      "year": 1995,
+      "extra_bytes": [
+        17,
+        44,
+        6,
+        22
+      ],
+      "raw_hex": "01011201cb07112c0616"
+    },
+    {
+      "slot": 8,
+      "active": true,
+      "month": 1,
+      "day": 18,
+      "weekday": 1,
+      "year": 1995,
+      "extra_bytes": [
+        22,
+        49,
+        6,
+        22
+      ],
+      "raw_hex": "01011201cb0716310616"
+    },
+    {
+      "slot": 9,
+      "active": true,
+      "month": 1,
+      "day": 18,
+      "weekday": 1,
+      "year": 1995,
+      "extra_bytes": [
+        61,
+        54,
+        6,
+        22
+      ],
+      "raw_hex": "01011201cb073d360616"
+    },
+    {
+      "slot": 10,
+      "active": true,
+      "month": 1,
+      "day": 18,
+      "weekday": 1,
+      "year": 1995,
+      "extra_bytes": [
+        9,
+        8,
+        6,
+        22
+      ],
+      "raw_hex": "01011201cb0709080616"
+    },
+    {
+      "slot": 11,
+      "active": true,
+      "month": 1,
+      "day": 18,
+      "weekday": 1,
+      "year": 1995,
+      "extra_bytes": [
+        48,
+        0,
+        7,
+        22
+      ],
+      "raw_hex": "01011201cb0730000716"
+    },
+    {
+      "slot": 12,
+      "active": true,
+      "month": 8,
+      "day": 11,
+      "weekday": 5,
+      "year": 2014,
+      "extra_bytes": [
+        58,
+        21,
+        24,
+        14
+      ],
+      "raw_hex": "01080b05de073a15180e"
+    }
+  ]
+}

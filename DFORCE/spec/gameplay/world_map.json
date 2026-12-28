@@ -1,0 +1,2128 @@
+{
+  "bigmap_tab": {
+    "source": "TAB/BIGMAP.TAB",
+    "width": 64,
+    "height": 64,
+    "tail_4_bytes_hex": "00003f2b",
+    "nonzero_cell_count": 193,
+    "cells": [
+      {
+        "x": 12,
+        "y": 10,
+        "value": 28,
+        "location_name": "龍穴"
+      },
+      {
+        "x": 49,
+        "y": 12,
+        "value": 27,
+        "location_name": "多拉肯∼龍穴"
+      },
+      {
+        "x": 14,
+        "y": 13,
+        "value": 19,
+        "location_name": "吉普塞的小村莊"
+      },
+      {
+        "x": 15,
+        "y": 13,
+        "value": 19,
+        "location_name": "吉普塞的小村莊"
+      },
+      {
+        "x": 25,
+        "y": 13,
+        "value": 16,
+        "location_name": "斷魂橋"
+      },
+      {
+        "x": 33,
+        "y": 13,
+        "value": 15,
+        "location_name": "帕米歐斯平原"
+      },
+      {
+        "x": 34,
+        "y": 13,
+        "value": 15,
+        "location_name": "帕米歐斯平原"
+      },
+      {
+        "x": 30,
+        "y": 14,
+        "value": 19,
+        "location_name": "吉普塞的小村莊"
+      },
+      {
+        "x": 31,
+        "y": 14,
+        "value": 19,
+        "location_name": "吉普塞的小村莊"
+      },
+      {
+        "x": 36,
+        "y": 14,
+        "value": 17,
+        "location_name": "吉普塞人的營地"
+      },
+      {
+        "x": 37,
+        "y": 14,
+        "value": 17,
+        "location_name": "吉普塞人的營地"
+      },
+      {
+        "x": 52,
+        "y": 15,
+        "value": 17,
+        "location_name": "吉普塞人的營地"
+      },
+      {
+        "x": 53,
+        "y": 15,
+        "value": 17,
+        "location_name": "吉普塞人的營地"
+      },
+      {
+        "x": 39,
+        "y": 16,
+        "value": 26,
+        "location_name": "多拉肯村"
+      },
+      {
+        "x": 40,
+        "y": 16,
+        "value": 26,
+        "location_name": "多拉肯村"
+      },
+      {
+        "x": 59,
+        "y": 16,
+        "value": 20,
+        "location_name": "妖魔要塞"
+      },
+      {
+        "x": 55,
+        "y": 17,
+        "value": 26,
+        "location_name": "多拉肯村"
+      },
+      {
+        "x": 56,
+        "y": 17,
+        "value": 26,
+        "location_name": "多拉肯村"
+      },
+      {
+        "x": 47,
+        "y": 19,
+        "value": 14,
+        "location_name": "艾隆鎮的礦場"
+      },
+      {
+        "x": 49,
+        "y": 20,
+        "value": 18,
+        "location_name": "巴斯克高地"
+      },
+      {
+        "x": 50,
+        "y": 20,
+        "value": 18,
+        "location_name": "巴斯克高地"
+      },
+      {
+        "x": 35,
+        "y": 21,
+        "value": 29,
+        "location_name": "多拉肯∼巴魯庫斯"
+      },
+      {
+        "x": 49,
+        "y": 21,
+        "value": 23,
+        "location_name": "華特爾城"
+      },
+      {
+        "x": 50,
+        "y": 21,
+        "value": 23,
+        "location_name": "華特爾城"
+      },
+      {
+        "x": 57,
+        "y": 21,
+        "value": 21,
+        "location_name": "要塞的秘密港ㄇ"
+      },
+      {
+        "x": 1,
+        "y": 22,
+        "value": 18,
+        "location_name": "巴斯克高地"
+      },
+      {
+        "x": 2,
+        "y": 22,
+        "value": 18,
+        "location_name": "巴斯克高地"
+      },
+      {
+        "x": 12,
+        "y": 22,
+        "value": 9,
+        "location_name": "丹托鎮"
+      },
+      {
+        "x": 13,
+        "y": 22,
+        "value": 9,
+        "location_name": "丹托鎮"
+      },
+      {
+        "x": 20,
+        "y": 22,
+        "value": 13,
+        "location_name": "艾隆鎮"
+      },
+      {
+        "x": 21,
+        "y": 22,
+        "value": 13,
+        "location_name": "艾隆鎮"
+      },
+      {
+        "x": 27,
+        "y": 22,
+        "value": 12,
+        "location_name": "皇家大聖堂"
+      },
+      {
+        "x": 28,
+        "y": 22,
+        "value": 12,
+        "location_name": "皇家大聖堂"
+      },
+      {
+        "x": 1,
+        "y": 23,
+        "value": 23,
+        "location_name": "華特爾城"
+      },
+      {
+        "x": 2,
+        "y": 23,
+        "value": 23,
+        "location_name": "華特爾城"
+      },
+      {
+        "x": 28,
+        "y": 23,
+        "value": 9,
+        "location_name": "丹托鎮"
+      },
+      {
+        "x": 29,
+        "y": 23,
+        "value": 9,
+        "location_name": "丹托鎮"
+      },
+      {
+        "x": 36,
+        "y": 23,
+        "value": 13,
+        "location_name": "艾隆鎮"
+      },
+      {
+        "x": 37,
+        "y": 23,
+        "value": 13,
+        "location_name": "艾隆鎮"
+      },
+      {
+        "x": 43,
+        "y": 23,
+        "value": 12,
+        "location_name": "皇家大聖堂"
+      },
+      {
+        "x": 44,
+        "y": 23,
+        "value": 12,
+        "location_name": "皇家大聖堂"
+      },
+      {
+        "x": 41,
+        "y": 24,
+        "value": 10,
+        "location_name": "丹托鎮的地下洞穴"
+      },
+      {
+        "x": 39,
+        "y": 25,
+        "value": 22,
+        "location_name": "港ㄇ∼華特爾"
+      },
+      {
+        "x": 0,
+        "y": 26,
+        "value": 8,
+        "location_name": "巴魯薩∼丹托"
+      },
+      {
+        "x": 8,
+        "y": 26,
+        "value": 11,
+        "location_name": "魔軍的營地"
+      },
+      {
+        "x": 9,
+        "y": 26,
+        "value": 11,
+        "location_name": "魔軍的營地"
+      },
+      {
+        "x": 34,
+        "y": 26,
+        "value": 30,
+        "location_name": "巴魯庫斯堡"
+      },
+      {
+        "x": 35,
+        "y": 26,
+        "value": 30,
+        "location_name": "巴魯庫斯堡"
+      },
+      {
+        "x": 24,
+        "y": 27,
+        "value": 11,
+        "location_name": "魔軍的營地"
+      },
+      {
+        "x": 25,
+        "y": 27,
+        "value": 11,
+        "location_name": "魔軍的營地"
+      },
+      {
+        "x": 39,
+        "y": 27,
+        "value": 39,
+        "location_name": "浮游要塞"
+      },
+      {
+        "x": 40,
+        "y": 27,
+        "value": 39,
+        "location_name": "浮游要塞"
+      },
+      {
+        "x": 50,
+        "y": 27,
+        "value": 30,
+        "location_name": "巴魯庫斯堡"
+      },
+      {
+        "x": 51,
+        "y": 27,
+        "value": 30,
+        "location_name": "巴魯庫斯堡"
+      },
+      {
+        "x": 55,
+        "y": 28,
+        "value": 39,
+        "location_name": "浮游要塞"
+      },
+      {
+        "x": 56,
+        "y": 28,
+        "value": 39,
+        "location_name": "浮游要塞"
+      },
+      {
+        "x": 52,
+        "y": 29,
+        "value": 7,
+        "location_name": "巴魯薩城"
+      },
+      {
+        "x": 53,
+        "y": 29,
+        "value": 7,
+        "location_name": "巴魯薩城"
+      },
+      {
+        "x": 29,
+        "y": 30,
+        "value": 25,
+        "location_name": "華特爾∼多拉肯"
+      },
+      {
+        "x": 4,
+        "y": 31,
+        "value": 7,
+        "location_name": "巴魯薩城"
+      },
+      {
+        "x": 5,
+        "y": 31,
+        "value": 7,
+        "location_name": "巴魯薩城"
+      },
+      {
+        "x": 51,
+        "y": 32,
+        "value": 31,
+        "location_name": "安遜城"
+      },
+      {
+        "x": 52,
+        "y": 32,
+        "value": 31,
+        "location_name": "安遜城"
+      },
+      {
+        "x": 4,
+        "y": 33,
+        "value": 24,
+        "location_name": "海底神殿"
+      },
+      {
+        "x": 5,
+        "y": 33,
+        "value": 24,
+        "location_name": "海底神殿"
+      },
+      {
+        "x": 32,
+        "y": 33,
+        "value": 6,
+        "location_name": "馬蘭村"
+      },
+      {
+        "x": 33,
+        "y": 33,
+        "value": 6,
+        "location_name": "馬蘭村"
+      },
+      {
+        "x": 3,
+        "y": 34,
+        "value": 31,
+        "location_name": "安遜城"
+      },
+      {
+        "x": 4,
+        "y": 34,
+        "value": 31,
+        "location_name": "安遜城"
+      },
+      {
+        "x": 20,
+        "y": 34,
+        "value": 24,
+        "location_name": "海底神殿"
+      },
+      {
+        "x": 21,
+        "y": 34,
+        "value": 24,
+        "location_name": "海底神殿"
+      },
+      {
+        "x": 48,
+        "y": 34,
+        "value": 6,
+        "location_name": "馬蘭村"
+      },
+      {
+        "x": 49,
+        "y": 34,
+        "value": 6,
+        "location_name": "馬蘭村"
+      },
+      {
+        "x": 26,
+        "y": 36,
+        "value": 37,
+        "location_name": "魔法師的巢穴"
+      },
+      {
+        "x": 33,
+        "y": 36,
+        "value": 35,
+        "location_name": "安遜∼遺忘之城"
+      },
+      {
+        "x": 14,
+        "y": 37,
+        "value": 5,
+        "location_name": "聖克魯茲∼馬蘭"
+      },
+      {
+        "x": 22,
+        "y": 38,
+        "value": 4,
+        "location_name": "修行的溝布"
+      },
+      {
+        "x": 23,
+        "y": 38,
+        "value": 4,
+        "location_name": "修行的溝布"
+      },
+      {
+        "x": 62,
+        "y": 38,
+        "value": 36,
+        "location_name": "遺忘之城"
+      },
+      {
+        "x": 63,
+        "y": 38,
+        "value": 36,
+        "location_name": "遺忘之城"
+      },
+      {
+        "x": 38,
+        "y": 39,
+        "value": 4,
+        "location_name": "修行的溝布"
+      },
+      {
+        "x": 39,
+        "y": 39,
+        "value": 4,
+        "location_name": "修行的溝布"
+      },
+      {
+        "x": 14,
+        "y": 40,
+        "value": 36,
+        "location_name": "遺忘之城"
+      },
+      {
+        "x": 15,
+        "y": 40,
+        "value": 36,
+        "location_name": "遺忘之城"
+      },
+      {
+        "x": 60,
+        "y": 40,
+        "value": 1,
+        "location_name": "聖克魯茲城"
+      },
+      {
+        "x": 61,
+        "y": 40,
+        "value": 1,
+        "location_name": "聖克魯茲城"
+      },
+      {
+        "x": 41,
+        "y": 41,
+        "value": 32,
+        "location_name": "安遜∼古代之塔"
+      },
+      {
+        "x": 12,
+        "y": 42,
+        "value": 1,
+        "location_name": "聖克魯茲城"
+      },
+      {
+        "x": 13,
+        "y": 42,
+        "value": 1,
+        "location_name": "聖克魯茲城"
+      },
+      {
+        "x": 61,
+        "y": 45,
+        "value": 2,
+        "location_name": "聖克魯茲∼古代神殿"
+      },
+      {
+        "x": 16,
+        "y": 49,
+        "value": 33,
+        "location_name": "古代之塔"
+      },
+      {
+        "x": 32,
+        "y": 50,
+        "value": 33,
+        "location_name": "古代之塔"
+      },
+      {
+        "x": 62,
+        "y": 50,
+        "value": 3,
+        "location_name": "古代神殿"
+      },
+      {
+        "x": 63,
+        "y": 50,
+        "value": 3,
+        "location_name": "古代神殿"
+      },
+      {
+        "x": 14,
+        "y": 52,
+        "value": 3,
+        "location_name": "古代神殿"
+      },
+      {
+        "x": 15,
+        "y": 52,
+        "value": 3,
+        "location_name": "古代神殿"
+      },
+      {
+        "x": 47,
+        "y": 54,
+        "value": 49,
+        "location_name": "馬蘭旅店"
+      },
+      {
+        "x": 48,
+        "y": 54,
+        "value": 49,
+        "location_name": "馬蘭旅店"
+      },
+      {
+        "x": 49,
+        "y": 54,
+        "value": 49,
+        "location_name": "馬蘭旅店"
+      },
+      {
+        "x": 50,
+        "y": 54,
+        "value": 49,
+        "location_name": "馬蘭旅店"
+      },
+      {
+        "x": 51,
+        "y": 54,
+        "value": 49,
+        "location_name": "馬蘭旅店"
+      },
+      {
+        "x": 25,
+        "y": 55,
+        "value": 34,
+        "location_name": "古代人的秘境"
+      },
+      {
+        "x": 63,
+        "y": 55,
+        "value": 49,
+        "location_name": "馬蘭旅店"
+      },
+      {
+        "x": 0,
+        "y": 56,
+        "value": 49,
+        "location_name": "馬蘭旅店"
+      },
+      {
+        "x": 1,
+        "y": 56,
+        "value": 49,
+        "location_name": "馬蘭旅店"
+      },
+      {
+        "x": 2,
+        "y": 56,
+        "value": 49,
+        "location_name": "馬蘭旅店"
+      },
+      {
+        "x": 3,
+        "y": 56,
+        "value": 49,
+        "location_name": "馬蘭旅店"
+      },
+      {
+        "x": 15,
+        "y": 57,
+        "value": 49,
+        "location_name": "馬蘭旅店"
+      },
+      {
+        "x": 16,
+        "y": 57,
+        "value": 49,
+        "location_name": "馬蘭旅店"
+      },
+      {
+        "x": 17,
+        "y": 57,
+        "value": 49,
+        "location_name": "馬蘭旅店"
+      },
+      {
+        "x": 18,
+        "y": 57,
+        "value": 49,
+        "location_name": "馬蘭旅店"
+      },
+      {
+        "x": 19,
+        "y": 57,
+        "value": 49,
+        "location_name": "馬蘭旅店"
+      },
+      {
+        "x": 31,
+        "y": 58,
+        "value": 49,
+        "location_name": "馬蘭旅店"
+      },
+      {
+        "x": 32,
+        "y": 58,
+        "value": 49,
+        "location_name": "馬蘭旅店"
+      },
+      {
+        "x": 33,
+        "y": 58,
+        "value": 49,
+        "location_name": "馬蘭旅店"
+      },
+      {
+        "x": 34,
+        "y": 58,
+        "value": 49,
+        "location_name": "馬蘭旅店"
+      },
+      {
+        "x": 35,
+        "y": 58,
+        "value": 49,
+        "location_name": "馬蘭旅店"
+      },
+      {
+        "x": 34,
+        "y": 62,
+        "value": 60,
+        "location_name": null
+      },
+      {
+        "x": 35,
+        "y": 62,
+        "value": 32,
+        "location_name": "安遜∼古代之塔"
+      },
+      {
+        "x": 36,
+        "y": 62,
+        "value": 61,
+        "location_name": null
+      },
+      {
+        "x": 37,
+        "y": 62,
+        "value": 36,
+        "location_name": "遺忘之城"
+      },
+      {
+        "x": 38,
+        "y": 62,
+        "value": 62,
+        "location_name": null
+      },
+      {
+        "x": 39,
+        "y": 62,
+        "value": 40,
+        "location_name": "浮游要塞"
+      },
+      {
+        "x": 40,
+        "y": 62,
+        "value": 54,
+        "location_name": null
+      },
+      {
+        "x": 41,
+        "y": 62,
+        "value": 30,
+        "location_name": "巴魯庫斯堡"
+      },
+      {
+        "x": 42,
+        "y": 62,
+        "value": 62,
+        "location_name": null
+      },
+      {
+        "x": 43,
+        "y": 62,
+        "value": 29,
+        "location_name": "多拉肯∼巴魯庫斯"
+      },
+      {
+        "x": 44,
+        "y": 62,
+        "value": 64,
+        "location_name": null
+      },
+      {
+        "x": 45,
+        "y": 62,
+        "value": 26,
+        "location_name": "多拉肯村"
+      },
+      {
+        "x": 46,
+        "y": 62,
+        "value": 68,
+        "location_name": null
+      },
+      {
+        "x": 47,
+        "y": 62,
+        "value": 23,
+        "location_name": "華特爾城"
+      },
+      {
+        "x": 48,
+        "y": 62,
+        "value": 64,
+        "location_name": null
+      },
+      {
+        "x": 49,
+        "y": 62,
+        "value": 20,
+        "location_name": "妖魔要塞"
+      },
+      {
+        "x": 50,
+        "y": 62,
+        "value": 60,
+        "location_name": null
+      },
+      {
+        "x": 51,
+        "y": 62,
+        "value": 17,
+        "location_name": "吉普塞人的營地"
+      },
+      {
+        "x": 52,
+        "y": 62,
+        "value": 57,
+        "location_name": null
+      },
+      {
+        "x": 53,
+        "y": 62,
+        "value": 19,
+        "location_name": "吉普塞的小村莊"
+      },
+      {
+        "x": 54,
+        "y": 62,
+        "value": 72,
+        "location_name": null
+      },
+      {
+        "x": 55,
+        "y": 62,
+        "value": 20,
+        "location_name": "妖魔要塞"
+      },
+      {
+        "x": 56,
+        "y": 62,
+        "value": 75,
+        "location_name": null
+      },
+      {
+        "x": 57,
+        "y": 62,
+        "value": 17,
+        "location_name": "吉普塞人的營地"
+      },
+      {
+        "x": 58,
+        "y": 62,
+        "value": 68,
+        "location_name": null
+      },
+      {
+        "x": 59,
+        "y": 62,
+        "value": 17,
+        "location_name": "吉普塞人的營地"
+      },
+      {
+        "x": 60,
+        "y": 62,
+        "value": 63,
+        "location_name": null
+      },
+      {
+        "x": 61,
+        "y": 62,
+        "value": 15,
+        "location_name": "帕米歐斯平原"
+      },
+      {
+        "x": 62,
+        "y": 62,
+        "value": 65,
+        "location_name": null
+      },
+      {
+        "x": 63,
+        "y": 62,
+        "value": 10,
+        "location_name": "丹托鎮的地下洞穴"
+      },
+      {
+        "x": 0,
+        "y": 63,
+        "value": 57,
+        "location_name": null
+      },
+      {
+        "x": 1,
+        "y": 63,
+        "value": 10,
+        "location_name": "丹托鎮的地下洞穴"
+      },
+      {
+        "x": 2,
+        "y": 63,
+        "value": 52,
+        "location_name": null
+      },
+      {
+        "x": 3,
+        "y": 63,
+        "value": 11,
+        "location_name": "魔軍的營地"
+      },
+      {
+        "x": 4,
+        "y": 63,
+        "value": 49,
+        "location_name": "馬蘭旅店"
+      },
+      {
+        "x": 5,
+        "y": 63,
+        "value": 16,
+        "location_name": "斷魂橋"
+      },
+      {
+        "x": 6,
+        "y": 63,
+        "value": 46,
+        "location_name": "克魯茲旅店"
+      },
+      {
+        "x": 7,
+        "y": 63,
+        "value": 10,
+        "location_name": "丹托鎮的地下洞穴"
+      },
+      {
+        "x": 8,
+        "y": 63,
+        "value": 43,
+        "location_name": "教會"
+      },
+      {
+        "x": 9,
+        "y": 63,
+        "value": 13,
+        "location_name": "艾隆鎮"
+      },
+      {
+        "x": 10,
+        "y": 63,
+        "value": 41,
+        "location_name": "浮游要塞３Ｆ"
+      },
+      {
+        "x": 11,
+        "y": 63,
+        "value": 17,
+        "location_name": "吉普塞人的營地"
+      },
+      {
+        "x": 12,
+        "y": 63,
+        "value": 39,
+        "location_name": "浮游要塞"
+      },
+      {
+        "x": 13,
+        "y": 63,
+        "value": 20,
+        "location_name": "妖魔要塞"
+      },
+      {
+        "x": 14,
+        "y": 63,
+        "value": 33,
+        "location_name": "古代之塔"
+      },
+      {
+        "x": 15,
+        "y": 63,
+        "value": 17,
+        "location_name": "吉普塞人的營地"
+      },
+      {
+        "x": 16,
+        "y": 63,
+        "value": 36,
+        "location_name": "遺忘之城"
+      },
+      {
+        "x": 17,
+        "y": 63,
+        "value": 26,
+        "location_name": "多拉肯村"
+      },
+      {
+        "x": 18,
+        "y": 63,
+        "value": 29,
+        "location_name": "多拉肯∼巴魯庫斯"
+      },
+      {
+        "x": 19,
+        "y": 63,
+        "value": 24,
+        "location_name": "海底神殿"
+      },
+      {
+        "x": 20,
+        "y": 63,
+        "value": 23,
+        "location_name": "華特爾城"
+      },
+      {
+        "x": 21,
+        "y": 63,
+        "value": 13,
+        "location_name": "艾隆鎮"
+      },
+      {
+        "x": 22,
+        "y": 63,
+        "value": 17,
+        "location_name": "吉普塞人的營地"
+      },
+      {
+        "x": 23,
+        "y": 63,
+        "value": 10,
+        "location_name": "丹托鎮的地下洞穴"
+      },
+      {
+        "x": 24,
+        "y": 63,
+        "value": 12,
+        "location_name": "皇家大聖堂"
+      },
+      {
+        "x": 25,
+        "y": 63,
+        "value": 8,
+        "location_name": "巴魯薩∼丹托"
+      },
+      {
+        "x": 26,
+        "y": 63,
+        "value": 19,
+        "location_name": "吉普塞的小村莊"
+      },
+      {
+        "x": 27,
+        "y": 63,
+        "value": 17,
+        "location_name": "吉普塞人的營地"
+      },
+      {
+        "x": 28,
+        "y": 63,
+        "value": 18,
+        "location_name": "巴斯克高地"
+      },
+      {
+        "x": 29,
+        "y": 63,
+        "value": 21,
+        "location_name": "要塞的秘密港ㄇ"
+      },
+      {
+        "x": 30,
+        "y": 63,
+        "value": 19,
+        "location_name": "吉普塞的小村莊"
+      },
+      {
+        "x": 31,
+        "y": 63,
+        "value": 26,
+        "location_name": "多拉肯村"
+      },
+      {
+        "x": 32,
+        "y": 63,
+        "value": 25,
+        "location_name": "華特爾∼多拉肯"
+      },
+      {
+        "x": 33,
+        "y": 63,
+        "value": 33,
+        "location_name": "古代之塔"
+      },
+      {
+        "x": 34,
+        "y": 63,
+        "value": 32,
+        "location_name": "安遜∼古代之塔"
+      },
+      {
+        "x": 35,
+        "y": 63,
+        "value": 39,
+        "location_name": "浮游要塞"
+      },
+      {
+        "x": 36,
+        "y": 63,
+        "value": 25,
+        "location_name": "華特爾∼多拉肯"
+      },
+      {
+        "x": 37,
+        "y": 63,
+        "value": 44,
+        "location_name": "武器屋"
+      },
+      {
+        "x": 38,
+        "y": 63,
+        "value": 17,
+        "location_name": "吉普塞人的營地"
+      },
+      {
+        "x": 39,
+        "y": 63,
+        "value": 29,
+        "location_name": "多拉肯∼巴魯庫斯"
+      },
+      {
+        "x": 40,
+        "y": 63,
+        "value": 14,
+        "location_name": "艾隆鎮的礦場"
+      },
+      {
+        "x": 41,
+        "y": 63,
+        "value": 31,
+        "location_name": "安遜城"
+      },
+      {
+        "x": 42,
+        "y": 63,
+        "value": 10,
+        "location_name": "丹托鎮的地下洞穴"
+      },
+      {
+        "x": 43,
+        "y": 63,
+        "value": 29,
+        "location_name": "多拉肯∼巴魯庫斯"
+      },
+      {
+        "x": 46,
+        "y": 63,
+        "value": 7,
+        "location_name": "巴魯薩城"
+      },
+      {
+        "x": 47,
+        "y": 63,
+        "value": 22,
+        "location_name": "港ㄇ∼華特爾"
+      }
+    ]
+  },
+  "tmap_tab": {
+    "source": "TAB/TMAP.TAB",
+    "width": 64,
+    "height": 32,
+    "nonzero_cell_count": 181,
+    "cells": [
+      {
+        "x": 47,
+        "y": 1,
+        "value": 255
+      },
+      {
+        "x": 48,
+        "y": 1,
+        "value": 255
+      },
+      {
+        "x": 49,
+        "y": 1,
+        "value": 255
+      },
+      {
+        "x": 15,
+        "y": 2,
+        "value": 255
+      },
+      {
+        "x": 16,
+        "y": 2,
+        "value": 255
+      },
+      {
+        "x": 17,
+        "y": 2,
+        "value": 255
+      },
+      {
+        "x": 47,
+        "y": 2,
+        "value": 255
+      },
+      {
+        "x": 48,
+        "y": 2,
+        "value": 255
+      },
+      {
+        "x": 49,
+        "y": 2,
+        "value": 255
+      },
+      {
+        "x": 55,
+        "y": 2,
+        "value": 255
+      },
+      {
+        "x": 56,
+        "y": 2,
+        "value": 255
+      },
+      {
+        "x": 57,
+        "y": 2,
+        "value": 255
+      },
+      {
+        "x": 58,
+        "y": 2,
+        "value": 255
+      },
+      {
+        "x": 23,
+        "y": 3,
+        "value": 255
+      },
+      {
+        "x": 24,
+        "y": 3,
+        "value": 255
+      },
+      {
+        "x": 25,
+        "y": 3,
+        "value": 255
+      },
+      {
+        "x": 26,
+        "y": 3,
+        "value": 255
+      },
+      {
+        "x": 55,
+        "y": 3,
+        "value": 255
+      },
+      {
+        "x": 56,
+        "y": 3,
+        "value": 255
+      },
+      {
+        "x": 57,
+        "y": 3,
+        "value": 255
+      },
+      {
+        "x": 58,
+        "y": 3,
+        "value": 255
+      },
+      {
+        "x": 8,
+        "y": 4,
+        "value": 255
+      },
+      {
+        "x": 9,
+        "y": 4,
+        "value": 255
+      },
+      {
+        "x": 38,
+        "y": 4,
+        "value": 255
+      },
+      {
+        "x": 39,
+        "y": 4,
+        "value": 255
+      },
+      {
+        "x": 40,
+        "y": 4,
+        "value": 255
+      },
+      {
+        "x": 41,
+        "y": 4,
+        "value": 255
+      },
+      {
+        "x": 42,
+        "y": 4,
+        "value": 255
+      },
+      {
+        "x": 43,
+        "y": 4,
+        "value": 255
+      },
+      {
+        "x": 8,
+        "y": 5,
+        "value": 255
+      },
+      {
+        "x": 9,
+        "y": 5,
+        "value": 255
+      },
+      {
+        "x": 47,
+        "y": 5,
+        "value": 255
+      },
+      {
+        "x": 15,
+        "y": 6,
+        "value": 255
+      },
+      {
+        "x": 24,
+        "y": 6,
+        "value": 255
+      },
+      {
+        "x": 25,
+        "y": 6,
+        "value": 255
+      },
+      {
+        "x": 26,
+        "y": 6,
+        "value": 255
+      },
+      {
+        "x": 47,
+        "y": 6,
+        "value": 255
+      },
+      {
+        "x": 55,
+        "y": 6,
+        "value": 255
+      },
+      {
+        "x": 56,
+        "y": 6,
+        "value": 255
+      },
+      {
+        "x": 57,
+        "y": 6,
+        "value": 255
+      },
+      {
+        "x": 58,
+        "y": 6,
+        "value": 255
+      },
+      {
+        "x": 59,
+        "y": 6,
+        "value": 255
+      },
+      {
+        "x": 15,
+        "y": 7,
+        "value": 255
+      },
+      {
+        "x": 16,
+        "y": 7,
+        "value": 255
+      },
+      {
+        "x": 17,
+        "y": 7,
+        "value": 255
+      },
+      {
+        "x": 22,
+        "y": 7,
+        "value": 255
+      },
+      {
+        "x": 23,
+        "y": 7,
+        "value": 255
+      },
+      {
+        "x": 24,
+        "y": 7,
+        "value": 255
+      },
+      {
+        "x": 25,
+        "y": 7,
+        "value": 255
+      },
+      {
+        "x": 26,
+        "y": 7,
+        "value": 255
+      },
+      {
+        "x": 27,
+        "y": 7,
+        "value": 255
+      },
+      {
+        "x": 28,
+        "y": 7,
+        "value": 255
+      },
+      {
+        "x": 47,
+        "y": 7,
+        "value": 255
+      },
+      {
+        "x": 48,
+        "y": 7,
+        "value": 255
+      },
+      {
+        "x": 49,
+        "y": 7,
+        "value": 255
+      },
+      {
+        "x": 54,
+        "y": 7,
+        "value": 255
+      },
+      {
+        "x": 55,
+        "y": 7,
+        "value": 255
+      },
+      {
+        "x": 56,
+        "y": 7,
+        "value": 255
+      },
+      {
+        "x": 57,
+        "y": 7,
+        "value": 255
+      },
+      {
+        "x": 58,
+        "y": 7,
+        "value": 255
+      },
+      {
+        "x": 59,
+        "y": 7,
+        "value": 255
+      },
+      {
+        "x": 60,
+        "y": 7,
+        "value": 255
+      },
+      {
+        "x": 15,
+        "y": 8,
+        "value": 255
+      },
+      {
+        "x": 16,
+        "y": 8,
+        "value": 255
+      },
+      {
+        "x": 17,
+        "y": 8,
+        "value": 255
+      },
+      {
+        "x": 22,
+        "y": 8,
+        "value": 255
+      },
+      {
+        "x": 23,
+        "y": 8,
+        "value": 255
+      },
+      {
+        "x": 24,
+        "y": 8,
+        "value": 255
+      },
+      {
+        "x": 25,
+        "y": 8,
+        "value": 255
+      },
+      {
+        "x": 26,
+        "y": 8,
+        "value": 255
+      },
+      {
+        "x": 27,
+        "y": 8,
+        "value": 255
+      },
+      {
+        "x": 28,
+        "y": 8,
+        "value": 255
+      },
+      {
+        "x": 47,
+        "y": 8,
+        "value": 255
+      },
+      {
+        "x": 55,
+        "y": 8,
+        "value": 255
+      },
+      {
+        "x": 56,
+        "y": 8,
+        "value": 255
+      },
+      {
+        "x": 57,
+        "y": 8,
+        "value": 255
+      },
+      {
+        "x": 58,
+        "y": 8,
+        "value": 255
+      },
+      {
+        "x": 59,
+        "y": 8,
+        "value": 255
+      },
+      {
+        "x": 15,
+        "y": 9,
+        "value": 255
+      },
+      {
+        "x": 24,
+        "y": 9,
+        "value": 255
+      },
+      {
+        "x": 25,
+        "y": 9,
+        "value": 255
+      },
+      {
+        "x": 26,
+        "y": 9,
+        "value": 255
+      },
+      {
+        "x": 47,
+        "y": 9,
+        "value": 255
+      },
+      {
+        "x": 40,
+        "y": 10,
+        "value": 255
+      },
+      {
+        "x": 41,
+        "y": 10,
+        "value": 255
+      },
+      {
+        "x": 42,
+        "y": 10,
+        "value": 255
+      },
+      {
+        "x": 7,
+        "y": 11,
+        "value": 255
+      },
+      {
+        "x": 8,
+        "y": 11,
+        "value": 255
+      },
+      {
+        "x": 9,
+        "y": 11,
+        "value": 255
+      },
+      {
+        "x": 10,
+        "y": 11,
+        "value": 255
+      },
+      {
+        "x": 11,
+        "y": 11,
+        "value": 255
+      },
+      {
+        "x": 23,
+        "y": 11,
+        "value": 255
+      },
+      {
+        "x": 24,
+        "y": 11,
+        "value": 255
+      },
+      {
+        "x": 25,
+        "y": 11,
+        "value": 255
+      },
+      {
+        "x": 38,
+        "y": 11,
+        "value": 255
+      },
+      {
+        "x": 39,
+        "y": 11,
+        "value": 255
+      },
+      {
+        "x": 40,
+        "y": 11,
+        "value": 255
+      },
+      {
+        "x": 41,
+        "y": 11,
+        "value": 255
+      },
+      {
+        "x": 42,
+        "y": 11,
+        "value": 255
+      },
+      {
+        "x": 43,
+        "y": 11,
+        "value": 255
+      },
+      {
+        "x": 44,
+        "y": 11,
+        "value": 255
+      },
+      {
+        "x": 54,
+        "y": 11,
+        "value": 255
+      },
+      {
+        "x": 55,
+        "y": 11,
+        "value": 255
+      },
+      {
+        "x": 56,
+        "y": 11,
+        "value": 255
+      },
+      {
+        "x": 57,
+        "y": 11,
+        "value": 255
+      },
+      {
+        "x": 58,
+        "y": 11,
+        "value": 255
+      },
+      {
+        "x": 6,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 7,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 8,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 9,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 10,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 11,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 12,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 21,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 22,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 23,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 24,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 25,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 26,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 27,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 38,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 39,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 40,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 41,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 42,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 43,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 44,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 53,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 54,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 55,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 56,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 57,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 58,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 59,
+        "y": 12,
+        "value": 255
+      },
+      {
+        "x": 7,
+        "y": 13,
+        "value": 255
+      },
+      {
+        "x": 8,
+        "y": 13,
+        "value": 255
+      },
+      {
+        "x": 9,
+        "y": 13,
+        "value": 255
+      },
+      {
+        "x": 10,
+        "y": 13,
+        "value": 255
+      },
+      {
+        "x": 11,
+        "y": 13,
+        "value": 255
+      },
+      {
+        "x": 21,
+        "y": 13,
+        "value": 255
+      },
+      {
+        "x": 22,
+        "y": 13,
+        "value": 255
+      },
+      {
+        "x": 23,
+        "y": 13,
+        "value": 255
+      },
+      {
+        "x": 24,
+        "y": 13,
+        "value": 255
+      },
+      {
+        "x": 25,
+        "y": 13,
+        "value": 255
+      },
+      {
+        "x": 26,
+        "y": 13,
+        "value": 255
+      },
+      {
+        "x": 27,
+        "y": 13,
+        "value": 255
+      },
+      {
+        "x": 40,
+        "y": 13,
+        "value": 255
+      },
+      {
+        "x": 41,
+        "y": 13,
+        "value": 255
+      },
+      {
+        "x": 42,
+        "y": 13,
+        "value": 255
+      },
+      {
+        "x": 54,
+        "y": 13,
+        "value": 255
+      },
+      {
+        "x": 55,
+        "y": 13,
+        "value": 255
+      },
+      {
+        "x": 56,
+        "y": 13,
+        "value": 255
+      },
+      {
+        "x": 57,
+        "y": 13,
+        "value": 255
+      },
+      {
+        "x": 58,
+        "y": 13,
+        "value": 255
+      },
+      {
+        "x": 23,
+        "y": 14,
+        "value": 255
+      },
+      {
+        "x": 24,
+        "y": 14,
+        "value": 255
+      },
+      {
+        "x": 25,
+        "y": 14,
+        "value": 255
+      },
+      {
+        "x": 6,
+        "y": 17,
+        "value": 12
+      },
+      {
+        "x": 8,
+        "y": 17,
+        "value": 12
+      },
+      {
+        "x": 10,
+        "y": 17,
+        "value": 12
+      },
+      {
+        "x": 16,
+        "y": 18,
+        "value": 8
+      },
+      {
+        "x": 34,
+        "y": 18,
+        "value": 10
+      },
+      {
+        "x": 25,
+        "y": 19,
+        "value": 7
+      },
+      {
+        "x": 41,
+        "y": 20,
+        "value": 5
+      },
+      {
+        "x": 45,
+        "y": 21,
+        "value": 32
+      },
+      {
+        "x": 46,
+        "y": 21,
+        "value": 33
+      },
+      {
+        "x": 47,
+        "y": 21,
+        "value": 34
+      },
+      {
+        "x": 48,
+        "y": 21,
+        "value": 35
+      },
+      {
+        "x": 49,
+        "y": 21,
+        "value": 36
+      },
+      {
+        "x": 50,
+        "y": 21,
+        "value": 37
+      },
+      {
+        "x": 51,
+        "y": 21,
+        "value": 38
+      },
+      {
+        "x": 52,
+        "y": 21,
+        "value": 39
+      },
+      {
+        "x": 53,
+        "y": 21,
+        "value": 40
+      },
+      {
+        "x": 4,
+        "y": 23,
+        "value": 9
+      },
+      {
+        "x": 48,
+        "y": 23,
+        "value": 4
+      },
+      {
+        "x": 57,
+        "y": 23,
+        "value": 3
+      },
+      {
+        "x": 43,
+        "y": 24,
+        "value": 11
+      },
+      {
+        "x": 35,
+        "y": 26,
+        "value": 13
+      },
+      {
+        "x": 9,
+        "y": 28,
+        "value": 1
+      },
+      {
+        "x": 56,
+        "y": 28,
+        "value": 2
+      },
+      {
+        "x": 47,
+        "y": 30,
+        "value": 12
+      }
+    ]
+  },
+  "bigmap_lzs": {
+    "source": "DATA/BIGMAP.LZS",
+    "slot_count": 8,
+    "slots": [
+      {
+        "slot": 0,
+        "uncompressed_bytes": 32768,
+        "flags": 1486
+      },
+      {
+        "slot": 1,
+        "uncompressed_bytes": 32768,
+        "flags": 1176
+      },
+      {
+        "slot": 2,
+        "uncompressed_bytes": 32768,
+        "flags": 0
+      },
+      {
+        "slot": 3,
+        "uncompressed_bytes": 32768,
+        "flags": 0
+      },
+      {
+        "slot": 4,
+        "uncompressed_bytes": 32768,
+        "flags": 9541
+      },
+      {
+        "slot": 5,
+        "uncompressed_bytes": 32768,
+        "flags": 52
+      },
+      {
+        "slot": 6,
+        "uncompressed_bytes": 32768,
+        "flags": 1362
+      },
+      {
+        "slot": 7,
+        "uncompressed_bytes": 32768,
+        "flags": 1690
+      }
+    ]
+  }
+}

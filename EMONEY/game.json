@@ -1,0 +1,16 @@
+{
+  "order": 1,
+  "code": "EMONEY",
+  "title": "魔島大富翁",
+  "subtitle": "HD 網頁重製版 · HTML5 / PWA",
+  "tags": ["奇幻大富翁", "策略經營", "支援手機橫屏"],
+  "description": "重溫經典奇幻魔島棋盤對決！擲骰佔領領地、投資建設、運用事件與道具擊敗對手，完整支援電腦與行動裝置瀏覽器遊玩。",
+  "note": "首次啟動約需載入 60 MB 資源\n載入後將自動快取加速",
+  "stageBackground": "radial-gradient(circle at 50% 45%, rgba(76, 141, 255, 0.34), transparent 64%), linear-gradient(135deg, #16204a 0%, #0e132c 55%, #1d1742 100%)",
+  "art": {
+    "type": "square",
+    "src": "index.512x512.png",
+    "alt": "魔島大富翁封面",
+    "pixelated": true
+  }
+}

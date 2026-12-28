@@ -1,0 +1,4439 @@
+{
+  "source": "DFORCE.ORI (16-bit F-PC Forth DOS executable, unpacked)",
+  "items": [
+    {
+      "item_id": 0,
+      "name": "無",
+      "category": "none",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 0,
+      "sell_price": 0
+    },
+    {
+      "item_id": 1,
+      "name": "木棒",
+      "category": "staff",
+      "atk_bonus": 2,
+      "def_bonus": 2,
+      "attack_range": 1,
+      "buy_price": 0,
+      "sell_price": 10
+    },
+    {
+      "item_id": 2,
+      "name": "檜木棒",
+      "category": "staff",
+      "atk_bonus": 4,
+      "def_bonus": 4,
+      "attack_range": 1,
+      "buy_price": 80,
+      "sell_price": 40
+    },
+    {
+      "item_id": 3,
+      "name": "魔導之杖",
+      "category": "staff",
+      "atk_bonus": 12,
+      "def_bonus": 6,
+      "attack_range": 1,
+      "buy_price": 500,
+      "sell_price": 250
+    },
+    {
+      "item_id": 4,
+      "name": "理力之杖",
+      "category": "staff",
+      "atk_bonus": 18,
+      "def_bonus": 4,
+      "attack_range": 1,
+      "buy_price": 3200,
+      "sell_price": 1600
+    },
+    {
+      "item_id": 5,
+      "name": "閃電杖",
+      "category": "staff",
+      "atk_bonus": 26,
+      "def_bonus": 7,
+      "attack_range": 1,
+      "buy_price": 1500,
+      "sell_price": 750
+    },
+    {
+      "item_id": 6,
+      "name": "龍之杖",
+      "category": "staff",
+      "atk_bonus": 35,
+      "def_bonus": 2,
+      "attack_range": 1,
+      "buy_price": 0,
+      "sell_price": 4500
+    },
+    {
+      "item_id": 7,
+      "name": "小斧頤",
+      "category": "axe",
+      "atk_bonus": 5,
+      "def_bonus": 2,
+      "attack_range": 1,
+      "buy_price": 0,
+      "sell_price": 10
+    },
+    {
+      "item_id": 8,
+      "name": "石斧",
+      "category": "axe",
+      "atk_bonus": 7,
+      "def_bonus": 4,
+      "attack_range": 1,
+      "buy_price": 200,
+      "sell_price": 100
+    },
+    {
+      "item_id": 9,
+      "name": "鐵斧",
+      "category": "axe",
+      "atk_bonus": 11,
+      "def_bonus": 5,
+      "attack_range": 1,
+      "buy_price": 600,
+      "sell_price": 300
+    },
+    {
+      "item_id": 10,
+      "name": "戰斧",
+      "category": "axe",
+      "atk_bonus": 16,
+      "def_bonus": 8,
+      "attack_range": 1,
+      "buy_price": 2600,
+      "sell_price": 1300
+    },
+    {
+      "item_id": 11,
+      "name": "旦斧",
+      "category": "axe",
+      "atk_bonus": 22,
+      "def_bonus": 4,
+      "attack_range": 1,
+      "buy_price": 6500,
+      "sell_price": 3300
+    },
+    {
+      "item_id": 12,
+      "name": "魔神斧",
+      "category": "axe",
+      "atk_bonus": 36,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 0,
+      "sell_price": 5800
+    },
+    {
+      "item_id": 13,
+      "name": "獵弓",
+      "category": "bow",
+      "atk_bonus": 4,
+      "def_bonus": 0,
+      "attack_range": 2,
+      "buy_price": 0,
+      "sell_price": 10
+    },
+    {
+      "item_id": 14,
+      "name": "木弓",
+      "category": "bow",
+      "atk_bonus": 8,
+      "def_bonus": 0,
+      "attack_range": 2,
+      "buy_price": 320,
+      "sell_price": 160
+    },
+    {
+      "item_id": 15,
+      "name": "鐵弓",
+      "category": "bow",
+      "atk_bonus": 13,
+      "def_bonus": 0,
+      "attack_range": 2,
+      "buy_price": 1200,
+      "sell_price": 600
+    },
+    {
+      "item_id": 16,
+      "name": "鋼鐵弓",
+      "category": "bow",
+      "atk_bonus": 18,
+      "def_bonus": 0,
+      "attack_range": 2,
+      "buy_price": 3200,
+      "sell_price": 1600
+    },
+    {
+      "item_id": 17,
+      "name": "十字弓",
+      "category": "bow",
+      "atk_bonus": 27,
+      "def_bonus": 0,
+      "attack_range": 3,
+      "buy_price": 4500,
+      "sell_price": 2300
+    },
+    {
+      "item_id": 18,
+      "name": "火燄弓",
+      "category": "bow",
+      "atk_bonus": 32,
+      "def_bonus": 0,
+      "attack_range": 3,
+      "buy_price": 12500,
+      "sell_price": 6300
+    },
+    {
+      "item_id": 19,
+      "name": "短刀",
+      "category": "knife",
+      "atk_bonus": 4,
+      "def_bonus": 2,
+      "attack_range": 1,
+      "buy_price": 5,
+      "sell_price": 10
+    },
+    {
+      "item_id": 20,
+      "name": "小刀",
+      "category": "knife",
+      "atk_bonus": 6,
+      "def_bonus": 4,
+      "attack_range": 1,
+      "buy_price": 300,
+      "sell_price": 150
+    },
+    {
+      "item_id": 21,
+      "name": "合金匕首",
+      "category": "knife",
+      "atk_bonus": 9,
+      "def_bonus": 4,
+      "attack_range": 1,
+      "buy_price": 3000,
+      "sell_price": 1500
+    },
+    {
+      "item_id": 22,
+      "name": "神聖匕首",
+      "category": "knife",
+      "atk_bonus": 15,
+      "def_bonus": 6,
+      "attack_range": 1,
+      "buy_price": 4500,
+      "sell_price": 2300
+    },
+    {
+      "item_id": 23,
+      "name": "毒蛾小刀",
+      "category": "knife",
+      "atk_bonus": 18,
+      "def_bonus": 8,
+      "attack_range": 1,
+      "buy_price": 8500,
+      "sell_price": 4300
+    },
+    {
+      "item_id": 24,
+      "name": "惡魔小刀",
+      "category": "knife",
+      "atk_bonus": 12,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 2400,
+      "sell_price": 1200
+    },
+    {
+      "item_id": 25,
+      "name": "短劊",
+      "category": "sword",
+      "atk_bonus": 3,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 5,
+      "sell_price": 10
+    },
+    {
+      "item_id": 26,
+      "name": "銅劊",
+      "category": "sword",
+      "atk_bonus": 5,
+      "def_bonus": 2,
+      "attack_range": 1,
+      "buy_price": 100,
+      "sell_price": 50
+    },
+    {
+      "item_id": 27,
+      "name": "鋼鐵劊",
+      "category": "sword",
+      "atk_bonus": 8,
+      "def_bonus": 2,
+      "attack_range": 1,
+      "buy_price": 250,
+      "sell_price": 120
+    },
+    {
+      "item_id": 28,
+      "name": "誘惑之劊",
+      "category": "sword",
+      "atk_bonus": 12,
+      "def_bonus": 4,
+      "attack_range": 1,
+      "buy_price": 150,
+      "sell_price": 350
+    },
+    {
+      "item_id": 29,
+      "name": "屠僵屍劊",
+      "category": "sword",
+      "atk_bonus": 16,
+      "def_bonus": 7,
+      "attack_range": 1,
+      "buy_price": 2500,
+      "sell_price": 1300
+    },
+    {
+      "item_id": 30,
+      "name": "屠龍劊",
+      "category": "sword",
+      "atk_bonus": 20,
+      "def_bonus": 8,
+      "attack_range": 1,
+      "buy_price": 4800,
+      "sell_price": 2400
+    },
+    {
+      "item_id": 31,
+      "name": "蛇劊",
+      "category": "sword",
+      "atk_bonus": 25,
+      "def_bonus": 8,
+      "attack_range": 1,
+      "buy_price": 6000,
+      "sell_price": 3000
+    },
+    {
+      "item_id": 32,
+      "name": "隼劊",
+      "category": "sword",
+      "atk_bonus": 30,
+      "def_bonus": 10,
+      "attack_range": 1,
+      "buy_price": 9600,
+      "sell_price": 4800
+    },
+    {
+      "item_id": 33,
+      "name": "破邪之劊",
+      "category": "sword",
+      "atk_bonus": 36,
+      "def_bonus": 12,
+      "attack_range": 1,
+      "buy_price": 15000,
+      "sell_price": 7500
+    },
+    {
+      "item_id": 34,
+      "name": "混沌之劊",
+      "category": "sword",
+      "atk_bonus": 42,
+      "def_bonus": 14,
+      "attack_range": 1,
+      "buy_price": 20000,
+      "sell_price": 10000
+    },
+    {
+      "item_id": 35,
+      "name": "雙刃劊",
+      "category": "sword",
+      "atk_bonus": 50,
+      "def_bonus": 18,
+      "attack_range": 1,
+      "buy_price": 30000,
+      "sell_price": 15000
+    },
+    {
+      "item_id": 36,
+      "name": "藥草",
+      "category": "consumable",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 10,
+      "sell_price": 5
+    },
+    {
+      "item_id": 37,
+      "name": "恢復果",
+      "category": "consumable",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 200,
+      "sell_price": 10
+    },
+    {
+      "item_id": 38,
+      "name": "解毒草",
+      "category": "consumable",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 20,
+      "sell_price": 10
+    },
+    {
+      "item_id": 39,
+      "name": "滿月草",
+      "category": "consumable",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 30,
+      "sell_price": 15
+    },
+    {
+      "item_id": 40,
+      "name": "鬧鐘",
+      "category": "consumable",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 30,
+      "sell_price": 15
+    },
+    {
+      "item_id": 41,
+      "name": "聖水",
+      "category": "consumable",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 50,
+      "sell_price": 25
+    },
+    {
+      "item_id": 42,
+      "name": "神秘守護",
+      "category": "consumable",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 50,
+      "sell_price": 25
+    },
+    {
+      "item_id": 43,
+      "name": "魯拉之葉",
+      "category": "consumable",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 40,
+      "sell_price": 20
+    },
+    {
+      "item_id": 44,
+      "name": "魔力之水",
+      "category": "consumable",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 250,
+      "sell_price": 500
+    },
+    {
+      "item_id": 45,
+      "name": "賢者之果",
+      "category": "consumable",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 5000,
+      "sell_price": 10000
+    },
+    {
+      "item_id": 46,
+      "name": "力量種子",
+      "category": "stat_seed",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 500,
+      "sell_price": 1000
+    },
+    {
+      "item_id": 47,
+      "name": "速度種子",
+      "category": "stat_seed",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 500,
+      "sell_price": 1000
+    },
+    {
+      "item_id": 48,
+      "name": "敏捷種子",
+      "category": "stat_seed",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 500,
+      "sell_price": 1000
+    },
+    {
+      "item_id": 49,
+      "name": "守護種子",
+      "category": "stat_seed",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 500,
+      "sell_price": 1000
+    },
+    {
+      "item_id": 50,
+      "name": "生命樹果",
+      "category": "stat_seed",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 1000,
+      "sell_price": 2000
+    },
+    {
+      "item_id": 51,
+      "name": "神秘之果",
+      "category": "stat_seed",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 1000,
+      "sell_price": 2000
+    },
+    {
+      "item_id": 52,
+      "name": "蠍子尾",
+      "category": "monster_or_special_weapon",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 10,
+      "sell_price": 20
+    },
+    {
+      "item_id": 53,
+      "name": "傀儡",
+      "category": "monster_or_special_weapon",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 50,
+      "sell_price": 100
+    },
+    {
+      "item_id": 54,
+      "name": "光子砸",
+      "category": "monster_or_special_weapon",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 3,
+      "buy_price": 250,
+      "sell_price": 500
+    },
+    {
+      "item_id": 55,
+      "name": "獸牙",
+      "category": "monster_or_special_weapon",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 15,
+      "sell_price": 30
+    },
+    {
+      "item_id": 56,
+      "name": "毒蠍尾",
+      "category": "monster_or_special_weapon",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 15,
+      "sell_price": 25
+    },
+    {
+      "item_id": 57,
+      "name": "章魚髑手",
+      "category": "monster_or_special_weapon",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 40,
+      "sell_price": 75
+    },
+    {
+      "item_id": 58,
+      "name": "毒牙",
+      "category": "monster_or_special_weapon",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 20,
+      "sell_price": 45
+    },
+    {
+      "item_id": 59,
+      "name": "爪子",
+      "category": "monster_or_special_weapon",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 13,
+      "sell_price": 35
+    },
+    {
+      "item_id": 60,
+      "name": "龍爪",
+      "category": "monster_or_special_weapon",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 60,
+      "sell_price": 120
+    },
+    {
+      "item_id": 61,
+      "name": "機闢砸",
+      "category": "monster_or_special_weapon",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 2,
+      "buy_price": 200,
+      "sell_price": 350
+    },
+    {
+      "item_id": 62,
+      "name": "金屬爪子",
+      "category": "monster_or_special_weapon",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 110,
+      "sell_price": 220
+    },
+    {
+      "item_id": 63,
+      "name": "貓爪",
+      "category": "monster_or_special_weapon",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 1000,
+      "sell_price": 1000
+    },
+    {
+      "item_id": 64,
+      "name": "掃把",
+      "category": "monster_or_special_weapon",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 1000,
+      "sell_price": 1000
+    },
+    {
+      "item_id": 65,
+      "name": "電磁警棒",
+      "category": "monster_or_special_weapon",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 1000,
+      "sell_price": 1000
+    },
+    {
+      "item_id": 66,
+      "name": "變身筆",
+      "category": "monster_or_special_weapon",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 1000,
+      "sell_price": 1000
+    },
+    {
+      "item_id": 67,
+      "name": "Ｈ書",
+      "category": "monster_or_special_weapon",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 3,
+      "buy_price": 1000,
+      "sell_price": 1000
+    },
+    {
+      "item_id": 68,
+      "name": "滑鼠",
+      "category": "monster_or_special_weapon",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 2,
+      "buy_price": 1000,
+      "sell_price": 1000
+    },
+    {
+      "item_id": 69,
+      "name": "數位筆",
+      "category": "monster_or_special_weapon",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 1000,
+      "sell_price": 1000
+    },
+    {
+      "item_id": 70,
+      "name": "啟動用光碟",
+      "category": "monster_or_special_weapon",
+      "atk_bonus": 0,
+      "def_bonus": 0,
+      "attack_range": 1,
+      "buy_price": 1000,
+      "sell_price": 1000
+    }
+  ],
+  "spells": [
+    {
+      "spell_id": 1,
+      "name": "美拉",
+      "effect_type": "damage_fire",
+      "max_level": 4,
+      "levels": [
+        {
+          "level": 1,
+          "cast_range": 2,
+          "aoe_radius": 1,
+          "mp_cost": 2
+        },
+        {
+          "level": 2,
+          "cast_range": 2,
+          "aoe_radius": 2,
+          "mp_cost": 4
+        },
+        {
+          "level": 3,
+          "cast_range": 2,
+          "aoe_radius": 2,
+          "mp_cost": 6
+        },
+        {
+          "level": 4,
+          "cast_range": 2,
+          "aoe_radius": 1,
+          "mp_cost": 12
+        }
+      ]
+    },
+    {
+      "spell_id": 2,
+      "name": "希亞多",
+      "effect_type": "damage_ice",
+      "max_level": 4,
+      "levels": [
+        {
+          "level": 1,
+          "cast_range": 2,
+          "aoe_radius": 1,
+          "mp_cost": 3
+        },
+        {
+          "level": 2,
+          "cast_range": 2,
+          "aoe_radius": 2,
+          "mp_cost": 4
+        },
+        {
+          "level": 3,
+          "cast_range": 3,
+          "aoe_radius": 2,
+          "mp_cost": 9
+        },
+        {
+          "level": 4,
+          "cast_range": 3,
+          "aoe_radius": 1,
+          "mp_cost": 12
+        }
+      ]
+    },
+    {
+      "spell_id": 3,
+      "name": "萊丁",
+      "effect_type": "damage_lightning",
+      "max_level": 4,
+      "levels": [
+        {
+          "level": 1,
+          "cast_range": 2,
+          "aoe_radius": 2,
+          "mp_cost": 5
+        },
+        {
+          "level": 2,
+          "cast_range": 3,
+          "aoe_radius": 3,
+          "mp_cost": 8
+        },
+        {
+          "level": 3,
+          "cast_range": 3,
+          "aoe_radius": 3,
+          "mp_cost": 15
+        },
+        {
+          "level": 4,
+          "cast_range": 3,
+          "aoe_radius": 1,
+          "mp_cost": 30
+        }
+      ]
+    },
+    {
+      "spell_id": 4,
+      "name": "查奇",
+      "effect_type": "instant_death",
+      "max_level": 2,
+      "levels": [
+        {
+          "level": 1,
+          "cast_range": 2,
+          "aoe_radius": 1,
+          "mp_cost": 7
+        },
+        {
+          "level": 2,
+          "cast_range": 2,
+          "aoe_radius": 2,
+          "mp_cost": 11
+        }
+      ]
+    },
+    {
+      "spell_id": 5,
+      "name": "荷伊米",
+      "effect_type": "heal_single",
+      "max_level": 4,
+      "levels": [
+        {
+          "level": 1,
+          "cast_range": 1,
+          "aoe_radius": 1,
+          "mp_cost": 3
+        },
+        {
+          "level": 2,
+          "cast_range": 2,
+          "aoe_radius": 1,
+          "mp_cost": 5
+        },
+        {
+          "level": 3,
+          "cast_range": 3,
+          "aoe_radius": 1,
+          "mp_cost": 10
+        },
+        {
+          "level": 4,
+          "cast_range": 1,
+          "aoe_radius": 1,
+          "mp_cost": 20
+        }
+      ]
+    },
+    {
+      "spell_id": 6,
+      "name": "伯荷米",
+      "effect_type": "heal_area",
+      "max_level": 4,
+      "levels": [
+        {
+          "level": 1,
+          "cast_range": 3,
+          "aoe_radius": 2,
+          "mp_cost": 7
+        },
+        {
+          "level": 2,
+          "cast_range": 3,
+          "aoe_radius": 3,
+          "mp_cost": 11
+        },
+        {
+          "level": 3,
+          "cast_range": 3,
+          "aoe_radius": 3,
+          "mp_cost": 15
+        },
+        {
+          "level": 4,
+          "cast_range": 0,
+          "aoe_radius": 0,
+          "mp_cost": 28
+        }
+      ]
+    },
+    {
+      "spell_id": 7,
+      "name": "基亞里拉",
+      "effect_type": "cure_status",
+      "max_level": 1,
+      "levels": [
+        {
+          "level": 1,
+          "cast_range": 2,
+          "aoe_radius": 1,
+          "mp_cost": 5
+        }
+      ]
+    },
+    {
+      "spell_id": 8,
+      "name": "拜基魯特",
+      "effect_type": "buff_atk",
+      "max_level": 1,
+      "levels": [
+        {
+          "level": 1,
+          "cast_range": 2,
+          "aoe_radius": 1,
+          "mp_cost": 6
+        }
+      ]
+    },
+    {
+      "spell_id": 9,
+      "name": "皮歐拉",
+      "effect_type": "buff_agi",
+      "max_level": 2,
+      "levels": [
+        {
+          "level": 1,
+          "cast_range": 2,
+          "aoe_radius": 1,
+          "mp_cost": 3
+        },
+        {
+          "level": 2,
+          "cast_range": 2,
+          "aoe_radius": 2,
+          "mp_cost": 9
+        }
+      ]
+    },
+    {
+      "spell_id": 10,
+      "name": "斯卡拉",
+      "effect_type": "buff_def",
+      "max_level": 2,
+      "levels": [
+        {
+          "level": 1,
+          "cast_range": 2,
+          "aoe_radius": 1,
+          "mp_cost": 3
+        },
+        {
+          "level": 2,
+          "cast_range": 2,
+          "aoe_radius": 2,
+          "mp_cost": 5
+        }
+      ]
+    },
+    {
+      "spell_id": 11,
+      "name": "馬努沙",
+      "effect_type": "debuff_blind",
+      "max_level": 1,
+      "levels": [
+        {
+          "level": 1,
+          "cast_range": 2,
+          "aoe_radius": 1,
+          "mp_cost": 4
+        }
+      ]
+    },
+    {
+      "spell_id": 12,
+      "name": "帕米拉",
+      "effect_type": "debuff_agi",
+      "max_level": 2,
+      "levels": [
+        {
+          "level": 1,
+          "cast_range": 2,
+          "aoe_radius": 1,
+          "mp_cost": 3
+        },
+        {
+          "level": 2,
+          "cast_range": 2,
+          "aoe_radius": 2,
+          "mp_cost": 15
+        }
+      ]
+    },
+    {
+      "spell_id": 13,
+      "name": "努卡尼",
+      "effect_type": "debuff_def",
+      "max_level": 2,
+      "levels": [
+        {
+          "level": 1,
+          "cast_range": 2,
+          "aoe_radius": 1,
+          "mp_cost": 3
+        },
+        {
+          "level": 2,
+          "cast_range": 2,
+          "aoe_radius": 2,
+          "mp_cost": 4
+        }
+      ]
+    },
+    {
+      "spell_id": 14,
+      "name": "拉里荷",
+      "effect_type": "debuff_sleep",
+      "max_level": 2,
+      "levels": [
+        {
+          "level": 1,
+          "cast_range": 2,
+          "aoe_radius": 1,
+          "mp_cost": 3
+        },
+        {
+          "level": 2,
+          "cast_range": 2,
+          "aoe_radius": 2,
+          "mp_cost": 6
+        }
+      ]
+    },
+    {
+      "spell_id": 15,
+      "name": "馬荷東",
+      "effect_type": "debuff_silence",
+      "max_level": 2,
+      "levels": [
+        {
+          "level": 1,
+          "cast_range": 2,
+          "aoe_radius": 1,
+          "mp_cost": 3
+        },
+        {
+          "level": 2,
+          "cast_range": 2,
+          "aoe_radius": 2,
+          "mp_cost": 8
+        }
+      ]
+    },
+    {
+      "spell_id": 16,
+      "name": "魯拉",
+      "effect_type": "teleport",
+      "max_level": 2,
+      "levels": [
+        {
+          "level": 1,
+          "cast_range": 0,
+          "aoe_radius": 1,
+          "mp_cost": 8
+        },
+        {
+          "level": 2,
+          "cast_range": 1,
+          "aoe_radius": 1,
+          "mp_cost": 18
+        }
+      ]
+    },
+    {
+      "spell_id": 17,
+      "name": "多拉哥蘭",
+      "effect_type": "transform_dragon",
+      "max_level": 1,
+      "levels": [
+        {
+          "level": 1,
+          "cast_range": 1,
+          "aoe_radius": 1,
+          "mp_cost": 18
+        }
+      ]
+    },
+    {
+      "spell_id": 18,
+      "name": "帕爾奔得",
+      "effect_type": "random_chaos",
+      "max_level": 1,
+      "levels": [
+        {
+          "level": 1,
+          "cast_range": 0,
+          "aoe_radius": 1,
+          "mp_cost": 20
+        }
+      ]
+    }
+  ],
+  "spell_learning_tables": [
+    {
+      "table_id": 0,
+      "ori_offset": "0x0adbb",
+      "spells": [
+        {
+          "spell_id": 3,
+          "spell_name": "萊丁",
+          "learn_levels": [
+            9,
+            17,
+            20,
+            25
+          ]
+        },
+        {
+          "spell_id": 5,
+          "spell_name": "荷伊米",
+          "learn_levels": [
+            6,
+            14,
+            19,
+            23
+          ]
+        },
+        {
+          "spell_id": 14,
+          "spell_name": "拉里荷",
+          "learn_levels": [
+            4,
+            11
+          ]
+        },
+        {
+          "spell_id": 16,
+          "spell_name": "魯拉",
+          "learn_levels": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "table_id": 1,
+      "ori_offset": "0x0add2",
+      "spells": [
+        {
+          "spell_id": 5,
+          "spell_name": "荷伊米",
+          "learn_levels": [
+            1,
+            7,
+            14,
+            21
+          ]
+        },
+        {
+          "spell_id": 7,
+          "spell_name": "基亞里拉",
+          "learn_levels": [
+            3
+          ]
+        },
+        {
+          "spell_id": 9,
+          "spell_name": "皮歐拉",
+          "learn_levels": [
+            8,
+            17
+          ]
+        },
+        {
+          "spell_id": 13,
+          "spell_name": "努卡尼",
+          "learn_levels": [
+            10,
+            19
+          ]
+        }
+      ]
+    },
+    {
+      "table_id": 2,
+      "ori_offset": "0x0ade9",
+      "spells": [
+        {
+          "spell_id": 5,
+          "spell_name": "荷伊米",
+          "learn_levels": [
+            1,
+            6,
+            15,
+            23
+          ]
+        },
+        {
+          "spell_id": 7,
+          "spell_name": "基亞里拉",
+          "learn_levels": [
+            4
+          ]
+        },
+        {
+          "spell_id": 14,
+          "spell_name": "拉里荷",
+          "learn_levels": [
+            11,
+            20
+          ]
+        },
+        {
+          "spell_id": 13,
+          "spell_name": "努卡尼",
+          "learn_levels": [
+            8,
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "table_id": 3,
+      "ori_offset": "0x0ae00",
+      "spells": [
+        {
+          "spell_id": 2,
+          "spell_name": "希亞多",
+          "learn_levels": [
+            1,
+            9,
+            14,
+            22
+          ]
+        },
+        {
+          "spell_id": 8,
+          "spell_name": "拜基魯特",
+          "learn_levels": [
+            6
+          ]
+        },
+        {
+          "spell_id": 10,
+          "spell_name": "斯卡拉",
+          "learn_levels": [
+            4,
+            16
+          ]
+        },
+        {
+          "spell_id": 12,
+          "spell_name": "帕米拉",
+          "learn_levels": [
+            11,
+            19
+          ]
+        }
+      ]
+    },
+    {
+      "table_id": 4,
+      "ori_offset": "0x0ae17",
+      "spells": [
+        {
+          "spell_id": 1,
+          "spell_name": "美拉",
+          "learn_levels": [
+            1,
+            10,
+            15,
+            25
+          ]
+        },
+        {
+          "spell_id": 8,
+          "spell_name": "拜基魯特",
+          "learn_levels": [
+            6
+          ]
+        },
+        {
+          "spell_id": 10,
+          "spell_name": "斯卡拉",
+          "learn_levels": [
+            3,
+            18
+          ]
+        },
+        {
+          "spell_id": 12,
+          "spell_name": "帕米拉",
+          "learn_levels": [
+            12,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "table_id": 5,
+      "ori_offset": "0x0ae2e",
+      "spells": [
+        {
+          "spell_id": 4,
+          "spell_name": "查奇",
+          "learn_levels": [
+            5,
+            20
+          ]
+        },
+        {
+          "spell_id": 6,
+          "spell_name": "伯荷米",
+          "learn_levels": [
+            1,
+            13,
+            17,
+            24
+          ]
+        },
+        {
+          "spell_id": 11,
+          "spell_name": "馬努沙",
+          "learn_levels": [
+            11
+          ]
+        },
+        {
+          "spell_id": 13,
+          "spell_name": "努卡尼",
+          "learn_levels": [
+            7,
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "table_id": 6,
+      "ori_offset": "0x0ae45",
+      "spells": [
+        {
+          "spell_id": 4,
+          "spell_name": "查奇",
+          "learn_levels": [
+            4,
+            19
+          ]
+        },
+        {
+          "spell_id": 6,
+          "spell_name": "伯荷米",
+          "learn_levels": [
+            1,
+            14,
+            17,
+            24
+          ]
+        },
+        {
+          "spell_id": 11,
+          "spell_name": "馬努沙",
+          "learn_levels": [
+            11
+          ]
+        },
+        {
+          "spell_id": 14,
+          "spell_name": "拉里荷",
+          "learn_levels": [
+            8,
+            22
+          ]
+        }
+      ]
+    },
+    {
+      "table_id": 7,
+      "ori_offset": "0x0ae5c",
+      "spells": [
+        {
+          "spell_id": 5,
+          "spell_name": "荷伊米",
+          "learn_levels": [
+            1,
+            8,
+            15,
+            20
+          ]
+        },
+        {
+          "spell_id": 7,
+          "spell_name": "基亞里拉",
+          "learn_levels": [
+            4
+          ]
+        },
+        {
+          "spell_id": 11,
+          "spell_name": "馬努沙",
+          "learn_levels": [
+            11
+          ]
+        },
+        {
+          "spell_id": 14,
+          "spell_name": "拉里荷",
+          "learn_levels": [
+            7,
+            17
+          ]
+        }
+      ]
+    },
+    {
+      "table_id": 8,
+      "ori_offset": "0x0ae73",
+      "spells": [
+        {
+          "spell_id": 8,
+          "spell_name": "拜基魯特",
+          "learn_levels": [
+            4
+          ]
+        },
+        {
+          "spell_id": 11,
+          "spell_name": "馬努沙",
+          "learn_levels": [
+            10
+          ]
+        },
+        {
+          "spell_id": 15,
+          "spell_name": "馬荷東",
+          "learn_levels": [
+            7,
+            15
+          ]
+        },
+        {
+          "spell_id": 17,
+          "spell_name": "多拉哥蘭",
+          "learn_levels": [
+            22
+          ]
+        }
+      ]
+    },
+    {
+      "table_id": 9,
+      "ori_offset": "0x0ae8a",
+      "spells": [
+        {
+          "spell_id": 1,
+          "spell_name": "美拉",
+          "learn_levels": [
+            1,
+            4,
+            14,
+            22
+          ]
+        },
+        {
+          "spell_id": 2,
+          "spell_name": "希亞多",
+          "learn_levels": [
+            3,
+            7,
+            17,
+            25
+          ]
+        },
+        {
+          "spell_id": 9,
+          "spell_name": "皮歐拉",
+          "learn_levels": [
+            8,
+            18
+          ]
+        },
+        {
+          "spell_id": 10,
+          "spell_name": "斯卡拉",
+          "learn_levels": [
+            11,
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "table_id": 10,
+      "ori_offset": "0x0aea1",
+      "spells": [
+        {
+          "spell_id": 5,
+          "spell_name": "荷伊米",
+          "learn_levels": [
+            1,
+            3,
+            12,
+            13
+          ]
+        },
+        {
+          "spell_id": 7,
+          "spell_name": "基亞里拉",
+          "learn_levels": [
+            6
+          ]
+        },
+        {
+          "spell_id": 12,
+          "spell_name": "帕米拉",
+          "learn_levels": [
+            9,
+            20
+          ]
+        },
+        {
+          "spell_id": 13,
+          "spell_name": "努卡尼",
+          "learn_levels": [
+            17,
+            19
+          ]
+        }
+      ]
+    },
+    {
+      "table_id": 11,
+      "ori_offset": "0x0aeb8",
+      "spells": [
+        {
+          "spell_id": 3,
+          "spell_name": "萊丁",
+          "learn_levels": [
+            25,
+            26,
+            27,
+            28
+          ]
+        },
+        {
+          "spell_id": 6,
+          "spell_name": "伯荷米",
+          "learn_levels": [
+            1,
+            4,
+            23,
+            24
+          ]
+        },
+        {
+          "spell_id": 17,
+          "spell_name": "多拉哥蘭",
+          "learn_levels": [
+            29
+          ]
+        },
+        {
+          "spell_id": 18,
+          "spell_name": "帕爾奔得",
+          "learn_levels": [
+            30
+          ]
+        }
+      ]
+    }
+  ],
+  "terrain": {
+    "impassable_cost": 99,
+    "move_cost_by_move_type": {
+      "1_infantry": [
+        1,
+        1,
+        2,
+        2,
+        4,
+        99,
+        4,
+        99,
+        99,
+        99
+      ],
+      "2_heavy_infantry": [
+        1,
+        1,
+        2,
+        2,
+        4,
+        99,
+        4,
+        99,
+        99,
+        99
+      ],
+      "3_cavalry_or_ranger": [
+        1,
+        1,
+        1,
+        4,
+        2,
+        99,
+        2,
+        99,
+        99,
+        99
+      ],
+      "4_flying": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        99
+      ],
+      "5_aquatic": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        99,
+        2,
+        1,
+        99,
+        99
+      ]
+    },
+    "defense_bonus_pct_by_move_type": {
+      "1_infantry": [
+        0,
+        10,
+        10,
+        20,
+        20,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "2_heavy_infantry": [
+        0,
+        10,
+        10,
+        20,
+        20,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "3_cavalry_or_ranger": [
+        0,
+        10,
+        10,
+        20,
+        20,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "4_flying": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "5_aquatic": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        10,
+        20,
+        0,
+        0
+      ]
+    }
+  },
+  "aoe_manhattan_offsets": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      -1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      -1,
+      0
+    ],
+    [
+      1,
+      -1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      -1,
+      1
+    ],
+    [
+      -1,
+      -1
+    ],
+    [
+      0,
+      -2
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      -2,
+      0
+    ],
+    [
+      1,
+      -2
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      -1,
+      2
+    ],
+    [
+      -1,
+      -2
+    ],
+    [
+      2,
+      -1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      -2,
+      1
+    ],
+    [
+      -2,
+      -1
+    ],
+    [
+      0,
+      -3
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      -3,
+      0
+    ],
+    [
+      91,
+      1
+    ],
+    [
+      -37,
+      49
+    ],
+    [
+      -64,
+      -118
+    ],
+    [
+      -121,
+      28
+    ],
+    [
+      -90,
+      61
+    ],
+    [
+      -128,
+      0
+    ],
+    [
+      124,
+      3
+    ],
+    [
+      45,
+      0
+    ],
+    [
+      1,
+      -117
+    ],
+    [
+      -48,
+      49
+    ],
+    [
+      -64,
+      -118
+    ],
+    [
+      -121,
+      29
+    ],
+    [
+      -90,
+      61
+    ],
+    [
+      -128,
+      0
+    ],
+    [
+      124,
+      3
+    ],
+    [
+      45,
+      0
+    ],
+    [
+      1,
+      -23
+    ],
+    [
+      -108,
+      90
+    ]
+  ],
+  "map_bgm_mapping": [
+    {
+      "map_id": 0,
+      "bgm_track_id": 14,
+      "bgm_title": null
+    },
+    {
+      "map_id": 1,
+      "bgm_track_id": 15,
+      "bgm_title": null
+    },
+    {
+      "map_id": 2,
+      "bgm_track_id": 14,
+      "bgm_title": null
+    },
+    {
+      "map_id": 3,
+      "bgm_track_id": 16,
+      "bgm_title": "兩吹攻擊"
+    },
+    {
+      "map_id": 4,
+      "bgm_track_id": 17,
+      "bgm_title": "中毒攻擊"
+    },
+    {
+      "map_id": 5,
+      "bgm_track_id": 17,
+      "bgm_title": "中毒攻擊"
+    },
+    {
+      "map_id": 6,
+      "bgm_track_id": 18,
+      "bgm_title": "吸取法力"
+    },
+    {
+      "map_id": 7,
+      "bgm_track_id": 19,
+      "bgm_title": "瘋狂攻擊"
+    },
+    {
+      "map_id": 8,
+      "bgm_track_id": 15,
+      "bgm_title": null
+    },
+    {
+      "map_id": 9,
+      "bgm_track_id": 18,
+      "bgm_title": "吸取法力"
+    },
+    {
+      "map_id": 10,
+      "bgm_track_id": 16,
+      "bgm_title": "兩吹攻擊"
+    },
+    {
+      "map_id": 11,
+      "bgm_track_id": 14,
+      "bgm_title": null
+    },
+    {
+      "map_id": 12,
+      "bgm_track_id": 17,
+      "bgm_title": "中毒攻擊"
+    },
+    {
+      "map_id": 13,
+      "bgm_track_id": 19,
+      "bgm_title": "瘋狂攻擊"
+    },
+    {
+      "map_id": 14,
+      "bgm_track_id": 21,
+      "bgm_title": "麻庳攻擊"
+    },
+    {
+      "map_id": 15,
+      "bgm_track_id": 20,
+      "bgm_title": "石化攻擊"
+    },
+    {
+      "map_id": 16,
+      "bgm_track_id": 21,
+      "bgm_title": "麻庳攻擊"
+    },
+    {
+      "map_id": 17,
+      "bgm_track_id": 22,
+      "bgm_title": "催眠攻擊"
+    },
+    {
+      "map_id": 18,
+      "bgm_track_id": 20,
+      "bgm_title": "石化攻擊"
+    },
+    {
+      "map_id": 19,
+      "bgm_track_id": 17,
+      "bgm_title": "中毒攻擊"
+    },
+    {
+      "map_id": 20,
+      "bgm_track_id": 18,
+      "bgm_title": "吸取法力"
+    },
+    {
+      "map_id": 21,
+      "bgm_track_id": 22,
+      "bgm_title": "催眠攻擊"
+    },
+    {
+      "map_id": 22,
+      "bgm_track_id": 20,
+      "bgm_title": "石化攻擊"
+    },
+    {
+      "map_id": 23,
+      "bgm_track_id": 19,
+      "bgm_title": "瘋狂攻擊"
+    },
+    {
+      "map_id": 24,
+      "bgm_track_id": 20,
+      "bgm_title": "石化攻擊"
+    },
+    {
+      "map_id": 25,
+      "bgm_track_id": 22,
+      "bgm_title": "催眠攻擊"
+    },
+    {
+      "map_id": 26,
+      "bgm_track_id": 18,
+      "bgm_title": "吸取法力"
+    },
+    {
+      "map_id": 27,
+      "bgm_track_id": 15,
+      "bgm_title": null
+    },
+    {
+      "map_id": 28,
+      "bgm_track_id": 14,
+      "bgm_title": null
+    },
+    {
+      "map_id": 29,
+      "bgm_track_id": 23,
+      "bgm_title": "封咒攻擊"
+    },
+    {
+      "map_id": 30,
+      "bgm_track_id": 23,
+      "bgm_title": "封咒攻擊"
+    }
+  ],
+  "animation_frame_delays": {
+    "ori_offset": "0xa5d8",
+    "animation_count": 180,
+    "frames_per_entry": 10,
+    "entries": [
+      [
+        1,
+        2,
+        2,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        2,
+        2,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        2,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        2,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        4,
+        8,
+        4,
+        2,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        1,
+        1,
+        2,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        4,
+        8,
+        8,
+        2,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        4,
+        8,
+        8,
+        2,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        2,
+        4,
+        2,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        4,
+        8,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        1,
+        1,
+        2,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        4,
+        8,
+        2,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        2,
+        4,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        4,
+        8,
+        2,
+        2,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        0,
+        1,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        4,
+        8,
+        8,
+        2,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        2,
+        4,
+        1,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        1,
+        2,
+        2,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        4,
+        8,
+        2,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        0,
+        1,
+        8,
+        16,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        1,
+        2,
+        2,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        2,
+        4,
+        4,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        0,
+        1,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        2,
+        4,
+        2,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        1,
+        2,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        1,
+        2,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        4,
+        1,
+        2,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        2,
+        4,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        2,
+        2,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        8,
+        16,
+        4,
+        2,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        0,
+        1,
+        2,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        2,
+        4,
+        2,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        2,
+        4,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        2,
+        4,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        1,
+        2,
+        2,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        0,
+        1,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        2,
+        4,
+        8,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        0,
+        1,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        1,
+        8,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        4,
+        1,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        1,
+        8,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        2,
+        8,
+        8,
+        2,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        2,
+        4,
+        2,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        1,
+        4,
+        8,
+        2,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        2,
+        4,
+        4,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        2,
+        1,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        2,
+        1,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        1,
+        2,
+        8,
+        2,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        1,
+        1,
+        4,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        2,
+        4,
+        2,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        2,
+        4,
+        2,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        1,
+        2,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        4,
+        8,
+        2,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        8,
+        16,
+        2,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        2,
+        4,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        1,
+        2,
+        2,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        8,
+        4,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        4,
+        16,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        254,
+        255,
+        8,
+        255,
+        0,
+        255,
+        0,
+        0,
+        254,
+        1
+      ],
+      [
+        254,
+        0,
+        4,
+        254,
+        1,
+        255,
+        255,
+        255,
+        0,
+        1
+      ],
+      [
+        255,
+        254,
+        4,
+        252,
+        254,
+        254,
+        252,
+        252,
+        252,
+        2
+      ],
+      [
+        252,
+        0,
+        8,
+        0,
+        0,
+        254,
+        0,
+        254,
+        248,
+        1
+      ],
+      [
+        240,
+        252,
+        4,
+        248,
+        252,
+        252,
+        255,
+        248,
+        252,
+        4
+      ],
+      [
+        240,
+        248,
+        4,
+        240,
+        248,
+        248,
+        254,
+        252,
+        248,
+        8
+      ],
+      [
+        252,
+        255,
+        4,
+        252,
+        254,
+        254,
+        252,
+        254,
+        254,
+        4
+      ],
+      [
+        255,
+        0,
+        8,
+        255,
+        0,
+        255,
+        255,
+        254,
+        254,
+        2
+      ],
+      [
+        255,
+        0,
+        8,
+        255,
+        0,
+        255,
+        255,
+        254,
+        254,
+        2
+      ],
+      [
+        252,
+        252,
+        2,
+        248,
+        252,
+        254,
+        0,
+        252,
+        252,
+        4
+      ],
+      [
+        248,
+        252,
+        8,
+        252,
+        254,
+        248,
+        248,
+        248,
+        248,
+        8
+      ],
+      [
+        254,
+        255,
+        8,
+        254,
+        255,
+        254,
+        255,
+        254,
+        255,
+        4
+      ],
+      [
+        254,
+        252,
+        8,
+        252,
+        254,
+        254,
+        254,
+        255,
+        254,
+        2
+      ],
+      [
+        248,
+        248,
+        2,
+        248,
+        252,
+        252,
+        252,
+        254,
+        252,
+        8
+      ],
+      [
+        240,
+        248,
+        4,
+        240,
+        248,
+        248,
+        252,
+        248,
+        248,
+        8
+      ],
+      [
+        255,
+        0,
+        16,
+        255,
+        0,
+        255,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        248,
+        248,
+        2,
+        248,
+        248,
+        248,
+        248,
+        248,
+        248,
+        8
+      ],
+      [
+        252,
+        252,
+        4,
+        252,
+        252,
+        252,
+        252,
+        252,
+        254,
+        4
+      ],
+      [
+        252,
+        252,
+        4,
+        252,
+        254,
+        255,
+        252,
+        252,
+        252,
+        2
+      ],
+      [
+        248,
+        252,
+        4,
+        248,
+        252,
+        252,
+        254,
+        248,
+        254,
+        2
+      ],
+      [
+        255,
+        0,
+        16,
+        254,
+        255,
+        255,
+        255,
+        255,
+        255,
+        4
+      ],
+      [
+        254,
+        255,
+        4,
+        252,
+        254,
+        255,
+        252,
+        252,
+        254,
+        4
+      ],
+      [
+        252,
+        254,
+        4,
+        255,
+        255,
+        254,
+        254,
+        0,
+        254,
+        1
+      ],
+      [
+        255,
+        0,
+        8,
+        252,
+        254,
+        255,
+        0,
+        255,
+        0,
+        1
+      ],
+      [
+        252,
+        254,
+        2,
+        252,
+        254,
+        252,
+        252,
+        252,
+        252,
+        4
+      ],
+      [
+        254,
+        255,
+        8,
+        254,
+        255,
+        255,
+        255,
+        255,
+        255,
+        2
+      ],
+      [
+        254,
+        255,
+        8,
+        255,
+        255,
+        255,
+        255,
+        254,
+        255,
+        2
+      ],
+      [
+        252,
+        254,
+        8,
+        254,
+        255,
+        254,
+        254,
+        254,
+        254,
+        4
+      ],
+      [
+        252,
+        254,
+        8,
+        252,
+        254,
+        255,
+        254,
+        254,
+        252,
+        4
+      ],
+      [
+        254,
+        255,
+        4,
+        252,
+        252,
+        254,
+        252,
+        254,
+        248,
+        2
+      ],
+      [
+        248,
+        252,
+        4,
+        248,
+        248,
+        248,
+        248,
+        248,
+        254,
+        8
+      ],
+      [
+        255,
+        0,
+        8,
+        254,
+        255,
+        254,
+        248,
+        252,
+        255,
+        2
+      ],
+      [
+        248,
+        252,
+        4,
+        252,
+        254,
+        252,
+        252,
+        252,
+        252,
+        4
+      ],
+      [
+        252,
+        254,
+        4,
+        252,
+        254,
+        255,
+        0,
+        0,
+        252,
+        4
+      ],
+      [
+        248,
+        252,
+        8,
+        248,
+        252,
+        248,
+        252,
+        252,
+        252,
+        8
+      ],
+      [
+        254,
+        254,
+        4,
+        252,
+        252,
+        254,
+        254,
+        252,
+        254,
+        4
+      ],
+      [
+        255,
+        0,
+        8,
+        254,
+        255,
+        255,
+        255,
+        255,
+        255,
+        1
+      ],
+      [
+        254,
+        255,
+        8,
+        252,
+        254,
+        252,
+        254,
+        252,
+        252,
+        2
+      ],
+      [
+        254,
+        255,
+        8,
+        254,
+        255,
+        252,
+        255,
+        252,
+        252,
+        2
+      ],
+      [
+        252,
+        254,
+        4,
+        254,
+        255,
+        255,
+        248,
+        254,
+        254,
+        4
+      ],
+      [
+        252,
+        254,
+        8,
+        254,
+        255,
+        254,
+        254,
+        254,
+        254,
+        4
+      ],
+      [
+        254,
+        255,
+        8,
+        254,
+        252,
+        252,
+        255,
+        252,
+        252,
+        2
+      ],
+      [
+        248,
+        252,
+        2,
+        240,
+        248,
+        248,
+        248,
+        248,
+        248,
+        8
+      ],
+      [
+        252,
+        254,
+        4,
+        252,
+        252,
+        254,
+        252,
+        252,
+        252,
+        4
+      ],
+      [
+        248,
+        252,
+        2,
+        252,
+        254,
+        248,
+        252,
+        252,
+        252,
+        4
+      ],
+      [
+        252,
+        254,
+        4,
+        255,
+        255,
+        252,
+        254,
+        0,
+        252,
+        1
+      ],
+      [
+        254,
+        255,
+        8,
+        254,
+        255,
+        255,
+        254,
+        254,
+        255,
+        2
+      ],
+      [
+        255,
+        0,
+        4,
+        254,
+        255,
+        255,
+        255,
+        255,
+        255,
+        1
+      ],
+      [
+        255,
+        0,
+        4,
+        254,
+        255,
+        254,
+        254,
+        254,
+        254,
+        2
+      ],
+      [
+        252,
+        254,
+        4,
+        248,
+        252,
+        252,
+        248,
+        248,
+        248,
+        4
+      ],
+      [
+        252,
+        254,
+        8,
+        252,
+        254,
+        254,
+        254,
+        254,
+        252,
+        4
+      ],
+      [
+        252,
+        254,
+        4,
+        248,
+        252,
+        252,
+        248,
+        252,
+        252,
+        4
+      ],
+      [
+        254,
+        255,
+        4,
+        248,
+        252,
+        248,
+        248,
+        248,
+        248,
+        4
+      ],
+      [
+        248,
+        252,
+        4,
+        248,
+        252,
+        254,
+        255,
+        248,
+        248,
+        1
+      ],
+      [
+        248,
+        252,
+        4,
+        248,
+        252,
+        252,
+        252,
+        252,
+        252,
+        4
+      ],
+      [
+        252,
+        254,
+        4,
+        252,
+        254,
+        252,
+        254,
+        252,
+        248,
+        2
+      ],
+      [
+        240,
+        248,
+        8,
+        240,
+        248,
+        248,
+        252,
+        252,
+        252,
+        4
+      ],
+      [
+        254,
+        252,
+        4,
+        252,
+        254,
+        255,
+        255,
+        248,
+        248,
+        8
+      ],
+      [
+        254,
+        252,
+        8,
+        254,
+        248,
+        252,
+        248,
+        248,
+        248,
+        1
+      ],
+      [
+        254,
+        252,
+        4,
+        254,
+        252,
+        252,
+        254,
+        0,
+        252,
+        8
+      ],
+      [
+        2,
+        8,
+        4,
+        4,
+        4,
+        2,
+        4,
+        2,
+        4,
+        4
+      ],
+      [
+        4,
+        8,
+        16,
+        4,
+        1,
+        2,
+        2,
+        2,
+        2,
+        1
+      ],
+      [
+        1,
+        4,
+        2,
+        8,
+        1,
+        4,
+        1,
+        4,
+        2,
+        1
+      ],
+      [
+        4,
+        16,
+        8,
+        8,
+        4,
+        8,
+        4,
+        4,
+        4,
+        2
+      ],
+      [
+        8,
+        8,
+        2,
+        4,
+        8,
+        2,
+        1,
+        2,
+        1,
+        1
+      ],
+      [
+        1,
+        8,
+        1,
+        2,
+        1,
+        2,
+        8,
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        4,
+        4,
+        4,
+        8,
+        2,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        2,
+        4,
+        4,
+        4,
+        1,
+        1,
+        4,
+        1,
+        1
+      ],
+      [
+        1,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        4,
+        1,
+        1
+      ],
+      [
+        4,
+        8,
+        2,
+        8,
+        2,
+        8,
+        4,
+        4,
+        8,
+        4
+      ],
+      [
+        1,
+        2,
+        4,
+        4,
+        1,
+        2,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        2,
+        4,
+        1,
+        4,
+        8,
+        1,
+        8,
+        8,
+        2,
+        1
+      ],
+      [
+        4,
+        4,
+        1,
+        4,
+        4,
+        1,
+        4,
+        8,
+        2,
+        1
+      ],
+      [
+        8,
+        16,
+        2,
+        8,
+        16,
+        2,
+        2,
+        2,
+        1,
+        1
+      ],
+      [
+        1,
+        4,
+        4,
+        2,
+        1,
+        4,
+        4,
+        0,
+        1,
+        1
+      ],
+      [
+        8,
+        8,
+        16,
+        16,
+        4,
+        4,
+        1,
+        1,
+        2,
+        1
+      ],
+      [
+        1,
+        4,
+        1,
+        2,
+        1,
+        4,
+        2,
+        0,
+        1,
+        1
+      ],
+      [
+        4,
+        4,
+        2,
+        16,
+        2,
+        2,
+        1,
+        2,
+        1,
+        1
+      ],
+      [
+        1,
+        4,
+        4,
+        8,
+        4,
+        4,
+        4,
+        4,
+        4,
+        2
+      ],
+      [
+        4,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        2,
+        1,
+        1
+      ],
+      [
+        4,
+        8,
+        4,
+        8,
+        8,
+        2,
+        4,
+        2,
+        2,
+        1
+      ],
+      [
+        2,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1,
+        4,
+        1,
+        1
+      ],
+      [
+        1,
+        4,
+        8,
+        2,
+        2,
+        8,
+        8,
+        8,
+        8,
+        4
+      ],
+      [
+        4,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        4
+      ],
+      [
+        2,
+        4,
+        1,
+        4,
+        2,
+        2,
+        1,
+        2,
+        1,
+        1
+      ],
+      [
+        1,
+        8,
+        1,
+        2,
+        4,
+        4,
+        4,
+        4,
+        4,
+        2
+      ],
+      [
+        1,
+        8,
+        1,
+        2,
+        4,
+        4,
+        8,
+        4,
+        4,
+        2
+      ],
+      [
+        2,
+        8,
+        2,
+        8,
+        2,
+        2,
+        4,
+        2,
+        2,
+        1
+      ],
+      [
+        4,
+        4,
+        4,
+        4,
+        4,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        1,
+        8,
+        16,
+        8,
+        1,
+        4,
+        2,
+        4,
+        1,
+        1
+      ],
+      [
+        1,
+        8,
+        1,
+        4,
+        4,
+        2,
+        4,
+        0,
+        1,
+        1
+      ],
+      [
+        4,
+        8,
+        16,
+        8,
+        2,
+        2,
+        1,
+        1,
+        2,
+        1
+      ],
+      [
+        2,
+        4,
+        4,
+        4,
+        2,
+        4,
+        1,
+        2,
+        1,
+        1
+      ],
+      [
+        4,
+        8,
+        1,
+        4,
+        1,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        8,
+        16,
+        2,
+        16,
+        16,
+        2,
+        2,
+        2,
+        1,
+        1
+      ],
+      [
+        2,
+        4,
+        2,
+        4,
+        2,
+        4,
+        1,
+        2,
+        1,
+        1
+      ],
+      [
+        4,
+        8,
+        2,
+        8,
+        1,
+        1,
+        1,
+        4,
+        1,
+        1
+      ],
+      [
+        1,
+        4,
+        2,
+        1,
+        16,
+        4,
+        4,
+        2,
+        1,
+        1
+      ],
+      [
+        1,
+        4,
+        16,
+        1,
+        4,
+        2,
+        1,
+        2,
+        1,
+        1
+      ],
+      [
+        2,
+        8,
+        16,
+        4,
+        1,
+        4,
+        2,
+        4,
+        4,
+        2
+      ],
+      [
+        2,
+        8,
+        2,
+        8,
+        1,
+        2,
+        4,
+        2,
+        1,
+        1
+      ],
+      [
+        1,
+        8,
+        16,
+        1,
+        4,
+        2,
+        1,
+        2,
+        1,
+        1
+      ],
+      [
+        1,
+        4,
+        2,
+        4,
+        1,
+        2,
+        4,
+        0,
+        1,
+        1
+      ],
+      [
+        4,
+        4,
+        2,
+        4,
+        1,
+        4,
+        2,
+        2,
+        1,
+        1
+      ],
+      [
+        8,
+        16,
+        2,
+        8,
+        16,
+        2,
+        4,
+        4,
+        1,
+        1
+      ],
+      [
+        1,
+        8,
+        16,
+        2,
+        2,
+        8,
+        8,
+        16,
+        8,
+        4
+      ],
+      [
+        1,
+        2,
+        4,
+        4,
+        1,
+        2,
+        8,
+        2,
+        1,
+        1
+      ],
+      [
+        2,
+        8,
+        2,
+        8,
+        1,
+        1,
+        4,
+        2,
+        1,
+        1
+      ],
+      [
+        2,
+        8,
+        4,
+        8,
+        1,
+        2,
+        4,
+        2,
+        1,
+        1
+      ],
+      [
+        1,
+        4,
+        2,
+        4,
+        2,
+        4,
+        1,
+        2,
+        1,
+        1
+      ],
+      [
+        2,
+        8,
+        1,
+        8,
+        1,
+        4,
+        1,
+        2,
+        1,
+        1
+      ],
+      [
+        1,
+        4,
+        2,
+        4,
+        2,
+        4,
+        1,
+        2,
+        1,
+        1
+      ],
+      [
+        1,
+        4,
+        4,
+        8,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        16,
+        2,
+        8,
+        1,
+        4,
+        1,
+        2,
+        1,
+        1
+      ],
+      [
+        8,
+        16,
+        8,
+        8,
+        8,
+        0,
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        8,
+        8,
+        2,
+        8,
+        8,
+        2,
+        2,
+        4,
+        0,
+        0
+      ],
+      [
+        4,
+        8,
+        8,
+        8,
+        8,
+        8,
+        2,
+        4,
+        4,
+        8
+      ],
+      [
+        8,
+        16,
+        8,
+        8,
+        1,
+        0,
+        16,
+        16,
+        0,
+        0
+      ],
+      [
+        8,
+        8,
+        8,
+        8,
+        8,
+        0,
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        8,
+        8,
+        4,
+        4
+      ]
+    ]
+  },
+  "curves_and_stage_tables": {
+    "cubic_table_0x8979": [
+      0,
+      0,
+      1,
+      8,
+      27,
+      64,
+      125,
+      216,
+      343
+    ],
+    "scaling_curve_59_0xaed9": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      11,
+      13,
+      15,
+      17,
+      19,
+      21,
+      23,
+      25,
+      27,
+      29,
+      31,
+      33,
+      35,
+      37,
+      39,
+      41,
+      43,
+      45,
+      47,
+      59,
+      63,
+      67,
+      71,
+      75,
+      79,
+      83,
+      87,
+      91,
+      95,
+      99,
+      104,
+      109,
+      114,
+      118,
+      112,
+      126,
+      131,
+      136,
+      141,
+      147,
+      104,
+      109,
+      114,
+      118,
+      112,
+      126,
+      131,
+      136,
+      141
+    ],
+    "stage_param_100_0x570a": [
+      0,
+      4,
+      11,
+      8,
+      10,
+      7,
+      5,
+      5,
+      11,
+      5,
+      8,
+      7,
+      4,
+      6,
+      6,
+      9,
+      8,
+      9,
+      9,
+      9,
+      10,
+      10,
+      10,
+      10,
+      4,
+      10,
+      7,
+      7,
+      11,
+      8,
+      6,
+      11,
+      7,
+      11,
+      11,
+      8,
+      7,
+      11,
+      11,
+      8,
+      8,
+      8,
+      4,
+      13,
+      12,
+      12,
+      12,
+      11,
+      5,
+      12,
+      7,
+      7,
+      12,
+      5,
+      10,
+      4,
+      12,
+      9,
+      5,
+      5,
+      12,
+      6,
+      6,
+      6,
+      9,
+      9,
+      9,
+      0,
+      9,
+      9,
+      9,
+      9,
+      10,
+      10,
+      10,
+      4,
+      11,
+      12,
+      11,
+      11,
+      10,
+      5,
+      7,
+      11,
+      12,
+      11,
+      12,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "stage_param_50_0xad86": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      2,
+      2,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      3,
+      2,
+      1,
+      2,
+      3,
+      3,
+      2,
+      1,
+      2,
+      3
+    ]
+  },
+  "combat_rules_reference": {
+    "effective_atk": "character.stats.atk + equipped_weapon.atk_bonus",
+    "effective_def": "floor((character.stats.def + equipped_weapon.def_bonus) * (1 + terrain_def_bonus_pct / 100))",
+    "physical_damage": "max(1, effective_atk - floor(effective_def / 2) + random_variance)",
+    "counterattack": "Defender counterattacks if alive and attacker is within defender's equipped_weapon.attack_range",
+    "turn_structure": "Phase-based SRPG: Player Phase -> Enemy Phase (units act once per phase, sorted/selectable freely during Player Phase)",
+    "victory_defeat": "Stage clears when all enemies (or boss) are defeated; Game Over when protagonist falls"
+  }
+}

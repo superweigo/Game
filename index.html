@@ -18,8 +18,6 @@
       --gold-dim: #b38e3d;
       --text-main: #f3f1ea;
       --text-muted: #a6aec4;
-      --emoney-accent: #4c8dff;
-      --reko-accent: #e05a47;
       --shadow-heavy: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
 
@@ -38,7 +36,6 @@
       overflow-x: hidden;
     }
 
-    /* Atmospheric retro backdrop */
     body {
       background-image:
         radial-gradient(ellipse 80% 55% at 50% -10%, rgba(245, 206, 105, 0.14), transparent 65%),
@@ -50,7 +47,6 @@
       position: relative;
     }
 
-    /* Subtle CRT scanline + pixel grid texture */
     body::before {
       content: "";
       position: fixed;
@@ -71,7 +67,7 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 1120px;
+      max-width: 1260px;
       margin: 0 auto;
       padding: 44px 24px 36px;
       flex: 1;
@@ -83,7 +79,7 @@
     /* Header */
     .hero {
       text-align: center;
-      margin-bottom: 42px;
+      margin-bottom: 40px;
     }
 
     .eyebrow {
@@ -133,7 +129,7 @@
       color: var(--text-muted);
       font-size: clamp(14px, 2vw, 16px);
       letter-spacing: 0.04em;
-      max-width: 560px;
+      max-width: 580px;
       margin: 0 auto 20px;
       line-height: 1.65;
     }
@@ -155,12 +151,24 @@
       letter-spacing: 0.04em;
     }
 
-    /* Game Grid */
+    /* Dynamic Game Grid */
     .game-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 28px;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 26px;
       align-items: stretch;
+    }
+
+    .status-box {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 24px;
+      border-radius: 18px;
+      background: rgba(18, 24, 44, 0.72);
+      border: 1px dashed rgba(245, 206, 105, 0.35);
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1.8;
     }
 
     .game-card {
@@ -200,7 +208,7 @@
       border-style: solid;
       opacity: 0.55;
       pointer-events: none;
-      z-index: 3;
+      z-index: 4;
       transition: opacity 0.25s ease;
     }
     .game-card:hover .corner,
@@ -213,7 +221,7 @@
     /* Artwork Stage */
     .art-stage {
       position: relative;
-      height: 250px;
+      height: 236px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -221,19 +229,6 @@
       border-bottom: 1px solid rgba(245, 206, 105, 0.2);
     }
 
-    .art-stage.emoney-stage {
-      background:
-        radial-gradient(circle at 50% 45%, rgba(76, 141, 255, 0.34), transparent 64%),
-        linear-gradient(135deg, #16204a 0%, #0e132c 55%, #1d1742 100%);
-    }
-
-    .art-stage.reko-stage {
-      background:
-        radial-gradient(circle at 50% 45%, rgba(224, 90, 71, 0.32), transparent 64%),
-        linear-gradient(135deg, #2d1418 0%, #16121f 55%, #2b1d12 100%);
-    }
-
-    /* Decorative subtle grid behind art */
     .art-stage::before {
       content: "";
       position: absolute;
@@ -243,20 +238,21 @@
         linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
       background-size: 24px 24px;
       opacity: 0.6;
+      z-index: 0;
     }
 
     .game-badge {
       position: absolute;
-      top: 16px;
-      left: 16px;
-      z-index: 2;
+      top: 14px;
+      left: 14px;
+      z-index: 3;
       padding: 4px 10px;
       border-radius: 6px;
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      background: rgba(9, 12, 22, 0.8);
+      background: rgba(9, 12, 22, 0.82);
       border: 1px solid rgba(245, 206, 105, 0.45);
       color: var(--gold-bright);
       backdrop-filter: blur(6px);
@@ -264,16 +260,16 @@
 
     .last-played-badge {
       position: absolute;
-      top: 16px;
-      right: 16px;
-      z-index: 2;
+      top: 14px;
+      right: 14px;
+      z-index: 3;
       display: none;
       padding: 4px 10px;
       border-radius: 6px;
       font-size: 11px;
       font-weight: 700;
-      background: rgba(46, 204, 113, 0.2);
-      border: 1px solid rgba(46, 204, 113, 0.6);
+      background: rgba(20, 46, 32, 0.88);
+      border: 1px solid rgba(46, 204, 113, 0.65);
       color: #8bf5b5;
       backdrop-filter: blur(6px);
     }
@@ -284,39 +280,65 @@
       gap: 5px;
     }
 
-    /* EMONEY Hero Art */
-    .emoney-cover {
+    /* Art Mode 1: Square cover */
+    .art-square {
       position: relative;
       z-index: 1;
-      width: 174px;
-      height: 174px;
+      width: 168px;
+      height: 168px;
       border-radius: 14px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 28px rgba(76, 141, 255, 0.28);
-      image-rendering: pixelated;
+      object-fit: cover;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 28px rgba(76, 141, 255, 0.25);
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
-    .game-card:hover .emoney-cover,
-    .game-card.is-selected .emoney-cover {
+    .art-square.is-pixelated { image-rendering: pixelated; }
+    .game-card:hover .art-square,
+    .game-card.is-selected .art-square {
       transform: scale(1.06) rotate(-1.5deg);
     }
 
-    /* REKO3 Hero Triptych (劉備・關羽・張飛) */
-    .reko-triptych {
+    /* Art Mode 2: Wide full-bleed key art */
+    .art-wide-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .art-wide-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(9, 12, 22, 0.22) 0%, transparent 40%, rgba(9, 12, 22, 0.65) 100%);
+      pointer-events: none;
+    }
+    .art-wide {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      display: block;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .art-wide.is-pixelated { image-rendering: pixelated; }
+    .game-card:hover .art-wide,
+    .game-card.is-selected .art-wide {
+      transform: scale(1.06);
+    }
+
+    /* Art Mode 3: Triptych portraits */
+    .art-triptych {
       position: relative;
       z-index: 1;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
-    .game-card:hover .reko-triptych,
-    .game-card.is-selected .reko-triptych {
+    .game-card:hover .art-triptych,
+    .game-card.is-selected .art-triptych {
       transform: scale(1.05);
     }
-
     .portrait-frame {
       border: 2.5px solid rgba(245, 206, 105, 0.78);
       border-radius: 10px;
@@ -324,41 +346,55 @@
       background: #140f12;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
     }
-
     .portrait-frame img {
       display: block;
+      width: 100%;
+      height: 100%;
       image-rendering: pixelated;
       object-fit: cover;
     }
-
     .portrait-side {
-      width: 92px;
-      height: 114px;
+      width: 84px;
+      height: 106px;
       opacity: 0.92;
       transform: translateY(-4px);
     }
-
-    .portrait-side img {
-      width: 100%;
-      height: 100%;
-    }
-
     .portrait-center {
-      width: 124px;
-      height: 154px;
+      width: 114px;
+      height: 142px;
       border-width: 3px;
       border-color: var(--gold-bright);
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75), 0 0 24px rgba(245, 206, 105, 0.3);
     }
 
-    .portrait-center img {
-      width: 100%;
-      height: 100%;
+    /* Art Mode 4: Auto Monogram Fallback */
+    .art-monogram {
+      position: relative;
+      z-index: 1;
+      width: 144px;
+      height: 144px;
+      border-radius: 18px;
+      border: 2px solid rgba(245, 206, 105, 0.6);
+      background: rgba(9, 12, 22, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .game-card:hover .art-monogram,
+    .game-card.is-selected .art-monogram {
+      transform: scale(1.06);
     }
 
     /* Card Content */
     .card-body {
-      padding: 24px 26px 26px;
+      padding: 22px 24px 24px;
       display: flex;
       flex-direction: column;
       flex: 1;
@@ -373,7 +409,7 @@
     }
 
     .card-title {
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 800;
       letter-spacing: 0.04em;
       color: #fffaf0;
@@ -399,7 +435,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .tag {
@@ -415,7 +451,7 @@
       font-size: 14px;
       line-height: 1.72;
       color: var(--text-muted);
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       flex: 1;
     }
 
@@ -432,6 +468,7 @@
       font-size: 12px;
       color: #8c95ad;
       line-height: 1.45;
+      white-space: pre-line;
     }
 
     .play-btn {
@@ -439,7 +476,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 11px 22px;
+      padding: 11px 20px;
       border-radius: 10px;
       font-size: 15px;
       font-weight: 800;
@@ -461,7 +498,7 @@
       transform: scale(0.97);
     }
 
-    /* Bottom Control Hint */
+    /* Footer */
     .footer-bar {
       margin-top: 34px;
       padding-top: 20px;
@@ -493,8 +530,7 @@
       border-radius: 5px;
     }
 
-    /* Responsive */
-    @media (max-width: 820px) {
+    @media (max-width: 760px) {
       .page-shell {
         padding: 28px 16px 28px;
       }
@@ -503,10 +539,10 @@
       }
       .game-grid {
         grid-template-columns: 1fr;
-        gap: 22px;
+        gap: 20px;
       }
       .art-stage {
-        height: 220px;
+        height: 215px;
       }
       .card-body {
         padding: 20px;
@@ -536,96 +572,14 @@
         精選經典 DOS / PC 時代名作的高清重製網頁版，點選下方遊戲即可在瀏覽器直接啟動遊玩。
       </p>
       <div class="meta-strip">
-        <span class="meta-pill">收錄作品：2 款</span>
+        <span class="meta-pill" id="game-count-pill">收錄作品：載入中…</span>
         <span class="meta-pill">HTML5 免安裝</span>
         <span class="meta-pill">支援電腦與手機觸控</span>
       </div>
     </header>
 
-    <section class="game-grid" aria-label="遊戲選單">
-      <!-- Game 1: EMONEY -->
-      <a class="game-card" href="./EMONEY/index.html" data-game-id="emoney">
-        <span class="corner tl" aria-hidden="true"></span>
-        <span class="corner tr" aria-hidden="true"></span>
-        <span class="corner bl" aria-hidden="true"></span>
-        <span class="corner br" aria-hidden="true"></span>
-
-        <div class="art-stage emoney-stage">
-          <span class="game-badge">REMAKE 01</span>
-          <span class="last-played-badge">● 上次遊玩</span>
-          <img
-            class="emoney-cover"
-            src="./EMONEY/index.512x512.png"
-            alt="魔島大富翁封面"
-            width="174"
-            height="174"
-          />
-        </div>
-
-        <div class="card-body">
-          <div class="card-title-row">
-            <h2 class="card-title">魔島大富翁</h2>
-            <span class="card-code">EMONEY</span>
-          </div>
-          <div class="card-subtitle">HD 網頁重製版 · HTML5 / PWA</div>
-          <div class="tag-row">
-            <span class="tag">奇幻大富翁</span>
-            <span class="tag">策略經營</span>
-            <span class="tag">支援手機橫屏</span>
-          </div>
-          <p class="card-desc">
-            重溫經典奇幻魔島棋盤對決！擲骰佔領領地、投資建設、運用事件與道具擊敗對手，完整支援電腦與行動裝置瀏覽器遊玩。
-          </p>
-          <div class="card-footer">
-            <span class="card-note">首次啟動約需載入 60 MB 資源<br />載入後將自動快取加速</span>
-            <span class="play-btn">▶ 開始遊玩</span>
-          </div>
-        </div>
-      </a>
-
-      <!-- Game 2: REKO3 -->
-      <a class="game-card" href="./REKO3/index.html" data-game-id="reko3">
-        <span class="corner tl" aria-hidden="true"></span>
-        <span class="corner tr" aria-hidden="true"></span>
-        <span class="corner bl" aria-hidden="true"></span>
-        <span class="corner br" aria-hidden="true"></span>
-
-        <div class="art-stage reko-stage">
-          <span class="game-badge">REMAKE 02</span>
-          <span class="last-played-badge">● 上次遊玩</span>
-          <div class="reko-triptych" aria-hidden="true">
-            <div class="portrait-frame portrait-side">
-              <img src="./REKO3/assets/faces_hd/face_001.png" alt="關羽" />
-            </div>
-            <div class="portrait-frame portrait-center">
-              <img src="./REKO3/assets/faces_hd/face_000.png" alt="劉備" />
-            </div>
-            <div class="portrait-frame portrait-side">
-              <img src="./REKO3/assets/faces_hd/face_002.png" alt="張飛" />
-            </div>
-          </div>
-        </div>
-
-        <div class="card-body">
-          <div class="card-title-row">
-            <h2 class="card-title">三國志英傑傳</h2>
-            <span class="card-code">REKO3</span>
-          </div>
-          <div class="card-subtitle">高清像素重製版 · 16:10 經典戰棋</div>
-          <div class="tag-row">
-            <span class="tag">回合制戰棋</span>
-            <span class="tag">三國劇情 RPG</span>
-            <span class="tag">高清像素</span>
-          </div>
-          <p class="card-desc">
-            經典三國戰棋神作重生！化身劉備與關羽、張飛一同征戰亂世，完整重現營帳整備、計謀策略、單挑演出與經典歷史戰役。
-          </p>
-          <div class="card-footer">
-            <span class="card-note">輕量快速啟動 · 瀏覽器本地存檔<br />原生 16:10 像素比例呈現</span>
-            <span class="play-btn">▶ 開始遊玩</span>
-          </div>
-        </div>
-      </a>
+    <section class="game-grid" id="game-grid" aria-label="遊戲選單">
+      <div class="status-box">正在掃描收錄遊戲選單…</div>
     </section>
 
     <footer class="footer-bar">
@@ -634,68 +588,202 @@
         <kbd>←</kbd> <kbd>→</kbd> 切換遊戲
         <kbd>Enter</kbd> 開始遊玩
       </div>
-      <div>Classic Remake Web Arcade · Powered by GitHub Pages</div>
+      <div>Classic Remake Web Arcade · Auto-Generated Menu</div>
     </footer>
   </main>
 
   <script>
     (function () {
       const STORAGE_KEY = 'remake_arcade_last_played';
-      const cards = Array.from(document.querySelectorAll('.game-card'));
+      const grid = document.getElementById('game-grid');
+      const countPill = document.getElementById('game-count-pill');
+
+      let cards = [];
       let selectedIndex = 0;
 
-      // Restore last-played badge
-      try {
-        const lastId = localStorage.getItem(STORAGE_KEY);
-        if (lastId) {
-          const idx = cards.findIndex((c) => c.dataset.gameId === lastId);
-          if (idx >= 0) {
-            cards[idx].classList.add('was-last-played');
-            selectedIndex = idx;
-          }
+      function createEl(tag, className, text) {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        if (text !== undefined && text !== null) el.textContent = text;
+        return el;
+      }
+
+      function renderArt(art, game) {
+        const type = (art && art.type) || 'monogram';
+
+        if (type === 'wide' && art.src) {
+          const wrap = createEl('div', 'art-wide-wrap');
+          const img = createEl('img', 'art-wide' + (art.pixelated ? ' is-pixelated' : ''));
+          img.src = art.src;
+          img.alt = art.alt || `${game.title} 封面`;
+          img.loading = 'lazy';
+          wrap.appendChild(img);
+          return wrap;
         }
-      } catch (e) {}
+
+        if (type === 'triptych' && Array.isArray(art.images) && art.images.length >= 3) {
+          const wrap = createEl('div', 'art-triptych');
+          wrap.setAttribute('aria-hidden', 'true');
+          const classes = ['portrait-frame portrait-side', 'portrait-frame portrait-center', 'portrait-frame portrait-side'];
+          art.images.slice(0, 3).forEach((item, idx) => {
+            const frame = createEl('div', classes[idx]);
+            const img = document.createElement('img');
+            img.src = item.src;
+            img.alt = item.alt || game.title;
+            img.loading = 'lazy';
+            frame.appendChild(img);
+            wrap.appendChild(frame);
+          });
+          return wrap;
+        }
+
+        if (type === 'square' && art.src) {
+          const img = createEl('img', 'art-square' + (art.pixelated ? ' is-pixelated' : ''));
+          img.src = art.src;
+          img.alt = art.alt || `${game.title} 封面`;
+          img.width = 168;
+          img.height = 168;
+          img.loading = 'lazy';
+          return img;
+        }
+
+        return createEl('div', 'art-monogram', (art && art.text) || (game.code || 'GAME').slice(0, 4));
+      }
+
+      function buildCard(game, idx) {
+        const a = createEl('a', 'game-card');
+        a.href = game.href || `./${game.folder}/index.html`;
+        a.dataset.gameId = game.id || game.folder;
+
+        ['tl', 'tr', 'bl', 'br'].forEach((pos) => {
+          const c = createEl('span', `corner ${pos}`);
+          c.setAttribute('aria-hidden', 'true');
+          a.appendChild(c);
+        });
+
+        const stage = createEl('div', 'art-stage');
+        if (game.stageBackground) {
+          stage.style.background = game.stageBackground;
+        }
+        stage.appendChild(createEl('span', 'game-badge', game.badge || `REMAKE ${String(idx + 1).padStart(2, '0')}`));
+        stage.appendChild(createEl('span', 'last-played-badge', '● 上次遊玩'));
+        stage.appendChild(renderArt(game.art, game));
+        a.appendChild(stage);
+
+        const body = createEl('div', 'card-body');
+        const titleRow = createEl('div', 'card-title-row');
+        titleRow.appendChild(createEl('h2', 'card-title', game.title || game.folder));
+        titleRow.appendChild(createEl('span', 'card-code', game.code || game.folder));
+        body.appendChild(titleRow);
+
+        body.appendChild(createEl('div', 'card-subtitle', game.subtitle || 'HTML5 網頁重製版'));
+
+        const tagRow = createEl('div', 'tag-row');
+        (Array.isArray(game.tags) ? game.tags : []).forEach((t) => {
+          tagRow.appendChild(createEl('span', 'tag', t));
+        });
+        body.appendChild(tagRow);
+
+        body.appendChild(createEl('p', 'card-desc', game.description || ''));
+
+        const footer = createEl('div', 'card-footer');
+        footer.appendChild(createEl('span', 'card-note', game.note || '免安裝 · 瀏覽器直接遊玩'));
+        footer.appendChild(createEl('span', 'play-btn', '▶ 開始遊玩'));
+        body.appendChild(footer);
+
+        a.appendChild(body);
+        return a;
+      }
 
       function updateSelection(idx) {
+        if (!cards.length) return;
         selectedIndex = (idx + cards.length) % cards.length;
         cards.forEach((card, i) => {
           card.classList.toggle('is-selected', i === selectedIndex);
         });
       }
 
-      cards.forEach((card, i) => {
-        card.addEventListener('mouseenter', () => updateSelection(i));
-        card.addEventListener('focus', () => updateSelection(i));
-        card.addEventListener('click', () => {
-          try {
-            localStorage.setItem(STORAGE_KEY, card.dataset.gameId);
-          } catch (e) {}
-        });
-      });
+      function bindInteractions() {
+        try {
+          const lastId = localStorage.getItem(STORAGE_KEY);
+          if (lastId) {
+            const idx = cards.findIndex((c) => c.dataset.gameId === lastId);
+            if (idx >= 0) {
+              cards[idx].classList.add('was-last-played');
+              selectedIndex = idx;
+            }
+          }
+        } catch (e) {}
 
-      window.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-          e.preventDefault();
-          updateSelection(selectedIndex + 1);
-          cards[selectedIndex].focus({ preventScroll: true });
-        } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-          e.preventDefault();
-          updateSelection(selectedIndex - 1);
-          cards[selectedIndex].focus({ preventScroll: true });
-        } else if (e.key === 'Enter' || e.key === ' ') {
-          if (document.activeElement && document.activeElement.classList.contains('game-card')) {
+        cards.forEach((card, i) => {
+          card.addEventListener('mouseenter', () => updateSelection(i));
+          card.addEventListener('focus', () => updateSelection(i));
+          card.addEventListener('click', () => {
+            try {
+              localStorage.setItem(STORAGE_KEY, card.dataset.gameId);
+            } catch (e) {}
+          });
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (!cards.length) return;
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+            e.preventDefault();
+            updateSelection(selectedIndex + 1);
+            cards[selectedIndex].focus({ preventScroll: true });
+          } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+            e.preventDefault();
+            updateSelection(selectedIndex - 1);
+            cards[selectedIndex].focus({ preventScroll: true });
+          } else if (e.key === 'Enter' || e.key === ' ') {
+            if (document.activeElement && document.activeElement.classList.contains('game-card')) {
+              return;
+            }
+            e.preventDefault();
+            const target = cards[selectedIndex];
+            if (target) {
+              try {
+                localStorage.setItem(STORAGE_KEY, target.dataset.gameId);
+              } catch (err) {}
+              window.location.href = target.getAttribute('href');
+            }
+          }
+        });
+      }
+
+      async function init() {
+        try {
+          const resp = await fetch('./games.json', { cache: 'no-cache' });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          const games = Array.isArray(data.games) ? data.games : [];
+
+          countPill.textContent = `收錄作品：${games.length} 款`;
+          grid.innerHTML = '';
+
+          if (!games.length) {
+            grid.appendChild(createEl('div', 'status-box', '目前尚未找到任何遊戲資料夾（需包含 index.html）。'));
             return;
           }
-          e.preventDefault();
-          const target = cards[selectedIndex];
-          if (target) {
-            try {
-              localStorage.setItem(STORAGE_KEY, target.dataset.gameId);
-            } catch (err) {}
-            window.location.href = target.getAttribute('href');
-          }
+
+          cards = games.map((g, i) => buildCard(g, i));
+          cards.forEach((c) => grid.appendChild(c));
+          bindInteractions();
+        } catch (err) {
+          countPill.textContent = '選單載入失敗';
+          grid.innerHTML = '';
+          grid.appendChild(
+            createEl(
+              'div',
+              'status-box',
+              '無法讀取 games.json。若在本機測試，請雙擊 start_local_arcade.bat 啟動伺服器（或先執行 python generate_menu.py）。'
+            )
+          );
+          console.error('Failed to load games.json:', err);
         }
-      });
+      }
+
+      init();
     })();
   </script>
 </body>

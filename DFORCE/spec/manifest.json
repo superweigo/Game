@@ -1,0 +1,445 @@
+{
+  "game": {
+    "title_zh": "光明戰史",
+    "title_en": "Dragon Force (DFORCE DOS)",
+    "native_resolution": {
+      "width": 360,
+      "height": 240,
+      "mode": "VGA Mode X 256-color"
+    },
+    "source_dir": "c:\\Projects\\DFORCE_Web\\original\\DFORCE"
+  },
+  "total_source_files": 69,
+  "spec_files": [
+    "assets/audio.json",
+    "assets/graphics.json",
+    "assets/movies.json",
+    "gameplay/characters.json",
+    "gameplay/maps.json",
+    "gameplay/save_template.json",
+    "gameplay/stages.json",
+    "gameplay/world_map.json",
+    "system/palettes_and_tables.json",
+    "system/root_config.json",
+    "text/dialogues.json",
+    "text/fonts.json",
+    "text/name_input.json",
+    "text/sys_strings.json"
+  ],
+  "files": [
+    {
+      "path": "DATA/16X16.BLK",
+      "size_bytes": 2560,
+      "sha256": "aa512780b27e42f1342044a92cd31101d983a2d1704250eb3a2af45af3e30522",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/ACK1.LZS",
+      "size_bytes": 642851,
+      "sha256": "01e65cc6652dd2c83e5ae7c0014a4fc0a31e69dc0c86d542a1d1b6f15143b90c",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/ACK2.LZS",
+      "size_bytes": 317919,
+      "sha256": "c018f7bae038f7f6a76a8734ee58dd0e04cb523a31c93d1aea727c37ca53fa3d",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/BG.LZS",
+      "size_bytes": 273323,
+      "sha256": "3a46f00515617584afa5b59cd4e2b13743a1d4646213baab32c5f13c568651e6",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/BIGICON.BLK",
+      "size_bytes": 61440,
+      "sha256": "250e6f6b9d9fcc57e1a372a13ed2b699f38c0902e68cc13f08cd57758f52dbb0",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/BIGMAP.LZS",
+      "size_bytes": 82933,
+      "sha256": "ae703f9cd649a1ea2cddcc1c71c4c836649355d9f90c3da36487fa9dfc2905aa",
+      "spec_file": "gameplay/world_map.json"
+    },
+    {
+      "path": "DATA/BMAP1.LZS",
+      "size_bytes": 833347,
+      "sha256": "b302cc39220cfa79c62645448abbcde30147ef71ef7d5ab0a112a01ae0070019",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/BMAP2.LZS",
+      "size_bytes": 297479,
+      "sha256": "bf9866a310068d997c3c22b770868f362405add0224e41abbe5baa2e6006845c",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/CHR.BLK",
+      "size_bytes": 558720,
+      "sha256": "bbdaa4ac6371a80f7c8a9078abbe67695c85ea7df8f9bb08d14ee81718bfab0e",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/CURCE.BLK",
+      "size_bytes": 3080,
+      "sha256": "e31bcd81dd3e0896685bb70adf657a345a2ae9cc093b2538a5190ffa0c1b5850",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/DF_0D.LZS",
+      "size_bytes": 62365,
+      "sha256": "701f65d438b143669d53d954065b6a2928e96e6f395b2df4b63e0f9c5481309c",
+      "spec_file": "assets/movies.json"
+    },
+    {
+      "path": "DATA/DF_0E.LZS",
+      "size_bytes": 32185,
+      "sha256": "5e85a800e8a87ebd47e3186bf87f468c1c932167fbe17c63f76abe3a55950d3c",
+      "spec_file": "assets/movies.json"
+    },
+    {
+      "path": "DATA/DIE.LZS",
+      "size_bytes": 13505,
+      "sha256": "794ad24622e138f73fa6413b7b5b4d80d1a65412a0e164f4f8bc55a3e7114479",
+      "spec_file": "assets/movies.json"
+    },
+    {
+      "path": "DATA/END.LZS",
+      "size_bytes": 153691,
+      "sha256": "429b088d11a13c4a81e3c0c59309c7f893c0badca2685e954d8b8be451cbadb8",
+      "spec_file": "assets/movies.json"
+    },
+    {
+      "path": "DATA/END1.LZS",
+      "size_bytes": 13884,
+      "sha256": "2d7ef723f28120dd7c994a631ec1ceda1ddde57e4d34f14778e550ac1ac65427",
+      "spec_file": "assets/movies.json"
+    },
+    {
+      "path": "DATA/FACE1.LZS",
+      "size_bytes": 74502,
+      "sha256": "bcdc0419363ad069bf1e2b62d59b8388419890d5b12249d88a928c75ea513363",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/FACE2.LZS",
+      "size_bytes": 72686,
+      "sha256": "495943a1edca34cea8f8836c29b6c557194b85f076e444891ab63853e4e4c1d6",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/FACEBG1.LZS",
+      "size_bytes": 157224,
+      "sha256": "6894abab56fd216165d4542c56cfcb9c6a616056642aacf0caf6cccab5550b0b",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/FACEBG2.LZS",
+      "size_bytes": 70781,
+      "sha256": "22d53eb96e7b9ad13d74b7b8f274712c04cfd76da144614ae5925e10f581607c",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/FG0.LZS",
+      "size_bytes": 82773,
+      "sha256": "be58e0aa014ec8066cbacafe4fa0708f6c1d52c1f37acb6d23a35b69fd6ed17c",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/FG1.LZS",
+      "size_bytes": 78911,
+      "sha256": "3a5dbc03dbddfc3352e4d0dffb8a43ea8f484c9f5eb8b5bb889f5d0df24efd22",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/FIRE.BLK",
+      "size_bytes": 10368,
+      "sha256": "f4526a8c01ffe91730dfe995354b247966cdcd158eedc3c7b32a62583a4c79f4",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/FONT1616.BLK",
+      "size_bytes": 46140,
+      "sha256": "96631bb3231a453683f1117ea50ce33c378ecd896b539267ff6665bcb4d06a0e",
+      "spec_file": "text/fonts.json"
+    },
+    {
+      "path": "DATA/FONT8X16.BLK",
+      "size_bytes": 4096,
+      "sha256": "03fe29af510d5414dc8c962de787b8db03dbaf40efcb35b11f9a3e378caffe31",
+      "spec_file": "text/fonts.json"
+    },
+    {
+      "path": "DATA/FONT8X8.BLK",
+      "size_bytes": 2048,
+      "sha256": "e99a1d5f27035c2fb57704501a42fae6ebe8420d297fb4d309e3cc92d9785fc6",
+      "spec_file": "text/fonts.json"
+    },
+    {
+      "path": "DATA/FRAME.BLK",
+      "size_bytes": 3200,
+      "sha256": "538d4b4ffb014718d9b7e7732dbff40c046f2c441e03afec3bc1ce2243066aa3",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/GM.LZS",
+      "size_bytes": 120136,
+      "sha256": "859ab7904dd27d1219ca1ebe3c44e2a7ed842b5c53a55d6b7d60286b52634bfc",
+      "spec_file": "assets/audio.json"
+    },
+    {
+      "path": "DATA/ICON.BLK",
+      "size_bytes": 164736,
+      "sha256": "77321b866fe03353444b77e21178eaa9bf7e60cfd791d243be0f2e25b5384fa3",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/LA.LZS",
+      "size_bytes": 121033,
+      "sha256": "369b279a6efc12d4d13233ba4f85fb8492e96383bc00278516e53694d99867aa",
+      "spec_file": "assets/audio.json"
+    },
+    {
+      "path": "DATA/MAGIC1.LZS",
+      "size_bytes": 336396,
+      "sha256": "5752886ea1897996d0e9a770fcd76138bd091932cf887678556fc0c668feaef2",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/MAGIC2.LZS",
+      "size_bytes": 308787,
+      "sha256": "857a04d1c666bda63685292ee17a74874603cbd080f3d83182948dd8f631b6e4",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/MAP.LZS",
+      "size_bytes": 354134,
+      "sha256": "50f41f9f7bff4c96280290ce7aa459bb4f87d5a131a29b30277106dfa607728c",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/MAP_BOX.BLK",
+      "size_bytes": 6144,
+      "sha256": "3f0d90563d9173a7aa60f9d72a9704c797f791d63164a5c013ef13d811168daf",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/MAP_TYPE.BLK",
+      "size_bytes": 2340,
+      "sha256": "684decf6c10ff7cdc7443bb7b1bc6a88612f66bba4d0d67ccdaf82ba8a174ced",
+      "spec_file": "gameplay/maps.json"
+    },
+    {
+      "path": "DATA/MARK.BLK",
+      "size_bytes": 64,
+      "sha256": "727637a2fb5684c5b765d3941f9e81d618dabc26119ba38a1d2060987d8178a9",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/MASK.BLK",
+      "size_bytes": 2048,
+      "sha256": "7eae9e04ee92f4b304b57d3c3d77ffa001585df96efa80fe1e1ce46695a5c98d",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/MIDI.LZS",
+      "size_bytes": 42165,
+      "sha256": "807d492050c052d556bcdcf2f3009d6e965da5c266c1aec711c6371616cb16b7",
+      "spec_file": "assets/audio.json"
+    },
+    {
+      "path": "DATA/MOUSE.BLK",
+      "size_bytes": 2600,
+      "sha256": "88b5f412e8295b06db205aa8f411a0b717054ec95555d7e8968f72640fb60425",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/NAME.BLK",
+      "size_bytes": 160000,
+      "sha256": "31492500bfb7fd665dd2556dde9f4f0100953ef21c2eb93b221391b7bcf1c3cc",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/NAME1616.BLK",
+      "size_bytes": 83400,
+      "sha256": "432d62b7f5e3a1d4903cbade85739856d84045d62906f1139743fb057c64c9af",
+      "spec_file": "text/fonts.json"
+    },
+    {
+      "path": "DATA/OPEN.LZS",
+      "size_bytes": 68890,
+      "sha256": "4fa3f0b4e0dc9f8d045e2a02c7dfa5126b1b5c374607fa6fde5db46bc24bc9b9",
+      "spec_file": "assets/movies.json"
+    },
+    {
+      "path": "DATA/PASS.DOC",
+      "size_bytes": 27,
+      "sha256": "4f9ab7996597e4b332049740252c3bebcbabb1aaa13395a5789a8cbe0ef3ceaf",
+      "spec_file": "system/root_config.json"
+    },
+    {
+      "path": "DATA/PAUSE.BLK",
+      "size_bytes": 1024,
+      "sha256": "790e2163729c31834f6670c7c559fb990f8dbaa10b28e5c1622e11ba76b7f06e",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/PC.LZS",
+      "size_bytes": 19672,
+      "sha256": "3833152896d12d795d127061551cda7bcec3360910e8b2bb08b42c57244c5e41",
+      "spec_file": "assets/audio.json"
+    },
+    {
+      "path": "DATA/PCX360.LZS",
+      "size_bytes": 131411,
+      "sha256": "00ea205c3e501cf9ec8f9f4c0d0d3a67ddf5615b955201cd40a2371014a74b1d",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/SB.LZS",
+      "size_bytes": 98041,
+      "sha256": "262db9f72c211aa0757684a0571db566d38980096ff3527d4c359ba30d5df80b",
+      "spec_file": "assets/audio.json"
+    },
+    {
+      "path": "DATA/STAUT.BLK",
+      "size_bytes": 3840,
+      "sha256": "af60aba8abec21c014bddd9b94a895af9c7f037c4b8f7876f80cb76e0a7d4b34",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/STORY.LZS",
+      "size_bytes": 140274,
+      "sha256": "c5a69257b1efd46b2d798c58d3b92a6e26ca4c80bfddbfde5c91e50858280316",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DATA/TALK.BLK",
+      "size_bytes": 91466,
+      "sha256": "0c3a08b922750c74cbfc2229edd3b4a1c88d07b60048ab1a3f303c036ce0a811",
+      "spec_file": "text/dialogues.json"
+    },
+    {
+      "path": "DATA/TMAP.BLK",
+      "size_bytes": 40176,
+      "sha256": "f16930639cce73bf17df53f7984e822ca711068c01e7cc60ce391dac2da13c5b",
+      "spec_file": "gameplay/maps.json"
+    },
+    {
+      "path": "DATA/VOC.BLK",
+      "size_bytes": 670428,
+      "sha256": "7a806aadeeb5acff1de7c4167c911f0888fdda5a94d051695281a32c0ebe882a",
+      "spec_file": "assets/audio.json"
+    },
+    {
+      "path": "DATA/WORD.LZS",
+      "size_bytes": 37501,
+      "sha256": "afb4ff1a41bcd03d9b25418f06959e35cd36e71b0bd2832025994fdd4849b05a",
+      "spec_file": "assets/graphics.json"
+    },
+    {
+      "path": "DFORCE.EXE",
+      "size_bytes": 89617,
+      "sha256": "2f0f4f71ff471569a8cb475b8692a7166aa756d1ce58c0c3cbfecbd5ec4c2241",
+      "spec_file": "system/root_config.json"
+    },
+    {
+      "path": "DFORCE.ORI",
+      "size_bytes": 137792,
+      "sha256": "1cac8e597d4361ca3d6b910ba11b8eb75bb554ab0b65bf451d8982c414bc3f82",
+      "spec_file": "system/root_config.json"
+    },
+    {
+      "path": "PLAY.BAT",
+      "size_bytes": 8,
+      "sha256": "b3f0b1ac111fb7b1ebfedbf844daf6534546f109df00e633e3b2f3c6f1bf8bec",
+      "spec_file": "system/root_config.json"
+    },
+    {
+      "path": "SETUP.EXE",
+      "size_bytes": 37043,
+      "sha256": "782d20c58e67cb95ba16a31baa7d8a36cbcde25250452fe7dc597b0883ea1791",
+      "spec_file": "system/root_config.json"
+    },
+    {
+      "path": "SOUND.CFG",
+      "size_bytes": 11,
+      "sha256": "7ee45bca098186693309728dac3a658ad72d764d7228b377611bde0564deee8e",
+      "spec_file": "system/root_config.json"
+    },
+    {
+      "path": "TAB/BIGMAP.TAB",
+      "size_bytes": 4100,
+      "sha256": "a4929c74a7bb3f8e9b35431fecce09957e56da49220ae903700a1ce061d38e2c",
+      "spec_file": "gameplay/world_map.json"
+    },
+    {
+      "path": "TAB/CHARACTE.TAB",
+      "size_bytes": 6188,
+      "sha256": "616dc7648159e8157a17d09896f98f15bad0ad61a2b1ee11d47759426b7b123f",
+      "spec_file": "gameplay/characters.json"
+    },
+    {
+      "path": "TAB/CHR_TYPE.TAB",
+      "size_bytes": 17136,
+      "sha256": "f2c7d004f3b019fb29c81c1578c2d8524dba2ad5758ad8dc80096a98a9fc9ef1",
+      "spec_file": "gameplay/stages.json"
+    },
+    {
+      "path": "TAB/CIRCLE.TAB",
+      "size_bytes": 1920,
+      "sha256": "a4cea7708795197d41032d4e980d8d14861f17b3e42dda43f8f91ddd6a961325",
+      "spec_file": "system/palettes_and_tables.json"
+    },
+    {
+      "path": "TAB/COLOR.TAB",
+      "size_bytes": 2048,
+      "sha256": "b13c425c860b5e190431128266acf62fb955c113745244ef43468f7505d6d7bd",
+      "spec_file": "system/palettes_and_tables.json"
+    },
+    {
+      "path": "TAB/MAP_TYPE.TAB",
+      "size_bytes": 12090,
+      "sha256": "43254a31863280ebdd1de541920c62378890bcc51212360b7b511211859ff085",
+      "spec_file": "gameplay/maps.json"
+    },
+    {
+      "path": "TAB/NAME.TAB",
+      "size_bytes": 6756,
+      "sha256": "055025af27e07b47492056fdaf1af8b312767d82d99e3c517bdcbc60712390de",
+      "spec_file": "text/name_input.json"
+    },
+    {
+      "path": "TAB/PAL.TAB",
+      "size_bytes": 2304,
+      "sha256": "3dc988389e70377bb69dbbfea7de0a95edfa7e80f6b1fc55ddcdee5b798a5313",
+      "spec_file": "system/palettes_and_tables.json"
+    },
+    {
+      "path": "TAB/SAVE.TAB",
+      "size_bytes": 125570,
+      "sha256": "205e9376334fd7ddd619a61dfad10569653ab74fb35905c62df21933fabe2b86",
+      "spec_file": "gameplay/save_template.json"
+    },
+    {
+      "path": "TAB/SYS.TAB",
+      "size_bytes": 5876,
+      "sha256": "53f16eab8cc83d46b105be026ef56f7699dfe5e6b4a01695c42b79bdc80575fe",
+      "spec_file": "text/sys_strings.json"
+    },
+    {
+      "path": "TAB/TMAP.TAB",
+      "size_bytes": 2048,
+      "sha256": "78d43028c4cd769ddcf8c803d97ff1d1489cd88643c9cd3a37123b12e72e483c",
+      "spec_file": "gameplay/world_map.json"
+    },
+    {
+      "path": "inst.bat",
+      "size_bytes": 1236,
+      "sha256": "cc613047d4b3ecf8f938a72764ef622d2e00ed3bad0e4df9d1461b98ab1c99a0",
+      "spec_file": "system/root_config.json"
+    }
+  ]
+}

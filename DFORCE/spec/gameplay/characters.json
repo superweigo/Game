@@ -1,0 +1,6413 @@
+{
+  "source": "TAB/CHARACTE.TAB",
+  "record_size": 68,
+  "character_count": 91,
+  "characters": [
+    {
+      "id": 0,
+      "name": "玩家自定",
+      "class_name": "勇　者",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 1,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 13,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 8,
+        "atk_bonus": 0,
+        "atk": 6,
+        "def_bonus": 0,
+        "def": 4,
+        "agi_bonus": 0,
+        "agi": 4,
+        "move": 6
+      },
+      "growth_or_traits": [
+        3,
+        1,
+        2,
+        3,
+        1
+      ],
+      "exp": 0,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 25,
+          "item_name": "短劊",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        },
+        {
+          "slot": 2,
+          "item_id": 43,
+          "item_name": "魯拉之葉",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 16,
+          "spell_name": "魯拉",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 30,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "01010100000000000100000d0000000800000006000000040000000400060003010203010000f401190124002b0000001001000000000000011e00000000000000000000"
+    },
+    {
+      "id": 1,
+      "name": "主角",
+      "class_name": "勇　者",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "level": 1,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 22,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 9,
+        "atk_bonus": 0,
+        "atk": 9,
+        "def_bonus": 0,
+        "def": 9,
+        "agi_bonus": 0,
+        "agi": 7,
+        "move": 6
+      },
+      "growth_or_traits": [
+        1,
+        2,
+        2,
+        3,
+        1
+      ],
+      "exp": 0,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 25,
+          "item_name": "短劊",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        },
+        {
+          "slot": 2,
+          "item_id": 43,
+          "item_name": "魯拉之葉",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 16,
+          "spell_name": "魯拉",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 30,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0101010100010100010000160000000900000009000000090000000700060001020203010000f401190124002b0000001001000300000000011e00000000000000000000"
+    },
+    {
+      "id": 2,
+      "name": "主角",
+      "class_name": "勇　者",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "level": 1,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 24,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 10,
+        "atk_bonus": 0,
+        "atk": 8,
+        "def_bonus": 0,
+        "def": 8,
+        "agi_bonus": 0,
+        "agi": 7,
+        "move": 6
+      },
+      "growth_or_traits": [
+        1,
+        3,
+        3,
+        2,
+        1
+      ],
+      "exp": 0,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 25,
+          "item_name": "短劊",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        },
+        {
+          "slot": 2,
+          "item_id": 43,
+          "item_name": "魯拉之葉",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 16,
+          "spell_name": "魯拉",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 30,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0101010100010001010000180000000a00000008000000080000000700060001030302010000f401190124002b0000001001000300000000011e00000000000000000000"
+    },
+    {
+      "id": 3,
+      "name": "凱伊",
+      "class_name": "戰　士",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 1,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 22,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 9,
+        "def_bonus": 0,
+        "def": 8,
+        "agi_bonus": 0,
+        "agi": 6,
+        "move": 6
+      },
+      "growth_or_traits": [
+        3,
+        4,
+        1,
+        1,
+        1
+      ],
+      "exp": 0,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 7,
+          "item_name": "小斧頤",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0101010100000000010000160000000000000009000000080000000600060003040101010000f40107012400000000000000000000000000011400000000000000000000"
+    },
+    {
+      "id": 4,
+      "name": "妮娜",
+      "class_name": "戰　士",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 2,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 21,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 8,
+        "def_bonus": 0,
+        "def": 7,
+        "agi_bonus": 0,
+        "agi": 7,
+        "move": 7
+      },
+      "growth_or_traits": [
+        4,
+        1,
+        1,
+        1,
+        4
+      ],
+      "exp": 101,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 7,
+          "item_name": "小斧頤",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0101010100000000020000150000000000000008000000070000000700070004010101046500f40107012400000000000000000000000000011400000000000000000000"
+    },
+    {
+      "id": 5,
+      "name": "羅伊",
+      "class_name": "價　侶",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "level": 1,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 22,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 14,
+        "atk_bonus": 0,
+        "atk": 6,
+        "def_bonus": 0,
+        "def": 6,
+        "agi_bonus": 0,
+        "agi": 6,
+        "move": 5
+      },
+      "growth_or_traits": [
+        1,
+        2,
+        1,
+        1,
+        1
+      ],
+      "exp": 0,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 1,
+          "item_name": "木棒　　",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 38,
+          "item_name": "解毒草",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 5,
+          "spell_name": "荷伊米",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 10,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0101010001000000010000160000000e00000006000000060000000600050001020101010000f40101012600000000000501000000000000010a00000000000000000000"
+    },
+    {
+      "id": 6,
+      "name": "琪琪",
+      "class_name": "價　侶",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 3,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 21,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 12,
+        "atk_bonus": 0,
+        "atk": 6,
+        "def_bonus": 0,
+        "def": 5,
+        "agi_bonus": 0,
+        "agi": 8,
+        "move": 5
+      },
+      "growth_or_traits": [
+        1,
+        3,
+        3,
+        1,
+        4
+      ],
+      "exp": 222,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 2,
+          "item_name": "檜木棒　",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 38,
+          "item_name": "解毒草",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 5,
+          "spell_name": "荷伊米",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 10,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0101010000000000030000150000000c0000000600000005000000080005000103030104de00f40102012600000000000501000000000000010a00000000000000000000"
+    },
+    {
+      "id": 7,
+      "name": "拜倫",
+      "class_name": "魔法師",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 7,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 50,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 30,
+        "atk_bonus": 0,
+        "atk": 12,
+        "def_bonus": 0,
+        "def": 30,
+        "agi_bonus": 0,
+        "agi": 19,
+        "move": 11
+      },
+      "growth_or_traits": [
+        1,
+        4,
+        3,
+        3,
+        1
+      ],
+      "exp": 609,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 3,
+          "item_name": "魔導之杖",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 2,
+          "spell_name": "希亞多",
+          "level": 1
+        },
+        {
+          "slot": 1,
+          "spell_id": 8,
+          "spell_name": "拜基魯特",
+          "level": 1
+        },
+        {
+          "slot": 2,
+          "spell_id": 10,
+          "spell_name": "斯卡拉",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 10,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0101010000000000070000320000001e0000000c0000001e00000013000b0001040303016102f4010301240000000000020108010a010000010a00000000000000000000"
+    },
+    {
+      "id": 8,
+      "name": "索菲亞",
+      "class_name": "魔法師",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 1,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 21,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 8,
+        "atk_bonus": 0,
+        "atk": 5,
+        "def_bonus": 0,
+        "def": 7,
+        "agi_bonus": 0,
+        "agi": 8,
+        "move": 5
+      },
+      "growth_or_traits": [
+        2,
+        1,
+        1,
+        1,
+        3
+      ],
+      "exp": 0,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 1,
+          "item_name": "木棒　　",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 1,
+          "spell_name": "美拉",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 10,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0101010000000000010000150000000800000005000000070000000800050002010101030000f40101012400000000000101000000000000010a00000000000000000000"
+    },
+    {
+      "id": 9,
+      "name": "艾魯",
+      "class_name": "賢　者",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 16,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 32,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 24,
+        "atk_bonus": 0,
+        "atk": 10,
+        "def_bonus": 0,
+        "def": 15,
+        "agi_bonus": 0,
+        "agi": 14,
+        "move": 5
+      },
+      "growth_or_traits": [
+        1,
+        2,
+        1,
+        2,
+        4
+      ],
+      "exp": 1520,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 4,
+          "item_name": "理力之杖",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 37,
+          "item_name": "恢復果",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 4,
+          "spell_name": "查奇",
+          "level": 1
+        },
+        {
+          "slot": 1,
+          "spell_id": 6,
+          "spell_name": "伯荷米",
+          "level": 2
+        },
+        {
+          "slot": 2,
+          "spell_id": 11,
+          "spell_name": "馬努沙",
+          "level": 1
+        },
+        {
+          "slot": 3,
+          "spell_id": 13,
+          "spell_name": "努卡尼",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 15,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        11,
+        1,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "010101000000000010000020000000180000000a0000000f0000000e0005000102010204f005f4010401250000000000040106020b010d01010f00000000000b01000000"
+    },
+    {
+      "id": 10,
+      "name": "娜塔夏",
+      "class_name": "賢　者",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 15,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 28,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 29,
+        "atk_bonus": 0,
+        "atk": 9,
+        "def_bonus": 0,
+        "def": 11,
+        "agi_bonus": 0,
+        "agi": 19,
+        "move": 5
+      },
+      "growth_or_traits": [
+        1,
+        3,
+        1,
+        1,
+        1
+      ],
+      "exp": 1401,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 4,
+          "item_name": "理力之杖",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 37,
+          "item_name": "恢復果",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 4,
+          "spell_name": "查奇",
+          "level": 1
+        },
+        {
+          "slot": 1,
+          "spell_id": 6,
+          "spell_name": "伯荷米",
+          "level": 2
+        },
+        {
+          "slot": 2,
+          "spell_id": 11,
+          "spell_name": "馬努沙",
+          "level": 1
+        },
+        {
+          "slot": 3,
+          "spell_id": 14,
+          "spell_name": "拉里荷",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 15,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        11,
+        1,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "01010100000000000f00001c0000001d000000090000000b0000001300050001030101017905f4010401250000000000040106020b010e01010f00000000000b01000000"
+    },
+    {
+      "id": 11,
+      "name": "虎",
+      "class_name": "武鬥家",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 1,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 30,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 15,
+        "def_bonus": 0,
+        "def": 9,
+        "agi_bonus": 0,
+        "agi": 8,
+        "move": 5
+      },
+      "growth_or_traits": [
+        1,
+        4,
+        1,
+        3,
+        3
+      ],
+      "exp": 0,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 25,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "01010100000000000100001e000000000000000f000000090000000800050001040103030000f40124000000000000000000000000000000011900000000000000000000"
+    },
+    {
+      "id": 12,
+      "name": "珍",
+      "class_name": "武鬥家",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 12,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 38,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 40,
+        "def_bonus": 0,
+        "def": 17,
+        "agi_bonus": 0,
+        "agi": 19,
+        "move": 5
+      },
+      "growth_or_traits": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "exp": 1101,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 25,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "01010100000000000c0000260000000000000028000000110000001300050001010101014d04f40124000000000000000000000000000000011900000000000000000000"
+    },
+    {
+      "id": 13,
+      "name": "吉斯",
+      "class_name": "獵　人",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 2,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 1,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 22,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 9,
+        "def_bonus": 0,
+        "def": 9,
+        "agi_bonus": 0,
+        "agi": 6,
+        "move": 5
+      },
+      "growth_or_traits": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "exp": 0,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 13,
+          "item_name": "獵弓",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0102010000000000010000160000000000000009000000090000000600050002020202020000f4010d012400000000000000000000000000011400000000000000000000"
+    },
+    {
+      "id": 14,
+      "name": "法蘭西斯",
+      "class_name": "獵　人",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 2,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 6,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 26,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 10,
+        "def_bonus": 0,
+        "def": 14,
+        "agi_bonus": 0,
+        "agi": 14,
+        "move": 5
+      },
+      "growth_or_traits": [
+        1,
+        3,
+        1,
+        1,
+        1
+      ],
+      "exp": 510,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 15,
+          "item_name": "鐵弓",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "01020100000000000600001a000000000000000a0000000e0000000e0005000103010101fe01f4010f012400000000000000000000000000011400000000000000000000"
+    },
+    {
+      "id": 15,
+      "name": "甘達特",
+      "class_name": "盜　賊",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 2,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 5,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 21,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 12,
+        "def_bonus": 0,
+        "def": 10,
+        "agi_bonus": 0,
+        "agi": 10,
+        "move": 8
+      },
+      "growth_or_traits": [
+        1,
+        4,
+        1,
+        4,
+        3
+      ],
+      "exp": 402,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 19,
+          "item_name": "短刀",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 15,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "010201000000000005000015000000000000000c0000000a0000000a00080001040104039201f40113012400000000000000000000000000010f00000000000000000000"
+    },
+    {
+      "id": 16,
+      "name": "伊芙",
+      "class_name": "盜　賊",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 2,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 8,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 24,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 18,
+        "def_bonus": 0,
+        "def": 10,
+        "agi_bonus": 0,
+        "agi": 15,
+        "move": 5
+      },
+      "growth_or_traits": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "exp": 701,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 21,
+          "item_name": "合金匕首",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 15,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "01020100000000000800001800000000000000120000000a0000000f0005000101010101bd02f40115012400000000000000000000000000010f00000000000000000000"
+    },
+    {
+      "id": 17,
+      "name": "雷蒙",
+      "class_name": "傭　兵",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 8,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 42,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 12,
+        "def_bonus": 0,
+        "def": 12,
+        "agi_bonus": 0,
+        "agi": 11,
+        "move": 7
+      },
+      "growth_or_traits": [
+        4,
+        2,
+        3,
+        1,
+        1
+      ],
+      "exp": 702,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 27,
+          "item_name": "鋼鐵劊",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 25,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "01010100000000000800002a000000000000000c0000000c0000000b0007000402030101be02f4011b012400000000000000000000000000011900000000000000000000"
+    },
+    {
+      "id": 18,
+      "name": "凱莉",
+      "class_name": "傭　兵",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 8,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 30,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 15,
+        "def_bonus": 0,
+        "def": 21,
+        "agi_bonus": 0,
+        "agi": 15,
+        "move": 7
+      },
+      "growth_or_traits": [
+        3,
+        3,
+        3,
+        1,
+        2
+      ],
+      "exp": 710,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 27,
+          "item_name": "鋼鐵劊",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 25,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "01010100000000000800001e000000000000000f000000150000000f0007000303030102c602f4011b012400000000000000000000000000011900000000000000000000"
+    },
+    {
+      "id": 19,
+      "name": "卡森",
+      "class_name": "狂戰士",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 8,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 29,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 15,
+        "def_bonus": 0,
+        "def": 12,
+        "agi_bonus": 0,
+        "agi": 16,
+        "move": 7
+      },
+      "growth_or_traits": [
+        3,
+        4,
+        3,
+        3,
+        3
+      ],
+      "exp": 720,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 27,
+          "item_name": "鋼鐵劊",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 4,
+      "crit_or_action_rate": 50,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "01010100000000000800001d000000000000000f0000000c000000100007000304030303d002f4011b012400000000000000000000000000043200000000000000000000"
+    },
+    {
+      "id": 20,
+      "name": "蕾娜",
+      "class_name": "椅　靈",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 9,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 31,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 12,
+        "atk_bonus": 0,
+        "atk": 20,
+        "def_bonus": 0,
+        "def": 16,
+        "agi_bonus": 0,
+        "agi": 13,
+        "move": 7
+      },
+      "growth_or_traits": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "exp": 801,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 27,
+          "item_name": "鋼鐵劊",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 5,
+          "spell_name": "荷伊米",
+          "level": 2
+        },
+        {
+          "slot": 1,
+          "spell_id": 7,
+          "spell_name": "基亞里拉",
+          "level": 1
+        },
+        {
+          "slot": 2,
+          "spell_id": 14,
+          "spell_name": "拉里荷",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 25,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "01010100000000000900001f0000000c00000014000000100000000d00070001010101012103f4011b01240000000000050207010e010000011900000000000000000000"
+    },
+    {
+      "id": 21,
+      "name": "多爾卡",
+      "class_name": "矮　人",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "level": 2,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 22,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 10,
+        "def_bonus": 0,
+        "def": 10,
+        "agi_bonus": 0,
+        "agi": 5,
+        "move": 6
+      },
+      "growth_or_traits": [
+        1,
+        2,
+        1,
+        3,
+        3
+      ],
+      "exp": 101,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 8,
+          "item_name": "石斧",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 25,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "010101000100000002000016000000000000000a0000000a0000000500060001020103036500f40108012400000000000000000000000000011900000000000000000000"
+    },
+    {
+      "id": 22,
+      "name": "涼子",
+      "class_name": "忍　者",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 16,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 45,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 42,
+        "atk_bonus": 0,
+        "atk": 30,
+        "def_bonus": 0,
+        "def": 17,
+        "agi_bonus": 0,
+        "agi": 27,
+        "move": 7
+      },
+      "growth_or_traits": [
+        1,
+        3,
+        1,
+        1,
+        1
+      ],
+      "exp": 1510,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 22,
+          "item_name": "神聖匕首",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 37,
+          "item_name": "恢復果",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 8,
+          "spell_name": "拜基魯特",
+          "level": 1
+        },
+        {
+          "slot": 1,
+          "spell_id": 11,
+          "spell_name": "馬努沙",
+          "level": 1
+        },
+        {
+          "slot": 2,
+          "spell_id": 15,
+          "spell_name": "馬荷東",
+          "level": 2
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 25,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "01010100000000001000002d0000002a0000001e000000110000001b0007000103010101e605f401160125000000000008010b010f020000011900000000000000000000"
+    },
+    {
+      "id": 23,
+      "name": "卡拉唅德",
+      "class_name": "魔劊士",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 18,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 60,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 10,
+        "atk_bonus": 0,
+        "atk": 40,
+        "def_bonus": 0,
+        "def": 38,
+        "agi_bonus": 0,
+        "agi": 38,
+        "move": 7
+      },
+      "growth_or_traits": [
+        2,
+        4,
+        2,
+        2,
+        2
+      ],
+      "exp": 1700,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 28,
+          "item_name": "誘惑之劊",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 37,
+          "item_name": "恢復果",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 1,
+          "spell_name": "美拉",
+          "level": 2
+        },
+        {
+          "slot": 1,
+          "spell_id": 2,
+          "spell_name": "希亞多",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 25,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "01010100000000001200003c0000000a0000002800000026000000260007000204020202a406f4011c012500000000000102020100000000011900000000000000000000"
+    },
+    {
+      "id": 24,
+      "name": "耐特",
+      "class_name": "史萊姆",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 2,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 8,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 60,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 15,
+        "atk_bonus": 0,
+        "atk": 20,
+        "def_bonus": 0,
+        "def": 30,
+        "agi_bonus": 0,
+        "agi": 25,
+        "move": 10
+      },
+      "growth_or_traits": [
+        4,
+        1,
+        3,
+        1,
+        1
+      ],
+      "exp": 700,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 5,
+          "spell_name": "荷伊米",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 10,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "01020100000000000800003c0000000f000000140000001e00000019000a000401030101bc02f40124000000000000000501000000000000010a00000000000000000000"
+    },
+    {
+      "id": 25,
+      "name": "史拉米",
+      "class_name": "史萊姆",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 2,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 4,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 30,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 10,
+        "atk_bonus": 0,
+        "atk": 7,
+        "def_bonus": 0,
+        "def": 11,
+        "agi_bonus": 0,
+        "agi": 10,
+        "move": 6
+      },
+      "growth_or_traits": [
+        4,
+        2,
+        4,
+        4,
+        4
+      ],
+      "exp": 354,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 6,
+          "spell_name": "伯荷米",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 4,
+      "crit_or_action_rate": 10,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "01020100000000000400001e0000000a000000070000000b0000000a00060004020404046201f40124000000000000000601000000000000040a00000000000000000000"
+    },
+    {
+      "id": 26,
+      "name": "飛白貓",
+      "class_name": "怪　物",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 3,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 8,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 50,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 25,
+        "def_bonus": 0,
+        "def": 33,
+        "agi_bonus": 0,
+        "agi": 27,
+        "move": 5
+      },
+      "growth_or_traits": [
+        1,
+        3,
+        1,
+        1,
+        1
+      ],
+      "exp": 700,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 45,
+          "item_name": "賢者之果",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 4,
+      "crit_or_action_rate": 80,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0103010000000000080000320000000000000019000000210000001b0005000103010101bc02f4012d000000000000000000000000000000045000000000000000000000"
+    },
+    {
+      "id": 27,
+      "name": "音無響子",
+      "class_name": "管理員",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 5,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 24,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 18,
+        "def_bonus": 0,
+        "def": 16,
+        "agi_bonus": 0,
+        "agi": 12,
+        "move": 4
+      },
+      "growth_or_traits": [
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "exp": 400,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 45,
+          "item_name": "賢者之果",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 13,
+      "crit_or_action_rate": 50,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0101010000000000050000180000000000000012000000100000000c00040001040101019001f4012d0000000000000000000000000000000d3200000000000000000000"
+    },
+    {
+      "id": 28,
+      "name": "機動警察",
+      "class_name": "機器人",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 2,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 20,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 60,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 50,
+        "def_bonus": 0,
+        "def": 38,
+        "agi_bonus": 0,
+        "agi": 38,
+        "move": 4
+      },
+      "growth_or_traits": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "exp": 1900,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 45,
+          "item_name": "賢者之果",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 80,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "01020100000000001400003c0000000000000032000000260000002600040001010101016c07f4012d000000000000000000000000000000015000000000000000000000"
+    },
+    {
+      "id": 29,
+      "name": "月野兔",
+      "class_name": "美少女",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 10,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 70,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 20,
+        "def_bonus": 0,
+        "def": 32,
+        "agi_bonus": 0,
+        "agi": 16,
+        "move": 7
+      },
+      "growth_or_traits": [
+        1,
+        2,
+        1,
+        1,
+        1
+      ],
+      "exp": 900,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 45,
+          "item_name": "賢者之果",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 15,
+      "crit_or_action_rate": 50,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "01010100000000000a0000460000000000000014000000200000001000070001020101018403f4012d0000000000000000000000000000000f3200000000000000000000"
+    },
+    {
+      "id": 30,
+      "name": "飯島愛",
+      "class_name": "女明星",
+      "faction": "ally",
+      "faction_raw": 1,
+      "move_type": 1,
+      "equip_flags": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 12,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 50,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 60,
+        "def_bonus": 0,
+        "def": 40,
+        "agi_bonus": 0,
+        "agi": 30,
+        "move": 7
+      },
+      "growth_or_traits": [
+        1,
+        3,
+        1,
+        1,
+        1
+      ],
+      "exp": 1110,
+      "exp_next_or_reward": 500,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 45,
+          "item_name": "賢者之果",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 14,
+      "crit_or_action_rate": 50,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "01010100000000000c000032000000000000003c000000280000001e00070001030101015604f4012d0000000000000000000000000000000e3200000000000000000000"
+    },
+    {
+      "id": 31,
+      "name": "巴薩卡",
+      "class_name": "妖　魔",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 1,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 23,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 6,
+        "def_bonus": 0,
+        "def": 7,
+        "agi_bonus": 0,
+        "agi": 5,
+        "move": 5
+      },
+      "growth_or_traits": [
+        1,
+        4,
+        0,
+        0,
+        0
+      ],
+      "exp": 18,
+      "exp_next_or_reward": 10,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 19,
+          "item_name": "短刀",
+          "equipped": true
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 10,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000000100001700000000000000060000000700000005000500010400000012000a0013010000000000000000000000000000010a00000000000000000000"
+    },
+    {
+      "id": 32,
+      "name": "旦魔",
+      "class_name": "妖　魔",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 2,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 23,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 7,
+        "def_bonus": 0,
+        "def": 10,
+        "agi_bonus": 0,
+        "agi": 5,
+        "move": 4
+      },
+      "growth_or_traits": [
+        2,
+        3,
+        0,
+        0,
+        0
+      ],
+      "exp": 18,
+      "exp_next_or_reward": 20,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 7,
+          "item_name": "小斧頤",
+          "equipped": true
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 10,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000000200001700000000000000070000000a0000000500040002030000001200140007010000000000000000000000000000010a00000000000000000000"
+    },
+    {
+      "id": 33,
+      "name": "流浪的甲冑",
+      "class_name": "無生物",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 2,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 3,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 25,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 11,
+        "def_bonus": 0,
+        "def": 8,
+        "agi_bonus": 0,
+        "agi": 7,
+        "move": 7
+      },
+      "growth_or_traits": [
+        2,
+        2,
+        0,
+        0,
+        0
+      ],
+      "exp": 26,
+      "exp_next_or_reward": 30,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 26,
+          "item_name": "銅劊",
+          "equipped": true
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        36,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "020200000000000003000019000000000000000b000000080000000700070002020000001a001e001a0100000000000000000000000000000114240a0000000000000000"
+    },
+    {
+      "id": 34,
+      "name": "蠍子蜂",
+      "class_name": "怪　獸",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 3,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 2,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 24,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 11,
+        "def_bonus": 0,
+        "def": 6,
+        "agi_bonus": 0,
+        "agi": 9,
+        "move": 7
+      },
+      "growth_or_traits": [
+        0,
+        5,
+        0,
+        0,
+        0
+      ],
+      "exp": 14,
+      "exp_next_or_reward": 20,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 52,
+          "item_name": "蠍子尾",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 38,
+          "item_name": "解毒草",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 2,
+      "crit_or_action_rate": 10,
+      "extra_bytes_58_67": [
+        38,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "020300000000000002000018000000000000000b000000060000000900070000050000000e00140034012600000000000000000000000000020a260a0000000000000000"
+    },
+    {
+      "id": 35,
+      "name": "惡魔獵人",
+      "class_name": "弓箭手",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 2,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 3,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 25,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 10,
+        "def_bonus": 0,
+        "def": 8,
+        "agi_bonus": 0,
+        "agi": 7,
+        "move": 5
+      },
+      "growth_or_traits": [
+        5,
+        3,
+        0,
+        0,
+        0
+      ],
+      "exp": 18,
+      "exp_next_or_reward": 30,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 14,
+          "item_name": "木弓",
+          "equipped": true
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "020200000000000003000019000000000000000a0000000800000007000500050300000012001e000e010000000000000000000000000000011400000000000000000000"
+    },
+    {
+      "id": 36,
+      "name": "魔法師",
+      "class_name": "魔法師",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 3,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 30,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 26,
+        "atk_bonus": 0,
+        "atk": 8,
+        "def_bonus": 0,
+        "def": 8,
+        "agi_bonus": 0,
+        "agi": 11,
+        "move": 5
+      },
+      "growth_or_traits": [
+        4,
+        2,
+        0,
+        0,
+        0
+      ],
+      "exp": 26,
+      "exp_next_or_reward": 30,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 1,
+          "item_name": "木棒　　",
+          "equipped": true
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 1,
+          "spell_name": "美拉",
+          "level": 2
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        44,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000000300001e0000001a00000008000000080000000b00050004020000001a001e000101000000000000010200000000000001142c0a0000000000000000"
+    },
+    {
+      "id": 37,
+      "name": "木乃伊",
+      "class_name": "不死族",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 4,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 26,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 17,
+        "def_bonus": 0,
+        "def": 14,
+        "agi_bonus": 0,
+        "agi": 10,
+        "move": 5
+      },
+      "growth_or_traits": [
+        10,
+        3,
+        0,
+        0,
+        0
+      ],
+      "exp": 26,
+      "exp_next_or_reward": 40,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 2,
+      "crit_or_action_rate": 15,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000000400001a00000000000000110000000e0000000a0005000a030000001a00280024000000000000000000000000000000020f00000000000000000000"
+    },
+    {
+      "id": 38,
+      "name": "泥偶",
+      "class_name": "無生物",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 4,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 28,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 10,
+        "atk_bonus": 0,
+        "atk": 16,
+        "def_bonus": 0,
+        "def": 10,
+        "agi_bonus": 0,
+        "agi": 10,
+        "move": 5
+      },
+      "growth_or_traits": [
+        1,
+        3,
+        0,
+        0,
+        0
+      ],
+      "exp": 26,
+      "exp_next_or_reward": 40,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 44,
+          "item_name": "魔力之水",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 2,
+          "spell_name": "希亞多",
+          "level": 2
+        }
+      ],
+      "attack_type_or_range": 3,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000000400001c0000000a000000100000000a0000000a00050001030000001a0028002c000000000000000202000000000000031400000000000000000000"
+    },
+    {
+      "id": 39,
+      "name": "藍色人偶",
+      "class_name": "無生物",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 4,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 26,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 18,
+        "atk_bonus": 0,
+        "atk": 14,
+        "def_bonus": 0,
+        "def": 10,
+        "agi_bonus": 0,
+        "agi": 9,
+        "move": 5
+      },
+      "growth_or_traits": [
+        1,
+        3,
+        0,
+        0,
+        0
+      ],
+      "exp": 26,
+      "exp_next_or_reward": 40,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 44,
+          "item_name": "魔力之水",
+          "equipped": false
+        },
+        {
+          "slot": 1,
+          "item_id": 46,
+          "item_name": "力量種子",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 2,
+          "spell_name": "希亞多",
+          "level": 2
+        }
+      ],
+      "attack_type_or_range": 3,
+      "crit_or_action_rate": 15,
+      "extra_bytes_58_67": [
+        46,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000000400001a000000120000000e0000000a0000000900050001030000001a0028002c002e00000000000202000000000000030f2e0a0000000000000000"
+    },
+    {
+      "id": 40,
+      "name": "小惡魔",
+      "class_name": "妖　魔",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 3,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 4,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 26,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 20,
+        "def_bonus": 0,
+        "def": 12,
+        "agi_bonus": 0,
+        "agi": 9,
+        "move": 5
+      },
+      "growth_or_traits": [
+        2,
+        4,
+        0,
+        0,
+        0
+      ],
+      "exp": 26,
+      "exp_next_or_reward": 40,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 47,
+          "item_name": "速度種子",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        47,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02030000000000000400001a00000000000000140000000c0000000900050002040000001a0028002f00000000000000000000000000000001142f0a0000000000000000"
+    },
+    {
+      "id": 41,
+      "name": "邪惡傀儡師",
+      "class_name": "魔　人",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 5,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 70,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 25,
+        "atk_bonus": 0,
+        "atk": 25,
+        "def_bonus": 0,
+        "def": 12,
+        "agi_bonus": 0,
+        "agi": 14,
+        "move": 6
+      },
+      "growth_or_traits": [
+        4,
+        1,
+        0,
+        0,
+        0
+      ],
+      "exp": 58,
+      "exp_next_or_reward": 50,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 53,
+          "item_name": "傀儡",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        },
+        {
+          "slot": 2,
+          "item_id": 45,
+          "item_name": "賢者之果",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 2,
+          "spell_name": "希亞多",
+          "level": 2
+        },
+        {
+          "slot": 1,
+          "spell_id": 5,
+          "spell_name": "荷伊米",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 3,
+      "crit_or_action_rate": 30,
+      "extra_bytes_58_67": [
+        45,
+        50,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000000500004600000019000000190000000c0000000e00060004010000003a003200350124002d0000000202050100000000031e2d320000000000000000"
+    },
+    {
+      "id": 42,
+      "name": "不死人",
+      "class_name": "不死族",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 5,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 27,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 30,
+        "def_bonus": 0,
+        "def": 16,
+        "agi_bonus": 0,
+        "agi": 9,
+        "move": 3
+      },
+      "growth_or_traits": [
+        9,
+        2,
+        0,
+        0,
+        0
+      ],
+      "exp": 26,
+      "exp_next_or_reward": 50,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 27,
+          "item_name": "鋼鐵劊",
+          "equipped": true
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 10,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000000500001b000000000000001e000000100000000900030009020000001a0032001b010000000000000000000000000000010a00000000000000000000"
+    },
+    {
+      "id": 43,
+      "name": "瑪米",
+      "class_name": "不死族",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 4,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 40,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 8,
+        "atk_bonus": 0,
+        "atk": 20,
+        "def_bonus": 0,
+        "def": 14,
+        "agi_bonus": 0,
+        "agi": 11,
+        "move": 6
+      },
+      "growth_or_traits": [
+        10,
+        3,
+        0,
+        0,
+        0
+      ],
+      "exp": 26,
+      "exp_next_or_reward": 40,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 38,
+          "item_name": "解毒草",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 14,
+          "spell_name": "拉里荷",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 2,
+      "crit_or_action_rate": 25,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000000400002800000008000000140000000e0000000b0006000a030000001a00280026000000000000000e01000000000000021900000000000000000000"
+    },
+    {
+      "id": 44,
+      "name": "妖魔弓箭手",
+      "class_name": "弓箭手",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 2,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 5,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 29,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 18,
+        "def_bonus": 0,
+        "def": 12,
+        "agi_bonus": 0,
+        "agi": 10,
+        "move": 6
+      },
+      "growth_or_traits": [
+        5,
+        3,
+        0,
+        0,
+        0
+      ],
+      "exp": 34,
+      "exp_next_or_reward": 50,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 15,
+          "item_name": "鐵弓",
+          "equipped": true
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02020000000000000500001d00000000000000120000000c0000000a0006000503000000220032000f010000000000000000000000000000011400000000000000000000"
+    },
+    {
+      "id": 45,
+      "name": "地獄使者",
+      "class_name": "魔法師",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 6,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 35,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 26,
+        "atk_bonus": 0,
+        "atk": 19,
+        "def_bonus": 0,
+        "def": 12,
+        "agi_bonus": 0,
+        "agi": 10,
+        "move": 5
+      },
+      "growth_or_traits": [
+        4,
+        2,
+        0,
+        0,
+        0
+      ],
+      "exp": 34,
+      "exp_next_or_reward": 60,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 3,
+          "item_name": "魔導之杖",
+          "equipped": true
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 5,
+          "spell_name": "荷伊米",
+          "level": 2
+        },
+        {
+          "slot": 1,
+          "spell_id": 4,
+          "spell_name": "查奇",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0201000000000000060000230000001a000000130000000c0000000a000500040200000022003c0003010000000000000502040100000000011400000000000000000000"
+    },
+    {
+      "id": 46,
+      "name": "殺人鬼",
+      "class_name": "魔　人",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 6,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 30,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 15,
+        "def_bonus": 0,
+        "def": 14,
+        "agi_bonus": 0,
+        "agi": 12,
+        "move": 6
+      },
+      "growth_or_traits": [
+        3,
+        2,
+        0,
+        0,
+        0
+      ],
+      "exp": 34,
+      "exp_next_or_reward": 60,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 10,
+          "item_name": "戰斧",
+          "equipped": true
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 4,
+      "crit_or_action_rate": 15,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000000600001e000000000000000f0000000e0000000c000600030200000022003c000a010000000000000000000000000000040f00000000000000000000"
+    },
+    {
+      "id": 47,
+      "name": "大法師",
+      "class_name": "魔法師",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 8,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 58,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 32,
+        "atk_bonus": 0,
+        "atk": 33,
+        "def_bonus": 0,
+        "def": 16,
+        "agi_bonus": 0,
+        "agi": 26,
+        "move": 5
+      },
+      "growth_or_traits": [
+        4,
+        2,
+        0,
+        0,
+        0
+      ],
+      "exp": 26,
+      "exp_next_or_reward": 80,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 4,
+          "item_name": "理力之杖",
+          "equipped": true
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 1,
+          "spell_name": "美拉",
+          "level": 2
+        },
+        {
+          "slot": 1,
+          "spell_id": 15,
+          "spell_name": "馬荷東",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000000800003a0000002000000021000000100000001a00050004020000001a005000040100000000000001020f0100000000011400000000000000000000"
+    },
+    {
+      "id": 48,
+      "name": "死神",
+      "class_name": "不死族",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 3,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 7,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 32,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 28,
+        "def_bonus": 0,
+        "def": 17,
+        "agi_bonus": 0,
+        "agi": 12,
+        "move": 7
+      },
+      "growth_or_traits": [
+        7,
+        2,
+        0,
+        0,
+        0
+      ],
+      "exp": 26,
+      "exp_next_or_reward": 70,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 21,
+          "item_name": "合金匕首",
+          "equipped": true
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "020300000000000007000020000000000000001c000000110000000c00070007020000001a00460015010000000000000000000000000000011400000000000000000000"
+    },
+    {
+      "id": 49,
+      "name": "地獄甲冑",
+      "class_name": "無生物",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 2,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 9,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 30,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 30,
+        "def_bonus": 0,
+        "def": 15,
+        "agi_bonus": 0,
+        "agi": 11,
+        "move": 7
+      },
+      "growth_or_traits": [
+        2,
+        2,
+        0,
+        0,
+        0
+      ],
+      "exp": 42,
+      "exp_next_or_reward": 90,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 27,
+          "item_name": "鋼鐵劊",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        },
+        {
+          "slot": 2,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02020000000000000900001e000000000000001e0000000f0000000b00070002020000002a005a001b012400240000000000000000000000011400000000000000000000"
+    },
+    {
+      "id": 50,
+      "name": "梅杜莎",
+      "class_name": "妖　魔",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 10,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 70,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 40,
+        "def_bonus": 0,
+        "def": 33,
+        "agi_bonus": 0,
+        "agi": 27,
+        "move": 4
+      },
+      "growth_or_traits": [
+        7,
+        1,
+        0,
+        0,
+        0
+      ],
+      "exp": 58,
+      "exp_next_or_reward": 100,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 45,
+          "item_name": "賢者之果",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 5,
+      "crit_or_action_rate": 30,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000000a0000460000000000000028000000210000001b00040007010000003a0064002d000000000000000000000000000000051e00000000000000000000"
+    },
+    {
+      "id": 51,
+      "name": "生化獸",
+      "class_name": "無生物",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 9,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 32,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 32,
+        "def_bonus": 0,
+        "def": 29,
+        "agi_bonus": 0,
+        "agi": 14,
+        "move": 4
+      },
+      "growth_or_traits": [
+        8,
+        2,
+        0,
+        0,
+        0
+      ],
+      "exp": 42,
+      "exp_next_or_reward": 90,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 54,
+          "item_name": "光子砸",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 36,
+          "item_name": "藥草",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 10,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000000900002000000000000000200000001d0000000e00040008020000002a005a0036012400000000000000000000000000010a00000000000000000000"
+    },
+    {
+      "id": 52,
+      "name": "卡拉唅德",
+      "class_name": "魔劊士",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 12,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 75,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 12,
+        "atk_bonus": 0,
+        "atk": 35,
+        "def_bonus": 0,
+        "def": 32,
+        "agi_bonus": 0,
+        "agi": 20,
+        "move": 5
+      },
+      "growth_or_traits": [
+        10,
+        1,
+        0,
+        0,
+        0
+      ],
+      "exp": 58,
+      "exp_next_or_reward": 120,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 28,
+          "item_name": "誘惑之劊",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 37,
+          "item_name": "恢復果",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 5,
+          "spell_name": "荷伊米",
+          "level": 2
+        },
+        {
+          "slot": 1,
+          "spell_id": 6,
+          "spell_name": "伯荷米",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 3,
+      "crit_or_action_rate": 40,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000000c00004b0000000c0000002300000020000000140005000a010000003a0078001c012500000000000502060100000000032800000000000000000000"
+    },
+    {
+      "id": 53,
+      "name": "地獄魔犬",
+      "class_name": "妖　魔",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 9,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 35,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 32,
+        "def_bonus": 0,
+        "def": 25,
+        "agi_bonus": 0,
+        "agi": 18,
+        "move": 7
+      },
+      "growth_or_traits": [
+        5,
+        3,
+        0,
+        0,
+        0
+      ],
+      "exp": 42,
+      "exp_next_or_reward": 90,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 55,
+          "item_name": "獸牙",
+          "equipped": true
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0201000000000000090000230000000000000020000000190000001200070005030000002a005a0037010000000000000000000000000000011400000000000000000000"
+    },
+    {
+      "id": 54,
+      "name": "獵人蜂",
+      "class_name": "妖　魔",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 3,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 9,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 38,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 30,
+        "def_bonus": 0,
+        "def": 26,
+        "agi_bonus": 0,
+        "agi": 28,
+        "move": 7
+      },
+      "growth_or_traits": [
+        0,
+        5,
+        0,
+        0,
+        0
+      ],
+      "exp": 30,
+      "exp_next_or_reward": 90,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 56,
+          "item_name": "毒蠍尾",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 39,
+          "item_name": "滿月草",
+          "equipped": false
+        },
+        {
+          "slot": 2,
+          "item_id": 38,
+          "item_name": "解毒草",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 6,
+      "crit_or_action_rate": 30,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "020300000000000009000026000000000000001e0000001a0000001c00070000050000001e005a0038012700260000000000000000000000061e00000000000000000000"
+    },
+    {
+      "id": 55,
+      "name": "卡姬",
+      "class_name": "妖劊士",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 15,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 90,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 12,
+        "atk_bonus": 0,
+        "atk": 45,
+        "def_bonus": 0,
+        "def": 30,
+        "agi_bonus": 0,
+        "agi": 27,
+        "move": 3
+      },
+      "growth_or_traits": [
+        4,
+        1,
+        0,
+        0,
+        0
+      ],
+      "exp": 58,
+      "exp_next_or_reward": 150,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 31,
+          "item_name": "蛇劊",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 37,
+          "item_name": "恢復果",
+          "equipped": false
+        },
+        {
+          "slot": 2,
+          "item_id": 37,
+          "item_name": "恢復果",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 5,
+          "spell_name": "荷伊米",
+          "level": 2
+        },
+        {
+          "slot": 1,
+          "spell_id": 6,
+          "spell_name": "伯荷米",
+          "level": 1
+        },
+        {
+          "slot": 2,
+          "spell_id": 14,
+          "spell_name": "拉里荷",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 7,
+      "crit_or_action_rate": 30,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000000f00005a0000000c0000002d0000001e0000001b00030004010000003a0096001f01250025000000050206010e010000071e00000000000000000000"
+    },
+    {
+      "id": 56,
+      "name": "章魚王",
+      "class_name": "妖　魔",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 4,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 11,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 50,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 25,
+        "def_bonus": 0,
+        "def": 32,
+        "agi_bonus": 0,
+        "agi": 18,
+        "move": 6
+      },
+      "growth_or_traits": [
+        10,
+        2,
+        0,
+        0,
+        0
+      ],
+      "exp": 42,
+      "exp_next_or_reward": 110,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 57,
+          "item_name": "章魚髑手",
+          "equipped": true
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02040000000000000b000032000000000000001900000020000000120006000a020000002a006e0039010000000000000000000000000000011400000000000000000000"
+    },
+    {
+      "id": 57,
+      "name": "大章怪",
+      "class_name": "妖　魔",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 4,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 10,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 40,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 18,
+        "def_bonus": 0,
+        "def": 30,
+        "agi_bonus": 0,
+        "agi": 16,
+        "move": 6
+      },
+      "growth_or_traits": [
+        10,
+        2,
+        0,
+        0,
+        0
+      ],
+      "exp": 42,
+      "exp_next_or_reward": 100,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 57,
+          "item_name": "章魚髑手",
+          "equipped": true
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02040000000000000a00002800000000000000120000001e000000100006000a020000002a00640039010000000000000000000000000000011400000000000000000000"
+    },
+    {
+      "id": 58,
+      "name": "大蜈蚣",
+      "class_name": "妖　魔",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 12,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 40,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 31,
+        "def_bonus": 0,
+        "def": 30,
+        "agi_bonus": 0,
+        "agi": 20,
+        "move": 4
+      },
+      "growth_or_traits": [
+        2,
+        2,
+        0,
+        0,
+        0
+      ],
+      "exp": 26,
+      "exp_next_or_reward": 120,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 58,
+          "item_name": "毒牙",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 38,
+          "item_name": "解毒草",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 2,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000000c000028000000000000001f0000001e0000001400040002020000001a0078003a012600000000000000000000000000021400000000000000000000"
+    },
+    {
+      "id": 59,
+      "name": "魔鳥",
+      "class_name": "妖　魔",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 3,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 12,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 45,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 20,
+        "atk_bonus": 0,
+        "atk": 40,
+        "def_bonus": 0,
+        "def": 30,
+        "agi_bonus": 0,
+        "agi": 30,
+        "move": 6
+      },
+      "growth_or_traits": [
+        2,
+        4,
+        0,
+        0,
+        0
+      ],
+      "exp": 42,
+      "exp_next_or_reward": 120,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 59,
+          "item_name": "爪子",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 40,
+          "item_name": "鬧鐘",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 5,
+          "spell_name": "荷伊米",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02030000000000000c00002d00000014000000280000001e0000001e00060002040000002a0078003b012800000000000501000000000000011400000000000000000000"
+    },
+    {
+      "id": 60,
+      "name": "洛岩魔人",
+      "class_name": "無生物",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 14,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 40,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 42,
+        "def_bonus": 0,
+        "def": 40,
+        "agi_bonus": 0,
+        "agi": 19,
+        "move": 4
+      },
+      "growth_or_traits": [
+        1,
+        2,
+        0,
+        0,
+        0
+      ],
+      "exp": 42,
+      "exp_next_or_reward": 140,
+      "inventory": [],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000000e000028000000000000002a000000280000001300040001020000002a008c0000000000000000000000000000000000011400000000000000000000"
+    },
+    {
+      "id": 61,
+      "name": "惡魔神宦",
+      "class_name": "魔法師",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 13,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 60,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 33,
+        "atk_bonus": 0,
+        "atk": 40,
+        "def_bonus": 0,
+        "def": 27,
+        "agi_bonus": 0,
+        "agi": 25,
+        "move": 6
+      },
+      "growth_or_traits": [
+        3,
+        2,
+        0,
+        0,
+        0
+      ],
+      "exp": 26,
+      "exp_next_or_reward": 130,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 4,
+          "item_name": "理力之杖",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 44,
+          "item_name": "魔力之水",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 5,
+          "spell_name": "荷伊米",
+          "level": 4
+        },
+        {
+          "slot": 1,
+          "spell_id": 14,
+          "spell_name": "拉里荷",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000000d00003c00000021000000280000001b0000001900060003020000001a00820004012c000000000005040e0100000000011400000000000000000000"
+    },
+    {
+      "id": 62,
+      "name": "石像魔",
+      "class_name": "無生物",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 14,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 40,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 62,
+        "def_bonus": 0,
+        "def": 40,
+        "agi_bonus": 0,
+        "agi": 17,
+        "move": 5
+      },
+      "growth_or_traits": [
+        1,
+        2,
+        0,
+        0,
+        0
+      ],
+      "exp": 58,
+      "exp_next_or_reward": 140,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 30,
+          "item_name": "屠龍劊",
+          "equipped": true
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 4,
+      "crit_or_action_rate": 30,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000000e000028000000000000003e000000280000001100050001020000003a008c001e010000000000000000000000000000041e00000000000000000000"
+    },
+    {
+      "id": 63,
+      "name": "凱因",
+      "class_name": "邪劊士",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 18,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 120,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 24,
+        "atk_bonus": 0,
+        "atk": 60,
+        "def_bonus": 0,
+        "def": 42,
+        "agi_bonus": 0,
+        "agi": 29,
+        "move": 3
+      },
+      "growth_or_traits": [
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "exp": 58,
+      "exp_next_or_reward": 180,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 33,
+          "item_name": "破邪之劊",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 42,
+          "item_name": "神秘守護",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 5,
+          "spell_name": "荷伊米",
+          "level": 4
+        },
+        {
+          "slot": 1,
+          "spell_id": 6,
+          "spell_name": "伯荷米",
+          "level": 2
+        },
+        {
+          "slot": 2,
+          "spell_id": 14,
+          "spell_name": "拉里荷",
+          "level": 2
+        },
+        {
+          "slot": 3,
+          "spell_id": 8,
+          "spell_name": "拜基魯特",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 8,
+      "crit_or_action_rate": 35,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "020100000000000012000078000000180000003c0000002a0000001d0003000a000000003a00b40021012a0000000000050406020e020801082300000000000000000000"
+    },
+    {
+      "id": 64,
+      "name": "極樂鳥",
+      "class_name": "妖　魔",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 3,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 15,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 45,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 35,
+        "atk_bonus": 0,
+        "atk": 55,
+        "def_bonus": 0,
+        "def": 33,
+        "agi_bonus": 0,
+        "agi": 22,
+        "move": 6
+      },
+      "growth_or_traits": [
+        2,
+        4,
+        0,
+        0,
+        0
+      ],
+      "exp": 42,
+      "exp_next_or_reward": 150,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 59,
+          "item_name": "爪子",
+          "equipped": true
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 3,
+          "spell_name": "萊丁",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02030000000000000f00002d0000002300000037000000210000001600060002040000002a0096003b010000000000000301000000000000011400000000000000000000"
+    },
+    {
+      "id": 65,
+      "name": "妖靈諳殺者",
+      "class_name": "弓箭手",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 2,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 16,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 40,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 40,
+        "def_bonus": 0,
+        "def": 23,
+        "agi_bonus": 0,
+        "agi": 30,
+        "move": 7
+      },
+      "growth_or_traits": [
+        5,
+        3,
+        0,
+        0,
+        0
+      ],
+      "exp": 26,
+      "exp_next_or_reward": 160,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 17,
+          "item_name": "十字弓",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 37,
+          "item_name": "恢復果",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0202000000000000100000280000000000000028000000170000001e00070005030000001a00a00011012500000000000000000000000000011400000000000000000000"
+    },
+    {
+      "id": 66,
+      "name": "美拉夏麗",
+      "class_name": "女弟子",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 22,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 150,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 99,
+        "atk_bonus": 0,
+        "atk": 80,
+        "def_bonus": 0,
+        "def": 44,
+        "agi_bonus": 0,
+        "agi": 40,
+        "move": 3
+      },
+      "growth_or_traits": [
+        8,
+        0,
+        0,
+        0,
+        0
+      ],
+      "exp": 100,
+      "exp_next_or_reward": 220,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 45,
+          "item_name": "賢者之果",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 3,
+          "spell_name": "萊丁",
+          "level": 2
+        },
+        {
+          "slot": 1,
+          "spell_id": 2,
+          "spell_name": "希亞多",
+          "level": 3
+        },
+        {
+          "slot": 2,
+          "spell_id": 1,
+          "spell_name": "美拉",
+          "level": 3
+        },
+        {
+          "slot": 3,
+          "spell_id": 5,
+          "spell_name": "荷伊米",
+          "level": 4
+        }
+      ],
+      "attack_type_or_range": 8,
+      "crit_or_action_rate": 35,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000001600009600000063000000500000002c0000002800030008000000006400dc002d000000000000000302020301030504082300000000000000000000"
+    },
+    {
+      "id": 67,
+      "name": "飛龍",
+      "class_name": "妖　魔",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 3,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 18,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 55,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 60,
+        "def_bonus": 0,
+        "def": 42,
+        "agi_bonus": 0,
+        "agi": 35,
+        "move": 7
+      },
+      "growth_or_traits": [
+        3,
+        3,
+        0,
+        0,
+        0
+      ],
+      "exp": 42,
+      "exp_next_or_reward": 180,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 60,
+          "item_name": "龍爪",
+          "equipped": true
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 15,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "020300000000000012000037000000000000003c0000002a0000002300070003030000002a00b4003c010000000000000000000000000000010f00000000000000000000"
+    },
+    {
+      "id": 68,
+      "name": "眼魔",
+      "class_name": "妖　魔",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 17,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 50,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 70,
+        "def_bonus": 0,
+        "def": 44,
+        "agi_bonus": 0,
+        "agi": 33,
+        "move": 7
+      },
+      "growth_or_traits": [
+        5,
+        2,
+        0,
+        0,
+        0
+      ],
+      "exp": 36,
+      "exp_next_or_reward": 170,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 37,
+          "item_name": "恢復果",
+          "equipped": false
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 7,
+      "crit_or_action_rate": 15,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000001100003200000000000000460000002c0000002100070005020000002400aa0025000000000000000000000000000000070f00000000000000000000"
+    },
+    {
+      "id": 69,
+      "name": "金屬獵人",
+      "class_name": "機械族",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 20,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 60,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 73,
+        "def_bonus": 0,
+        "def": 44,
+        "agi_bonus": 0,
+        "agi": 27,
+        "move": 6
+      },
+      "growth_or_traits": [
+        2,
+        3,
+        0,
+        0,
+        0
+      ],
+      "exp": 42,
+      "exp_next_or_reward": 200,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 61,
+          "item_name": "機闢砸",
+          "equipped": true
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 15,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000001400003c00000000000000490000002c0000001b00060002030000002a00c8003d010000000000000000000000000000010f00000000000000000000"
+    },
+    {
+      "id": 70,
+      "name": "獨角獸人",
+      "class_name": "妖　魔",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 19,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 70,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 52,
+        "def_bonus": 0,
+        "def": 42,
+        "agi_bonus": 0,
+        "agi": 35,
+        "move": 5
+      },
+      "growth_or_traits": [
+        6,
+        2,
+        0,
+        0,
+        0
+      ],
+      "exp": 42,
+      "exp_next_or_reward": 190,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 11,
+          "item_name": "旦斧",
+          "equipped": true
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 4,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000001300004600000000000000340000002a0000002300050006020000002a00be000b010000000000000000000000000000041400000000000000000000"
+    },
+    {
+      "id": 71,
+      "name": "火燄蜈蚣",
+      "class_name": "妖　魔",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 20,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 55,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 12,
+        "atk_bonus": 0,
+        "atk": 65,
+        "def_bonus": 0,
+        "def": 37,
+        "agi_bonus": 0,
+        "agi": 26,
+        "move": 5
+      },
+      "growth_or_traits": [
+        2,
+        2,
+        0,
+        0,
+        0
+      ],
+      "exp": 42,
+      "exp_next_or_reward": 200,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 58,
+          "item_name": "毒牙",
+          "equipped": true
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 1,
+          "spell_name": "美拉",
+          "level": 2
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0201000000000000140000370000000c00000041000000250000001a00050002020000002a00c8003a010000000000000102000000000000011400000000000000000000"
+    },
+    {
+      "id": 72,
+      "name": "殺人機械",
+      "class_name": "機械族",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 20,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 50,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 61,
+        "def_bonus": 0,
+        "def": 43,
+        "agi_bonus": 0,
+        "agi": 31,
+        "move": 5
+      },
+      "growth_or_traits": [
+        2,
+        3,
+        0,
+        0,
+        0
+      ],
+      "exp": 42,
+      "exp_next_or_reward": 200,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 62,
+          "item_name": "金屬爪子",
+          "equipped": true
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 4,
+      "crit_or_action_rate": 25,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "020100000000000014000032000000000000003d0000002b0000001f00050002030000002a00c8003e010000000000000000000000000000041900000000000000000000"
+    },
+    {
+      "id": 73,
+      "name": "惡魔法師",
+      "class_name": "魔法師",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 22,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 90,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 46,
+        "atk_bonus": 0,
+        "atk": 52,
+        "def_bonus": 0,
+        "def": 37,
+        "agi_bonus": 0,
+        "agi": 50,
+        "move": 6
+      },
+      "growth_or_traits": [
+        1,
+        2,
+        0,
+        0,
+        0
+      ],
+      "exp": 42,
+      "exp_next_or_reward": 220,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 5,
+          "item_name": "閃電杖",
+          "equipped": true
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 1,
+          "spell_name": "美拉",
+          "level": 4
+        },
+        {
+          "slot": 1,
+          "spell_id": 2,
+          "spell_name": "希亞多",
+          "level": 4
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 15,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000001600005a0000002e00000034000000250000003200060001020000002a00dc0005010000000000000104020400000000010f00000000000000000000"
+    },
+    {
+      "id": 74,
+      "name": "麗歐斯萍",
+      "class_name": "女弟子",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 25,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 220,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 24,
+        "atk_bonus": 0,
+        "atk": 75,
+        "def_bonus": 0,
+        "def": 50,
+        "agi_bonus": 0,
+        "agi": 55,
+        "move": 6
+      },
+      "growth_or_traits": [
+        5,
+        1,
+        0,
+        0,
+        0
+      ],
+      "exp": 128,
+      "exp_next_or_reward": 250,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 24,
+          "item_name": "惡魔小刀",
+          "equipped": true
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 5,
+          "spell_name": "荷伊米",
+          "level": 4
+        },
+        {
+          "slot": 1,
+          "spell_id": 6,
+          "spell_name": "伯荷米",
+          "level": 2
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 15,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0201000000000000190000dc000000180000004b000000320000003700060005010000008000fa0018010000000000000504060200000000010f00000000000000000000"
+    },
+    {
+      "id": 75,
+      "name": "鬼影狙擊手",
+      "class_name": "弓箭手",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 2,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 21,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 60,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 70,
+        "def_bonus": 0,
+        "def": 30,
+        "agi_bonus": 0,
+        "agi": 25,
+        "move": 7
+      },
+      "growth_or_traits": [
+        5,
+        3,
+        0,
+        0,
+        0
+      ],
+      "exp": 42,
+      "exp_next_or_reward": 210,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 18,
+          "item_name": "火燄弓",
+          "equipped": true
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 25,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02020000000000001500003c00000000000000460000001e0000001900070005030000002a00d20012010000000000000000000000000000011900000000000000000000"
+    },
+    {
+      "id": 76,
+      "name": "火燄惡魔犬",
+      "class_name": "妖　魔",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 24,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 75,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 12,
+        "atk_bonus": 0,
+        "atk": 63,
+        "def_bonus": 0,
+        "def": 38,
+        "agi_bonus": 0,
+        "agi": 38,
+        "move": 7
+      },
+      "growth_or_traits": [
+        5,
+        3,
+        0,
+        0,
+        0
+      ],
+      "exp": 42,
+      "exp_next_or_reward": 240,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 55,
+          "item_name": "獸牙",
+          "equipped": true
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000001800004b0000000c0000003f000000260000002600070005030000002a00f00037010000000000000000000000000000011400000000000000000000"
+    },
+    {
+      "id": 77,
+      "name": "骷髏劊士",
+      "class_name": "不死族",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 23,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 85,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 79,
+        "def_bonus": 0,
+        "def": 43,
+        "agi_bonus": 0,
+        "agi": 32,
+        "move": 5
+      },
+      "growth_or_traits": [
+        10,
+        3,
+        0,
+        0,
+        0
+      ],
+      "exp": 42,
+      "exp_next_or_reward": 230,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 11,
+          "item_name": "旦斧",
+          "equipped": true
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 4,
+      "crit_or_action_rate": 30,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "020100000000000017000055000000000000004f0000002b000000200005000a030000002a00e6000b010000000000000000000000000000041e00000000000000000000"
+    },
+    {
+      "id": 78,
+      "name": "三頤獸",
+      "class_name": "妖　魔",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 3,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 22,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 75,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 83,
+        "def_bonus": 0,
+        "def": 45,
+        "agi_bonus": 0,
+        "agi": 40,
+        "move": 6
+      },
+      "growth_or_traits": [
+        7,
+        3,
+        0,
+        0,
+        0
+      ],
+      "exp": 42,
+      "exp_next_or_reward": 220,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 59,
+          "item_name": "爪子",
+          "equipped": true
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 10,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02030000000000001600004b00000000000000530000002d0000002800060007030000002a00dc003b010000000000000000000000000000010a00000000000000000000"
+    },
+    {
+      "id": 79,
+      "name": "五頤龍",
+      "class_name": "妖　魔",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 3,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 24,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 80,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 0,
+        "atk_bonus": 0,
+        "atk": 91,
+        "def_bonus": 0,
+        "def": 47,
+        "agi_bonus": 0,
+        "agi": 42,
+        "move": 5
+      },
+      "growth_or_traits": [
+        9,
+        3,
+        0,
+        0,
+        0
+      ],
+      "exp": 42,
+      "exp_next_or_reward": 240,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 60,
+          "item_name": "龍爪",
+          "equipped": true
+        }
+      ],
+      "spells": [],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 35,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "020300000000000018000050000000000000005b0000002f0000002a00050009030000002a00f0003c010000000000000000000000000000012300000000000000000000"
+    },
+    {
+      "id": 80,
+      "name": "席爾福克斯",
+      "class_name": "大法師",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 99,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 410,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 300,
+        "atk_bonus": 0,
+        "atk": 140,
+        "def_bonus": 0,
+        "def": 60,
+        "agi_bonus": 0,
+        "agi": 49,
+        "move": 4
+      },
+      "growth_or_traits": [
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "exp": 200,
+      "exp_next_or_reward": 990,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 6,
+          "item_name": "龍之杖",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 45,
+          "item_name": "賢者之果",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 6,
+          "spell_name": "伯荷米",
+          "level": 3
+        },
+        {
+          "slot": 1,
+          "spell_id": 1,
+          "spell_name": "美拉",
+          "level": 3
+        },
+        {
+          "slot": 2,
+          "spell_id": 2,
+          "spell_name": "希亞多",
+          "level": 3
+        },
+        {
+          "slot": 3,
+          "spell_id": 3,
+          "spell_name": "萊丁",
+          "level": 3
+        }
+      ],
+      "attack_type_or_range": 9,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02010000000000006300009a0100002c0100008c0000003c000000310004000400000000c800de0306012d00000000000603010302030303091400000000000000000000"
+    },
+    {
+      "id": 81,
+      "name": "煙魔",
+      "class_name": "無生物",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 3,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 25,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 90,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 255,
+        "atk_bonus": 0,
+        "atk": 120,
+        "def_bonus": 0,
+        "def": 62,
+        "agi_bonus": 0,
+        "agi": 55,
+        "move": 4
+      },
+      "growth_or_traits": [
+        10,
+        4,
+        0,
+        0,
+        0
+      ],
+      "exp": 58,
+      "exp_next_or_reward": 250,
+      "inventory": [],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 1,
+          "spell_name": "美拉",
+          "level": 1
+        },
+        {
+          "slot": 1,
+          "spell_id": 2,
+          "spell_name": "希亞多",
+          "level": 1
+        },
+        {
+          "slot": 2,
+          "spell_id": 3,
+          "spell_name": "萊丁",
+          "level": 1
+        }
+      ],
+      "attack_type_or_range": 1,
+      "crit_or_action_rate": 15,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "02030000000000001900005a000000ff000000780000003e000000370004000a040000003a00fa0000000000000000000101020103010000010f00000100000000000000"
+    },
+    {
+      "id": 82,
+      "name": "維多利亞",
+      "class_name": "女弟子",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 99,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 710,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 500,
+        "atk_bonus": 0,
+        "atk": 128,
+        "def_bonus": 0,
+        "def": 55,
+        "agi_bonus": 0,
+        "agi": 65,
+        "move": 4
+      },
+      "growth_or_traits": [
+        2,
+        1,
+        0,
+        0,
+        0
+      ],
+      "exp": 158,
+      "exp_next_or_reward": 990,
+      "inventory": [
+        {
+          "slot": 0,
+          "item_id": 34,
+          "item_name": "混沌之劊",
+          "equipped": true
+        },
+        {
+          "slot": 1,
+          "item_id": 45,
+          "item_name": "賢者之果",
+          "equipped": false
+        }
+      ],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 6,
+          "spell_name": "伯荷米",
+          "level": 3
+        },
+        {
+          "slot": 1,
+          "spell_id": 5,
+          "spell_name": "荷伊米",
+          "level": 4
+        },
+        {
+          "slot": 2,
+          "spell_id": 1,
+          "spell_name": "美拉",
+          "level": 3
+        },
+        {
+          "slot": 3,
+          "spell_id": 2,
+          "spell_name": "希亞多",
+          "level": 3
+        }
+      ],
+      "attack_type_or_range": 10,
+      "crit_or_action_rate": 20,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0201000000000000630000c6020000f401000080000000370000004100040002010000009e00de0322012d000000000006030504010302030a1400000000000000000000"
+    },
+    {
+      "id": 83,
+      "name": "洛馬",
+      "class_name": "大魔王",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 99,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 800,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 999,
+        "atk_bonus": 0,
+        "atk": 300,
+        "def_bonus": 0,
+        "def": 100,
+        "agi_bonus": 0,
+        "agi": 99,
+        "move": 9
+      },
+      "growth_or_traits": [
+        2,
+        1,
+        0,
+        0,
+        0
+      ],
+      "exp": 300,
+      "exp_next_or_reward": 0,
+      "inventory": [],
+      "spells": [
+        {
+          "slot": 0,
+          "spell_id": 6,
+          "spell_name": "伯荷米",
+          "level": 4
+        },
+        {
+          "slot": 1,
+          "spell_id": 5,
+          "spell_name": "荷伊米",
+          "level": 4
+        },
+        {
+          "slot": 2,
+          "spell_id": 2,
+          "spell_name": "希亞多",
+          "level": 4
+        },
+        {
+          "slot": 3,
+          "spell_id": 1,
+          "spell_name": "美拉",
+          "level": 4
+        }
+      ],
+      "attack_type_or_range": 10,
+      "crit_or_action_rate": 30,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        4,
+        2,
+        1,
+        0,
+        0
+      ],
+      "raw_hex": "020100000000000063000020030000e70300002c010000640000006300090002010000002c010000000000000000000006040504020401040a1e00000101010402010000"
+    },
+    {
+      "id": 84,
+      "name": "大頤目老李",
+      "class_name": "老　閭",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 99,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 999,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 999,
+        "atk_bonus": 0,
+        "atk": 800,
+        "def_bonus": 0,
+        "def": 200,
+        "agi_bonus": 0,
+        "agi": 105,
+        "move": 9
+      },
+      "growth_or_traits": [
+        4,
+        1,
+        0,
+        0,
+        0
+      ],
+      "exp": 0,
+      "exp_next_or_reward": 0,
+      "inventory": [],
+      "spells": [],
+      "attack_type_or_range": 11,
+      "crit_or_action_rate": 50,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0201000000000000630000e7030000e703000020030000c800000069000900040100000000000000000000000000000000000000000000000b3200000000000000000000"
+    },
+    {
+      "id": 85,
+      "name": "遊戲企劃者",
+      "class_name": "員　工",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 2,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 99,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 999,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 999,
+        "atk_bonus": 0,
+        "atk": 100,
+        "def_bonus": 0,
+        "def": 100,
+        "agi_bonus": 0,
+        "agi": 150,
+        "move": 9
+      },
+      "growth_or_traits": [
+        5,
+        2,
+        0,
+        0,
+        0
+      ],
+      "exp": 0,
+      "exp_next_or_reward": 0,
+      "inventory": [],
+      "spells": [],
+      "attack_type_or_range": 12,
+      "crit_or_action_rate": 50,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        4,
+        4,
+        1,
+        1,
+        1
+      ],
+      "raw_hex": "0202000000000000630000e7030000e7030000640000006400000096000900050200000000000000000000000000000000000000000000000c3200000101010404010101"
+    },
+    {
+      "id": 86,
+      "name": "程式設計師",
+      "class_name": "員　工",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 2,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 99,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 999,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 999,
+        "atk_bonus": 0,
+        "atk": 110,
+        "def_bonus": 0,
+        "def": 500,
+        "agi_bonus": 0,
+        "agi": 100,
+        "move": 9
+      },
+      "growth_or_traits": [
+        1,
+        3,
+        0,
+        0,
+        0
+      ],
+      "exp": 0,
+      "exp_next_or_reward": 0,
+      "inventory": [],
+      "spells": [],
+      "attack_type_or_range": 4,
+      "crit_or_action_rate": 50,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0202000000000000630000e7030000e70300006e000000f40100006400090001030000000000000000000000000000000000000000000000043200000100000000000000"
+    },
+    {
+      "id": 87,
+      "name": "美術設計師",
+      "class_name": "員　工",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 99,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 999,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 999,
+        "atk_bonus": 0,
+        "atk": 120,
+        "def_bonus": 0,
+        "def": 250,
+        "agi_bonus": 0,
+        "agi": 110,
+        "move": 9
+      },
+      "growth_or_traits": [
+        2,
+        4,
+        0,
+        0,
+        0
+      ],
+      "exp": 0,
+      "exp_next_or_reward": 0,
+      "inventory": [],
+      "spells": [],
+      "attack_type_or_range": 4,
+      "crit_or_action_rate": 50,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0201000000000000630000e7030000e703000078000000fa0000006e00090002040000000000000000000000000000000000000000000000043200000100000000000000"
+    },
+    {
+      "id": 88,
+      "name": "音樂編曲師",
+      "class_name": "員　工",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 1,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 99,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 999,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 999,
+        "atk_bonus": 0,
+        "atk": 150,
+        "def_bonus": 0,
+        "def": 130,
+        "agi_bonus": 0,
+        "agi": 115,
+        "move": 9
+      },
+      "growth_or_traits": [
+        3,
+        1,
+        0,
+        0,
+        0
+      ],
+      "exp": 0,
+      "exp_next_or_reward": 0,
+      "inventory": [],
+      "spells": [],
+      "attack_type_or_range": 4,
+      "crit_or_action_rate": 50,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0201000000000000630000e7030000e703000096000000820000007300090003010000000000000000000000000000000000000000000000043200000000000000000000"
+    },
+    {
+      "id": 89,
+      "name": "遊戲測試人",
+      "class_name": "員　工",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 3,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 99,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 999,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 999,
+        "atk_bonus": 0,
+        "atk": 200,
+        "def_bonus": 0,
+        "def": 300,
+        "agi_bonus": 0,
+        "agi": 130,
+        "move": 9
+      },
+      "growth_or_traits": [
+        4,
+        2,
+        0,
+        0,
+        0
+      ],
+      "exp": 0,
+      "exp_next_or_reward": 0,
+      "inventory": [],
+      "spells": [],
+      "attack_type_or_range": 4,
+      "crit_or_action_rate": 50,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0203000000000000630000e7030000e7030000c80000002c0100008200090004020000000000000000000000000000000000000000000000043200000000000000000000"
+    },
+    {
+      "id": 90,
+      "name": "協力支援者",
+      "class_name": "員　工",
+      "faction": "enemy",
+      "faction_raw": 2,
+      "move_type": 3,
+      "equip_flags": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "level": 99,
+      "stats": {
+        "hp_bonus_or_cur": 0,
+        "hp_max": 999,
+        "mp_bonus_or_cur": 0,
+        "mp_max": 999,
+        "atk_bonus": 0,
+        "atk": 100,
+        "def_bonus": 0,
+        "def": 400,
+        "agi_bonus": 0,
+        "agi": 120,
+        "move": 9
+      },
+      "growth_or_traits": [
+        5,
+        3,
+        0,
+        0,
+        0
+      ],
+      "exp": 0,
+      "exp_next_or_reward": 0,
+      "inventory": [],
+      "spells": [],
+      "attack_type_or_range": 4,
+      "crit_or_action_rate": 50,
+      "extra_bytes_58_67": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_hex": "0203000000000000630000e7030000e703000064000000900100007800090005030000000000000000000000000000000000000000000000043200000000000000000000"
+    }
+  ]
+}
