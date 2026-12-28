@@ -173,19 +173,19 @@ html, body {
 .dos-mini-btn:hover { background: linear-gradient(180deg, #c9a46a 0%, #9b7440 100%); border-color: #fff2a6; }
 .dos-mini-btn.gold { color: #fff2a6; font-weight: 700; }
 
-/* Title Menu (Original SYS.TAB 8-item lower-right FRAME.BLK icon+label box) */
+/* Title Menu (Original compact 2x4 bottom-right FRAME.BLK box — never obscures PCX360_00 art!) */
 .title-cmd-win {
   position: absolute;
   right: 16px;
-  bottom: 12px;
-  width: 174px;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
+  bottom: 14px;
+  width: 292px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 6px;
   z-index: 5;
 }
 .title-cmd-win .dos-item {
-  padding: 2px 6px;
+  padding: 2px 5px;
   font-size: 13px;
 }
 
@@ -418,13 +418,15 @@ html, body {
   100% { clip-path: circle(0% at 50% 50%); opacity: 0; }
 }
 
-/* Global Original 16x15 Bitmap Font Aesthetic Mode (FONT1616.BLK) */
+/* Global Original 16x15 Bitmap Font Aesthetic Mode (FONT1616.BLK bold pixel weight) */
 body.bitmap-font-mode #game-frame,
 body.bitmap-font-mode button,
 body.bitmap-font-mode input {
   font-family: "MingLiU", "PMingLiU", "SimSun", monospace;
+  font-weight: 700;
   -webkit-font-smoothing: none;
   font-smooth: never;
   letter-spacing: 1.5px;
   text-rendering: optimizeSpeed;
+  text-shadow: 1px 1px 0 #0a2a24, 0.4px 0 0 rgba(255, 255, 255, 0.35);
 }

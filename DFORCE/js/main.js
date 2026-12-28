@@ -1591,8 +1591,15 @@ function updateBattleHud() {
 function openUnitCommandMenu(unit) {
   actionState = "cmd";
   const win = $("battle-cmd-win");
-  win.style.top = "64px";
-  win.style.right = "14px";
+  // Position right beside the selected unit on screen (authentic Shining Force / DFORCE feel!)
+  const ux = Math.round((unit.x * 24 - renderer.camX) * renderer.scale);
+  const uy = Math.round((unit.y * 24 - renderer.camY) * renderer.scale);
+  const menuW = 152, menuH = 210;
+  const leftPx = ux + 56 + menuW < 710 ? Math.max(10, ux + 54) : Math.max(10, ux - menuW - 10);
+  const topPx = Math.max(46, Math.min(470 - menuH, uy - 24));
+  win.style.right = "auto";
+  win.style.left = `${leftPx}px`;
+  win.style.top = `${topPx}px`;
   win.innerHTML = `<div class="dos-win-title">${unit.name}</div>`;
 
   const targets = engine.computeAttackTargets(unit);
@@ -1686,21 +1693,49 @@ function openUnitDetailModal(unit) {
   if (unit.blindTurns > 0) statuses.push("致盲");
   const stText = statuses.length ? statuses.join("、") : "正常";
 
-  $("sys-modal-title").textContent = `狀況 — ${unit.name}（${unit.className.replace(/\s+/g, "")}）Lv.${unit.level}`;
+  const port = loader.resolveImageUrl(loader.getPortraitRelPath(unit.charId));
+  const fbg = loader.resolveImageUrl(loader.getFaceBgRelPath(unit.charId));
+  const hpPct = Math.round((unit.hp / Math.max(1, unit.hpMax)) * 100);
+  const mpPct = unit.mpMax > 0 ? Math.round((unit.mp / unit.mpMax) * 100) : 0;
+
+  $("sys-modal-title").textContent = `狀況 — ${unit.name}（${unit.className.replace(/\s+/g, "")}）`;
   const body = $("sys-modal-body");
   const spList = unit.spells.length
-    ? unit.spells.map((s) => `${s.spell_name} Lv.${s.level}`).join("　")
-    : "無";
+    ? unit.spells.map((s) => `<div style="display:flex;align-items:center;gap:4px;">${iconSpan(26 + s.spell_id)}<span>${s.spell_name} Lv.${s.level}</span></div>`).join("")
+    : `<div style="color:#cbe8e0;">無</div>`;
   const itList = unit.inventory.length
-    ? unit.inventory.map((it) => `${it.equipped ? "★" : "•"}${it.item_name}（${loader.getItemDescription(it.item_id, engine.heroName).slice(0, 20)}）`).join("<br/>")
-    : "無";
-  body.innerHTML = `<div style="padding:6px 8px;line-height:1.65;font-size:13px;">
-    <div><b>生命：</b>${unit.hp} / ${unit.hpMax}　<b>法術：</b>${unit.mp} / ${unit.mpMax}　<b>狀態：</b>${stText}</div>
-    <div><b>攻擊力：</b>${unit.atk}${w && w.atk_bonus ? " (+" + w.atk_bonus + ")" : ""}　<b>防禦力：</b>${unit.def}${w && w.def_bonus ? " (+" + w.def_bonus + ")" : ""}</div>
-    <div><b>敏捷度：</b>${unit.agi}　<b>移動力：</b>${unit.move}　<b>會心率：</b>${unit.critRate || 6}%</div>
-    <div style="margin-top:6px;border-top:1px solid rgba(255,255,255,0.2);padding-top:4px;"><b>擁有法術：</b>${spList}</div>
-    <div style="margin-top:4px;"><b>持有道具：</b><br/>${itList}</div>
-  </div>`;
+    ? unit.inventory.map((it) => `<div style="display:flex;align-items:center;gap:4px;">${it.item_id <= 51 ? iconSpan(52 + it.item_id) : ""}<span>${it.equipped ? "★" : ""}${it.item_name}</span></div>`).join("")
+    : `<div style="color:#cbe8e0;">無</div>`;
+
+  body.innerHTML = `<div style="display:flex;gap:10px;padding:4px 4px 8px;align-items:flex-start;">
+      <div style="width:84px;flex-shrink:0;text-align:center;">
+        <div class="dlg-port" style="width:80px;height:80px;margin:0 auto 4px;background-image:url('${fbg.url}');background-size:cover;">
+          <img src="${port.url}" class="${port.isHD ? "port-img" : "port-img pixel-blink"}" alt="" />
+        </div>
+        <div style="color:#fff2a6;font-weight:700;font-size:13px;">Lv.${unit.level}</div>
+        <div style="font-size:11px;color:#cbe8e0;">${stText}</div>
+      </div>
+      <div style="flex:1;font-size:12px;line-height:1.6;">
+        <div><b>生命：</b>${unit.hp} / ${unit.hpMax}
+          <div style="height:5px;background:#0a2a24;border:1px solid #d8cccc;margin:1px 0 4px;"><div style="height:100%;width:${hpPct}%;background:#4ade80;"></div></div>
+        </div>
+        <div><b>法術：</b>${unit.mp} / ${unit.mpMax}
+          <div style="height:5px;background:#0a2a24;border:1px solid #d8cccc;margin:1px 0 5px;"><div style="height:100%;width:${mpPct}%;background:#38bdf8;"></div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;">
+          <div><b>攻擊力：</b>${unit.atk}${w && w.atk_bonus ? "+" + w.atk_bonus : ""}</div>
+          <div><b>防禦力：</b>${unit.def}${w && w.def_bonus ? "+" + w.def_bonus : ""}</div>
+          <div><b>敏捷度：</b>${unit.agi}</div>
+          <div><b>移動力：</b>${unit.move}</div>
+          <div><b>會心率：</b>${unit.critRate || 6}%</div>
+          <div><b>經驗值：</b>${unit.exp}/100</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:2px solid #483636;padding-top:6px;font-size:12px;">
+      <div><div style="color:#fff2a6;font-weight:700;margin-bottom:3px;">擁有法術</div>${spList}</div>
+      <div><div style="color:#fff2a6;font-weight:700;margin-bottom:3px;">持有道具</div>${itList}</div>
+    </div>`;
   modal.classList.remove("hidden");
 }
 
@@ -1747,6 +1782,7 @@ function openBattleConditionModal() {
 
 function openBattleSystemMenu() {
   const win = $("battle-cmd-win");
+  win.style.left = "auto";
   win.style.top = "64px";
   win.style.right = "14px";
   win.innerHTML = `<div class="dos-win-title">戰場選單</div>`;
@@ -2512,13 +2548,15 @@ function bindEvents() {
         return;
       }
       const items = getTitleItems();
-      if (e.key === "ArrowDown" || e.key === "s") {
+      if (e.key === "ArrowDown" || e.key === "s" || e.key === "ArrowRight" || e.key === "d") {
         e.preventDefault();
-        do { titleCursor = (titleCursor + 1) % items.length; } while (items[titleCursor].disabled);
+        const step = (e.key === "ArrowDown" || e.key === "s") ? 2 : 1;
+        do { titleCursor = (titleCursor + step) % items.length; } while (items[titleCursor].disabled);
         audio.playSfx(0); renderTitleMenu();
-      } else if (e.key === "ArrowUp" || e.key === "w") {
+      } else if (e.key === "ArrowUp" || e.key === "w" || e.key === "ArrowLeft" || e.key === "a") {
         e.preventDefault();
-        do { titleCursor = (titleCursor - 1 + items.length) % items.length; } while (items[titleCursor].disabled);
+        const step = (e.key === "ArrowUp" || e.key === "w") ? 2 : 1;
+        do { titleCursor = (titleCursor - step + items.length) % items.length; } while (items[titleCursor].disabled);
         audio.playSfx(0); renderTitleMenu();
       } else if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
