@@ -62,10 +62,16 @@ const STORY_SLIDES = [
 
 // Authentic TALK.BLK pre-battle dialogue ranges per stage
 const STAGE_DIALOGUES = {
-  0: [81, 82, 83, 84, 86, 88, 89, 90, 91, 92],                      // Throne room briefing -> Stage 0
-  1: [95, 96, 97, 99, 100, 101, 104, 105],                          // Post-Temple / Archmage Orusia briefing
+  0: [81, 82, 83, 84, 86, 88, 89, 90, 91, 92],                      // 戰士們的初陣
+  1: [95, 96, 97, 99, 100, 101, 104, 105],                          // 古代神殿之戰
   3: [292, 293, 295],                                               // 馬蘭村的陷阱
+  5: [399, 424, 425],                                               // 地下岩洞救援行動（丹托）
   6: [325, 326, 332],                                               // 巴魯薩城戰役
+  7: [509, 518],                                                    // 大聖堂的危機
+  10: [611, 612, 615],                                              // 血戰斷魂橋
+  12: [728, 732],                                                   // 強襲魔軍要塞
+  18: [846, 847, 849, 850],                                         // 神秘的龍穴
+  21: [1032, 1038, 1040],                                           // 前往古代之塔
   29: [1155, 1156, 1157],                                           // 復活的大魔王洛馬決戰
   30: [1426, 1159, 1160, 1161, 1162, 1163, 1164, 1165, 1166, 1167, 1168], // 精訊工作室反修改彩蛋！
 };
@@ -803,6 +809,8 @@ async function executeAttackSequence(attacker, defender) {
 }
 
 async function playPhysicalCutscene(attacker, defender, bgId, events) {
+  audio.playSfx(3);
+  if (battleAnim.speedMultiplier === 0) return;
   const modal = $("battle-cutscene");
   const hit1 = events.find((e) => e.type === "attack");
   const hit2 = events.find((e) => e.type === "counter");
@@ -824,6 +832,8 @@ async function playPhysicalCutscene(attacker, defender, bgId, events) {
 }
 
 async function playMagicCutscene(caster, bgId, spellId, spellName, events, level = 1) {
+  audio.playSfx(5);
+  if (battleAnim.speedMultiplier === 0) return;
   const modal = $("battle-cutscene");
   $("cs-log").textContent = `${caster.name} 施展法術【${spellName}】！`;
   modal.classList.remove("hidden");
@@ -1079,6 +1089,18 @@ function bindEvents() {
   // Battle HUD
   $("stage-select").onchange = (e) => startStage(Number(e.target.value));
   $("bgm-select").onchange = (e) => audio.playBgm(Number(e.target.value));
+  const speedModes = [
+    { mult: 1.0, label: "⚡ 動畫:標準" },
+    { mult: 0.4, label: "⚡ 動畫:快速" },
+    { mult: 0.0, label: "⚡ 動畫:關閉" },
+  ];
+  let speedIdx = 0;
+  $("btn-anim-speed").onclick = () => {
+    speedIdx = (speedIdx + 1) % speedModes.length;
+    battleAnim.speedMultiplier = speedModes[speedIdx].mult;
+    $("btn-anim-speed").textContent = speedModes[speedIdx].label;
+    audio.playSfx(0);
+  };
   $("btn-bgm").onclick = () => { $("btn-bgm").textContent = audio.toggleBgm() ? "🎵 BGM" : "🔇 BGM"; };
   $("btn-sfx").onclick = () => { $("btn-sfx").textContent = audio.toggleSfx() ? "🔊 音效" : "🔇 音效"; };
   $("btn-save").onclick = () => openSaveModal("save");

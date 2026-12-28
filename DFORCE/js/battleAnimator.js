@@ -9,6 +9,7 @@ export class BattleAnimator {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
     this.loader = loader;
+    this.speedMultiplier = 1.0; // 1.0 = normal, 0.4 = fast, 0 = off
   }
 
   _drawHpHud(ctx, W, leftUnit, leftHp, rightUnit, rightHp) {
@@ -85,7 +86,7 @@ export class BattleAnimator {
       const rightU = actorOnRight ? actor : target;
       this._drawHpHud(ctx, W, leftU, hpState.left, rightU, hpState.right);
 
-      const tickDelay = Math.max(2, delays[i] || 3) * 42;
+      const tickDelay = Math.max(12, Math.round(Math.max(2, delays[i] || 3) * 42 * this.speedMultiplier));
       await new Promise((r) => setTimeout(r, tickDelay));
     }
   }
@@ -141,7 +142,7 @@ export class BattleAnimator {
       if (bgRes) ctx.drawImage(bgRes.img, 0, 0, W, H);
       const mf = frames[i];
       if (mf && mf.res) ctx.drawImage(mf.res.img, mf.x, mf.y, mf.w, mf.h);
-      await new Promise((r) => setTimeout(r, 80));
+      await new Promise((r) => setTimeout(r, Math.max(16, Math.round(80 * this.speedMultiplier))));
     }
   }
 }
