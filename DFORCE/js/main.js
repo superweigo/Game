@@ -1207,13 +1207,60 @@ function bindEvents() {
     }
   });
 
-  // Authentic DOS Keyboard Controls across all screens!
+  // Helper: authentic DOS keyboard navigation for any visible .dos-item menu container
+  function handleDosMenuKey(containerId, e, onEsc = null) {
+    const box = $(containerId);
+    if (!box || box.classList.contains("hidden")) return false;
+    const btns = Array.from(box.querySelectorAll("button.dos-item:not(:disabled)"));
+    if (!btns.length) return false;
+    let cur = btns.findIndex((b) => b.classList.contains("active"));
+    if (cur < 0) cur = 0;
+
+    if (e.key === "ArrowDown" || e.key === "s") {
+      e.preventDefault();
+      btns.forEach((b) => b.classList.remove("active"));
+      const next = (cur + 1) % btns.length;
+      btns[next].classList.add("active");
+      btns[next].scrollIntoView({ block: "nearest" });
+      audio.playSfx(0);
+      return true;
+    }
+    if (e.key === "ArrowUp" || e.key === "w") {
+      e.preventDefault();
+      btns.forEach((b) => b.classList.remove("active"));
+      const prev = (cur - 1 + btns.length) % btns.length;
+      btns[prev].classList.add("active");
+      btns[prev].scrollIntoView({ block: "nearest" });
+      audio.playSfx(0);
+      return true;
+    }
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      btns[cur].click();
+      return true;
+    }
+    if (e.key === "Escape" && onEsc) {
+      e.preventDefault();
+      onEsc();
+      return true;
+    }
+    return false;
+  }
+
+  // Authentic DOS Keyboard Controls across all screens & menus!
   window.addEventListener("keydown", (e) => {
+    // 1. Shared System Modal (Save / Load / Settings / Stage Select)
     if (!$("system-modal").classList.contains("hidden")) {
+      if (handleDosMenuKey("sys-modal-body", e, () => { $("system-modal").classList.add("hidden"); audio.playSfx(2); })) return;
       if (e.key === "Escape") { $("system-modal").classList.add("hidden"); audio.playSfx(2); }
       return;
     }
+    // 2. Title Screen
     if (mode === "title") {
+      if (!$("title-dlg").classList.contains("hidden")) {
+        if (e.key === "Escape") { $("title-dlg").classList.add("hidden"); audio.playSfx(0); }
+        return;
+      }
       const items = getTitleItems();
       if (e.key === "ArrowDown" || e.key === "s") {
         e.preventDefault();
@@ -1229,16 +1276,46 @@ function bindEvents() {
       }
       return;
     }
+    // 3. Story Opening
     if (mode === "story") {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); advanceStory(); }
       else if (e.key === "Escape") { e.preventDefault(); startStage(0); }
       return;
     }
-    if (mode === "music" && e.key === "Escape") {
-      audio.stopBgm(); showScreen("title");
+    // 4. World Map
+    if (mode === "world") {
+      if (!$("world-sub-win").classList.contains("hidden")) {
+        if (e.key === "Escape") { $("world-sub-win").classList.add("hidden"); audio.playSfx(2); }
+        return;
+      }
+      if (handleDosMenuKey("world-cmd-win", e)) return;
       return;
     }
+    // 5. Music Room
+    if (mode === "music") {
+      if (handleDosMenuKey("music-bgm-list", e, () => { audio.stopBgm(); showScreen("title"); })) return;
+      if (e.key === "Escape") { audio.stopBgm(); showScreen("title"); }
+      return;
+    }
+    // 6. Tactical Battle
     if (mode === "battle" && actionState !== "enemy_turn" && $("dialogue-modal").classList.contains("hidden")) {
+      // If Spell/Item submenu is open, route keys there first
+      if (handleDosMenuKey("battle-sub-win", e, () => {
+        $("battle-sub-win").classList.add("hidden");
+        audio.playSfx(2);
+        if (renderer.selectedUnit) openUnitCommandMenu(renderer.selectedUnit);
+      })) return;
+      // If Context Command Menu or Battle System Menu is open, route keys there first
+      if (handleDosMenuKey("battle-cmd-win", e, () => {
+        $("battle-cmd-win").classList.add("hidden");
+        audio.playSfx(2);
+        if (renderer.selectedUnit && renderer.selectedUnit.moved && !renderer.selectedUnit.acted) {
+          engine.undoMove(renderer.selectedUnit); enterMoveMode(renderer.selectedUnit);
+        } else {
+          clearSelection();
+        }
+      })) return;
+
       let moved = false;
       if (e.key === "ArrowUp" || e.key === "w") { cursorTile.y = Math.max(0, cursorTile.y - 1); moved = true; }
       else if (e.key === "ArrowDown" || e.key === "s") { cursorTile.y = Math.min(engine.map.height - 1, cursorTile.y + 1); moved = true; }
@@ -1247,7 +1324,7 @@ function bindEvents() {
       if (moved) {
         e.preventDefault();
         renderer.hoverTile = { ...cursorTile };
-        renderer.centerOnTile(cursorTile.x, cursorTile.y);
+        renderer.ensureTileVisible(cursorTile.x, cursorTile.y, 2);
         updateBattleHud();
         showUnitStatus(engine.getUnitAt(cursorTile.x, cursorTile.y) || renderer.selectedUnit);
         return;

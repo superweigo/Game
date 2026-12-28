@@ -42,6 +42,25 @@ export class MapRenderer {
     this.stautImg = staut ? staut.img : null;
   }
 
+  ensureTileVisible(tx, ty, marginTiles = 2) {
+    if (!this.engine.map) return;
+    const viewW = this.canvas.width / this.scale;
+    const viewH = this.canvas.height / this.scale;
+    const mapW = this.engine.map.width * TILE_PX;
+    const mapH = this.engine.map.height * TILE_PX;
+    const px = tx * TILE_PX;
+    const py = ty * TILE_PX;
+    const m = marginTiles * TILE_PX;
+
+    if (px < this.camX + m) this.camX = px - m;
+    else if (px + TILE_PX > this.camX + viewW - m) this.camX = px + TILE_PX - viewW + m;
+    if (py < this.camY + m) this.camY = py - m;
+    else if (py + TILE_PX > this.camY + viewH - m) this.camY = py + TILE_PX - viewH + m;
+
+    this.camX = Math.max(0, Math.min(Math.max(0, mapW - viewW), this.camX));
+    this.camY = Math.max(0, Math.min(Math.max(0, mapH - viewH), this.camY));
+  }
+
   centerOnTile(tx, ty) {
     const viewW = this.canvas.width / this.scale;
     const viewH = this.canvas.height / this.scale;
@@ -270,16 +289,29 @@ export class MapRenderer {
       }
     }
 
-    // 5. Hover cursor
+    // 5. Authentic pulsing DOS corner-bracket tactical cursor
     if (
       this.hoverTile.x >= 0 &&
       this.hoverTile.y >= 0 &&
       this.hoverTile.x < map.width &&
       this.hoverTile.y < map.height
     ) {
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(this.hoverTile.x * TILE_PX + 0.5, this.hoverTile.y * TILE_PX + 0.5, TILE_PX - 1, TILE_PX - 1);
+      const cx = this.hoverTile.x * TILE_PX;
+      const cy = this.hoverTile.y * TILE_PX;
+      const b = 6;
+      const pulseCol = Math.floor(this.animTime * 6) % 2 === 0 ? "#ffe878" : "#ffffff";
+      ctx.strokeStyle = "#000";
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(cx + 0.5, cy + 0.5, TILE_PX - 1, TILE_PX - 1);
+      ctx.strokeStyle = pulseCol;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      // 4 crisp corner brackets
+      ctx.moveTo(cx + 1, cy + b); ctx.lineTo(cx + 1, cy + 1); ctx.lineTo(cx + b, cy + 1);
+      ctx.moveTo(cx + TILE_PX - b, cy + 1); ctx.lineTo(cx + TILE_PX - 1, cy + 1); ctx.lineTo(cx + TILE_PX - 1, cy + b);
+      ctx.moveTo(cx + 1, cy + TILE_PX - b); ctx.lineTo(cx + 1, cy + TILE_PX - 1); ctx.lineTo(cx + b, cy + TILE_PX - 1);
+      ctx.moveTo(cx + TILE_PX - b, cy + TILE_PX - 1); ctx.lineTo(cx + TILE_PX - 1, cy + TILE_PX - 1); ctx.lineTo(cx + TILE_PX - 1, cy + TILE_PX - b);
+      ctx.stroke();
     }
 
     // 6. Floating damage / heal / level-up text
