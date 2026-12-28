@@ -255,39 +255,39 @@ export class MapRenderer {
       ctx.stroke();
     }
 
-    // 3B. Draw Battlefield Treasure Chests (16X16.BLK) & Animated Braziers (FIRE.BLK)
+    // 3B. Draw Battlefield Treasure Chests (crisp pixel chest) & Animated Blue Magic Braziers (FIRE.BLK 24x24)
     if (this.engine.chests && this.engine.chests.length) {
       for (const ch of this.engine.chests) {
         const px = ch.x * TILE_PX;
         const py = ch.y * TILE_PX;
-        if (this.icon16Img) {
-          const idx = ch.opened ? 3 : 2;
-          ctx.drawImage(this.icon16Img, (idx % 8) * 16, Math.floor(idx / 8) * 16, 16, 16, px + 4, py + 4, 16, 16);
-        } else {
-          ctx.fillStyle = ch.opened ? "#6b7280" : "#f59e0b";
-          ctx.fillRect(px + 5, py + 6, 14, 12);
-        }
+        // Crisp 16x14 pixel-art treasure chest
+        ctx.fillStyle = "#3b2314";
+        ctx.fillRect(px + 4, py + 6, 16, 12);
+        ctx.fillStyle = ch.opened ? "#57534e" : "#b45309";
+        ctx.fillRect(px + 5, py + 7, 14, 10);
+        ctx.fillStyle = ch.opened ? "#78716c" : "#fbbf24";
+        ctx.fillRect(px + 5, py + 7, 14, 4);
+        ctx.fillStyle = ch.opened ? "#292524" : "#fef08a";
+        ctx.fillRect(px + 10, py + 10, 4, 3);
         if (!ch.opened) {
           ctx.strokeStyle = `rgba(255, 242, 166, ${0.45 + 0.45 * Math.sin(this.animTime * 6)})`;
           ctx.lineWidth = 1;
-          ctx.strokeRect(px + 3, py + 3, 18, 18);
+          ctx.strokeRect(px + 3, py + 5, 18, 14);
         }
       }
     }
 
-    // Animated FIRE.BLK flame braziers flanking the Boss position
+    // Animated FIRE.BLK blue magic flame (216x48 = 9 cols x 2 rows of 24x24; row 1 cols 3..7 = blue flame)
     const bossUnit = this.engine.units
       .filter((u) => u.faction === "enemy" && u.alive)
       .sort((a, b) => b.level - a.level || b.hpMax - a.hpMax)[0];
     if (bossUnit && this.fireImg) {
-      const fFrame = Math.floor(this.animTime * 7) % 4;
-      const fw = Math.max(16, Math.floor(this.fireImg.width / 4));
-      const fh = Math.min(24, this.fireImg.height);
+      const fCol = 3 + (Math.floor(this.animTime * 6) % 5);
       const bx1 = Math.max(0, bossUnit.x - 1) * TILE_PX;
       const bx2 = Math.min(map.width - 1, bossUnit.x + 1) * TILE_PX;
       const by = bossUnit.y * TILE_PX;
-      ctx.drawImage(this.fireImg, fFrame * fw, 0, fw, fh, bx1 + 4, by + 2, 16, 18);
-      ctx.drawImage(this.fireImg, ((fFrame + 2) % 4) * fw, 0, fw, fh, bx2 + 4, by + 2, 16, 18);
+      ctx.drawImage(this.fireImg, fCol * 24, 24, 24, 24, bx1 + 3, by + 2, 18, 18);
+      ctx.drawImage(this.fireImg, (3 + ((fCol + 2) % 5)) * 24, 24, 24, 24, bx2 + 3, by + 2, 18, 18);
     }
 
     // 4. Units (sorted by Y for clean overlap)
@@ -333,26 +333,21 @@ export class MapRenderer {
       ctx.fillStyle = u.faction === "ally" ? (hpRatio > 0.35 ? "#4ade80" : "#facc15") : "#f87171";
       ctx.fillRect(drawX + 2, drawY + TILE_PX - 4, Math.round((TILE_PX - 4) * hpRatio), 3);
 
-      // Status effect icon badge from STAUT.BLK (15x 16x16 icons)
-      if (this.stautImg) {
+      // Authentic 16X16.BLK status badges (160x16 = 10x 16x16: 0=Sleep, 1=Blind, 2=Silence, 3=Poison/Paralyze)
+      if (this.icon16Img) {
         let iconIdx = -1;
-        if (u.poisonTurns > 0) iconIdx = 0;
-        else if (u.paralyzeTurns > 0) iconIdx = 1;
-        else if (u.sleepTurns > 0) iconIdx = 2;
-        else if (u.silenceTurns > 0) iconIdx = 3;
-        else if (u.blindTurns > 0) iconIdx = 4;
-        else if (u.atkBuff > 0 || u.defBuff > 0) iconIdx = 6;
+        if (u.sleepTurns > 0) iconIdx = 0;
+        else if (u.blindTurns > 0) iconIdx = 1;
+        else if (u.silenceTurns > 0) iconIdx = 2;
+        else if (u.poisonTurns > 0 || u.paralyzeTurns > 0) iconIdx = 3;
         if (iconIdx >= 0) {
-          ctx.drawImage(this.stautImg, iconIdx * 16, 0, 16, 16, drawX + 13, drawY - 3, 10, 10);
+          ctx.drawImage(this.icon16Img, iconIdx * 16, 0, 16, 16, drawX + 12, drawY - 4, 12, 12);
         }
       }
 
-      // Faction leader / Boss emblem from MARK.BLK
+      // Faction leader / Boss emblem from MARK.BLK (single 8x8 sprite!)
       if (this.markImg && (u.charId === this.engine.getHeroCharId() || (bossUnit && u.uid === bossUnit.uid))) {
-        const mw = Math.min(16, this.markImg.width);
-        const mh = Math.min(16, this.markImg.height);
-        const mx = u.faction === "ally" ? 0 : Math.min(this.markImg.width - mw, mw);
-        ctx.drawImage(this.markImg, mx, 0, mw, mh, drawX + 1, drawY - 4, 10, 10);
+        ctx.drawImage(this.markImg, 0, 0, 8, 8, drawX + 1, drawY - 4, 8, 8);
       }
 
       // Selected highlight box
@@ -407,20 +402,24 @@ export class MapRenderer {
     // 8. Off-screen reachable tile directional arrows (shows player they can scroll!)
     this._drawOffscreenIndicators(ctx, x0, y0, x1, y1);
 
-    // 9. Authentic PAUSE.BLK Overlay when battle is paused [P]
+    // 9. Authentic DOS Pause Overlay when battle is paused [P]
     if (this.paused) {
       ctx.save();
-      ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
+      ctx.fillStyle = "rgba(0, 0, 0, 0.56)";
       ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-      if (this.pauseImg) {
-        const pw = Math.min(240, this.pauseImg.width * 2);
-        const ph = Math.min(96, this.pauseImg.height * 2);
-        ctx.drawImage(this.pauseImg, (this.canvas.width - pw) / 2, (this.canvas.height - ph) / 2 - 12, pw, ph);
-      }
-      ctx.font = "bold 16px PMingLiU, serif";
+      const bx = this.canvas.width / 2 - 120, by = this.canvas.height / 2 - 34;
+      ctx.fillStyle = "#1b7867";
+      ctx.fillRect(bx, by, 240, 68);
+      ctx.strokeStyle = "#d8cccc";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(bx, by, 240, 68);
+      ctx.font = "bold 18px PMingLiU, serif";
       ctx.textAlign = "center";
       ctx.fillStyle = "#fff2a6";
-      ctx.fillText("遊戲暫停 — 按 [P] 繼續", this.canvas.width / 2, this.canvas.height / 2 + 54);
+      ctx.fillText("── 遊戲暫停 ──", this.canvas.width / 2, by + 30);
+      ctx.font = "13px PMingLiU, serif";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText("按 [P] 鍵繼續遊戲", this.canvas.width / 2, by + 54);
       ctx.restore();
     }
   }

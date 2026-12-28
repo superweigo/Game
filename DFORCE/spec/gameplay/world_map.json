@@ -1,1168 +1,712 @@
 {
   "bigmap_tab": {
     "source": "TAB/BIGMAP.TAB",
-    "width": 64,
-    "height": 64,
+    "width": 80,
+    "height": 50,
     "tail_4_bytes_hex": "00003f2b",
-    "nonzero_cell_count": 193,
+    "nonzero_cell_count": 117,
     "cells": [
       {
         "x": 12,
-        "y": 10,
+        "y": 8,
         "value": 28,
         "location_name": "龍穴"
       },
       {
-        "x": 49,
-        "y": 12,
+        "x": 17,
+        "y": 10,
         "value": 27,
         "location_name": "多拉肯∼龍穴"
       },
       {
-        "x": 14,
-        "y": 13,
+        "x": 46,
+        "y": 10,
         "value": 19,
         "location_name": "吉普塞的小村莊"
       },
       {
-        "x": 15,
-        "y": 13,
+        "x": 47,
+        "y": 10,
         "value": 19,
         "location_name": "吉普塞的小村莊"
       },
       {
-        "x": 25,
-        "y": 13,
+        "x": 57,
+        "y": 10,
         "value": 16,
         "location_name": "斷魂橋"
       },
       {
-        "x": 33,
-        "y": 13,
+        "x": 65,
+        "y": 10,
         "value": 15,
         "location_name": "帕米歐斯平原"
       },
       {
-        "x": 34,
-        "y": 13,
+        "x": 66,
+        "y": 10,
         "value": 15,
         "location_name": "帕米歐斯平原"
       },
       {
-        "x": 30,
-        "y": 14,
+        "x": 46,
+        "y": 11,
         "value": 19,
         "location_name": "吉普塞的小村莊"
       },
       {
-        "x": 31,
-        "y": 14,
+        "x": 47,
+        "y": 11,
         "value": 19,
         "location_name": "吉普塞的小村莊"
-      },
-      {
-        "x": 36,
-        "y": 14,
-        "value": 17,
-        "location_name": "吉普塞人的營地"
-      },
-      {
-        "x": 37,
-        "y": 14,
-        "value": 17,
-        "location_name": "吉普塞人的營地"
       },
       {
         "x": 52,
-        "y": 15,
+        "y": 11,
         "value": 17,
         "location_name": "吉普塞人的營地"
       },
       {
         "x": 53,
-        "y": 15,
+        "y": 11,
         "value": 17,
         "location_name": "吉普塞人的營地"
       },
       {
-        "x": 39,
-        "y": 16,
+        "x": 52,
+        "y": 12,
+        "value": 17,
+        "location_name": "吉普塞人的營地"
+      },
+      {
+        "x": 53,
+        "y": 12,
+        "value": 17,
+        "location_name": "吉普塞人的營地"
+      },
+      {
+        "x": 23,
+        "y": 13,
         "value": 26,
         "location_name": "多拉肯村"
       },
       {
-        "x": 40,
-        "y": 16,
+        "x": 24,
+        "y": 13,
         "value": 26,
         "location_name": "多拉肯村"
       },
       {
-        "x": 59,
-        "y": 16,
+        "x": 43,
+        "y": 13,
         "value": 20,
         "location_name": "妖魔要塞"
       },
       {
-        "x": 55,
-        "y": 17,
+        "x": 23,
+        "y": 14,
         "value": 26,
         "location_name": "多拉肯村"
       },
       {
-        "x": 56,
-        "y": 17,
+        "x": 24,
+        "y": 14,
         "value": 26,
         "location_name": "多拉肯村"
       },
       {
-        "x": 47,
-        "y": 19,
+        "x": 63,
+        "y": 15,
         "value": 14,
         "location_name": "艾隆鎮的礦場"
       },
       {
         "x": 49,
-        "y": 20,
+        "y": 16,
         "value": 18,
         "location_name": "巴斯克高地"
       },
       {
         "x": 50,
-        "y": 20,
+        "y": 16,
         "value": 18,
         "location_name": "巴斯克高地"
       },
       {
-        "x": 35,
-        "y": 21,
+        "x": 19,
+        "y": 17,
         "value": 29,
         "location_name": "多拉肯∼巴魯庫斯"
       },
       {
-        "x": 49,
-        "y": 21,
+        "x": 33,
+        "y": 17,
         "value": 23,
         "location_name": "華特爾城"
       },
       {
-        "x": 50,
-        "y": 21,
+        "x": 34,
+        "y": 17,
         "value": 23,
         "location_name": "華特爾城"
       },
       {
-        "x": 57,
-        "y": 21,
+        "x": 41,
+        "y": 17,
         "value": 21,
         "location_name": "要塞的秘密港ㄇ"
       },
       {
-        "x": 1,
-        "y": 22,
+        "x": 49,
+        "y": 17,
         "value": 18,
         "location_name": "巴斯克高地"
       },
       {
-        "x": 2,
-        "y": 22,
+        "x": 50,
+        "y": 17,
         "value": 18,
         "location_name": "巴斯克高地"
       },
       {
-        "x": 12,
-        "y": 22,
+        "x": 60,
+        "y": 17,
         "value": 9,
         "location_name": "丹托鎮"
       },
       {
-        "x": 13,
-        "y": 22,
+        "x": 61,
+        "y": 17,
         "value": 9,
         "location_name": "丹托鎮"
       },
       {
-        "x": 20,
-        "y": 22,
+        "x": 68,
+        "y": 17,
         "value": 13,
         "location_name": "艾隆鎮"
       },
       {
-        "x": 21,
-        "y": 22,
+        "x": 69,
+        "y": 17,
         "value": 13,
         "location_name": "艾隆鎮"
       },
       {
-        "x": 27,
-        "y": 22,
+        "x": 75,
+        "y": 17,
         "value": 12,
         "location_name": "皇家大聖堂"
       },
       {
-        "x": 28,
-        "y": 22,
+        "x": 76,
+        "y": 17,
         "value": 12,
         "location_name": "皇家大聖堂"
       },
       {
-        "x": 1,
-        "y": 23,
+        "x": 33,
+        "y": 18,
         "value": 23,
         "location_name": "華特爾城"
       },
       {
-        "x": 2,
-        "y": 23,
+        "x": 34,
+        "y": 18,
         "value": 23,
         "location_name": "華特爾城"
       },
       {
-        "x": 28,
-        "y": 23,
+        "x": 60,
+        "y": 18,
         "value": 9,
         "location_name": "丹托鎮"
       },
       {
-        "x": 29,
-        "y": 23,
+        "x": 61,
+        "y": 18,
         "value": 9,
         "location_name": "丹托鎮"
       },
       {
-        "x": 36,
-        "y": 23,
+        "x": 68,
+        "y": 18,
         "value": 13,
         "location_name": "艾隆鎮"
       },
       {
-        "x": 37,
-        "y": 23,
+        "x": 69,
+        "y": 18,
         "value": 13,
         "location_name": "艾隆鎮"
       },
       {
-        "x": 43,
-        "y": 23,
+        "x": 75,
+        "y": 18,
         "value": 12,
         "location_name": "皇家大聖堂"
       },
       {
-        "x": 44,
-        "y": 23,
+        "x": 76,
+        "y": 18,
         "value": 12,
         "location_name": "皇家大聖堂"
       },
       {
-        "x": 41,
-        "y": 24,
+        "x": 57,
+        "y": 19,
         "value": 10,
         "location_name": "丹托鎮的地下洞穴"
       },
       {
         "x": 39,
-        "y": 25,
+        "y": 20,
         "value": 22,
         "location_name": "港ㄇ∼華特爾"
       },
       {
-        "x": 0,
-        "y": 26,
+        "x": 64,
+        "y": 20,
         "value": 8,
         "location_name": "巴魯薩∼丹托"
       },
       {
+        "x": 72,
+        "y": 20,
+        "value": 11,
+        "location_name": "魔軍的營地"
+      },
+      {
+        "x": 73,
+        "y": 20,
+        "value": 11,
+        "location_name": "魔軍的營地"
+      },
+      {
+        "x": 18,
+        "y": 21,
+        "value": 30,
+        "location_name": "巴魯庫斯堡"
+      },
+      {
+        "x": 19,
+        "y": 21,
+        "value": 30,
+        "location_name": "巴魯庫斯堡"
+      },
+      {
+        "x": 72,
+        "y": 21,
+        "value": 11,
+        "location_name": "魔軍的營地"
+      },
+      {
+        "x": 73,
+        "y": 21,
+        "value": 11,
+        "location_name": "魔軍的營地"
+      },
+      {
+        "x": 7,
+        "y": 22,
+        "value": 39,
+        "location_name": "浮游要塞"
+      },
+      {
         "x": 8,
-        "y": 26,
-        "value": 11,
-        "location_name": "魔軍的營地"
-      },
-      {
-        "x": 9,
-        "y": 26,
-        "value": 11,
-        "location_name": "魔軍的營地"
-      },
-      {
-        "x": 34,
-        "y": 26,
-        "value": 30,
-        "location_name": "巴魯庫斯堡"
-      },
-      {
-        "x": 35,
-        "y": 26,
-        "value": 30,
-        "location_name": "巴魯庫斯堡"
-      },
-      {
-        "x": 24,
-        "y": 27,
-        "value": 11,
-        "location_name": "魔軍的營地"
-      },
-      {
-        "x": 25,
-        "y": 27,
-        "value": 11,
-        "location_name": "魔軍的營地"
-      },
-      {
-        "x": 39,
-        "y": 27,
+        "y": 22,
         "value": 39,
         "location_name": "浮游要塞"
       },
       {
-        "x": 40,
-        "y": 27,
-        "value": 39,
-        "location_name": "浮游要塞"
-      },
-      {
-        "x": 50,
-        "y": 27,
+        "x": 18,
+        "y": 22,
         "value": 30,
         "location_name": "巴魯庫斯堡"
       },
       {
-        "x": 51,
-        "y": 27,
+        "x": 19,
+        "y": 22,
         "value": 30,
         "location_name": "巴魯庫斯堡"
       },
       {
-        "x": 55,
-        "y": 28,
+        "x": 7,
+        "y": 23,
         "value": 39,
         "location_name": "浮游要塞"
       },
       {
-        "x": 56,
-        "y": 28,
+        "x": 8,
+        "y": 23,
         "value": 39,
         "location_name": "浮游要塞"
       },
       {
-        "x": 52,
-        "y": 29,
+        "x": 68,
+        "y": 23,
         "value": 7,
         "location_name": "巴魯薩城"
       },
       {
-        "x": 53,
-        "y": 29,
+        "x": 69,
+        "y": 23,
         "value": 7,
         "location_name": "巴魯薩城"
       },
       {
         "x": 29,
-        "y": 30,
+        "y": 24,
         "value": 25,
         "location_name": "華特爾∼多拉肯"
       },
       {
-        "x": 4,
-        "y": 31,
+        "x": 68,
+        "y": 24,
         "value": 7,
         "location_name": "巴魯薩城"
       },
       {
-        "x": 5,
-        "y": 31,
+        "x": 69,
+        "y": 24,
         "value": 7,
         "location_name": "巴魯薩城"
       },
       {
-        "x": 51,
-        "y": 32,
-        "value": 31,
-        "location_name": "安遜城"
-      },
-      {
-        "x": 52,
-        "y": 32,
-        "value": 31,
-        "location_name": "安遜城"
-      },
-      {
-        "x": 4,
-        "y": 33,
-        "value": 24,
-        "location_name": "海底神殿"
-      },
-      {
-        "x": 5,
-        "y": 33,
-        "value": 24,
-        "location_name": "海底神殿"
-      },
-      {
-        "x": 32,
-        "y": 33,
-        "value": 6,
-        "location_name": "馬蘭村"
-      },
-      {
-        "x": 33,
-        "y": 33,
-        "value": 6,
-        "location_name": "馬蘭村"
-      },
-      {
-        "x": 3,
-        "y": 34,
-        "value": 31,
-        "location_name": "安遜城"
-      },
-      {
-        "x": 4,
-        "y": 34,
+        "x": 19,
+        "y": 26,
         "value": 31,
         "location_name": "安遜城"
       },
       {
         "x": 20,
-        "y": 34,
+        "y": 26,
+        "value": 31,
+        "location_name": "安遜城"
+      },
+      {
+        "x": 36,
+        "y": 26,
         "value": 24,
         "location_name": "海底神殿"
       },
       {
-        "x": 21,
-        "y": 34,
+        "x": 37,
+        "y": 26,
         "value": 24,
         "location_name": "海底神殿"
       },
       {
-        "x": 48,
-        "y": 34,
+        "x": 64,
+        "y": 26,
         "value": 6,
         "location_name": "馬蘭村"
       },
       {
-        "x": 49,
-        "y": 34,
+        "x": 65,
+        "y": 26,
         "value": 6,
         "location_name": "馬蘭村"
       },
       {
-        "x": 26,
-        "y": 36,
+        "x": 19,
+        "y": 27,
+        "value": 31,
+        "location_name": "安遜城"
+      },
+      {
+        "x": 20,
+        "y": 27,
+        "value": 31,
+        "location_name": "安遜城"
+      },
+      {
+        "x": 36,
+        "y": 27,
+        "value": 24,
+        "location_name": "海底神殿"
+      },
+      {
+        "x": 37,
+        "y": 27,
+        "value": 24,
+        "location_name": "海底神殿"
+      },
+      {
+        "x": 64,
+        "y": 27,
+        "value": 6,
+        "location_name": "馬蘭村"
+      },
+      {
+        "x": 65,
+        "y": 27,
+        "value": 6,
+        "location_name": "馬蘭村"
+      },
+      {
+        "x": 10,
+        "y": 29,
         "value": 37,
         "location_name": "魔法師的巢穴"
       },
       {
-        "x": 33,
-        "y": 36,
+        "x": 17,
+        "y": 29,
         "value": 35,
         "location_name": "安遜∼遺忘之城"
       },
       {
-        "x": 14,
-        "y": 37,
+        "x": 62,
+        "y": 29,
         "value": 5,
         "location_name": "聖克魯茲∼馬蘭"
       },
       {
-        "x": 22,
-        "y": 38,
+        "x": 54,
+        "y": 30,
         "value": 4,
         "location_name": "修行的溝布"
       },
       {
-        "x": 23,
-        "y": 38,
-        "value": 4,
-        "location_name": "修行的溝布"
-      },
-      {
-        "x": 62,
-        "y": 38,
-        "value": 36,
-        "location_name": "遺忘之城"
-      },
-      {
-        "x": 63,
-        "y": 38,
-        "value": 36,
-        "location_name": "遺忘之城"
-      },
-      {
-        "x": 38,
-        "y": 39,
-        "value": 4,
-        "location_name": "修行的溝布"
-      },
-      {
-        "x": 39,
-        "y": 39,
+        "x": 55,
+        "y": 30,
         "value": 4,
         "location_name": "修行的溝布"
       },
       {
         "x": 14,
-        "y": 40,
+        "y": 31,
         "value": 36,
         "location_name": "遺忘之城"
       },
       {
         "x": 15,
-        "y": 40,
+        "y": 31,
+        "value": 36,
+        "location_name": "遺忘之城"
+      },
+      {
+        "x": 54,
+        "y": 31,
+        "value": 4,
+        "location_name": "修行的溝布"
+      },
+      {
+        "x": 55,
+        "y": 31,
+        "value": 4,
+        "location_name": "修行的溝布"
+      },
+      {
+        "x": 14,
+        "y": 32,
+        "value": 36,
+        "location_name": "遺忘之城"
+      },
+      {
+        "x": 15,
+        "y": 32,
         "value": 36,
         "location_name": "遺忘之城"
       },
       {
         "x": 60,
-        "y": 40,
+        "y": 32,
         "value": 1,
         "location_name": "聖克魯茲城"
       },
       {
         "x": 61,
-        "y": 40,
+        "y": 32,
         "value": 1,
         "location_name": "聖克魯茲城"
       },
       {
-        "x": 41,
-        "y": 41,
+        "x": 25,
+        "y": 33,
         "value": 32,
         "location_name": "安遜∼古代之塔"
       },
       {
-        "x": 12,
-        "y": 42,
-        "value": 1,
-        "location_name": "聖克魯茲城"
-      },
-      {
-        "x": 13,
-        "y": 42,
+        "x": 60,
+        "y": 33,
         "value": 1,
         "location_name": "聖克魯茲城"
       },
       {
         "x": 61,
-        "y": 45,
+        "y": 33,
+        "value": 1,
+        "location_name": "聖克魯茲城"
+      },
+      {
+        "x": 61,
+        "y": 36,
         "value": 2,
         "location_name": "聖克魯茲∼古代神殿"
       },
       {
-        "x": 16,
-        "y": 49,
+        "x": 32,
+        "y": 39,
         "value": 33,
         "location_name": "古代之塔"
       },
       {
         "x": 32,
-        "y": 50,
+        "y": 40,
         "value": 33,
         "location_name": "古代之塔"
       },
       {
         "x": 62,
-        "y": 50,
+        "y": 40,
         "value": 3,
         "location_name": "古代神殿"
       },
       {
         "x": 63,
-        "y": 50,
+        "y": 40,
         "value": 3,
         "location_name": "古代神殿"
       },
       {
-        "x": 14,
-        "y": 52,
+        "x": 62,
+        "y": 41,
         "value": 3,
         "location_name": "古代神殿"
       },
       {
-        "x": 15,
-        "y": 52,
+        "x": 63,
+        "y": 41,
         "value": 3,
         "location_name": "古代神殿"
       },
       {
-        "x": 47,
-        "y": 54,
+        "x": 63,
+        "y": 43,
         "value": 49,
         "location_name": "馬蘭旅店"
       },
       {
-        "x": 48,
-        "y": 54,
+        "x": 64,
+        "y": 43,
         "value": 49,
         "location_name": "馬蘭旅店"
       },
       {
-        "x": 49,
-        "y": 54,
+        "x": 65,
+        "y": 43,
         "value": 49,
         "location_name": "馬蘭旅店"
       },
       {
-        "x": 50,
-        "y": 54,
+        "x": 66,
+        "y": 43,
         "value": 49,
         "location_name": "馬蘭旅店"
       },
       {
-        "x": 51,
-        "y": 54,
+        "x": 67,
+        "y": 43,
         "value": 49,
         "location_name": "馬蘭旅店"
       },
       {
         "x": 25,
-        "y": 55,
+        "y": 44,
         "value": 34,
         "location_name": "古代人的秘境"
       },
       {
         "x": 63,
-        "y": 55,
+        "y": 44,
         "value": 49,
         "location_name": "馬蘭旅店"
       },
       {
-        "x": 0,
-        "y": 56,
+        "x": 64,
+        "y": 44,
         "value": 49,
         "location_name": "馬蘭旅店"
       },
       {
-        "x": 1,
-        "y": 56,
+        "x": 65,
+        "y": 44,
         "value": 49,
         "location_name": "馬蘭旅店"
       },
       {
-        "x": 2,
-        "y": 56,
+        "x": 66,
+        "y": 44,
         "value": 49,
         "location_name": "馬蘭旅店"
       },
       {
-        "x": 3,
-        "y": 56,
+        "x": 67,
+        "y": 44,
         "value": 49,
         "location_name": "馬蘭旅店"
-      },
-      {
-        "x": 15,
-        "y": 57,
-        "value": 49,
-        "location_name": "馬蘭旅店"
-      },
-      {
-        "x": 16,
-        "y": 57,
-        "value": 49,
-        "location_name": "馬蘭旅店"
-      },
-      {
-        "x": 17,
-        "y": 57,
-        "value": 49,
-        "location_name": "馬蘭旅店"
-      },
-      {
-        "x": 18,
-        "y": 57,
-        "value": 49,
-        "location_name": "馬蘭旅店"
-      },
-      {
-        "x": 19,
-        "y": 57,
-        "value": 49,
-        "location_name": "馬蘭旅店"
-      },
-      {
-        "x": 31,
-        "y": 58,
-        "value": 49,
-        "location_name": "馬蘭旅店"
-      },
-      {
-        "x": 32,
-        "y": 58,
-        "value": 49,
-        "location_name": "馬蘭旅店"
-      },
-      {
-        "x": 33,
-        "y": 58,
-        "value": 49,
-        "location_name": "馬蘭旅店"
-      },
-      {
-        "x": 34,
-        "y": 58,
-        "value": 49,
-        "location_name": "馬蘭旅店"
-      },
-      {
-        "x": 35,
-        "y": 58,
-        "value": 49,
-        "location_name": "馬蘭旅店"
-      },
-      {
-        "x": 34,
-        "y": 62,
-        "value": 60,
-        "location_name": null
-      },
-      {
-        "x": 35,
-        "y": 62,
-        "value": 32,
-        "location_name": "安遜∼古代之塔"
-      },
-      {
-        "x": 36,
-        "y": 62,
-        "value": 61,
-        "location_name": null
-      },
-      {
-        "x": 37,
-        "y": 62,
-        "value": 36,
-        "location_name": "遺忘之城"
-      },
-      {
-        "x": 38,
-        "y": 62,
-        "value": 62,
-        "location_name": null
-      },
-      {
-        "x": 39,
-        "y": 62,
-        "value": 40,
-        "location_name": "浮游要塞"
-      },
-      {
-        "x": 40,
-        "y": 62,
-        "value": 54,
-        "location_name": null
-      },
-      {
-        "x": 41,
-        "y": 62,
-        "value": 30,
-        "location_name": "巴魯庫斯堡"
-      },
-      {
-        "x": 42,
-        "y": 62,
-        "value": 62,
-        "location_name": null
-      },
-      {
-        "x": 43,
-        "y": 62,
-        "value": 29,
-        "location_name": "多拉肯∼巴魯庫斯"
-      },
-      {
-        "x": 44,
-        "y": 62,
-        "value": 64,
-        "location_name": null
-      },
-      {
-        "x": 45,
-        "y": 62,
-        "value": 26,
-        "location_name": "多拉肯村"
-      },
-      {
-        "x": 46,
-        "y": 62,
-        "value": 68,
-        "location_name": null
-      },
-      {
-        "x": 47,
-        "y": 62,
-        "value": 23,
-        "location_name": "華特爾城"
-      },
-      {
-        "x": 48,
-        "y": 62,
-        "value": 64,
-        "location_name": null
-      },
-      {
-        "x": 49,
-        "y": 62,
-        "value": 20,
-        "location_name": "妖魔要塞"
-      },
-      {
-        "x": 50,
-        "y": 62,
-        "value": 60,
-        "location_name": null
-      },
-      {
-        "x": 51,
-        "y": 62,
-        "value": 17,
-        "location_name": "吉普塞人的營地"
-      },
-      {
-        "x": 52,
-        "y": 62,
-        "value": 57,
-        "location_name": null
-      },
-      {
-        "x": 53,
-        "y": 62,
-        "value": 19,
-        "location_name": "吉普塞的小村莊"
-      },
-      {
-        "x": 54,
-        "y": 62,
-        "value": 72,
-        "location_name": null
-      },
-      {
-        "x": 55,
-        "y": 62,
-        "value": 20,
-        "location_name": "妖魔要塞"
-      },
-      {
-        "x": 56,
-        "y": 62,
-        "value": 75,
-        "location_name": null
-      },
-      {
-        "x": 57,
-        "y": 62,
-        "value": 17,
-        "location_name": "吉普塞人的營地"
-      },
-      {
-        "x": 58,
-        "y": 62,
-        "value": 68,
-        "location_name": null
-      },
-      {
-        "x": 59,
-        "y": 62,
-        "value": 17,
-        "location_name": "吉普塞人的營地"
-      },
-      {
-        "x": 60,
-        "y": 62,
-        "value": 63,
-        "location_name": null
-      },
-      {
-        "x": 61,
-        "y": 62,
-        "value": 15,
-        "location_name": "帕米歐斯平原"
-      },
-      {
-        "x": 62,
-        "y": 62,
-        "value": 65,
-        "location_name": null
       },
       {
         "x": 63,
-        "y": 62,
-        "value": 10,
-        "location_name": "丹托鎮的地下洞穴"
-      },
-      {
-        "x": 0,
-        "y": 63,
-        "value": 57,
-        "location_name": null
-      },
-      {
-        "x": 1,
-        "y": 63,
-        "value": 10,
-        "location_name": "丹托鎮的地下洞穴"
-      },
-      {
-        "x": 2,
-        "y": 63,
-        "value": 52,
-        "location_name": null
-      },
-      {
-        "x": 3,
-        "y": 63,
-        "value": 11,
-        "location_name": "魔軍的營地"
-      },
-      {
-        "x": 4,
-        "y": 63,
+        "y": 45,
         "value": 49,
         "location_name": "馬蘭旅店"
       },
       {
-        "x": 5,
-        "y": 63,
-        "value": 16,
-        "location_name": "斷魂橋"
+        "x": 64,
+        "y": 45,
+        "value": 49,
+        "location_name": "馬蘭旅店"
       },
       {
-        "x": 6,
-        "y": 63,
-        "value": 46,
-        "location_name": "克魯茲旅店"
+        "x": 65,
+        "y": 45,
+        "value": 49,
+        "location_name": "馬蘭旅店"
       },
       {
-        "x": 7,
-        "y": 63,
-        "value": 10,
-        "location_name": "丹托鎮的地下洞穴"
+        "x": 66,
+        "y": 45,
+        "value": 49,
+        "location_name": "馬蘭旅店"
       },
       {
-        "x": 8,
-        "y": 63,
-        "value": 43,
-        "location_name": "教會"
+        "x": 67,
+        "y": 45,
+        "value": 49,
+        "location_name": "馬蘭旅店"
       },
       {
-        "x": 9,
-        "y": 63,
-        "value": 13,
-        "location_name": "艾隆鎮"
+        "x": 63,
+        "y": 46,
+        "value": 49,
+        "location_name": "馬蘭旅店"
       },
       {
-        "x": 10,
-        "y": 63,
-        "value": 41,
-        "location_name": "浮游要塞３Ｆ"
+        "x": 64,
+        "y": 46,
+        "value": 49,
+        "location_name": "馬蘭旅店"
       },
       {
-        "x": 11,
-        "y": 63,
-        "value": 17,
-        "location_name": "吉普塞人的營地"
+        "x": 65,
+        "y": 46,
+        "value": 49,
+        "location_name": "馬蘭旅店"
       },
       {
-        "x": 12,
-        "y": 63,
-        "value": 39,
-        "location_name": "浮游要塞"
+        "x": 66,
+        "y": 46,
+        "value": 49,
+        "location_name": "馬蘭旅店"
       },
       {
-        "x": 13,
-        "y": 63,
-        "value": 20,
-        "location_name": "妖魔要塞"
-      },
-      {
-        "x": 14,
-        "y": 63,
-        "value": 33,
-        "location_name": "古代之塔"
-      },
-      {
-        "x": 15,
-        "y": 63,
-        "value": 17,
-        "location_name": "吉普塞人的營地"
-      },
-      {
-        "x": 16,
-        "y": 63,
-        "value": 36,
-        "location_name": "遺忘之城"
-      },
-      {
-        "x": 17,
-        "y": 63,
-        "value": 26,
-        "location_name": "多拉肯村"
-      },
-      {
-        "x": 18,
-        "y": 63,
-        "value": 29,
-        "location_name": "多拉肯∼巴魯庫斯"
-      },
-      {
-        "x": 19,
-        "y": 63,
-        "value": 24,
-        "location_name": "海底神殿"
-      },
-      {
-        "x": 20,
-        "y": 63,
-        "value": 23,
-        "location_name": "華特爾城"
-      },
-      {
-        "x": 21,
-        "y": 63,
-        "value": 13,
-        "location_name": "艾隆鎮"
-      },
-      {
-        "x": 22,
-        "y": 63,
-        "value": 17,
-        "location_name": "吉普塞人的營地"
-      },
-      {
-        "x": 23,
-        "y": 63,
-        "value": 10,
-        "location_name": "丹托鎮的地下洞穴"
-      },
-      {
-        "x": 24,
-        "y": 63,
-        "value": 12,
-        "location_name": "皇家大聖堂"
-      },
-      {
-        "x": 25,
-        "y": 63,
-        "value": 8,
-        "location_name": "巴魯薩∼丹托"
-      },
-      {
-        "x": 26,
-        "y": 63,
-        "value": 19,
-        "location_name": "吉普塞的小村莊"
-      },
-      {
-        "x": 27,
-        "y": 63,
-        "value": 17,
-        "location_name": "吉普塞人的營地"
-      },
-      {
-        "x": 28,
-        "y": 63,
-        "value": 18,
-        "location_name": "巴斯克高地"
-      },
-      {
-        "x": 29,
-        "y": 63,
-        "value": 21,
-        "location_name": "要塞的秘密港ㄇ"
-      },
-      {
-        "x": 30,
-        "y": 63,
-        "value": 19,
-        "location_name": "吉普塞的小村莊"
-      },
-      {
-        "x": 31,
-        "y": 63,
-        "value": 26,
-        "location_name": "多拉肯村"
-      },
-      {
-        "x": 32,
-        "y": 63,
-        "value": 25,
-        "location_name": "華特爾∼多拉肯"
-      },
-      {
-        "x": 33,
-        "y": 63,
-        "value": 33,
-        "location_name": "古代之塔"
-      },
-      {
-        "x": 34,
-        "y": 63,
-        "value": 32,
-        "location_name": "安遜∼古代之塔"
-      },
-      {
-        "x": 35,
-        "y": 63,
-        "value": 39,
-        "location_name": "浮游要塞"
-      },
-      {
-        "x": 36,
-        "y": 63,
-        "value": 25,
-        "location_name": "華特爾∼多拉肯"
-      },
-      {
-        "x": 37,
-        "y": 63,
-        "value": 44,
-        "location_name": "武器屋"
-      },
-      {
-        "x": 38,
-        "y": 63,
-        "value": 17,
-        "location_name": "吉普塞人的營地"
-      },
-      {
-        "x": 39,
-        "y": 63,
-        "value": 29,
-        "location_name": "多拉肯∼巴魯庫斯"
-      },
-      {
-        "x": 40,
-        "y": 63,
-        "value": 14,
-        "location_name": "艾隆鎮的礦場"
-      },
-      {
-        "x": 41,
-        "y": 63,
-        "value": 31,
-        "location_name": "安遜城"
-      },
-      {
-        "x": 42,
-        "y": 63,
-        "value": 10,
-        "location_name": "丹托鎮的地下洞穴"
-      },
-      {
-        "x": 43,
-        "y": 63,
-        "value": 29,
-        "location_name": "多拉肯∼巴魯庫斯"
-      },
-      {
-        "x": 46,
-        "y": 63,
-        "value": 7,
-        "location_name": "巴魯薩城"
-      },
-      {
-        "x": 47,
-        "y": 63,
-        "value": 22,
-        "location_name": "港ㄇ∼華特爾"
+        "x": 67,
+        "y": 46,
+        "value": 49,
+        "location_name": "馬蘭旅店"
       }
     ]
   },

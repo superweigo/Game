@@ -252,6 +252,10 @@ async function boot() {
     bindEvents();
 
     showScreen("title");
+    // Authentic 1995 DOS boot: play OPEN.LZS opening animation immediately on boot (click/Enter/ESC skips to Title!)
+    playMovie("assets/movies/open.dfmov", null, 12).then(() => {
+      if (mode === "movie") showScreen("title");
+    });
 
     let lastTs = performance.now();
     function frame(ts) {
@@ -383,9 +387,9 @@ function initCreateScreen() {
  * ------------------------------------------------------------------------ */
 async function showStoryIntro() {
   audio.unlock();
-  // Play original OPEN.LZS DOS opening movie before the 8-slide Story prologue!
-  await playMovie("assets/movies/open.dfmov", 0, 12);
+  // OPEN.LZS already played on boot; New Game goes straight into the 8-slide Story prologue!
   storyIdx = 0;
+  audio.playBgm(0);
   showScreen("story");
   renderStorySlide();
 }
@@ -455,8 +459,8 @@ function isWorldLandWalkable(wx, wy) {
 }
 
 function tryMoveWorldHero(nx, ny) {
-  const cx = Math.max(2, Math.min(62, nx));
-  const cy = Math.max(2, Math.min(62, ny));
+  const cx = Math.max(1, Math.min(78, nx));
+  const cy = Math.max(1, Math.min(48, ny));
   if (isWorldLandWalkable(cx, cy)) {
     worldHero.x = cx; worldHero.y = cy;
     return true;
@@ -492,77 +496,63 @@ async function drawWorldMap() {
   const canvas = $("world-canvas");
   const ctx = canvas.getContext("2d");
   const W = canvas.width, H = canvas.height;
-  const mapW = 64 * WORLD_TILE_PX;
-  const mapH = 64 * WORLD_TILE_PX;
+  // Original BIGMAP.LZS is a crisp 640x400 continent image! Render at 2x (1280x800) with smooth camera scroll!
+  const mapW = 1280;
+  const mapH = 800;
 
-  // Smooth scrolling camera centered on worldHero inside 720x480 viewport!
-  worldCam.x = Math.max(0, Math.min(mapW - W, Math.round(worldHero.x * WORLD_TILE_PX - W / 2)));
-  worldCam.y = Math.max(0, Math.min(mapH - H, Math.round(worldHero.y * WORLD_TILE_PX - H / 2)));
+  // Map exact 80x50 BIGMAP.TAB coords pixel-perfectly onto 1280x800 (2x of 640x400) continent!
+  const toPxX = (gx) => (gx / 80) * mapW;
+  const toPxY = (gy) => (gy / 50) * mapH;
+
+  worldCam.x = Math.max(0, Math.min(mapW - W, Math.round(toPxX(worldHero.x) - W / 2)));
+  worldCam.y = Math.max(0, Math.min(mapH - H, Math.round(toPxY(worldHero.y) - H / 2)));
 
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = "#08203c";
   ctx.fillRect(0, 0, W, H);
 
-  const bmChunks = await Promise.all(
-    [0, 1, 2, 3, 4, 5, 6, 7].map((i) => loader.loadImage(`images/bigmap/bigmap_${String(i).padStart(2, "0")}.png`))
-  );
+  const bmFull = await loader.loadImage("images/bigmap/bigmap_640x400.png");
 
   ctx.save();
   ctx.translate(-worldCam.x, -worldCam.y);
 
-  // Full-clarity 1536x1536 BIGMAP.LZS continent backdrop (4x2 panels)
-  const panelW = mapW / 4, panelH = mapH / 2;
-  bmChunks.forEach((res, i) => {
-    if (!res) return;
-    ctx.drawImage(res.img, (i % 4) * panelW, Math.floor(i / 4) * panelH, panelW, panelH);
-  });
+  // Draw the 100% pixel-perfect 1995 St. Cruz Continent (640x400 scaled 2x -> 1280x800)!
+  if (bmFull) {
+    ctx.drawImage(bmFull.img, 0, 0, mapW, mapH);
+  }
 
-  // Continent roads connecting BIGMAP.TAB locations
-  ctx.strokeStyle = "rgba(245, 222, 150, 0.72)";
-  ctx.lineWidth = 4;
-  ctx.setLineDash([8, 6]);
-  ctx.beginPath();
-  worldLocations.forEach((loc, i) => {
-    const px = loc.x * WORLD_TILE_PX, py = loc.y * WORLD_TILE_PX;
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  });
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // Draw all 44 BIGMAP.TAB locations with full 32x32 BIGICON.BLK icons & clear labels
-  const bigIconRes = await loader.loadImage("images/sheets/bigicon.png");
+  // Subtle location markers (do NOT obscure the gorgeous hand-drawn castles/towns on bigmap_640x400.png!)
   ctx.font = "bold 12px PMingLiU, serif";
   worldLocations.forEach((loc, idx) => {
-    const px = loc.x * WORLD_TILE_PX, py = loc.y * WORLD_TILE_PX;
-    if (px < worldCam.x - 64 || px > worldCam.x + W + 64 || py < worldCam.y - 64 || py > worldCam.y + H + 64) return;
+    const px = toPxX(loc.x), py = toPxY(loc.y);
+    if (px < worldCam.x - 80 || px > worldCam.x + W + 80 || py < worldCam.y - 40 || py > worldCam.y + H + 40) return;
     const cleared = engine.clearedStages.has(idx);
-    if (bigIconRes) {
-      const iconId = loc.name.includes("城") ? 0 : loc.name.includes("神殿") ? 2 : loc.name.includes("村") || loc.name.includes("鎮") ? 1 : 3;
-      ctx.drawImage(bigIconRes.img, (iconId % 10) * 32, Math.floor(iconId / 10) * 32, 32, 32, px - 16, py - 16, 32, 32);
-    }
-    ctx.fillStyle = cleared ? "#4ade80" : idx === engine.stageId ? "#ffe878" : "#f87171";
-    ctx.fillRect(px - 3, py + 12, 6, 6);
     ctx.fillStyle = "#000";
-    ctx.fillText(loc.name, px + 17, py + 5);
-    ctx.fillStyle = idx === engine.stageId ? "#fff2a6" : "#ffffff";
-    ctx.fillText(loc.name, px + 16, py + 4);
+    ctx.fillRect(px - 4, py - 4, 8, 8);
+    ctx.fillStyle = cleared ? "#4ade80" : idx === engine.stageId ? "#fff2a6" : "#ef4444";
+    ctx.fillRect(px - 3, py - 3, 6, 6);
+    if (idx === engine.stageId || Math.hypot(loc.x - worldHero.x, loc.y - worldHero.y) < 10) {
+      ctx.fillStyle = "#000";
+      ctx.fillText(loc.name, px + 9, py + 5);
+      ctx.fillStyle = idx === engine.stageId ? "#fff2a6" : "#ffffff";
+      ctx.fillText(loc.name, px + 8, py + 4);
+    }
   });
 
   // Draw walkable CHR.BLK hero sprite on the scrolling World Map
   const chrRes = await loader.loadImage("images/sheets/chr.png");
-  const hx = worldHero.x * WORLD_TILE_PX;
-  const hy = worldHero.y * WORLD_TILE_PX;
+  const hx = toPxX(worldHero.x);
+  const hy = toPxY(worldHero.y);
   ctx.fillStyle = "rgba(0,0,0,0.45)";
   ctx.beginPath();
-  ctx.ellipse(hx, hy + 14, 12, 5, 0, 0, Math.PI * 2);
+  ctx.ellipse(hx, hy + 12, 11, 4, 0, 0, Math.PI * 2);
   ctx.fill();
   if (chrRes) {
     const row = Math.min(96, Math.max(0, engine.getHeroCharId()));
     const col = Math.min(9, (worldHero.facing % 4) * 2 + (worldHero.step & 1));
     ctx.drawImage(chrRes.img, col * 24, row * 24, 24, 24, hx - 16, hy - 22, 32, 32);
   }
-  const near = getNearestWorldLocation(2.5);
+  const near = getNearestWorldLocation(2.8);
   if (near) {
     ctx.strokeStyle = "#fff2a6";
     ctx.lineWidth = 2;
@@ -570,21 +560,18 @@ async function drawWorldMap() {
   }
   ctx.restore();
 
-  // Bottom-right Continent Mini-Radar (128x128) showing full 64x64 continent & hero position
-  const rx = W - 140, ry = H - 144, rw = 128, rh = 128;
+  // Bottom-right Continent Mini-Radar (128x80 matching 640x400 aspect ratio!)
+  const rx = W - 140, ry = H - 96, rw = 128, rh = 80;
   ctx.save();
   ctx.fillStyle = "rgba(8, 22, 38, 0.85)";
   ctx.fillRect(rx - 2, ry - 2, rw + 4, rh + 4);
+  if (bmFull) ctx.drawImage(bmFull.img, rx, ry, rw, rh);
   ctx.strokeStyle = "#d8cccc";
   ctx.lineWidth = 1.5;
   ctx.strokeRect(rx - 2, ry - 2, rw + 4, rh + 4);
-  worldLocations.forEach((loc, idx) => {
-    ctx.fillStyle = engine.clearedStages.has(idx) ? "#4ade80" : "#f87171";
-    ctx.fillRect(rx + loc.x * 2 - 1, ry + loc.y * 2 - 1, 3, 3);
-  });
   ctx.fillStyle = "#fff2a6";
-  ctx.fillRect(rx + worldHero.x * 2 - 2, ry + worldHero.y * 2 - 2, 5, 5);
-  ctx.strokeStyle = "rgba(255, 242, 166, 0.7)";
+  ctx.fillRect(rx + (worldHero.x / 80) * rw - 2, ry + (worldHero.y / 50) * rh - 2, 5, 5);
+  ctx.strokeStyle = "rgba(255, 242, 166, 0.85)";
   ctx.lineWidth = 1;
   ctx.strokeRect(rx + (worldCam.x / mapW) * rw, ry + (worldCam.y / mapH) * rh, (W / mapW) * rw, (H / mapH) * rh);
   ctx.restore();
@@ -641,54 +628,17 @@ async function renderTownInterior() {
   const ctx = canvas.getContext("2d");
   const W = canvas.width, H = canvas.height;
   ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = "#0e1d1a";
+  ctx.fillStyle = "#081210";
   ctx.fillRect(0, 0, W, H);
 
-  // Top 56%: Original BG.LZS town backdrop
-  const bgRes = await loader.loadImage(loader.getTownBgRelPath(townState.bgId));
-  if (bgRes) ctx.drawImage(bgRes.img, 0, 0, W, 270);
-
-  // Bottom walkable cobblestone town plaza (y = 270..400)
-  for (let y = 270; y < 405; y += 24) {
-    for (let x = 0; x < W; x += 24) {
-      ctx.fillStyle = ((x / 24 + y / 24) & 1) ? "#365048" : "#2f4740";
-      ctx.fillRect(x, y, 24, 24);
-      ctx.strokeStyle = "rgba(0,0,0,0.22)";
-      ctx.strokeRect(x, y, 24, 24);
-    }
+  // Use iconic St. Cruz Castle panorama (bmap1_01.png) for Castles, and original BG.LZS scenes for Towns/Buildings!
+  const relPath = (townState.buildingIdx < 0 && townState.name.includes("城"))
+    ? "images/bmap1/bmap1_01.png"
+    : loader.getTownBgRelPath(townState.bgId);
+  const bgRes = await loader.loadImage(relPath);
+  if (bgRes) {
+    ctx.drawImage(bgRes.img, 0, 42, W, 330);
   }
-
-  const chrRes = await loader.loadImage("images/sheets/chr.png");
-  const drawSprite = (charId, x, y, label, highlight = false, facing = 0, step = 0) => {
-    ctx.fillStyle = "rgba(0,0,0,0.4)";
-    ctx.beginPath();
-    ctx.ellipse(x, y + 14, 12, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    if (chrRes) {
-      // chr.png is 97 rows x 10 cols of 24x24 sprites (row = charId, col = facing*2 + frame)
-      const row = Math.min(96, Math.max(0, charId));
-      const col = Math.min(9, (facing % 4) * 2 + (step & 1));
-      ctx.drawImage(chrRes.img, col * 24, row * 24, 24, 24, x - 18, y - 22, 36, 36);
-    }
-    if (highlight) {
-      ctx.strokeStyle = "#fff2a6";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x - 20, y - 24, 40, 40);
-    }
-    ctx.font = "bold 11px PMingLiU, serif";
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#000";
-    ctx.fillText(label, x + 1, y - 27);
-    ctx.fillStyle = highlight ? "#fff2a6" : "#e2f5f0";
-    ctx.fillText(label, x, y - 28);
-    ctx.textAlign = "left";
-  };
-
-  for (const npc of townState.npcs) {
-    const near = Math.hypot(npc.x - townState.heroX, npc.y - townState.heroY) < 58;
-    drawSprite(npc.charId, npc.x, npc.y, npc.name, near, 0, 0);
-  }
-  drawSprite(engine.getHeroCharId(), townState.heroX, townState.heroY, engine.heroName, false, townState.facing, townState.step);
 }
 
 function moveTownHero(dx, dy) {
@@ -1578,7 +1528,8 @@ function playDialogueSequence(ids) {
       const fbg = loader.resolveImageUrl(loader.getFaceBgRelPath(spkId));
       const pImg = $("dlg-portrait");
       pImg.parentElement.style.backgroundImage = `url("${fbg.url}")`;
-      pImg.parentElement.style.backgroundSize = "cover";
+      pImg.parentElement.style.backgroundSize = "100% 200%";
+      pImg.parentElement.style.backgroundPosition = "top";
       pImg.src = port.url;
       pImg.className = port.isHD ? "port-img" : "port-img pixel-blink";
       $("dlg-speaker").textContent = loader.getSpeakerName(spkId, engine.heroName);
@@ -1652,7 +1603,8 @@ function showUnitStatus(unit) {
   const fbg = loader.resolveImageUrl(loader.getFaceBgRelPath(unit.charId));
   const img = $("u-portrait");
   img.parentElement.style.backgroundImage = `url("${fbg.url}")`;
-  img.parentElement.style.backgroundSize = "cover";
+  img.parentElement.style.backgroundSize = "100% 200%";
+  img.parentElement.style.backgroundPosition = "top";
   img.src = port.url;
   img.className = port.isHD ? "port-img" : "port-img pixel-blink";
 
@@ -2341,19 +2293,26 @@ async function runEnemyPhase() {
  * Input Bindings (Authentic Keyboard + Mouse)
  * ------------------------------------------------------------------------ */
 function bindEvents() {
+  // Clicking directly on the PCX360_05/04 left/right spotlight characters selects gender!
+  $("create-spotlight-img").onclick = (e) => {
+    if ($("create-gender-win").classList.contains("hidden")) return;
+    const r = e.target.getBoundingClientRect();
+    if (e.clientX - r.left < r.width / 2) $("btn-gender-female").click();
+    else $("btn-gender-male").click();
+  };
   // Character Creation
   $("btn-gender-male").onclick = () => {
     engine.setHeroProfile("male", $("hero-name-input").value);
-    $("btn-gender-male").classList.add("active"); $("btn-gender-male").textContent = "▶ 男勇者";
-    $("btn-gender-female").classList.remove("active"); $("btn-gender-female").textContent = "　女勇者";
+    $("btn-gender-male").classList.add("gold");
+    $("btn-gender-female").classList.remove("gold");
     $("create-spotlight-img").src = loader.resolveImageUrl("images/pcx360/pcx360_05.png").url;
     $("create-dialogue").textContent = loader.getDialogueText(4);
     audio.playSfx(0);
   };
   $("btn-gender-female").onclick = () => {
     engine.setHeroProfile("female", $("hero-name-input").value);
-    $("btn-gender-female").classList.add("active"); $("btn-gender-female").textContent = "▶ 女勇者";
-    $("btn-gender-male").classList.remove("active"); $("btn-gender-male").textContent = "　男勇者";
+    $("btn-gender-female").classList.add("gold");
+    $("btn-gender-male").classList.remove("gold");
     $("create-spotlight-img").src = loader.resolveImageUrl("images/pcx360/pcx360_04.png").url;
     $("create-dialogue").textContent = loader.getDialogueText(5);
     audio.playSfx(0);
@@ -2396,24 +2355,24 @@ function bindEvents() {
     const r = wCanvas.getBoundingClientRect();
     const sx = ((e.clientX - r.left) / r.width) * wCanvas.width;
     const sy = ((e.clientY - r.top) / r.height) * wCanvas.height;
-    const mx = (sx + worldCam.x) / WORLD_TILE_PX;
-    const my = (sy + worldCam.y) / WORLD_TILE_PX;
-    const near = worldLocations.find((l) => Math.hypot(l.x - mx, l.y - my) < 2.2);
+    const mx = ((sx + worldCam.x) / 1280) * 80;
+    const my = ((sy + worldCam.y) / 800) * 50;
+    const near = worldLocations.find((l) => Math.hypot(l.x - mx, l.y - my) < 2.5);
     if (near) $("world-loc-name").textContent = near.name;
   });
   wCanvas.addEventListener("click", (e) => {
     const r = wCanvas.getBoundingClientRect();
     const sx = ((e.clientX - r.left) / r.width) * wCanvas.width;
     const sy = ((e.clientY - r.top) / r.height) * wCanvas.height;
-    // Click on bottom-right mini-radar teleports hero to that land area
-    const rx = wCanvas.width - 140, ry = wCanvas.height - 144;
+    // Click on bottom-right 128x80 mini-radar teleports hero to that land area
+    const rx = wCanvas.width - 140, ry = wCanvas.height - 96;
     let mx, my;
-    if (sx >= rx && sx <= rx + 128 && sy >= ry && sy <= ry + 128) {
-      mx = (sx - rx) / 2;
-      my = (sy - ry) / 2;
+    if (sx >= rx && sx <= rx + 128 && sy >= ry && sy <= ry + 80) {
+      mx = ((sx - rx) / 128) * 80;
+      my = ((sy - ry) / 80) * 50;
     } else {
-      mx = (sx + worldCam.x) / WORLD_TILE_PX;
-      my = (sy + worldCam.y) / WORLD_TILE_PX;
+      mx = ((sx + worldCam.x) / 1280) * 80;
+      my = ((sy + worldCam.y) / 800) * 50;
     }
     if (tryMoveWorldHero(mx, my)) {
       worldHero.step++;
@@ -2422,14 +2381,18 @@ function bindEvents() {
     } else {
       audio.playSfx(2);
     }
-    const idx = worldLocations.findIndex((l) => Math.hypot(l.x - mx, l.y - my) < 2.2);
+    const idx = worldLocations.findIndex((l) => Math.hypot(l.x - mx, l.y - my) < 2.5);
     if (idx >= 0) {
       audio.playSfx(0);
       enterWorldLocationAtHero();
     }
   });
 
-  // Town Interior Free-Roam Controls
+  // Authentic Castle / Town Command Menu Controls
+  $("btn-town-palace").onclick = () => interactTownNpc(townState.npcs[3]);
+  $("btn-town-shop").onclick = () => interactTownNpc(townState.npcs[2]);
+  $("btn-town-inn").onclick = () => interactTownNpc(townState.npcs[0]);
+  $("btn-town-church").onclick = () => interactTownNpc(townState.npcs[1]);
   $("btn-town-tea").onclick = () => {
     audio.playSfx(4);
     for (const cid of engine.rosterIds) {
@@ -2727,7 +2690,7 @@ function bindEvents() {
       }
       return;
     }
-    // 2B. Character Creation Screen (Gender & Naming keyboard controls)
+    // 2B. Character Creation Screen (Left/Right spotlight switch + Enter/ESC)
     if (mode === "create") {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -2741,7 +2704,9 @@ function bindEvents() {
         return;
       }
       if (!$("create-gender-win").classList.contains("hidden")) {
-        if (handleDosMenuKey("create-gender-win", e)) return;
+        if (e.key === "ArrowLeft" || e.key === "a") { e.preventDefault(); $("btn-gender-female").click(); return; }
+        if (e.key === "ArrowRight" || e.key === "d") { e.preventDefault(); $("btn-gender-male").click(); return; }
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("btn-gender-ok").click(); return; }
       }
       return;
     }
@@ -2798,7 +2763,7 @@ function bindEvents() {
       }
       return;
     }
-    // 4B. Walkable Town Interior
+    // 4B. Authentic Castle / Town Command Menu
     if (mode === "town") {
       if (!$("town-shop-win").classList.contains("hidden")) {
         const closeTownSub = () => {
@@ -2810,12 +2775,8 @@ function bindEvents() {
         if (e.key === "Escape") closeTownSub();
         return;
       }
+      if (handleDosMenuKey("town-cmd-win", e, () => { audio.playSfx(2); audio.playBgm(0); showScreen("world"); })) return;
       if (e.key === "Escape") { e.preventDefault(); audio.playSfx(2); audio.playBgm(0); showScreen("world"); return; }
-      if (e.key === "ArrowLeft" || e.key === "a") { e.preventDefault(); moveTownHero(-14, 0); return; }
-      if (e.key === "ArrowRight" || e.key === "d") { e.preventDefault(); moveTownHero(14, 0); return; }
-      if (e.key === "ArrowUp" || e.key === "w") { e.preventDefault(); moveTownHero(0, -10); return; }
-      if (e.key === "ArrowDown" || e.key === "s") { e.preventDefault(); moveTownHero(0, 10); return; }
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); interactTownNpc(); return; }
       return;
     }
     // 4C. Scenario Editor

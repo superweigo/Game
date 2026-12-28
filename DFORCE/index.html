@@ -36,15 +36,14 @@
         </div>
       </div>
 
-      <!-- 2. New Game: Gender & Naming (PCX360_05/04 + TALK.BLK + NAME.TAB) -->
+      <!-- 2. New Game: Gender & Naming (Authentic PCX360_05/04 Spotlight + TALK.BLK + NAME.TAB) -->
       <div id="create-screen" class="screen hidden">
-        <img id="create-spotlight-img" class="full-art" alt="選擇主角性別" />
-        <div id="create-gender-win" class="dos-win floating-cmd" style="top:14px;right:14px;">
-          <div class="dos-win-title">主角性別</div>
-          <button id="btn-gender-male" class="dos-item active">▶ 男勇者</button>
-          <button id="btn-gender-female" class="dos-item">　女勇者</button>
-          <button id="btn-gender-ok" class="dos-item gold">決定性別</button>
-          <button id="btn-create-back" class="dos-item">返回標題</button>
+        <img id="create-spotlight-img" class="full-art" style="cursor:pointer;" alt="選擇主角性別" />
+        <div id="create-gender-win" class="dos-win floating-cmd" style="top:12px;left:50%;transform:translateX(-50%);flex-direction:row;min-width:auto;gap:6px;padding:4px 10px;">
+          <button id="btn-gender-female" class="dos-mini-btn">◀ 女勇者</button>
+          <button id="btn-gender-male" class="dos-mini-btn gold">男勇者 ▶</button>
+          <button id="btn-gender-ok" class="dos-mini-btn gold">決定 [Enter]</button>
+          <button id="btn-create-back" class="dos-mini-btn">返回 [ESC]</button>
         </div>
         <div id="create-name-win" class="dos-win name-overlay hidden">
           <div class="dos-win-title">請輸入勇者姓名（最多 5 字）</div>
@@ -102,27 +101,28 @@
         <div id="world-sub-win" class="dos-win world-sub-win hidden"></div>
       </div>
 
-      <!-- 4B. Walkable Town Interior Screen (BG.LZS + CHR.BLK Hero & NPCs) -->
+      <!-- 4B. Authentic Castle / Town Screen (Full BG.LZS Scene + Original FRAME.BLK Town Command Menu) -->
       <div id="town-screen" class="screen hidden">
         <canvas id="town-canvas" width="720" height="480"></canvas>
         <div class="dos-win world-top-bar">
           <span id="town-name-bar">聖克魯茲城</span>
           <span id="town-gold-bar">金錢：500 G</span>
         </div>
+        <div id="town-cmd-win" class="dos-win floating-cmd" style="top:50px;left:12px;min-width:148px;">
+          <button id="btn-town-palace" class="dos-item active"><span class="df-icon" style="background-position:-336px -24px;"></span>王宮／打聽</button>
+          <button id="btn-town-shop" class="dos-item"><span class="df-icon" style="background-position:-264px 0px;"></span>武器道具店</button>
+          <button id="btn-town-inn" class="dos-item"><span class="df-icon" style="background-position:-24px 0px;"></span>旅店休息</button>
+          <button id="btn-town-church" class="dos-item"><span class="df-icon" style="background-position:-312px 0px;"></span>聖域教會</button>
+          <button id="btn-town-tea" class="dos-item"><span class="df-icon" style="background-position:-120px 0px;"></span>酒館喝茶</button>
+          <button id="btn-town-buildings" class="dos-item"><span class="df-icon" style="background-position:-168px 0px;"></span>民家建築</button>
+          <button id="btn-town-exit" class="dos-item gold"><span class="df-icon" style="background-position:-144px 0px;"></span>離開城鎮</button>
+        </div>
         <div id="town-shop-win" class="dos-win world-sub-win hidden"></div>
         <div id="town-msg-bar" class="dos-win dos-dlg-box">
           <div class="dlg-port"><img id="town-npc-face" class="port-img pixel-blink" alt="" /></div>
           <div class="dlg-body">
-            <div id="town-npc-name" class="dlg-spk">城鎮廣場</div>
-            <div id="town-npc-text">使用方向鍵或滑鼠移動勇者，靠近旅店、神父、武器店主或村民按 Enter 交談。</div>
-            <div class="story-foot">
-              <span>[↑↓←→ / 點擊 移動]　[Enter 交談]</span>
-              <div style="display:flex;gap:5px;">
-                <button id="btn-town-tea" class="dos-mini-btn">喝茶</button>
-                <button id="btn-town-buildings" class="dos-mini-btn">進入建築 (43處)</button>
-                <button id="btn-town-exit" class="dos-mini-btn gold">離開城鎮 [ESC]</button>
-              </div>
-            </div>
+            <div id="town-npc-name" class="dlg-spk">聖克魯茲城</div>
+            <div id="town-npc-text">歡迎來到聖克魯茲城！請選擇左側城鎮設施或按 ESC 返回大地圖。</div>
           </div>
         </div>
       </div>

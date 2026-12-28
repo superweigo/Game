@@ -96,7 +96,7 @@ export class DataLoader {
     this.hdManifest = {};
     this.assetsManifest = {};
     this.imageCache = new Map();
-    this.useHdArt = true; // toggleable between Style C HD and 100% Original 256-color Pixel Art
+    this.useHdArt = false; // 100% Original 1995 256-color pixel art by default (Style C HD optional in Settings)
   }
 
   setUseHdArt(flag) {
