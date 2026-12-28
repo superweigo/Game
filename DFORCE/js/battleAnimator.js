@@ -139,9 +139,9 @@ export class BattleAnimator {
     }
   }
 
-  async playPhysical(attacker, defender, bgId, events, attRange = 1, defRange = 1) {
+  async playPhysical(attacker, defender, bgId, events, attRange = 1, defRange = 1, fgId = null) {
     const bgRes = await this.loader.loadImage(this.loader.getBattleBgRelPath(bgId));
-    const fgRes = await this.loader.loadImage(this.loader.getFgRelPath(bgId % 64));
+    const fgRes = await this.loader.loadImage(this.loader.getFgRelPath(fgId != null ? fgId : (bgId % 64)));
     const ackAtt = this.loader.getAckAnimation(attacker.charId);
     const ackDef = this.loader.getAckAnimation(defender.charId);
 
@@ -172,12 +172,12 @@ export class BattleAnimator {
     }
   }
 
-  async playMagic(caster, target, bgId, spellId, level = 1) {
+  async playMagic(caster, target, bgId, spellId, level = 1, fgId = null) {
     const ctx = this.ctx;
     const W = this.canvas.width;
     const H = this.canvas.height;
     const bgRes = await this.loader.loadImage(this.loader.getBattleBgRelPath(bgId));
-    const fgRes = await this.loader.loadImage(this.loader.getFgRelPath(bgId % 64));
+    const fgRes = await this.loader.loadImage(this.loader.getFgRelPath(fgId != null ? fgId : (bgId % 64)));
     const ackCaster = caster ? this.loader.getAckAnimation(caster.charId) : null;
     const ackTarget = target ? this.loader.getAckAnimation(target.charId) : null;
     const casterIdle = ackCaster && ackCaster.frames[0]

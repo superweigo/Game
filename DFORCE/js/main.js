@@ -60,10 +60,12 @@ let editorState = {
   slot: 1,
   mapId: 0,
   battleBgId: 1,
+  battleFgId: 1,
   mode: "tile", // "tile" | "enemy" | "erase"
   brushTile: 0,
   enemyCharId: 31,
   grid: null,
+  tileTerrainCost: null,
   enemies: [],
   painting: false,
 };
@@ -215,6 +217,7 @@ async function boot() {
       $("loading-text").textContent = msg;
     });
     await bitmapFont.init();
+    bitmapFont.buildCharMap(loader.specs.dialogues.dialogues || []);
     try {
       const savedRgb = JSON.parse(localStorage.getItem("dforce_win_rgb") || "null");
       if (Array.isArray(savedRgb) && savedRgb.length === 3) winRgb = savedRgb;
@@ -631,11 +634,52 @@ function interactTownNpc(specificNpc = null) {
     openTownShopModal();
   } else {
     audio.playSfx(0);
-    const rumors = [541, 106, 292, 325, 1170];
-    const rid = rumors[Math.floor(Math.random() * rumors.length)];
-    $("town-npc-text").textContent = loader.getDialogueText(rid, engine.heroName) || "聽說東邊的修行瀑布是聖騎士團鍛鍊實力的秘境喔！";
+    // Cycle authentic TALK.BLK dialogues mapped to current building/town region across all 1,290 lines!
+    const allDlgs = loader.specs.dialogues.dialogues || [];
+    const baseOffset = ((townState.buildingIdx || 0) * 28 + 112) % Math.max(1, allDlgs.length - 10);
+    townState.talkCursor = ((townState.talkCursor || 0) + 1) % 28;
+    const picked = allDlgs[(baseOffset + townState.talkCursor) % allDlgs.length];
+    $("town-npc-text").textContent = picked ? cleanText(picked.text, engine.heroName) : "歡迎來到聖克魯茲大陸！";
   }
   $("town-gold-bar").textContent = `金錢：${engine.gold} G`;
+}
+
+function openTownBuildingsModal() {
+  const win = $("town-shop-win");
+  const buildings = (loader.specs.sysStrings.categories.building_locations || []).map((b, i) => ({
+    idx: i,
+    name: cleanText(b.text || `建築 ${i + 1}`),
+  }));
+  win.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;" class="dos-win-title">
+      <span>進入城鎮建築（原版 ${buildings.length} 處）</span>
+      <button id="btn-tb-close" class="dos-mini-btn">關閉</button>
+    </div>
+    <div id="tb-rows" class="dos-list" style="max-height:220px;"></div>
+  `;
+  $("btn-tb-close").onclick = () => win.classList.add("hidden");
+  const box = $("tb-rows");
+  buildings.forEach((b) => {
+    const btn = document.createElement("button");
+    btn.className = `dos-item ${townState.buildingIdx === b.idx ? "active" : ""}`;
+    btn.textContent = `${String(b.idx + 1).padStart(2, "0")}. ${b.name}`;
+    btn.onclick = () => {
+      audio.playSfx(0);
+      townState.buildingIdx = b.idx;
+      townState.talkCursor = 0;
+      townState.name = b.name;
+      townState.bgId = (b.idx + 2) % 32;
+      $("town-name-bar").textContent = b.name;
+      $("town-npc-name").textContent = `${b.name}內`;
+      const allDlgs = loader.specs.dialogues.dialogues || [];
+      const picked = allDlgs[(b.idx * 28 + 112) % Math.max(1, allDlgs.length)];
+      $("town-npc-text").textContent = picked ? cleanText(picked.text, engine.heroName) : `進入了「${b.name}」。`;
+      win.classList.add("hidden");
+      renderTownInterior();
+    };
+    box.appendChild(btn);
+  });
+  win.classList.remove("hidden");
 }
 
 function openTownShopModal() {
@@ -786,7 +830,9 @@ function loadEditorSlot(slot) {
       const saved = JSON.parse(raw);
       editorState.mapId = saved.mapId || 0;
       editorState.battleBgId = saved.battleBgId || 1;
+      editorState.battleFgId = saved.battleFgId != null ? saved.battleFgId : 1;
       editorState.grid = saved.grid;
+      editorState.tileTerrainCost = saved.tileTerrainCost || [...loader.specs.maps.maps[editorState.mapId].tile_terrain_cost];
       editorState.enemies = saved.enemies || [];
     } catch {
       raw && localStorage.removeItem(`dforce_custom_stage_${editorState.slot}`);
@@ -795,6 +841,7 @@ function loadEditorSlot(slot) {
   if (!editorState.grid || !raw) {
     const base = loader.specs.maps.maps[editorState.mapId];
     editorState.grid = base.grid.map((r) => [...r]);
+    editorState.tileTerrainCost = [...base.tile_terrain_cost];
     editorState.enemies = [{ charId: 31, x: 18, y: 12 }, { charId: 33, x: 15, y: 15 }, { charId: 34, x: 21, y: 15 }];
   }
   updateEditorLabels();
@@ -805,6 +852,9 @@ function updateEditorLabels() {
   $("ed-slot-label").textContent = `玩家0${editorState.slot}`;
   $("ed-map-label").textContent = `底圖 ${String(editorState.mapId + 1).padStart(2, "0")}`;
   $("ed-bg-label").textContent = `戰場背景 ${String(editorState.battleBgId).padStart(2, "0")}`;
+  $("ed-fg-label").textContent = `戰場前景 ${String(editorState.battleFgId).padStart(2, "0")}`;
+  const tCost = editorState.tileTerrainCost ? (editorState.tileTerrainCost[editorState.brushTile] ?? 0) : 0;
+  $("ed-terr-label").textContent = `圖塊地形：${TERRAIN_NAMES[Math.min(9, tCost)] || "平地"}`;
   const ch = loader.charById.get(editorState.enemyCharId);
   $("ed-enemy-label").textContent = ch ? `${ch.name} (Lv${ch.level})` : `#${editorState.enemyCharId}`;
   $("btn-ed-mode-tile").classList.toggle("gold", editorState.mode === "tile");
@@ -892,6 +942,8 @@ async function testPlayCustomStage() {
     title: `玩家0${editorState.slot}`,
     mapId: editorState.mapId,
     battleBgId: editorState.battleBgId,
+    battleFgId: editorState.battleFgId,
+    tileTerrainCost: editorState.tileTerrainCost,
     grid: editorState.grid,
     enemies: editorState.enemies,
   };
@@ -1767,8 +1819,9 @@ async function playPhysicalCutscene(attacker, defender, bgId, events) {
   modal.classList.remove("hidden");
   const attRange = engine.getAttackRange(attacker);
   const defRange = engine.getAttackRange(defender);
+  const fgId = engine.getBattleFgId(bgId);
   await Promise.race([
-    battleAnim.playPhysical(attacker, defender, bgId, events, attRange, defRange).then(() => new Promise((r) => setTimeout(r, 240))),
+    battleAnim.playPhysical(attacker, defender, bgId, events, attRange, defRange, fgId).then(() => new Promise((r) => setTimeout(r, 240))),
     new Promise((r) => { modal.onclick = () => r(); }),
   ]);
   modal.onclick = null;
@@ -1782,8 +1835,9 @@ async function playMagicCutscene(caster, bgId, spellId, spellName, events, level
   $("cs-log").textContent = `${caster.name} 詠唱了法術【${spellName}】！`;
   modal.classList.remove("hidden");
   const primaryTarget = (events && events.find((e) => e.target)) ? events.find((e) => e.target).target : null;
+  const fgId = engine.getBattleFgId(bgId);
   await Promise.race([
-    battleAnim.playMagic(caster, primaryTarget, bgId, spellId, level).then(() => new Promise((r) => setTimeout(r, 200))),
+    battleAnim.playMagic(caster, primaryTarget, bgId, spellId, level, fgId).then(() => new Promise((r) => setTimeout(r, 200))),
     new Promise((r) => { modal.onclick = () => r(); }),
   ]);
   modal.onclick = null;
@@ -1877,6 +1931,10 @@ async function runEnemyPhase() {
     await new Promise((r) => setTimeout(r, 1200));
   } else {
     flashPhaseBanner(`第 ${engine.turn} 回合 — 我方行動`);
+    if (engine.turn === 2 && engine.stageId < 30) {
+      const midId = 120 + (engine.stageId * 31) % 900;
+      if (loader.dialogueById.has(midId)) await playDialogueSequence([midId]);
+    }
   }
   const hero = engine.units.find((u) => u.faction === "ally" && u.alive);
   if (hero) {
@@ -1961,6 +2019,7 @@ function bindEvents() {
   });
 
   // Town Interior Free-Roam Controls
+  $("btn-town-buildings").onclick = () => { audio.playSfx(0); openTownBuildingsModal(); };
   $("btn-town-exit").onclick = () => { audio.playSfx(2); showScreen("world"); };
   const tCanvas = $("town-canvas");
   tCanvas.addEventListener("click", (e) => {
@@ -1988,17 +2047,37 @@ function bindEvents() {
   $("btn-ed-map-prev").onclick = () => {
     audio.playSfx(0);
     editorState.mapId = (editorState.mapId + 30) % 31;
-    editorState.grid = loader.specs.maps.maps[editorState.mapId].grid.map((r) => [...r]);
+    const base = loader.specs.maps.maps[editorState.mapId];
+    editorState.grid = base.grid.map((r) => [...r]);
+    editorState.tileTerrainCost = [...base.tile_terrain_cost];
     updateEditorLabels(); renderEditor();
   };
   $("btn-ed-map-next").onclick = () => {
     audio.playSfx(0);
     editorState.mapId = (editorState.mapId + 1) % 31;
-    editorState.grid = loader.specs.maps.maps[editorState.mapId].grid.map((r) => [...r]);
+    const base = loader.specs.maps.maps[editorState.mapId];
+    editorState.grid = base.grid.map((r) => [...r]);
+    editorState.tileTerrainCost = [...base.tile_terrain_cost];
     updateEditorLabels(); renderEditor();
   };
   $("btn-ed-bg-prev").onclick = () => { audio.playSfx(0); editorState.battleBgId = editorState.battleBgId > 1 ? editorState.battleBgId - 1 : 99; updateEditorLabels(); };
   $("btn-ed-bg-next").onclick = () => { audio.playSfx(0); editorState.battleBgId = editorState.battleBgId < 99 ? editorState.battleBgId + 1 : 1; updateEditorLabels(); };
+  $("btn-ed-fg-prev").onclick = () => { audio.playSfx(0); editorState.battleFgId = editorState.battleFgId > 0 ? editorState.battleFgId - 1 : 63; updateEditorLabels(); };
+  $("btn-ed-fg-next").onclick = () => { audio.playSfx(0); editorState.battleFgId = editorState.battleFgId < 63 ? editorState.battleFgId + 1 : 0; updateEditorLabels(); };
+  $("btn-ed-terr-prev").onclick = () => {
+    if (!editorState.tileTerrainCost) return;
+    audio.playSfx(0);
+    const cur = editorState.tileTerrainCost[editorState.brushTile] ?? 0;
+    editorState.tileTerrainCost[editorState.brushTile] = (cur + 9) % 10;
+    updateEditorLabels();
+  };
+  $("btn-ed-terr-next").onclick = () => {
+    if (!editorState.tileTerrainCost) return;
+    audio.playSfx(0);
+    const cur = editorState.tileTerrainCost[editorState.brushTile] ?? 0;
+    editorState.tileTerrainCost[editorState.brushTile] = (cur + 1) % 10;
+    updateEditorLabels();
+  };
   $("btn-ed-mode-tile").onclick = () => { editorState.mode = "tile"; updateEditorLabels(); };
   $("btn-ed-mode-enemy").onclick = () => { editorState.mode = "enemy"; updateEditorLabels(); };
   $("btn-ed-mode-erase").onclick = () => { editorState.mode = "erase"; updateEditorLabels(); };
@@ -2006,7 +2085,8 @@ function bindEvents() {
   $("btn-ed-en-next").onclick = () => { editorState.enemyCharId = editorState.enemyCharId < 83 ? editorState.enemyCharId + 1 : 31; updateEditorLabels(); };
   $("btn-ed-save").onclick = () => {
     localStorage.setItem(`dforce_custom_stage_${editorState.slot}`, JSON.stringify({
-      mapId: editorState.mapId, battleBgId: editorState.battleBgId, grid: editorState.grid, enemies: editorState.enemies,
+      mapId: editorState.mapId, battleBgId: editorState.battleBgId, battleFgId: editorState.battleFgId,
+      tileTerrainCost: editorState.tileTerrainCost, grid: editorState.grid, enemies: editorState.enemies,
     }));
     audio.playSfx(6);
     $("ed-status").textContent = `已儲存至「玩家0${editorState.slot}」！`;

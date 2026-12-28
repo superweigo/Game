@@ -7,6 +7,11 @@ export class BitmapFontRenderer {
   constructor() {
     this.buf = null;
     this.enabled = false; // toggled via 系統設定 -> 字型樣式
+    this.charToGlyph = new Map();
+  }
+
+  get ready() {
+    return !!this.buf;
   }
 
   async init() {
@@ -17,12 +22,30 @@ export class BitmapFontRenderer {
   }
 
   /**
+   * Build a char -> FONT1616 glyph_id lookup from TALK.BLK dialogues so arbitrary UI text can render in 1-bit glyphs.
+   */
+  buildCharMap(dialogues = []) {
+    this.charToGlyph.clear();
+    for (const d of dialogues) {
+      if (!d || !d.text || !Array.isArray(d.glyph_ids)) continue;
+      const clean = d.text.replace(/<CTRL_\d+>/g, "");
+      const gids = d.glyph_ids.filter((g) => g < 0x8000);
+      if (clean.length === gids.length) {
+        for (let i = 0; i < clean.length; i++) {
+          if (!this.charToGlyph.has(clean[i])) this.charToGlyph.set(clean[i], gids[i]);
+        }
+      }
+    }
+  }
+
+  /**
    * Draw an array of original FONT1616 glyph IDs onto a canvas with authentic 1px drop shadow.
    */
-  drawGlyphIds(canvas, glyphIds, color = "#ffffff", shadow = "#0a2a24") {
+  drawGlyphIds(canvas, glyphIds, opts = {}) {
     if (!this.buf || !canvas) return;
+    const color = typeof opts === "string" ? opts : (opts.color || "#ffffff");
+    const shadow = typeof opts === "object" && opts.shadow ? opts.shadow : "#0a2a24";
     const ctx = canvas.getContext("2d");
-    const colsPerLine = Math.max(1, Math.floor((canvas.width - 8) / 16));
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     let cx = 4;
@@ -49,5 +72,15 @@ export class BitmapFontRenderer {
       }
       cx += 16;
     }
+  }
+
+  drawText(canvas, text, opts = {}) {
+    if (!this.ready || !canvas || !text) return;
+    const gids = [];
+    for (const ch of text) {
+      const g = this.charToGlyph.get(ch);
+      if (g != null) gids.push(g);
+    }
+    if (gids.length) this.drawGlyphIds(canvas, gids, opts);
   }
 }

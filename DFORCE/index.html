@@ -117,7 +117,10 @@
             <div id="town-npc-text">使用方向鍵或滑鼠移動勇者，靠近旅店、神父、武器店主或村民按 Enter 交談。</div>
             <div class="story-foot">
               <span>[↑↓←→ / 點擊 移動]　[Enter 交談]</span>
-              <button id="btn-town-exit" class="dos-mini-btn gold">離開城鎮 [ESC]</button>
+              <div style="display:flex;gap:6px;">
+                <button id="btn-town-buildings" class="dos-mini-btn">進入建築 (43處)</button>
+                <button id="btn-town-exit" class="dos-mini-btn gold">離開城鎮 [ESC]</button>
+              </div>
             </div>
           </div>
         </div>
@@ -142,6 +145,16 @@
             <button id="btn-ed-bg-prev" class="dos-mini-btn">◀</button>
             <span id="ed-bg-label">戰場背景 01</span>
             <button id="btn-ed-bg-next" class="dos-mini-btn">▶</button>
+          </div>
+          <div class="ed-row">
+            <button id="btn-ed-fg-prev" class="dos-mini-btn">◀</button>
+            <span id="ed-fg-label">戰場前景 01</span>
+            <button id="btn-ed-fg-next" class="dos-mini-btn">▶</button>
+          </div>
+          <div class="ed-row">
+            <button id="btn-ed-terr-prev" class="dos-mini-btn">◀</button>
+            <span id="ed-terr-label" style="font-size:12px;">圖塊地形：平地</span>
+            <button id="btn-ed-terr-next" class="dos-mini-btn">▶</button>
           </div>
           <div class="ed-row">
             <button id="btn-ed-mode-tile" class="dos-mini-btn gold">繪製地形</button>

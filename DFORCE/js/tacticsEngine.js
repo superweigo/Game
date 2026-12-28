@@ -349,6 +349,7 @@ export class TacticsEngine {
       stage_id: this.stageId,
       title: customStage.title || `玩家自訂關卡`,
       battleBgId: customStage.battleBgId || 1,
+      battleFgId: customStage.battleFgId != null ? customStage.battleFgId : null,
       enemy_roster: [{ slot: 0, char_id: 31, name: "巴薩卡" }],
       player_spawns: [{ x: 18, y: 28 }, { x: 17, y: 29 }, { x: 19, y: 29 }, { x: 18, y: 30 }, { x: 16, y: 30 }, { x: 20, y: 30 }],
       units: customStage.enemies || [],
@@ -356,6 +357,7 @@ export class TacticsEngine {
     this.map = {
       ...baseMap,
       grid: customStage.grid.map((row) => [...row]),
+      tile_terrain_cost: customStage.tileTerrainCost ? [...customStage.tileTerrainCost] : [...baseMap.tile_terrain_cost],
     };
     this.turn = 1;
     this.phase = "player";
@@ -540,6 +542,11 @@ export class TacticsEngine {
     return bg && bg > 0 ? bg : 1 + (this.mapId % 20);
   }
 
+  getBattleFgId(bgId) {
+    if (this.stage && this.stage.battleFgId != null) return this.stage.battleFgId;
+    return bgId % 64;
+  }
+
   getEquippedWeapon(unit) {
     const eq = unit.inventory.find((it) => it.equipped);
     if (eq) return this.loader.itemById.get(eq.item_id) || null;
@@ -688,8 +695,23 @@ export class TacticsEngine {
   }
 
   getAoeTiles(cx, cy, aoeRadius) {
-    const r = Math.max(0, (aoeRadius || 1) - 1);
+    // Use exact DFORCE.ORI aoe_manhattan_offsets (43 coordinate pairs) from rules.json!
+    const offsets = this.loader.specs.rules.aoe_manhattan_offsets || [];
+    const countByRadius = { 1: 1, 2: 5, 3: 13, 4: 25 };
+    const limit = countByRadius[aoeRadius] || Math.min(offsets.length, 43);
     const tiles = [];
+    if (offsets.length >= limit) {
+      for (let i = 0; i < limit; i++) {
+        const pair = offsets[i];
+        const dx = Array.isArray(pair) ? pair[0] : (pair.dx ?? 0);
+        const dy = Array.isArray(pair) ? pair[1] : (pair.dy ?? 0);
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if (nx >= 0 && ny >= 0 && nx < this.map.width && ny < this.map.height) tiles.push({ x: nx, y: ny });
+      }
+      return tiles;
+    }
+    const r = Math.max(0, (aoeRadius || 1) - 1);
     for (let dy = -r; dy <= r; dy++) {
       for (let dx = -r; dx <= r; dx++) {
         if (Math.abs(dx) + Math.abs(dy) <= r) {
