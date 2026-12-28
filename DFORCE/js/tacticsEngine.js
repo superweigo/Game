@@ -32,6 +32,21 @@ export const TERRAIN_NAMES = [
   "平地", "草地", "道路", "森林", "丘陵", "高山", "淺灘", "深水", "城牆", "障礙",
 ];
 
+// Progressive ally recruitment by stage cleared (all 29 allies 3..30)
+const RECRUIT_BY_STAGE = {
+  0: [4, 11],       // 妮娜, 虎
+  1: [6, 25],       // 琪琪, 史拉米
+  2: [15, 7],       // 甘達特, 拜倫
+  3: [14, 16],      // 法蘭西斯, 伊芙
+  4: [17, 18],      // 雷蒙, 凱莉
+  5: [19, 20],      // 卡森, 精靈蕾娜
+  6: [12, 24],      // 珍, 耐特
+  7: [9, 10],       // 艾魯, 娜塔夏
+  8: [22, 23],      // 涼子, 卡拉哈德
+  9: [26, 27],      // 飛白貓, 音無響子
+  10: [28, 29, 30], // 機動警察, 月野兔, 飯島愛
+};
+
 export class TacticsEngine {
   constructor(loader) {
     this.loader = loader;
@@ -47,11 +62,38 @@ export class TacticsEngine {
     this.nextUid = 1;
     this.gold = 500;
     this.clearedStages = new Set();
-    this.convoy = [36, 36, 38, 44]; // shared party item bag (藥草x2, 解毒草, 魔力之水)
-    this.rosterIds = [1, 3, 4, 5, 6, 7, 8, 9, 10, 25]; // recruited allies
-    this.selectedDeployIds = [1, 3, 4, 5];
+    this.convoy = [36, 36, 38, 44]; // shared party item bag
+    // Canonical Stage 0 starting party from TALK.BLK[91]: 主角, 凱伊(3), 多爾卡(21), 索菲亞(8), 羅伊(5), 吉斯(13)
+    this.rosterIds = [1, 3, 21, 8, 5, 13];
+    this.selectedDeployIds = [1, 3, 21, 8, 5, 13];
     this.partyState = new Map();
     this.combatLog = [];
+  }
+
+  unlockAllAllies() {
+    const heroId = this.getHeroCharId();
+    const all = [heroId];
+    for (let id = 3; id <= 30; id++) all.push(id);
+    this.rosterIds = all;
+  }
+
+  computeEnemyDangerZone(enemy) {
+    const { reachable } = this.computeMoveRange(enemy);
+    const atkRange = this.getAttackRange(enemy);
+    const danger = new Set();
+    for (const t of reachable) {
+      for (let dy = -atkRange; dy <= atkRange; dy++) {
+        for (let dx = -atkRange; dx <= atkRange; dx++) {
+          if (Math.abs(dx) + Math.abs(dy) <= atkRange) {
+            const nx = t.x + dx, ny = t.y + dy;
+            if (nx >= 0 && ny >= 0 && nx < this.map.width && ny < this.map.height) {
+              danger.add(`${nx},${ny}`);
+            }
+          }
+        }
+      }
+    }
+    return danger;
   }
 
   setHeroProfile(gender, name) {
@@ -158,10 +200,33 @@ export class TacticsEngine {
     return { ok: true, msg: `賣出「${entry.item_name}」，獲得 ${price} G！` };
   }
 
+  transferConvoyToAlly(convoyIdx, charId) {
+    const itemId = this.convoy[convoyIdx];
+    if (itemId == null) return { ok: false, msg: "倉庫中找不到此道具" };
+    const st = this.getOrInitAllyState(charId);
+    if (st.inventory.length >= 4) return { ok: false, msg: `${st.name} 的背包已滿（上限 4 格）！` };
+    const item = this.loader.itemById.get(itemId);
+    this.convoy.splice(convoyIdx, 1);
+    st.inventory.push({ slot: st.inventory.length, item_id: itemId, item_name: item ? item.name : `item_${itemId}`, equipped: false });
+    return { ok: true, msg: `已將「${item ? item.name : itemId}」交給 ${st.name}！` };
+  }
+
+  equipWeaponInBattle(unit, invIdx) {
+    const entry = unit.inventory[invIdx];
+    if (!entry) return false;
+    if (!this.canEquipWeapon(unit.charId, entry.item_id)) return false;
+    unit.inventory.forEach((it, idx) => {
+      it.equipped = idx === invIdx;
+    });
+    this.addLog(`${unit.name} 裝備了「${entry.item_name}」！`);
+    return true;
+  }
+
   loadStage(stageId, deployIds = null) {
     const stages = this.loader.specs.stages.stages;
     const maps = this.loader.specs.maps.maps;
-    this.stageId = Math.max(0, Math.min(stages.length - 1, stageId));
+    // 31 official campaign/bonus stages (0..30) map 1:1 with TMAP.BLK (0..30)
+    this.stageId = Math.max(0, Math.min(30, stageId));
     this.stage = stages[this.stageId];
     this.mapId = this.stageId % maps.length;
     this.map = maps[this.mapId];
@@ -513,9 +578,43 @@ export class TacticsEngine {
       } else if (spell.effect_type === "buff_atk") {
         target.atkBuff += 8;
         events.push({ type: "buff", caster, target, spellId, spellName: spell.name, text: "攻擊力上升" });
+      } else if (spell.effect_type === "buff_agi") {
+        target.agi += 6;
+        events.push({ type: "buff", caster, target, spellId, spellName: spell.name, text: "敏捷上升" });
       } else if (spell.effect_type === "buff_def") {
         target.defBuff += 8;
         events.push({ type: "buff", caster, target, spellId, spellName: spell.name, text: "防禦力上升" });
+      } else if (spell.effect_type === "debuff_agi") {
+        target.agi = Math.max(1, target.agi - 6);
+        events.push({ type: "debuff", caster, target, spellId, spellName: spell.name, text: "敏捷下降" });
+      } else if (spell.effect_type === "teleport") {
+        // 魯拉: teleport caster to target passable empty tile
+        if (!this.getUnitAt(tx, ty) && this.getMoveCost(tx, ty, caster.moveType) < 99) {
+          caster.x = tx;
+          caster.y = ty;
+          events.push({ type: "buff", caster, target: caster, spellId, spellName: spell.name, text: "瞬間移動！" });
+          this.addLog(`${caster.name} 施展 ${spell.name} 瞬間移動至 (${tx},${ty})！`);
+        }
+      } else if (spell.effect_type === "transform_dragon") {
+        caster.atkBuff += 18;
+        caster.defBuff += 14;
+        events.push({ type: "buff", caster, target: caster, spellId, spellName: spell.name, text: "化身為龍！" });
+        this.addLog(`${caster.name} 施展 ${spell.name} 化身為巨龍（攻+18 防+14）！`);
+      } else if (spell.effect_type === "random_chaos") {
+        const roll = Math.floor(Math.random() * 3);
+        if (roll === 0) {
+          caster.atkBuff += 15;
+          events.push({ type: "buff", caster, target: caster, spellId, spellName: spell.name, text: "帕爾奔得：戰意爆發！" });
+        } else if (roll === 1) {
+          const dmg = 25 + Math.floor(Math.random() * 20);
+          target.hp = Math.max(0, target.hp - dmg);
+          const killed = target.hp <= 0;
+          if (killed) target.alive = false;
+          events.push({ type: "magic_dmg", caster, target, spellId, spellName: spell.name, damage: dmg, killed });
+        } else {
+          target.sleepTurns = 2;
+          events.push({ type: "debuff", caster, target, spellId, spellName: spell.name, text: "帕爾奔得：沉睡！" });
+        }
       } else if (spell.effect_type === "debuff_sleep") {
         target.sleepTurns = 2;
         events.push({ type: "debuff", caster, target, spellId, spellName: spell.name, text: "沉睡" });
@@ -566,6 +665,19 @@ export class TacticsEngine {
     if (!entry) return null;
     const id = entry.item_id;
     let msg = "";
+
+    // Secret companion recruitment items from TALK.BLK #1416..1423!
+    const secretRecruit = { 63: [26, 1416], 64: [27, 1417], 65: [28, 1418], 66: [29, 1419], 67: [30, 1420], 70: [28, 1423] }[id];
+    if (secretRecruit) {
+      const [cid, talkId] = secretRecruit;
+      if (!this.rosterIds.includes(cid)) this.rosterIds.push(cid);
+      msg = this.loader.getDialogueText(talkId, this.heroName) || `招募隱藏夥伴！`;
+      unit.inventory.splice(slotIdx, 1);
+      unit.acted = true;
+      this.addLog(`★ ${msg}`);
+      return msg;
+    }
+
     if (id === 36) {
       const heal = Math.min(unit.hpMax - unit.hp, 30);
       unit.hp += heal;
@@ -671,12 +783,21 @@ export class TacticsEngine {
   decideEnemyAction(enemy) {
     if (!enemy.alive || enemy.sleepTurns > 0) return { action: "wait" };
     const allies = this.units.filter((u) => u.alive && u.faction === "ally");
+    const peers = this.units.filter((u) => u.alive && u.faction === "enemy");
     if (!allies.length) return { action: "wait" };
 
     const { reachable, parent } = this.computeMoveRange(enemy);
     const atkRange = this.getAttackRange(enemy);
 
-    let bestMove = null, bestScore = -1e9, bestTarget = null;
+    // Check usable spells (heal wounded peer OR cast offensive spell on ally)
+    const usableSpells = enemy.silenceTurns > 0
+      ? []
+      : (enemy.spells || [])
+          .map((sp) => ({ sp, data: this.getSpellLevelInfo(sp.spell_id, sp.level) }))
+          .filter((x) => x.data && enemy.mp >= x.data.info.mp_cost);
+
+    let bestMove = null, bestScore = -1e9, bestAction = "move", bestTarget = null, bestSpellPlan = null;
+
     for (const tile of reachable) {
       let minDist = 999, attackableTarget = null;
       for (const a of allies) {
@@ -686,14 +807,54 @@ export class TacticsEngine {
           if (!attackableTarget || a.hp < attackableTarget.hp) attackableTarget = a;
         }
       }
+
       const terrainDef = this.getTerrainDefBonus(tile.x, tile.y, enemy.moveType);
+      // 1. Evaluate physical attack / advance
       let score = -minDist * 10 + terrainDef * 0.2;
       if (attackableTarget) score += 500 + (attackableTarget.hpMax - attackableTarget.hp) * 2;
-      if (score > bestScore) { bestScore = score; bestMove = tile; bestTarget = attackableTarget; }
+      if (score > bestScore) {
+        bestScore = score;
+        bestMove = tile;
+        bestAction = attackableTarget ? "attack" : "move";
+        bestTarget = attackableTarget;
+        bestSpellPlan = null;
+      }
+
+      // 2. Evaluate spellcasting from this tile
+      for (const { sp, data } of usableSpells) {
+        const isHeal = data.spell.effect_type.startsWith("heal");
+        const isDmg = data.spell.effect_type.startsWith("damage") || data.spell.effect_type === "instant_death";
+        const r = Math.max(1, data.info.cast_range || 2);
+        if (isHeal) {
+          const wounded = peers.find((p) => p.hp < p.hpMax * 0.55 && Math.abs(p.x - tile.x) + Math.abs(p.y - tile.y) <= r);
+          if (wounded) {
+            const spScore = 620 + (wounded.hpMax - wounded.hp) * 2;
+            if (spScore > bestScore) {
+              bestScore = spScore;
+              bestMove = tile;
+              bestAction = "spell";
+              bestTarget = wounded;
+              bestSpellPlan = { spellId: sp.spell_id, level: sp.level, name: sp.spell_name, tx: wounded.x, ty: wounded.y };
+            }
+          }
+        } else if (isDmg) {
+          const tgt = allies.find((a) => Math.abs(a.x - tile.x) + Math.abs(a.y - tile.y) <= r);
+          if (tgt) {
+            const spScore = 580 + sp.level * 30 + (tgt.hpMax - tgt.hp) * 2;
+            if (spScore > bestScore) {
+              bestScore = spScore;
+              bestMove = tile;
+              bestAction = "spell";
+              bestTarget = tgt;
+              bestSpellPlan = { spellId: sp.spell_id, level: sp.level, name: sp.spell_name, tx: tgt.x, ty: tgt.y };
+            }
+          }
+        }
+      }
     }
 
     const path = bestMove ? this.reconstructPath(parent, enemy.x, enemy.y, bestMove.x, bestMove.y) : [{ x: enemy.x, y: enemy.y }];
-    return { action: bestTarget ? "attack" : "move", dest: bestMove || { x: enemy.x, y: enemy.y }, path, target: bestTarget };
+    return { action: bestAction, dest: bestMove || { x: enemy.x, y: enemy.y }, path, target: bestTarget, spellPlan: bestSpellPlan };
   }
 
   _checkBattleEnd() {
@@ -702,6 +863,15 @@ export class TacticsEngine {
     if (!enemiesAlive) {
       this.phase = "victory";
       this.clearedStages.add(this.stageId);
+      // Recruit stage reward allies if not yet in roster
+      const newAllies = RECRUIT_BY_STAGE[this.stageId] || [];
+      for (const cid of newAllies) {
+        if (!this.rosterIds.includes(cid)) {
+          this.rosterIds.push(cid);
+          const ch = this.loader.charById.get(cid);
+          if (ch) this.addLog(`★ 新夥伴「${ch.name}（${ch.class_name.replace(/\s+/g, "")}）」加入我軍！`);
+        }
+      }
       for (const u of this.units) {
         if (u.faction === "ally") {
           const st = this.getOrInitAllyState(u.charId);
@@ -724,11 +894,13 @@ export class TacticsEngine {
     if (this.combatLog.length > 30) this.combatLog.pop();
   }
 
-  saveToLocalStorage() {
+  saveToLocalStorage(slot = 0) {
     const data = {
+      savedAt: new Date().toLocaleString("zh-TW"),
       heroGender: this.heroGender,
       heroName: this.heroName,
       stageId: this.stageId,
+      stageTitle: this.stage ? this.stage.title : `第 ${this.stageId + 1} 關`,
       turn: this.turn,
       gold: this.gold,
       clearedStages: Array.from(this.clearedStages),
@@ -738,15 +910,48 @@ export class TacticsEngine {
       partyState: Array.from(this.partyState.entries()),
       units: this.units,
     };
+    localStorage.setItem(`dforce_web_save_slot_${slot}`, JSON.stringify(data));
     localStorage.setItem("dforce_web_save_v2", JSON.stringify(data));
   }
 
-  hasSave() {
-    return !!localStorage.getItem("dforce_web_save_v2");
+  listSaveSlots(count = 6) {
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      const raw = localStorage.getItem(`dforce_web_save_slot_${i}`);
+      if (!raw) {
+        out.push({ slot: i, empty: true });
+      } else {
+        try {
+          const d = JSON.parse(raw);
+          out.push({
+            slot: i,
+            empty: false,
+            savedAt: d.savedAt || "",
+            heroName: d.heroName || "主角",
+            stageId: d.stageId || 0,
+            stageTitle: d.stageTitle || `第 ${(d.stageId || 0) + 1} 關`,
+            gold: d.gold ?? 500,
+          });
+        } catch {
+          out.push({ slot: i, empty: true });
+        }
+      }
+    }
+    return out;
   }
 
-  loadFromLocalStorage() {
-    const raw = localStorage.getItem("dforce_web_save_v2");
+  hasSave() {
+    if (localStorage.getItem("dforce_web_save_v2")) return true;
+    for (let i = 0; i < 6; i++) {
+      if (localStorage.getItem(`dforce_web_save_slot_${i}`)) return true;
+    }
+    return false;
+  }
+
+  loadFromLocalStorage(slot = null) {
+    const raw = slot != null
+      ? localStorage.getItem(`dforce_web_save_slot_${slot}`)
+      : localStorage.getItem("dforce_web_save_v2");
     if (!raw) return false;
     const data = JSON.parse(raw);
     this.heroGender = data.heroGender || "male";
@@ -754,8 +959,8 @@ export class TacticsEngine {
     this.gold = data.gold ?? 500;
     this.clearedStages = new Set(data.clearedStages || []);
     this.convoy = data.convoy || [36, 36];
-    this.rosterIds = data.rosterIds || [1, 3, 4, 5, 6, 7, 8, 9, 10, 25];
-    this.selectedDeployIds = data.selectedDeployIds || [this.getHeroCharId(), 3, 4, 5];
+    this.rosterIds = data.rosterIds || [1, 3, 21, 8, 5, 13];
+    this.selectedDeployIds = data.selectedDeployIds || [this.getHeroCharId(), 3, 21, 8, 5, 13];
     this.partyState = new Map(data.partyState || []);
     this.loadStage(data.stageId || 0, this.selectedDeployIds);
     this.turn = data.turn || 1;

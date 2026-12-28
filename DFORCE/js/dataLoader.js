@@ -32,6 +32,37 @@ const OCR_FIXES = [
   [/再吹/g, "再次"],
   [/糈/g, "稱"],
   [/貰/g, "頁"],
+  [/港ㄇ/g, "港口"],
+  [/椅　靈/g, "精　靈"],
+  [/唅德/g, "哈德"],
+  [/時閨/g, "時間"],
+  [/閨題/g, "問題"],
+  [/闢於/g, "關於"],
+  [/安畔/g, "安靜"],
+  [/吩附/g, "吩咐"],
+  [/椅訊/g, "精訊"],
+  [/陣彿賜/g, "陳佛賜"],
+  [/修玫/g, "修改"],
+  [/傅說/g, "傳說"],
+  [/唅/g, "哈"],
+  [/韭常/g, "非常"],
+  [/莫能/g, "萬能"],
+  [/老　閭/g, "老　闆"],
+  [/大頤/g, "大頭"],
+  [/沉謄/g, "沉睡"],
+  [/揹防/g, "預防"],
+  [/反挨/g, "反擊"],
+  [/計敉/g, "計較"],
+  [/玫行/g, "改行"],
+  [/王示/g, "王室"],
+  [/負青/g, "負責"],
+  [/知■/g, "知識"],
+  [/憚憚/g, "慢慢"],
+  [/喝閤酒/g, "喝悶酒"],
+  [/千莫/g, "千萬"],
+  [/擭得/g, "獲得"],
+  [/闢機/g, "關機"],
+  [/本闢/g, "本關"],
 ];
 
 export function cleanText(str, heroName = "主角") {
@@ -215,12 +246,29 @@ export class DataLoader {
   }
 
   /**
-   * Look up MAGIC1/MAGIC2 spell animation frames for spellId (1..18).
+   * Look up MAGIC1/MAGIC2 spell animation frames for spellId (1..18) and level (1..4).
    */
-  getMagicAnimation(spellId) {
-    const slot = Math.max(0, Math.min(37, (spellId || 1) - 1));
-    const list = this.assetsManifest.images["MAGIC1.LZS"] || [];
+  getMagicAnimation(spellId, level = 1) {
+    const useBank2 = level >= 3 || spellId > 10;
+    const bank = useBank2 ? "MAGIC2.LZS" : "MAGIC1.LZS";
+    const slot = Math.max(0, Math.min(37, ((spellId || 1) - 1) * 2 + Math.min(1, (level || 1) - 1)));
+    const list = this.assetsManifest.images[bank] || this.assetsManifest.images["MAGIC1.LZS"] || [];
     return list.find((a) => a.slot === slot) || list[0] || null;
+  }
+
+  getSpeakerName(speakerId, heroName = "主角") {
+    const npcNames = {
+      91: "聖域引導者",
+      93: "武器道具店主",
+      94: "系統提示",
+      100: "王城衛兵",
+      103: "聖克魯茲國王",
+      104: "大法師歐魯西亞",
+    };
+    if (speakerId === 1 || speakerId === 2) return heroName;
+    if (npcNames[speakerId]) return npcNames[speakerId];
+    const ch = this.charById.get(speakerId);
+    return ch ? ch.name : `角色 #${speakerId}`;
   }
 
   getDialogueText(id, heroName = "主角") {

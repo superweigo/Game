@@ -28,6 +28,7 @@
   <div id="create-screen" class="hidden">
     <div class="modal-card wide">
       <h2 class="gold-title">勇者誕生 — 選擇性別與姓名</h2>
+      <img id="create-spotlight-img" alt="勇者性別選擇" style="width:100%;max-height:190px;object-fit:contain;background:#05070d;border:1.5px solid #c8a253;border-radius:8px;margin-bottom:10px;" />
       <div class="dialogue-strip">
         <div class="portrait-frame small"><img id="create-guide-face" class="portrait-img pixel-top" alt="引導者" /></div>
         <div id="create-dialogue" class="dialogue-text"></div>
@@ -102,6 +103,7 @@
   <div id="music-screen" class="hidden">
     <div class="modal-card wide">
       <h2 class="gold-title">音樂與音效欣賞（原版 27 首 MIDI + 108 筆 WAV）</h2>
+      <img id="music-banner-img" alt="音樂欣賞樂團" style="width:100%;max-height:170px;object-fit:cover;border:1.5px solid #c8a253;border-radius:8px;margin-bottom:10px;" />
       <div id="music-guide-text" class="dialogue-text" style="margin-bottom:10px;"></div>
       <div class="music-grid">
         <div>
@@ -184,10 +186,30 @@
   </div>
 
   <!-- Battle Cutscene Modal (Real ACK1/2 + MAGIC1/2 + BMAP + FG Canvas) -->
-  <div id="battle-cutscene" class="hidden">
+  <div id="battle-cutscene" class="hidden" title="點擊可加速跳過">
     <div class="cutscene-card">
       <canvas id="cutscene-canvas" width="360" height="144"></canvas>
       <div id="cs-log"></div>
+    </div>
+  </div>
+
+  <!-- Authentic TALK.BLK Stage Dialogue Modal -->
+  <div id="dialogue-modal" class="hidden">
+    <div class="modal-card" style="width:min(640px,92vw);">
+      <div class="dialogue-strip" style="margin-bottom:10px;">
+        <div class="portrait-frame"><img id="dlg-portrait" class="portrait-img" alt="發言者" /></div>
+        <div style="flex:1;">
+          <div id="dlg-speaker" style="color:#f5c542;font-weight:700;font-size:15px;margin-bottom:6px;"></div>
+          <div id="dlg-text" class="dialogue-text"></div>
+        </div>
+      </div>
+      <div class="story-actions">
+        <span id="dlg-progress" style="color:#94a3b8;font-size:12.5px;"></span>
+        <div style="display:flex;gap:8px;">
+          <button id="btn-dlg-skip" class="hud-btn">跳過劇情</button>
+          <button id="btn-dlg-next" class="hero-btn primary" style="padding:6px 18px;font-size:14px;">下一句 ▶</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -203,6 +225,20 @@
       </div>
     </div>
   </div>
+
+  <!-- Multi-Slot Save / Load Modal (SAVE.TAB style) -->
+  <div id="save-modal" class="hidden">
+    <div class="modal-card" style="width:min(540px,92vw);">
+      <h2 id="save-modal-title" class="gold-title">存入／載入資料（6 組存檔槽）</h2>
+      <div id="save-slots-list" class="scroll-list" style="max-height:340px;"></div>
+      <div class="modal-actions">
+        <button id="btn-save-close" class="hud-btn">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CIRCLE.TAB Iris-Wipe Screen Transition Overlay -->
+  <div id="iris-overlay" class="iris-overlay hidden"></div>
 
   <script type="module" src="js/main.js"></script>
 </body>

@@ -16,6 +16,7 @@ export class MapRenderer {
     this.camY = 0;
     this.tilesetImg = null;
     this.chrImg = null;
+    this.stautImg = null;
 
     this.hoverTile = { x: -1, y: -1 };
     this.selectedUnit = null;
@@ -23,6 +24,7 @@ export class MapRenderer {
     this.attackTiles = new Set();
     this.spellTiles = new Set();
     this.aoeTiles = new Set();
+    this.dangerTiles = new Set();
     this.previewPath = [];
     this.floatTexts = [];
     this.animTime = 0;
@@ -30,12 +32,14 @@ export class MapRenderer {
   }
 
   async loadMapAssets(mapId) {
-    const [ts, chr] = await Promise.all([
+    const [ts, chr, staut] = await Promise.all([
       this.loader.loadImage(this.loader.getMapTilesetRelPath(mapId)),
       this.loader.loadImage("images/sheets/chr.png"),
+      this.loader.loadImage("images/sheets/staut.png"),
     ]);
     this.tilesetImg = ts ? ts.img : null;
     this.chrImg = chr ? chr.img : null;
+    this.stautImg = staut ? staut.img : null;
   }
 
   centerOnTile(tx, ty) {
@@ -184,6 +188,7 @@ export class MapRenderer {
     // 2. Highlight overlays (Move = blue, Attack = red, Spell = purple, AoE = amber)
     const pulse = 0.32 + 0.12 * Math.sin(this.animTime * 5);
     this._drawTileSet(ctx, this.moveTiles, `rgba(60, 145, 255, ${pulse})`, "rgba(120, 195, 255, 0.75)");
+    this._drawTileSet(ctx, this.dangerTiles, "rgba(239, 68, 68, 0.24)", "rgba(248, 113, 113, 0.65)");
     this._drawTileSet(ctx, this.attackTiles, `rgba(255, 70, 70, ${pulse + 0.08})`, "rgba(255, 140, 140, 0.9)");
     this._drawTileSet(ctx, this.spellTiles, `rgba(175, 90, 255, ${pulse})`, "rgba(215, 160, 255, 0.8)");
     this._drawTileSet(ctx, this.aoeTiles, "rgba(255, 175, 45, 0.52)", "rgba(255, 230, 120, 0.95)");
@@ -245,6 +250,18 @@ export class MapRenderer {
       ctx.fillStyle = u.faction === "ally" ? (hpRatio > 0.35 ? "#4ade80" : "#facc15") : "#f87171";
       ctx.fillRect(drawX + 2, drawY + TILE_PX - 4, Math.round((TILE_PX - 4) * hpRatio), 3);
 
+      // Status effect icon badge from STAUT.BLK (15x 16x16 icons)
+      if (this.stautImg) {
+        let iconIdx = -1;
+        if (u.sleepTurns > 0) iconIdx = 2;
+        else if (u.silenceTurns > 0) iconIdx = 3;
+        else if (u.blindTurns > 0) iconIdx = 4;
+        else if (u.atkBuff > 0 || u.defBuff > 0) iconIdx = 6;
+        if (iconIdx >= 0) {
+          ctx.drawImage(this.stautImg, iconIdx * 16, 0, 16, 16, drawX + 13, drawY - 3, 10, 10);
+        }
+      }
+
       // Selected highlight box
       if (this.selectedUnit && this.selectedUnit.uid === u.uid) {
         ctx.strokeStyle = "#fde047";
@@ -276,6 +293,44 @@ export class MapRenderer {
       ctx.fillText(ft.text, ft.wx, ft.wy);
     }
     ctx.globalAlpha = 1;
+    ctx.restore();
+
+    // 7. Tactical Minimap (MAP_BOX.BLK style) in top-left corner
+    this._drawMinimap(ctx, map);
+  }
+
+  _drawMinimap(ctx, map) {
+    const pad = 10;
+    const cell = 3;
+    const mw = map.width * cell;
+    const mh = map.height * cell;
+    ctx.save();
+    ctx.fillStyle = "rgba(8, 12, 22, 0.84)";
+    ctx.fillRect(pad - 2, pad - 2, mw + 4, mh + 4);
+    ctx.strokeStyle = "#c8a253";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(pad - 2, pad - 2, mw + 4, mh + 4);
+
+    for (let y = 0; y < map.height; y++) {
+      for (let x = 0; x < map.width; x++) {
+        const tt = this.engine.getTerrainType(x, y);
+        ctx.fillStyle = tt >= 8 ? "#1e293b" : tt >= 5 ? "#475569" : tt >= 3 ? "#166534" : "#3f6212";
+        ctx.fillRect(pad + x * cell, pad + y * cell, cell, cell);
+      }
+    }
+    for (const u of this.engine.units) {
+      if (!u.alive) continue;
+      ctx.fillStyle = u.faction === "ally" ? "#38bdf8" : "#f87171";
+      ctx.fillRect(pad + u.x * cell, pad + u.y * cell, cell, cell);
+    }
+    // Camera viewport box
+    const vx = (this.camX / TILE_PX) * cell;
+    const vy = (this.camY / TILE_PX) * cell;
+    const vw = ((this.canvas.width / this.scale) / TILE_PX) * cell;
+    const vh = ((this.canvas.height / this.scale) / TILE_PX) * cell;
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(pad + vx, pad + vy, Math.min(mw - vx, vw), Math.min(mh - vy, vh));
     ctx.restore();
   }
 

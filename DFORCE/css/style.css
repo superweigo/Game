@@ -196,7 +196,14 @@ html, body {
 }
 .portrait-frame.small { width: 58px; height: 58px; }
 .portrait-img.hd { width: 100%; height: 100%; object-fit: cover; }
-.portrait-img.pixel-top { width: 100%; height: 200%; object-fit: cover; object-position: top; image-rendering: pixelated; }
+.portrait-img.pixel-top {
+  width: 100%; height: 200%; object-fit: cover; object-position: top;
+  image-rendering: pixelated; animation: faceBlink 4.2s steps(1) infinite;
+}
+@keyframes faceBlink {
+  0%, 95%, 100% { object-position: top; }
+  96%, 99% { object-position: bottom; }
+}
 
 .unit-details { flex: 1; display: flex; flex-direction: column; gap: 5px; }
 .unit-header { display: flex; align-items: baseline; gap: 12px; }
@@ -224,10 +231,29 @@ html, body {
   overflow-y: auto; max-height: 96px;
 }
 
-/* Battle Cutscene Canvas Modal */
-#battle-cutscene, #result-modal {
+/* Battle Cutscene, Dialogue & Save Modals */
+#battle-cutscene, #result-modal, #dialogue-modal, #save-modal {
   position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
   background: rgba(4, 6, 12, 0.8); z-index: 50;
+}
+
+/* ICON.BLK 24x24 inline sprite icon */
+.df-icon {
+  display: inline-block; width: 24px; height: 24px; flex-shrink: 0;
+  background-image: url("../assets/images/sheets/icon.png");
+  background-repeat: no-repeat; image-rendering: pixelated; vertical-align: middle;
+  border-radius: 3px;
+}
+
+/* CIRCLE.TAB Circular Iris-Wipe Transition */
+.iris-overlay {
+  position: fixed; inset: 0; background: #04060c; z-index: 90; pointer-events: none;
+  animation: irisFlash 0.36s ease-in-out forwards;
+}
+@keyframes irisFlash {
+  0% { clip-path: circle(0% at 50% 50%); opacity: 1; }
+  45% { clip-path: circle(120% at 50% 50%); opacity: 0.92; }
+  100% { clip-path: circle(0% at 50% 50%); opacity: 0; }
 }
 .cutscene-card {
   width: min(720px, 94vw); border: 2px solid var(--border-gold); border-radius: 10px;
