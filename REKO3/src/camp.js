@@ -1265,6 +1265,12 @@ export class CampController {
   sellItem(itemId, ownerGid = null, bagIdx = -1) {
     const item = ITEMS[itemId];
     if (!item) return;
+    // Authentic 1995 REKO3: Unique treasures (price === 0: 青龍偃月刀/赤兔馬/孫子兵法/玉璽/赦命書/援軍報告...) CANNOT be sold!
+    if (!item.price || item.price <= 0) {
+      this.audio?.sfxCancel();
+      this.statusMsg = `「${item.name}」是不能賣的稀世珍寶．`;
+      return;
+    }
     if (ownerGid !== null && this.roster[ownerGid]?.bag) {
       const bag = this.roster[ownerGid].bag;
       const idx = bagIdx >= 0 && bag[bagIdx] === itemId ? bagIdx : bag.indexOf(itemId);
@@ -1806,6 +1812,10 @@ export class CampController {
                 const [moved] = fromSt.bag.splice(this.preExTransfer.slotIdx, 1);
                 if (moved) {
                   toSt.bag.push(moved);
+                  if (this.syncEquipmentFromBag) {
+                    this.syncEquipmentFromBag(fromSt);
+                    this.syncEquipmentFromBag(toSt);
+                  }
                   this.statusMsg = `已將「${ITEMS[moved]?.name || moved}」交給 ${this.generals[targetGid]?.name}！`;
                 }
               }
@@ -2380,9 +2390,33 @@ export class CampController {
           if (this.hit(p, { x: bx, y: by, w: 158, h: 27 })) {
             const it = shown[i];
             if (tab === 'weapon' || tab === 'book' || tab === 'horse') {
-              st.equipment[tab] = it.id;
+              // Authentic 1995 REKO3: Passive relics (玉璽/赦命書/援軍報告) coexist freely in the 8-slot bag with any weapon/book/horse!
+              const isRelic = Boolean(it.turnStartFullHp || it.turnStartFullMorale);
+              if (isRelic) {
+                if (!st.bag.includes(it.id)) {
+                  if (st.bag.length < 8) {
+                    st.bag.push(it.id);
+                    this.cheatEditorMsg = `已將神器「${it.name}」加入 ${gen.name} 道具欄（可與兵書／武器共存生效）！`;
+                  } else {
+                    this.cheatEditorMsg = `${gen.name} 道具欄已滿(8/8)，請先清出 1 格再加入「${it.name}」！`;
+                  }
+                } else {
+                  this.cheatEditorMsg = `${gen.name} 道具欄已持有「${it.name}」（每回合自動生效）！`;
+                }
+              } else {
+                const oldEqId = st.equipment[tab];
+                st.equipment[tab] = it.id;
+                // Keep equipment synchronized inside 8-slot bag so it can be freely exchanged with any general!
+                if (oldEqId && oldEqId !== it.id) {
+                  const oldIdx = st.bag.indexOf(oldEqId);
+                  if (oldIdx >= 0) st.bag.splice(oldIdx, 1);
+                }
+                if (!st.bag.includes(it.id) && st.bag.length < 8) {
+                  st.bag.push(it.id);
+                }
+                this.cheatEditorMsg = `已為 ${gen.name} 裝備「${it.name}」（可與玉璽／神器共存且可自由交換）！`;
+              }
               this.audio?.sfxGold();
-              this.cheatEditorMsg = `已為 ${gen.name} 裝備「${it.name}」！`;
             } else {
               this.inventory[it.id] = (this.inventory[it.id] || 0) + 1;
               if (st.bag.length < 8) {
@@ -2409,7 +2443,12 @@ export class CampController {
         }
         if (this.hit(p, { x: rx + 168, y: wy + 278, w: 156, h: 22 })) {
           if (tab === 'weapon' || tab === 'book' || tab === 'horse') {
+            const oldEqId = st.equipment[tab];
             st.equipment[tab] = null;
+            if (oldEqId) {
+              const oldIdx = st.bag.indexOf(oldEqId);
+              if (oldIdx >= 0) st.bag.splice(oldIdx, 1);
+            }
             this.cheatEditorMsg = `已卸下 ${gen.name} 的${tab === 'weapon' ? '武器' : tab === 'book' ? '兵書' : '名馬'}！`;
           } else {
             st.bag = [];
@@ -3354,8 +3393,15 @@ export class CampController {
     const cls = UNIT_CLASSES[st.classKey] || UNIT_CLASSES.light_infantry;
     const maxHp = cls.baseHp + (st.level - 1) * cls.hpPerLevel;
     const eq = st.equipment || {};
-    const effWar = g.war + (eq.weapon && ITEMS[eq.weapon]?.warBonus ? ITEMS[eq.weapon].warBonus : 0);
-    const bookDef = eq.book && ITEMS[eq.book]?.intelBonus ? ITEMS[eq.book].intelBonus : 0;
+    let bestWarBonus = eq.weapon && ITEMS[eq.weapon]?.warBonus ? ITEMS[eq.weapon].warBonus : 0;
+    let bestBookDef = eq.book && ITEMS[eq.book]?.intelBonus ? ITEMS[eq.book].intelBonus : 0;
+    for (const bid of (st.bag || [])) {
+      const it = ITEMS[bid];
+      if (it?.slot === 'weapon' && (it.warBonus || 0) > bestWarBonus) bestWarBonus = it.warBonus;
+      if (it?.slot === 'book' && (it.intelBonus || 0) > bestBookDef) bestBookDef = it.intelBonus;
+    }
+    const effWar = g.war + bestWarBonus;
+    const bookDef = bestBookDef;
     let atk = Math.round((effWar * 1.4 + 178 + (st.level - 1) * 23.85) * cls.atkMod);
     let def = Math.round(((g.lead + bookDef) * 1.35 + 160 + (st.level - 1) * 24.85) * cls.defMod);
     if (this.campaignFlags.superEquipCheat) {
@@ -3584,7 +3630,7 @@ export class CampController {
       renderer.drawKoeiPopup(sx, by, 68, 84);
       const face = this.getFace(this.generals[gid]?.faceId ?? 0);
       if (face) {
-        ctx.drawImage(face, 0, 0, face.width, face.height, sx + 6, by + 6, 56, 72);
+        ctx.drawImage(face, 0, 0, face.width, face.height, sx + 6, by + 7, 56, 70);
       }
       renderer.drawKoeiPopup(sx, by + 86, 68, 40);
       renderer.drawCenteredText(this.generals[gid]?.name || '', sx + 34, by + 100, '#ffffff', 13);
@@ -3831,7 +3877,7 @@ export class CampController {
       const pcls = UNIT_CLASSES[pst?.classKey] || UNIT_CLASSES.light_infantry;
       const pFace = pg ? this.getFace(pg.faceId) : null;
       if (pFace) {
-        ctx.drawImage(pFace, 0, 0, pFace.width, pFace.height, mv.x + 320, mv.y + 14, 64, 82);
+        ctx.drawImage(pFace, 0, 0, pFace.width, pFace.height, mv.x + 320, mv.y + 15, 64, 80);
       }
       // Top-right box = General Name; Below-portrait box = Class Name (exact 1995 positions!)
       if (pg) {
@@ -4106,7 +4152,7 @@ export class CampController {
         const bx = rx + 6 + col * 164;
         const by = wy + 104 + row * 31;
         const isEquipped = (curTab === 'weapon' && eq.weapon === it.id)
-          || (curTab === 'book' && eq.book === it.id)
+          || (curTab === 'book' && (eq.book === it.id || (st.bag || []).includes(it.id)))
           || (curTab === 'horse' && eq.horse === it.id);
         ctx.fillStyle = isEquipped ? '#2c6848' : 'rgba(12, 26, 68, 0.9)';
         ctx.fillRect(bx, by, 158, 27);

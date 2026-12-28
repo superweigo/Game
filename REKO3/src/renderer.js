@@ -1632,10 +1632,10 @@ export class Reko3Renderer {
       ctx.globalAlpha = Math.max(0, Math.min(1, cAlpha));
       this.drawKoeiPopup(cbx, cby, cw, ch);
       if (casterFaceImg) {
-        ctx.drawImage(casterFaceImg, cbx + 7, cby + 5, 34, 40);
+        ctx.drawImage(casterFaceImg, cbx + 8, cby + 5, 32, 40);
         ctx.strokeStyle = '#d8b454';
         ctx.lineWidth = 1;
-        ctx.strokeRect(cbx + 7, cby + 5, 34, 40);
+        ctx.strokeRect(cbx + 8, cby + 5, 32, 40);
         this.drawText(fx.chantText, cbx + 48, cby + 18, UI_COLORS.TEXT_YELLOW, 13);
       } else {
         this.drawCenteredText(fx.chantText, cbx + cw / 2, cby + 8, UI_COLORS.TEXT_YELLOW, 13);

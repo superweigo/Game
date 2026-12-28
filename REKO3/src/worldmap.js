@@ -200,8 +200,11 @@ export class WorldMapController {
     this.active = true;
     this.onComplete = onComplete;
     // Authentic 1995 REKO3 uniform constant marching speed (1.8 px/frame) across ALL routes!
+    // Stage 1 (虎牢關) has 3 strictly sequential phases: 1) Enemy flees -> 2) Zhang Fei chases -> 3) Liu Bei follows!
+    // Stage 15 (下邳) has 2 sequential phases: 1) Lu Bu retreats into Xiapi -> 2) Liu Bei pursues!
     const distPx = polylineLength(this.route.waypoints);
-    this.durationFrames = Math.max(36, Math.round(distPx / 1.8));
+    const singleLeg = Math.max(36, Math.round(distPx / 1.8));
+    this.durationFrames = stageIndex === 1 ? singleLeg * 3 : stageIndex === 15 ? singleLeg * 2 : singleLeg;
   }
 
   skip() {
@@ -230,13 +233,42 @@ export class WorldMapController {
     renderer.clear();
 
     const mv = CAMP_LAYOUT.MAIN_VIEW;
-    const pos = samplePolyline(this.route.waypoints, this.progress);
+    // Determine which army is actively marching in sequential multi-phase scenes!
+    let activePos = samplePolyline(this.route.waypoints, this.progress);
+    let activeRow = 0; // 0 = Blue (Player), 1 = Red (Enemy)
+    let stage1Phase = 0;
+    let stage15Phase = 0;
+    if (this.stageIndex === 1) {
+      if (this.progress < 1 / 3) {
+        stage1Phase = 0; // Phase 1: Enemy flees back into Hulao Pass
+        activePos = samplePolyline(this.route.waypoints, Math.min(1, this.progress * 3));
+        activeRow = 1;
+      } else if (this.progress < 2 / 3) {
+        stage1Phase = 1; // Phase 2: Zhang Fei charges ahead alone to Hulao Pass
+        activePos = samplePolyline(this.route.waypoints, Math.min(1, (this.progress - 1 / 3) * 3));
+        activeRow = 0;
+      } else {
+        stage1Phase = 2; // Phase 3: Liu Bei's main army follows to Hulao Pass
+        activePos = samplePolyline(this.route.waypoints, Math.min(1, (this.progress - 2 / 3) * 3));
+        activeRow = 0;
+      }
+    } else if (this.stageIndex === 15) {
+      if (this.progress < 0.5) {
+        stage15Phase = 0; // Phase 1: Lu Bu's army retreats into Xiapi
+        activePos = samplePolyline(this.route.waypoints, Math.min(1, this.progress * 2));
+        activeRow = 1;
+      } else {
+        stage15Phase = 1; // Phase 2: Liu Bei's army pursues to Xiapi
+        activePos = samplePolyline(this.route.waypoints, Math.min(1, (this.progress - 0.5) * 2));
+        activeRow = 0;
+      }
+    }
 
-    // Smooth camera tracking along the real winding road (matches 1995 Screenshot #1!)
+    // Smooth camera tracking along the currently marching army
     const mapW = worldMapImg ? worldMapImg.width : 1536;
     const mapH = worldMapImg ? worldMapImg.height : 1536;
-    const camX = Math.max(0, Math.min(mapW - 512, Math.round(pos.x - 256)));
-    const camY = Math.max(0, Math.min(mapH - 320, Math.round(pos.y - 160)));
+    const camX = Math.max(0, Math.min(mapW - 512, Math.round(activePos.x - 256)));
+    const camY = Math.max(0, Math.min(mapH - 320, Math.round(activePos.y - 160)));
 
     ctx.save();
     ctx.beginPath();
@@ -274,26 +306,19 @@ export class WorldMapController {
       }
     };
 
-    // Authentic SNR0D.R3 Scene 6: After Sishui Pass victory, enemy flees to Hulao Pass & Zhang Fei charges ahead!
-    if (this.stageIndex === 1) {
-      const enemyPos = samplePolyline(this.route.waypoints, Math.min(1, this.progress * 1.25 + 0.18));
-      const zhangPos = samplePolyline(this.route.waypoints, Math.min(1, this.progress * 1.15 + 0.08));
-      drawSquadAt(Math.round(mv.x + 1 + enemyPos.x - camX), Math.round(mv.y + 1 + enemyPos.y - camY), 1, enemyPos.dx);
-      drawSquadAt(Math.round(mv.x + 1 + zhangPos.x - camX), Math.round(mv.y + 1 + zhangPos.y - camY), 0, zhangPos.dx);
-    }
-
-    const ux = Math.round(mv.x + 1 + pos.x - camX);
-    const uy = Math.round(mv.y + 1 + pos.y - camY);
-    drawSquadAt(ux, uy, 0, pos.dx);
+    // Authentic 1995 sequential march: ONLY the currently active army marches along the road!
+    const ux = Math.round(mv.x + 1 + activePos.x - camX);
+    const uy = Math.round(mv.y + 1 + activePos.y - camY);
+    drawSquadAt(ux, uy, activeRow, activePos.dx);
 
     ctx.restore();
 
-    // Verbatim SNR0M.R3 Scene 6 pursuit dialogue banner during Stage 1 march
+    // Verbatim SNR0M.R3 Scene 6 pursuit dialogue banner synchronized to the 3 sequential phases
     if (this.stageIndex === 1) {
       const beat =
-        this.progress < 0.34
+        stage1Phase === 0
           ? { gid: 1, name: '關羽', text: '敵人好像逃到了前面的虎牢關．大哥，該怎麼辦？' }
-          : this.progress < 0.68
+          : stage1Phase === 1
             ? { gid: 2, name: '張飛', text: '說什麼呀？現在當然是乘勝追擊了，我去！' }
             : { gid: 0, name: '劉備', text: '沒辦法，好！跟上張飛！' };
       const bx = mv.x + 36;

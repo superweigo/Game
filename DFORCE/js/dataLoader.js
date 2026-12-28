@@ -74,13 +74,18 @@ const OCR_FIXES = [
   [/蛆之圖形/g, "組之圖形"],
 ];
 
-export function cleanText(str, heroName = "主角") {
+export function cleanText(str, heroName = "主角", vars = null) {
   if (!str) return "";
   let s = str;
   for (const [re, rep] of OCR_FIXES) {
     s = s.replace(re, rep);
   }
   s = s.replace(/<CTRL_0>/g, heroName);
+  if (vars) {
+    for (let k = 1; k <= 10; k++) {
+      if (vars[k] != null) s = s.replace(new RegExp(`<CTRL_${k}>`, "g"), String(vars[k]));
+    }
+  }
   s = s.replace(/<CTRL_\d+>/g, "");
   return s;
 }
@@ -286,10 +291,10 @@ export class DataLoader {
     return ch ? ch.name : `角色 #${speakerId}`;
   }
 
-  getDialogueText(id, heroName = "主角") {
+  getDialogueText(id, heroName = "主角", vars = null) {
     const d = this.dialogueById.get(id);
     if (!d) return "";
-    return cleanText(d.text, heroName);
+    return cleanText(d.text, heroName, vars);
   }
 
   getItemDescription(itemId, heroName = "主角") {

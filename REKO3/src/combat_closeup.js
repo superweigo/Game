@@ -716,11 +716,12 @@ export class CombatCloseupController {
       }
     };
 
+    const nh = 16;
+    const fh = Math.min(72, Math.max(56, panelH - nh - 12));
+    const fw = Math.round(fh * 0.8); // Exact 1995 FACEDAT.R3 64:80 (4:5) aspect ratio — ZERO stretching!
+
     const drawPortraitAndName = (fx, unit) => {
-      const fy = panelY + 6;
-      const fw = 52;
-      const nh = 18;
-      const fh = Math.max(56, panelH - nh - 14);
+      const fy = panelY + Math.floor((panelH - (fh + nh + 2)) / 2);
       const face = this.getFace ? this.getFace(unit.general.faceId) : null;
       if (face) {
         ctx.drawImage(face, 0, 0, face.width, face.height, fx, fy, fw, fh);
@@ -736,12 +737,12 @@ export class CombatCloseupController {
       ctx.fillRect(fx, ny, fw, nh);
       ctx.strokeStyle = '#88b4e8';
       ctx.strokeRect(fx + 0.5, ny + 0.5, fw - 1, nh - 1);
-      renderer.drawCenteredText(unit.general.name, fx + fw / 2, ny + 3, '#ffffff', 11);
+      renderer.drawCenteredText(unit.general.name, fx + fw / 2, ny + 2, '#ffffff', 11);
     };
 
     const drawStatsColumn = (tx, unit, hpVal, morVal, isAttacker, isPlayerSide) => {
       const barX = tx + 32;
-      const barW = Math.max(76, halfW - 104);
+      const barW = Math.max(72, halfW - fw - 54);
       const rStep = Math.floor((panelH - 12) / 5);
       const y0 = panelY + Math.floor((panelH - rStep * 5) / 2) + 2;
       const clsName = unit.classDef?.name || '';
@@ -803,11 +804,11 @@ export class CombatCloseupController {
     // === LEFT PANEL (ALWAYS Player / Ally): Portrait far-left, stats on right ===
     renderer.drawKoeiPopup(leftX, panelY, halfW, panelH);
     drawPortraitAndName(leftX + 6, leftUnit);
-    drawStatsColumn(leftX + 64, leftUnit, leftHp, leftMor, atkIsLeft, true);
+    drawStatsColumn(leftX + 6 + fw + 6, leftUnit, leftHp, leftMor, atkIsLeft, true);
 
     // === RIGHT PANEL (ALWAYS Enemy — MIRRORED): stats on left, Portrait far-right ===
     renderer.drawKoeiPopup(rightX, panelY, halfW, panelH);
-    drawPortraitAndName(rightX + halfW - 58, rightUnit);
+    drawPortraitAndName(rightX + halfW - 6 - fw, rightUnit);
     drawStatsColumn(rightX + 8, rightUnit, rightHp, rightMor, !atkIsLeft, false);
   }
 

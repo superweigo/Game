@@ -214,8 +214,8 @@ export class BattleEngine {
     let atk = Math.round((baseWar * 1.4 + weaponAtk + 178 + (unit.level - 1) * 23.85) * cls.atkMod * moraleFactor);
     let def = Math.round(((baseLead + bookDef) * 1.35 + 160 + (unit.level - 1) * 24.85) * cls.defMod * moraleFactor);
     if (this.superEquipCheat) {
-      const hasW = Boolean(unit.equipment?.weapon);
-      const hasB = Boolean(unit.equipment?.book);
+      const hasW = Boolean(unit.equipment?.weapon) || (unit.bag || []).some((bid) => ITEMS[bid]?.slot === 'weapon');
+      const hasB = Boolean(unit.equipment?.book) || (unit.bag || []).some((bid) => ITEMS[bid]?.slot === 'book');
       if (hasW && hasB) {
         atk = Math.round(atk * 3.55);
         def = Math.round(def * 3.55);
@@ -398,12 +398,16 @@ export class BattleEngine {
    * - Minimum damage: 1 (deterministic: no physical random variance, no critical hits)
    */
   calcDamage(attacker, defender, isCounter = false, rng = Math.random, angle = 'front', isCrit = false) {
-    // Cheat e invincible super-equipment scaling in real combat!
+    // Cheat e invincible super-equipment scaling in real combat (checks BOTH equipment & 8-slot bag)!
     if (this.superEquipCheat) {
-      if (attacker.equipment?.weapon && attacker.equipment?.book) {
+      const atkHasW = Boolean(attacker.equipment?.weapon) || (attacker.bag || []).some((bid) => ITEMS[bid]?.slot === 'weapon');
+      const atkHasB = Boolean(attacker.equipment?.book) || (attacker.bag || []).some((bid) => ITEMS[bid]?.slot === 'book');
+      const defHasW = Boolean(defender.equipment?.weapon) || (defender.bag || []).some((bid) => ITEMS[bid]?.slot === 'weapon');
+      const defHasB = Boolean(defender.equipment?.book) || (defender.bag || []).some((bid) => ITEMS[bid]?.slot === 'book');
+      if (atkHasW && atkHasB) {
         return Math.max(9999, defender.hp);
       }
-      if (defender.equipment?.weapon && defender.equipment?.book) {
+      if (defHasW && defHasB) {
         return 1;
       }
     }
@@ -1658,6 +1662,7 @@ export class BattleEngine {
         const eq = u.equipment || {};
         const carriedIds = new Set([
           eq.weapon, eq.horse, eq.book,
+          ...(Array.isArray(u.bag) ? u.bag : []),
           ...(Array.isArray(u.inventory) ? u.inventory : []),
         ].filter(Boolean));
         for (const itemId of carriedIds) {
@@ -2046,25 +2051,37 @@ export class BattleEngine {
       gold: this.gold,
       inventory: { ...this.inventory },
       duelTriggered: this.duelTriggered,
+      triggeredDuels: Array.from(this.triggeredDuels || []),
+      triggeredTurnEvents: Array.from(this.triggeredTurnEvents || []),
+      lootedTiles: Array.from(this.lootedTiles || []),
+      retreatedPlayerIds: Array.from(this.retreatedPlayerIds || []),
+      dynamicTerrains: Array.from((this.dynamicTerrains || new Map()).entries()),
       units: this.units.map((u) => ({
         uid: u.uid,
         generalId: u.general.id,
         faction: u.faction,
         classKey: u.classKey,
+        spriteRow: u.spriteRow,
         level: u.level,
         exp: u.exp,
+        morale: u.morale ?? 100,
         hp: u.hp,
         maxHp: u.maxHp,
         mp: u.mp,
         maxMp: u.maxMp,
         hx: u.hx,
         hy: u.hy,
+        dir: u.dir || (u.faction === 'enemy' ? 'E' : 'W'),
         acted: u.acted,
         alive: u.alive,
         confused: u.confused,
+        paralyzed: Boolean(u.paralyzed),
+        burning: u.burning || 0,
+        ambushStance: Boolean(u.ambushStance),
         isLeader: u.isLeader,
         isBoss: u.isBoss,
         equipment: { ...(u.equipment || {}) },
+        bag: Array.isArray(u.bag) ? [...u.bag] : [],
       })),
     };
   }
@@ -2077,18 +2094,31 @@ export class BattleEngine {
     this.gold = snap.gold ?? this.gold;
     if (snap.inventory) this.inventory = { ...snap.inventory };
     this.duelTriggered = Boolean(snap.duelTriggered);
+    this.triggeredDuels = new Set(Array.isArray(snap.triggeredDuels) ? snap.triggeredDuels : []);
+    this.triggeredTurnEvents = new Set(Array.isArray(snap.triggeredTurnEvents) ? snap.triggeredTurnEvents : []);
+    this.lootedTiles = new Set(Array.isArray(snap.lootedTiles) ? snap.lootedTiles : []);
+    this.retreatedPlayerIds = new Set(Array.isArray(snap.retreatedPlayerIds) ? snap.retreatedPlayerIds : []);
+    this.dynamicTerrains = new Map(Array.isArray(snap.dynamicTerrains) ? snap.dynamicTerrains : []);
     this.result = null;
     this.units = snap.units.map((su) => {
       const general = this.generals[su.generalId] || this.generals[0];
       const classDef = UNIT_CLASSES[su.classKey] || UNIT_CLASSES.light_infantry;
+      const defaultSpriteRow =
+        su.generalId === 0
+          ? (su.classKey === 'chariot' ? 40 : su.classKey === 'heavy_infantry' || su.classKey === 'guard_infantry' ? 39 : 38)
+          : su.generalId === 4
+            ? 45
+            : classDef.spriteRow[su.faction];
       return {
         uid: su.uid,
         general,
         faction: su.faction,
         classKey: su.classKey,
         classDef,
+        spriteRow: su.spriteRow ?? defaultSpriteRow,
         level: su.level,
         exp: su.exp,
+        morale: su.morale ?? 100,
         hp: su.hp,
         maxHp: su.maxHp,
         mp: su.mp,
@@ -2097,14 +2127,19 @@ export class BattleEngine {
         hy: su.hy,
         renderX: su.hx,
         renderY: su.hy,
+        dir: su.dir || (su.faction === 'enemy' ? 'E' : 'W'),
         facing: 'front',
         isMoving: false,
         acted: su.acted,
         alive: su.alive,
         confused: Boolean(su.confused),
+        paralyzed: Boolean(su.paralyzed),
+        burning: su.burning || 0,
+        ambushStance: Boolean(su.ambushStance),
         isLeader: Boolean(su.isLeader),
         isBoss: Boolean(su.isBoss),
         equipment: { ...(su.equipment || {}) },
+        bag: Array.isArray(su.bag) ? [...su.bag] : [],
       };
     });
     return true;

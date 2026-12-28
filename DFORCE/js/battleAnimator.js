@@ -148,7 +148,7 @@ export class BattleAnimator {
   async playPhysical(attacker, defender, bgId, events, attRange = 1, defRange = 1, fgId = null) {
     this.aborted = false;
     const bgRes = await this.loader.loadImage(this.loader.getBattleBgRelPath(bgId));
-    const fgRes = await this.loader.loadImage(this.loader.getFgRelPath(fgId != null ? fgId : (bgId % 64)));
+    const fgRes = await this.loader.loadImage(this.loader.getFgRelPath(fgId != null ? fgId : (bgId % 122)));
     const ackAtt = this.loader.getAckAnimation(attacker.charId);
     const ackDef = this.loader.getAckAnimation(defender.charId);
 
@@ -185,7 +185,7 @@ export class BattleAnimator {
     const W = this.canvas.width;
     const H = this.canvas.height;
     const bgRes = await this.loader.loadImage(this.loader.getBattleBgRelPath(bgId));
-    const fgRes = await this.loader.loadImage(this.loader.getFgRelPath(fgId != null ? fgId : (bgId % 64)));
+    const fgRes = await this.loader.loadImage(this.loader.getFgRelPath(fgId != null ? fgId : (bgId % 122)));
     const ackCaster = caster ? this.loader.getAckAnimation(caster.charId) : null;
     const ackTarget = target ? this.loader.getAckAnimation(target.charId) : null;
     const casterIdle = ackCaster && ackCaster.frames[0]

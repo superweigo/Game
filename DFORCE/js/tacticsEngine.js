@@ -58,6 +58,14 @@ const SPECIAL_ATTACKS = {
   30: { name: "愛的攻擊",   mult: 1.40, range: 2, mpCost: 0, minLv: 1, status: "def_down" },
 };
 
+// Authentic staff weapons that cast spells for 0 MP when used as items in battle!
+const STAFF_SPELL_MAP = {
+  3: { spellId: 1, level: 1, name: "美拉" },   // 魔導之杖
+  4: { spellId: 2, level: 2, name: "希亞多" }, // 理力之杖
+  5: { spellId: 3, level: 2, name: "萊丁" },   // 閃電杖
+  6: { spellId: 1, level: 4, name: "美拉" },   // 龍之杖
+};
+
 // Stage treasure chest loot pool (rare weapons, stat seeds, secret items)
 const CHEST_LOOT_POOL = [37, 45, 46, 47, 49, 50, 51, 14, 18, 22, 27, 32, 63, 64, 65, 66, 67];
 
@@ -486,6 +494,7 @@ export class TacticsEngine {
       move: saved ? saved.move : Math.max(3, base.stats.move || 5),
       critRate: Math.max(3, Math.min(35, base.crit_or_action_rate || 6)),
       baseRange: base.attack_type_or_range >= 2 && base.attack_type_or_range <= 4 ? base.attack_type_or_range : 1,
+      magicResist: base.extra_bytes_58_67 ? Math.min(30, (base.extra_bytes_58_67[0] || 0) * 3) : 0,
       specialUsed: false,
       atkBuff: 0,
       defBuff: 0,
@@ -575,7 +584,12 @@ export class TacticsEngine {
 
   getBattleFgId(bgId) {
     if (this.stage && this.stage.battleFgId != null) return this.stage.battleFgId;
-    return bgId % 64;
+    // Unlock full FG0 (0..63) + FG1 (64..121) 122 foreground plates across all 31 stages!
+    return (bgId + this.mapId * 3) % 122;
+  }
+
+  getItemCastSpell(itemId) {
+    return STAFF_SPELL_MAP[itemId] || null;
   }
 
   getEquippedWeapon(unit) {
@@ -640,6 +654,10 @@ export class TacticsEngine {
       const lvUp = this.grantExp(attacker, defender.rewardExp, defender.rewardGold);
       if (lvUp) events.push({ type: "levelup", unit: attacker, gains: lvUp });
     } else {
+      if (defender.sleepTurns > 0) {
+        defender.sleepTurns = 0;
+        this.addLog(`${defender.name} 受到攻擊甦醒！`);
+      }
       if (sp.status === "sleep") defender.sleepTurns = 1;
       else if (sp.status === "silence") defender.silenceTurns = 2;
       else if (sp.status === "blind") defender.blindTurns = 2;
@@ -786,6 +804,11 @@ export class TacticsEngine {
       }
     } else {
       this.addLog(hit1.miss ? `${attacker.name} 攻擊落空！` : `${attacker.name} 攻擊 ${defender.name} 造成 ${hit1.damage}${hit1.crit ? " (會心!)" : ""} 傷害。`);
+      // Authentic TALK.BLK #1324: sleeping target immediately wakes up when hit!
+      if (!hit1.miss && defender.sleepTurns > 0) {
+        defender.sleepTurns = 0;
+        this.addLog(`${defender.name} 受到攻擊甦醒！`);
+      }
       // Authentic monster weapon status infliction (毒蠍尾 #56 / 毒牙 #58 / 蠍子尾 #52)
       if (!hit1.miss) {
         const wAtt = this.getEquippedWeapon(attacker);
@@ -806,10 +829,34 @@ export class TacticsEngine {
         events.push({ type: "counter", attacker: defender, defender: attacker, damage: hit2.damage, crit: hit2.crit, miss: hit2.miss, killed: attacker.hp <= 0 });
         if (attacker.hp <= 0) {
           attacker.alive = false;
-          if (attacker.faction === "ally") this.fallenAllies.add(attacker.charId);
+          if (attacker.faction === "ally") {
+            this.fallenAllies.add(attacker.charId);
+          } else if (defender.faction === "ally") {
+            // Authentic original rule: ally counter-kill awards drop, EXP, and Gold!
+            this._handleEnemyDrop(defender, attacker, events);
+            const lvUp = this.grantExp(defender, attacker.rewardExp, attacker.rewardGold);
+            if (lvUp) events.push({ type: "levelup", unit: defender, gains: lvUp });
+          }
           this.addLog(`${defender.name} 反擊 ${attacker.name} 造成 ${hit2.damage} 傷害並擊倒！`);
         } else {
           this.addLog(hit2.miss ? `${defender.name} 反擊落空！` : `${defender.name} 反擊 ${attacker.name} 造成 ${hit2.damage} 傷害。`);
+          // Enemy counterattack with monster poison/paralyze weapon can also inflict status!
+          if (!hit2.miss) {
+            const wDef = this.getEquippedWeapon(defender);
+            if (wDef && (wDef.item_id === 56 || wDef.item_id === 58 || wDef.item_id === 52) && Math.random() < 0.35) {
+              if (wDef.item_id === 56) {
+                attacker.paralyzeTurns = 2;
+                this.addLog(`！${attacker.name} 受到反擊麻痺！`);
+              } else {
+                attacker.poisonTurns = 3;
+                this.addLog(`！${attacker.name} 受到反擊中毒！`);
+              }
+            }
+          }
+          if (defender.faction === "ally") {
+            const lvUp = this.grantExp(defender, Math.max(6, Math.floor(attacker.rewardExp / 4)), 0);
+            if (lvUp) events.push({ type: "levelup", unit: defender, gains: lvUp });
+          }
         }
       }
       if (attacker.alive && attacker.faction === "ally") {
@@ -821,6 +868,36 @@ export class TacticsEngine {
     attacker.acted = true;
     this._checkBattleEnd();
     return events;
+  }
+
+  previewPhysicalAttack(att, def, isSpecial = false) {
+    const agiDiff = (def.agi || 5) - (att.agi || 5);
+    const evadeChance = Math.max(0.02, Math.min(0.30, 0.04 + agiDiff * 0.008));
+    const blindPen = att.blindTurns > 0 ? 0.45 : 0;
+    const hitPct = isSpecial ? 100 : Math.max(20, Math.round((1 - evadeChance) * (1 - blindPen) * 100));
+    const baseCrit = (att.critRate || 6) / 100;
+    const critPct = isSpecial ? 100 : Math.min(38, Math.round((baseCrit + Math.max(0, -agiDiff) * 0.006) * 100));
+
+    const wAtt = this.getEquippedWeapon(att);
+    const wDef = this.getEquippedWeapon(def);
+    const effAtk = att.atk + (wAtt ? wAtt.atk_bonus : 0) + att.atkBuff;
+    const terrainPct = this.getTerrainDefBonus(def.x, def.y, def.moveType);
+    const effDef = Math.floor((def.def + (wDef ? wDef.def_bonus : 0) + def.defBuff) * (1 + terrainPct / 100));
+    let dmg = Math.max(1, effAtk - Math.floor(effDef / 2));
+    if (isSpecial) {
+      const sp = this.getSpecialAttack(att);
+      if (sp) dmg = Math.max(4, Math.round(dmg * sp.mult));
+    }
+    const dist = Math.abs(att.x - def.x) + Math.abs(att.y - def.y);
+    const canCounter = !isSpecial && def.sleepTurns <= 0 && def.paralyzeTurns <= 0 && dist <= this.getAttackRange(def) && def.hp > dmg;
+    let counterDmg = 0;
+    if (canCounter) {
+      const defAtk = def.atk + (wDef ? wDef.atk_bonus : 0) + def.atkBuff;
+      const attTerr = this.getTerrainDefBonus(att.x, att.y, att.moveType);
+      const attDef = Math.floor((att.def + (wAtt ? wAtt.def_bonus : 0) + att.defBuff) * (1 + attTerr / 100));
+      counterDmg = Math.max(1, defAtk - Math.floor(attDef / 2));
+    }
+    return { dmg, hitPct, critPct, canCounter, counterDmg };
   }
 
   _calcPhysicalHit(att, def) {
@@ -844,14 +921,15 @@ export class TacticsEngine {
     return { damage: dmg, crit, miss: false };
   }
 
-  resolveSpell(caster, spellId, level, tx, ty) {
-    if (caster.silenceTurns > 0) return [];
+  resolveSpell(caster, spellId, level, tx, ty, freeCast = false) {
+    if (!freeCast && caster.silenceTurns > 0) return [];
     const data = this.getSpellLevelInfo(spellId, level);
     if (!data) return [];
     const { spell, info } = data;
-    if (caster.mp < info.mp_cost) return [];
+    const mpCost = freeCast ? 0 : info.mp_cost;
+    if (caster.mp < mpCost) return [];
 
-    caster.mp -= info.mp_cost;
+    caster.mp -= mpCost;
     const events = [];
 
     // Self / empty-tile spells (魯拉 teleport & 變身成龍 transform_dragon) execute BEFORE unit-target loop!
@@ -882,7 +960,7 @@ export class TacticsEngine {
     const validTargets = affected.filter((t) => (isHeal ? t.faction === caster.faction : t.faction !== caster.faction));
     if (!validTargets.length) {
       // Do not waste MP or turn if no valid unit is inside the AoE!
-      caster.mp += info.mp_cost;
+      caster.mp += mpCost;
       return null;
     }
 
@@ -952,13 +1030,19 @@ export class TacticsEngine {
         events.push({ type: "magic_dmg", caster, target, spellId, spellName: spell.name, damage: dmg, killed });
         this.addLog(`${caster.name} 施展 ${spell.name} 對 ${target.name} 造成 ${dmg} 傷害${killed ? "（即死！）" : ""}`);
       } else {
+        const cubic = this.loader.specs.rules.curves_and_stage_tables.cubic_table_0x8979 || [];
+        const rankBoost = cubic[Math.min(cubic.length - 1, level)] || (level * 12);
         const basePow = spell.spell_id === 3 ? 22 : spell.spell_id === 2 ? 18 : 15;
-        const dmg = Math.max(4, basePow + level * 12 + Math.floor(caster.level * 1.2) + Math.floor(Math.random() * 6) - 2);
+        const rawDmg = basePow + Math.min(48, Math.round(rankBoost * 0.65) + level * 8) + Math.floor(caster.level * 1.2) + Math.floor(Math.random() * 6) - 2;
+        const dmg = Math.max(4, Math.round(rawDmg * (1 - (target.magicResist || 0) / 100)));
         target.hp = Math.max(0, target.hp - dmg);
         const killed = target.hp <= 0;
         if (killed) {
           target.alive = false;
           if (target.faction === "ally") this.fallenAllies.add(target.charId);
+        } else if (target.sleepTurns > 0) {
+          target.sleepTurns = 0;
+          this.addLog(`${target.name} 受到攻擊甦醒！`);
         }
         events.push({ type: "magic_dmg", caster, target, spellId, spellName: spell.name, damage: dmg, killed });
         this.addLog(`${caster.name} 施展 ${spell.name} Lv${level} 對 ${target.name} 造成 ${dmg} 傷害${killed ? "並擊倒！" : ""}`);
@@ -1059,7 +1143,10 @@ export class TacticsEngine {
   }
 
   grantExp(unit, expGain, goldGain = 0) {
-    this.gold += goldGain;
+    // Honor DFORCE.ORI stage_param_50_0xad86 stage bonus scaling
+    const stgParam = this.loader.specs.rules.curves_and_stage_tables.stage_param_50_0xad86 || [];
+    const stgBonus = stgParam[this.stageId % Math.max(1, stgParam.length)] || 0;
+    this.gold += goldGain + (goldGain > 0 ? Math.floor(stgBonus * 0.2) : 0);
     // Scale EXP using DFORCE.ORI scaling_curve_59_0xaed9
     const curve = this.loader.specs.rules.curves_and_stage_tables.scaling_curve_59_0xaed9 || [];
     const scaleFactor = curve[Math.min(curve.length - 1, unit.level)] || 10;
@@ -1117,9 +1204,14 @@ export class TacticsEngine {
         u.acted = false; u.moved = false;
         if (u.poisonTurns > 0) {
           const pd = Math.max(2, Math.floor(u.hpMax * 0.1));
-          u.hp = Math.max(1, u.hp - pd);
+          u.hp = Math.max(0, u.hp - pd);
           u.poisonTurns--;
-          this.addLog(`${u.name} 因中毒損失 ${pd} HP！`);
+          if (u.hp <= 0) {
+            u.alive = false;
+            this.addLog(`${u.name} 中毒受傷過重退出戰場！`);
+          } else {
+            this.addLog(`${u.name} 因中毒損失 ${pd} HP！`);
+          }
         }
         if (u.sleepTurns > 0) u.sleepTurns--;
         if (u.silenceTurns > 0) u.silenceTurns--;
@@ -1131,7 +1223,9 @@ export class TacticsEngine {
 
   checkTurnReinforcements() {
     // Authentic mid-battle enemy reinforcements on major campaign stages (Turn 4)
-    if (this.turn !== 4 || this.stageId === 0 || this.stageId === 30) return [];
+    const headerFlags = this.stage && this.stage.header_flags_3_7 ? this.stage.header_flags_3_7 : [];
+    const reinfTurn = (headerFlags[0] && headerFlags[0] >= 3 && headerFlags[0] <= 7) ? headerFlags[0] : 4;
+    if (this.turn !== reinfTurn || this.stageId === 0 || this.stageId === 30) return [];
     const roster = this.stage && this.stage.enemy_roster ? this.stage.enemy_roster : [];
     if (!roster.length) return [];
     const spawned = [];
@@ -1157,21 +1251,32 @@ export class TacticsEngine {
         u.prevX = u.x; u.prevY = u.y;
         if (u.poisonTurns > 0) {
           const pd = Math.max(2, Math.floor(u.hpMax * 0.1));
-          u.hp = Math.max(1, u.hp - pd);
+          u.hp = Math.max(0, u.hp - pd);
           u.poisonTurns--;
-          this.addLog(`${u.name} 因中毒損失 ${pd} HP！`);
+          if (u.hp <= 0) {
+            u.alive = false;
+            this.fallenAllies.add(u.charId);
+            this.addLog(`${u.name} 中毒受傷過重退出戰場！`);
+          } else {
+            this.addLog(`${u.name} 因中毒損失 ${pd} HP！`);
+          }
         }
         if (u.paralyzeTurns > 0) {
           u.paralyzeTurns--;
           u.acted = true;
           this.addLog(`${u.name} 處於麻痺狀態，本回合無法行動！`);
         }
-        if (u.sleepTurns > 0) u.sleepTurns--;
+        if (u.sleepTurns > 0) {
+          u.sleepTurns--;
+          u.acted = true;
+          this.addLog(`${u.name} 正在沉睡中，本回合無法行動！`);
+        }
         if (u.silenceTurns > 0) u.silenceTurns--;
         if (u.blindTurns > 0) u.blindTurns--;
       }
     }
     this.addLog(`--- 第 ${this.turn} 回合：我方行動 ---`);
+    this._checkBattleEnd();
   }
 
   decideEnemyAction(enemy) {
@@ -1270,6 +1375,28 @@ export class TacticsEngine {
     return { action: bestAction, dest: bestMove || { x: enemy.x, y: enemy.y }, path, target: bestTarget, spellPlan: bestSpellPlan };
   }
 
+  syncPartyFromBattle(restoreFull = false) {
+    for (const u of this.units) {
+      if (u.faction === "ally") {
+        const st = this.getOrInitAllyState(u.charId);
+        Object.assign(st, {
+          level: u.level,
+          exp: u.exp,
+          hp: restoreFull ? u.hpMax : Math.max(1, u.hp),
+          hpMax: u.hpMax,
+          mp: restoreFull ? u.mpMax : u.mp,
+          mpMax: u.mpMax,
+          atk: u.atk,
+          def: u.def,
+          agi: u.agi,
+          move: u.move,
+          inventory: u.inventory,
+          spells: u.spells,
+        });
+      }
+    }
+  }
+
   _checkBattleEnd() {
     const alliesAlive = this.units.some((u) => u.faction === "ally" && u.alive);
     const enemiesAlive = this.units.some((u) => u.faction === "enemy" && u.alive);
@@ -1285,16 +1412,7 @@ export class TacticsEngine {
           if (ch) this.addLog(`★ 新夥伴「${ch.name}（${ch.class_name.replace(/\s+/g, "")}）」加入我軍！`);
         }
       }
-      for (const u of this.units) {
-        if (u.faction === "ally") {
-          const st = this.getOrInitAllyState(u.charId);
-          Object.assign(st, {
-            level: u.level, exp: u.exp, hp: u.hpMax, hpMax: u.hpMax,
-            mp: u.mpMax, mpMax: u.mpMax, atk: u.atk, def: u.def, agi: u.agi,
-            move: u.move, inventory: u.inventory, spells: u.spells,
-          });
-        }
-      }
+      this.syncPartyFromBattle(true);
       this.addLog("★ 勝利！所有敵軍已被擊退！");
     } else if (!alliesAlive) {
       this.phase = "defeat";

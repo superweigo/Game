@@ -344,6 +344,7 @@ function openCreateScreen() {
   $("create-name-win").classList.add("hidden");
   $("create-spotlight-img").src = loader.resolveImageUrl("images/pcx360/pcx360_05.png").url;
   $("create-dialogue").textContent = loader.getDialogueText(3);
+  audio.playBgm(10); // Original Hero Theme (英雄的主題曲)
   showScreen("create");
 }
 
@@ -433,10 +434,14 @@ function initWorldLocations() {
 }
 
 function isWorldLandWalkable(wx, wy) {
-  // Authentic BIGMAP.TAB land/road passability: hero walks on land corridors near BIGMAP cells & roads
+  // Authentic BIGMAP.TAB + TMAP.TAB land/road/event passability
   const cells = loader.specs.worldMap.bigmap_tab.cells || [];
   for (const c of cells) {
     if (Math.hypot(c.x - wx, c.y - wy) <= 4.5) return true;
+  }
+  const tCells = (loader.specs.worldMap.tmap_tab && loader.specs.worldMap.tmap_tab.cells) || [];
+  for (const tc of tCells) {
+    if (Math.hypot(tc.x - wx, tc.y * 2 - wy) <= 3.5) return true;
   }
   for (let i = 0; i < worldLocations.length - 1; i++) {
     const a = worldLocations[i], b = worldLocations[i + 1];
@@ -604,9 +609,19 @@ function enterWorldLocationAtHero() {
 /* --------------------------------------------------------------------------
  * 4B. Walkable Town Interior (BG.LZS + CHR.BLK Hero & 4 Interactive NPCs)
  * ------------------------------------------------------------------------ */
+function getTownBgmId(name = "") {
+  if (name.includes("城") || name.includes("主屋") || name.includes("宮")) return 12; // 莊嚴的宮殿
+  if (name.includes("艾隆") || name.includes("礦")) return 14; // 重工業之城
+  if (name.includes("吉普塞") || name.includes("營地")) return 15; // 吉普賽舞曲
+  if (name.includes("港") || name.includes("海")) return 16; // 熱鬧的海港
+  if (name.includes("村")) return 13; // 寂靜的村落
+  return 11; // 吵雜的小鎮
+}
+
 function openTownInterior(name = "聖克魯茲城", bgId = 1) {
   townState.name = name;
   townState.bgId = bgId;
+  townState.buildingIdx = -1;
   townState.heroX = 360;
   townState.heroY = 350;
   townState.facing = 0;
@@ -616,7 +631,7 @@ function openTownInterior(name = "聖克魯茲城", bgId = 1) {
   $("town-npc-face").src = loader.resolveImageUrl(loader.getPortraitRelPath(engine.getHeroCharId())).url;
   $("town-npc-name").textContent = `${name}廣場`;
   $("town-npc-text").textContent = "使用方向鍵或點擊移動勇者，靠近旅店老闆、神父、武器店主或居民按 Enter 交談。";
-  audio.playBgm(name.includes("村") ? 13 : 11); // Original Town / Village BGM!
+  audio.playBgm(getTownBgmId(name));
   showScreen("town");
 }
 
@@ -757,6 +772,7 @@ function openTownBuildingsModal() {
 }
 
 function openTownShopModal() {
+  audio.playBgm(17); // Authentic Shop BGM (金錢的樂章)!
   const win = $("town-shop-win");
   // Tiered town shop inventory based on town progression & stages cleared!
   const tier = Math.min(4, Math.floor((townState.bgId + engine.clearedStages.size) / 3));
@@ -776,7 +792,7 @@ function openTownShopModal() {
     </div>
     <div id="ts-rows" class="dos-list" style="max-height:220px;"></div>
   `;
-  $("btn-ts-close").onclick = () => win.classList.add("hidden");
+  $("btn-ts-close").onclick = () => { win.classList.add("hidden"); audio.playBgm(getTownBgmId(townState.name)); };
   const showBuy = () => {
     const box = $("ts-rows"); box.innerHTML = "";
     for (const it of shopItems) {
@@ -784,7 +800,11 @@ function openTownShopModal() {
       btn.className = "dos-item";
       btn.style.justifyContent = "space-between";
       btn.innerHTML = `<span style="display:flex;align-items:center;gap:5px;">${iconSpan(52 + it.item_id)}${it.name} ${it.atk_bonus ? "(攻+" + it.atk_bonus + ")" : ""}</span><span style="color:#ffe878;">${it.buy_price}G</span>`;
-      btn.onmouseenter = () => { $("town-npc-text").textContent = `${it.name}：${loader.getItemDescription(it.item_id, engine.heroName)}`; };
+      btn.onmouseenter = () => {
+        // Authentic TALK.BLK #1174 with <CTRL_1> price substitution!
+        const quote = loader.getDialogueText(1174, engine.heroName, { 1: `${it.buy_price} G` });
+        $("town-npc-text").textContent = `${it.name}（${loader.getItemDescription(it.item_id, engine.heroName)}）｜${quote}`;
+      };
       btn.onclick = () => {
         const res = engine.buyItem(it.item_id, engine.getHeroCharId());
         $("town-npc-text").textContent = res.msg;
@@ -1154,8 +1174,10 @@ function openWorldParty() {
         <button class="bpm-cell" data-act="dep" data-c="${cid}" data-i="${i}" title="寄放至倉庫">寄放</button>
       </span>`
     ).join("");
+    const eqItem = st.inventory.find((it) => it.equipped);
+    const wMeta = eqItem ? loader.itemById.get(eqItem.item_id) : null;
     div.innerHTML = `<div style="color:#ffe878;font-weight:700;">${st.name}（${st.className.replace(/\s+/g, "")}）Lv.${st.level}　HP ${st.hp}/${st.hpMax}　MP ${st.mp}/${st.mpMax}</div>
-      <div style="color:#b8cceb;margin:2px 0;">攻${st.atk} 防${st.def} 敏${st.agi} 移${st.move}</div><div>${eqBtns || "無物品"}</div>`;
+      <div style="color:#b8cceb;margin:2px 0;">攻${st.atk}${wMeta && wMeta.atk_bonus ? "+" + wMeta.atk_bonus : ""} 防${st.def}${wMeta && wMeta.def_bonus ? "+" + wMeta.def_bonus : ""} 敏${st.agi} 移${st.move}</div><div>${eqBtns || "無物品"}</div>`;
     div.querySelectorAll("button").forEach((b) => {
       b.onclick = () => {
         if (b.dataset.act === "dep") {
@@ -1300,6 +1322,41 @@ function openSaveModal(saveMode) {
       };
       body.appendChild(btn);
     }
+    // Export / Import save file buttons (portable backup alongside localStorage!)
+    const ioRow = document.createElement("div");
+    ioRow.style.cssText = "display:flex;gap:6px;margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.2);justify-content:center;";
+    ioRow.innerHTML = `<button id="btn-save-export" class="dos-mini-btn">匯出存檔檔</button>
+      <button id="btn-save-import" class="dos-mini-btn">匯入存檔檔</button>`;
+    ioRow.querySelector("#btn-save-export").onclick = () => {
+      engine.saveToLocalStorage(0, { x: worldHero.x, y: worldHero.y, facing: worldHero.facing });
+      const blob = new Blob([localStorage.getItem("dforce_web_save_slot_0") || "{}"], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `DFORCE_SAVE_${engine.heroName}.json`;
+      a.click();
+      audio.playSfx(0);
+    };
+    ioRow.querySelector("#btn-save-import").onclick = () => {
+      const inp = document.createElement("input");
+      inp.type = "file"; inp.accept = ".json,.sav";
+      inp.onchange = async () => {
+        const f = inp.files && inp.files[0];
+        if (!f) return;
+        try {
+          const txt = await f.text();
+          JSON.parse(txt);
+          localStorage.setItem("dforce_web_save_slot_0", txt);
+          if (engine.loadFromLocalStorage(0)) {
+            if (engine.savedWorldHero) Object.assign(worldHero, engine.savedWorldHero);
+            audio.playSfx(6);
+            modal.classList.add("hidden");
+            startStage(engine.stageId);
+          }
+        } catch { audio.playSfx(2); }
+      };
+      inp.click();
+    };
+    body.appendChild(ioRow);
   };
   renderSlots();
   modal.classList.remove("hidden");
@@ -1603,7 +1660,18 @@ function showUnitStatus(unit) {
   $("u-name-line").textContent = `${unit.name}　Lv.${unit.level}　${unit.className.replace(/\s+/g, "")}`;
   $("u-hp-line").textContent = `生命 ${unit.hp}/${unit.hpMax}　經驗 ${unit.exp}/100`;
   $("u-mp-line").textContent = `法術 ${unit.mp}/${unit.mpMax}　武器：${w ? w.name : "無"}`;
-  $("u-stat-line").textContent = `攻${unit.atk}${w ? "+" + w.atk_bonus : ""} 防${unit.def} 敏${unit.agi} 移${unit.move}`;
+  // Live DOS combat forecast when hovering a valid enemy target in attack/special mode!
+  if (
+    (actionState === "attack" || actionState === "special") &&
+    renderer.selectedUnit &&
+    unit.faction === "enemy" &&
+    renderer.attackTiles.has(`${unit.x},${unit.y}`)
+  ) {
+    const fc = engine.previewPhysicalAttack(renderer.selectedUnit, unit, actionState === "special");
+    $("u-stat-line").textContent = `預估傷~${fc.dmg} 命中${fc.hitPct}% 會心${fc.critPct}% ${fc.canCounter ? `反擊~${fc.counterDmg}` : "無反擊"}`;
+  } else {
+    $("u-stat-line").textContent = `攻${unit.atk}${w ? "+" + w.atk_bonus : ""} 防${unit.def} 敏${unit.agi} 移${unit.move}`;
+  }
   box.classList.remove("hidden");
 }
 
@@ -1828,7 +1896,7 @@ function openBattleSystemMenu() {
     { label: "存入資料", icon: 3,  fn: () => openSaveModal("save") },
     { label: "載入資料", icon: 4,  fn: () => openSaveModal("load") },
     { label: "系統設定", icon: 5,  fn: () => openSettingsModal() },
-    { label: "返回大地圖", icon: 7, fn: () => { audio.playBgm(0); showScreen("world"); } },
+    { label: "返回大地圖", icon: 7, fn: () => { engine.syncPartyFromBattle(false); audio.playBgm(0); showScreen("world"); } },
     { label: "回到標題", icon: 6,  fn: () => { audio.stopBgm(); showScreen("title"); } },
   ];
   cmds.forEach((c, i) => {
@@ -1911,6 +1979,7 @@ function openItemMenu(unit) {
 
   const showItemActions = (it, idx) => {
     const isConsumable = (it.item_id >= 36 && it.item_id <= 51) || [63, 64, 65, 66, 67, 70].includes(it.item_id);
+    const staffSpell = engine.getItemCastSpell(it.item_id);
     const canEquip = engine.canEquipWeapon(unit.charId, it.item_id) && !it.equipped;
     const adjAllies = engine.units.filter(
       (u) => u.alive && u.faction === "ally" && u.uid !== unit.uid && u.inventory.length < 4 && Math.abs(u.x - unit.x) + Math.abs(u.y - unit.y) === 1
@@ -1919,13 +1988,24 @@ function openItemMenu(unit) {
       <div style="font-size:11px;color:#cbe8e0;padding:2px 4px 6px;">${loader.getItemDescription(it.item_id, engine.heroName)}</div>`;
     const acts = [
       {
-        label: "使用", disabled: !isConsumable,
+        label: staffSpell ? `使用（免MP施放${staffSpell.name}）` : "使用",
+        disabled: !isConsumable && !staffSpell,
         fn: () => {
           sub.classList.add("hidden");
+          if (staffSpell) {
+            const spInfo = engine.getSpellLevelInfo(staffSpell.spellId, staffSpell.level);
+            if (!spInfo) return;
+            actionState = "spell";
+            activeSpell = { spellId: staffSpell.spellId, level: staffSpell.level, info: spInfo.info, name: `${it.item_name}・${staffSpell.name}`, freeCast: true };
+            renderer.moveTiles.clear(); renderer.attackTiles.clear();
+            renderer.spellTiles = new Set(engine.computeSpellTiles(unit, staffSpell.spellId, staffSpell.level).map((t) => `${t.x},${t.y}`));
+            audio.playSfx(0);
+            return;
+          }
           const res = engine.useConsumable(unit, idx);
           const msg = typeof res === "object" && res ? res.msg : res;
           audio.playSfx(4);
-          if (res && res.retreat) { clearSelection(); audio.playBgm(0); showScreen("world"); return; }
+          if (res && res.retreat) { engine.syncPartyFromBattle(false); clearSelection(); audio.playBgm(0); showScreen("world"); return; }
           renderer.addFloatText(unit.x, unit.y, msg, "#86efac");
           clearSelection(); updateBattleHud(); checkPhaseOver();
         },
@@ -1996,7 +2076,7 @@ async function handleTileConfirm(tx, ty) {
     if (renderer.spellTiles.has(key)) {
       const caster = renderer.selectedUnit;
       const bgId = engine.getBattleBgId(tx, ty);
-      const events = engine.resolveSpell(caster, activeSpell.spellId, activeSpell.level, tx, ty);
+      const events = engine.resolveSpell(caster, activeSpell.spellId, activeSpell.level, tx, ty, !!activeSpell.freeCast);
       if (events === null) {
         audio.playSfx(2);
         renderer.addFloatText(tx, ty, "範圍內無目標", "#facc15");
@@ -2091,11 +2171,18 @@ async function playPhysicalCutscene(attacker, defender, bgId, events) {
   const modal = $("battle-cutscene");
   const hit1 = events.find((e) => e.type === "attack");
   const hit2 = events.find((e) => e.type === "counter");
+  const dropEv = events.find((e) => e.type === "drop");
+  const lvEv = events.find((e) => e.type === "levelup");
   let msg = hit1
     ? `${attacker.name} ${hit1.specialName ? `使出必殺技【${hit1.specialName}】！` : "發動攻擊！"}${hit1.miss ? "但是落空了！" : `給予 ${defender.name} ${hit1.damage}${hit1.crit ? "（會心一擊！）" : ""} 點傷害${hit1.killed ? "，將其擊倒！" : "。"}`}`
     : "";
   if (hit2) {
-    msg += `\n${defender.name} 展開反擊！${hit2.miss ? "落空了！" : `造成 ${hit2.damage} 點傷害${hit2.killed ? "，我方倒下！" : "。"}`}`;
+    msg += `\n${defender.name} 展開反擊！${hit2.miss ? "落空了！" : `造成 ${hit2.damage} 點傷害${hit2.killed ? "，將其擊倒！" : "。"}`}`;
+  }
+  if (dropEv) msg += `\n★ 獲得戰利品「${dropEv.itemName}」！`;
+  if (lvEv) {
+    const g = lvEv.gains;
+    msg += `\n★ ${lvEv.unit.name} 升至 Lv.${g.level}！（HP+${g.dHp} 攻+${g.dAtk} 防+${g.dDef}${g.learned && g.learned.length ? "｜習得：" + g.learned.join("、") : ""}）`;
   }
   $("cs-log").textContent = msg;
   modal.classList.remove("hidden");
@@ -2121,7 +2208,15 @@ async function playMagicCutscene(caster, bgId, spellId, spellName, events, level
   audio.playSfx(5);
   if (battleAnim.speedMultiplier === 0) return;
   const modal = $("battle-cutscene");
-  $("cs-log").textContent = `${caster.name} 詠唱了法術【${spellName}】！`;
+  let mLog = `${caster.name} 詠唱了法術【${spellName}】！`;
+  for (const ev of (events || [])) {
+    if (ev.type === "magic_dmg") mLog += `\n對 ${ev.target.name} 造成 ${ev.damage} 點傷害${ev.killed ? "，將其擊倒！" : "！"}`;
+    else if (ev.type === "heal") mLog += `\n${ev.target.name} 恢復了 ${ev.amount} 點生命！`;
+    else if (ev.type === "buff" || ev.type === "debuff") mLog += `\n${ev.target.name}：${ev.text}`;
+    else if (ev.type === "drop") mLog += `\n★ 獲得戰利品「${ev.itemName}」！`;
+    else if (ev.type === "levelup") mLog += `\n★ ${ev.unit.name} 升至 Lv.${ev.gains.level}！`;
+  }
+  $("cs-log").textContent = mLog;
   modal.classList.remove("hidden");
   const primaryTarget = (events && events.find((e) => e.target)) ? events.find((e) => e.target).target : null;
   const fgId = engine.getBattleFgId(bgId);
@@ -2390,8 +2485,8 @@ function bindEvents() {
   };
   $("btn-ed-bg-prev").onclick = () => { audio.playSfx(0); editorState.battleBgId = editorState.battleBgId > 1 ? editorState.battleBgId - 1 : 99; updateEditorLabels(); };
   $("btn-ed-bg-next").onclick = () => { audio.playSfx(0); editorState.battleBgId = editorState.battleBgId < 99 ? editorState.battleBgId + 1 : 1; updateEditorLabels(); };
-  $("btn-ed-fg-prev").onclick = () => { audio.playSfx(0); editorState.battleFgId = editorState.battleFgId > 0 ? editorState.battleFgId - 1 : 63; updateEditorLabels(); };
-  $("btn-ed-fg-next").onclick = () => { audio.playSfx(0); editorState.battleFgId = editorState.battleFgId < 63 ? editorState.battleFgId + 1 : 0; updateEditorLabels(); };
+  $("btn-ed-fg-prev").onclick = () => { audio.playSfx(0); editorState.battleFgId = editorState.battleFgId > 0 ? editorState.battleFgId - 1 : 121; updateEditorLabels(); };
+  $("btn-ed-fg-next").onclick = () => { audio.playSfx(0); editorState.battleFgId = editorState.battleFgId < 121 ? editorState.battleFgId + 1 : 0; updateEditorLabels(); };
   $("btn-ed-terr-prev").onclick = () => {
     if (!editorState.tileTerrainCost) return;
     audio.playSfx(0);
@@ -2456,10 +2551,17 @@ function bindEvents() {
   $("btn-next-stage").onclick = () => { $("result-modal").classList.add("hidden"); startStage(engine.stageId + 1); };
 
   // Battle Canvas Mouse
+  const isBattleOverlayOpen = () =>
+    renderer.paused ||
+    !$("dialogue-modal").classList.contains("hidden") ||
+    !$("battle-cutscene").classList.contains("hidden") ||
+    !$("result-modal").classList.contains("hidden") ||
+    !$("system-modal").classList.contains("hidden");
+
   const bCanvas = $("battle-canvas");
   bCanvas.addEventListener("contextmenu", (e) => {
     e.preventDefault();
-    if (mode !== "battle" || actionState === "enemy_turn") return;
+    if (mode !== "battle" || actionState === "enemy_turn" || isBattleOverlayOpen()) return;
     if (renderer.selectedUnit && renderer.selectedUnit.moved && !renderer.selectedUnit.acted) {
       engine.undoMove(renderer.selectedUnit);
       audio.playSfx(2);
@@ -2541,7 +2643,7 @@ function bindEvents() {
   window.addEventListener("mouseup", (e) => {
     if (!isDragging) return;
     isDragging = false;
-    if (!dragMoved && e.target === bCanvas) {
+    if (!dragMoved && e.target === bCanvas && !isBattleOverlayOpen()) {
       const rect = bCanvas.getBoundingClientRect();
       const sx = (e.clientX - rect.left) * (bCanvas.width / rect.width);
       const sy = (e.clientY - rect.top) * (bCanvas.height / rect.height);
@@ -2699,8 +2801,13 @@ function bindEvents() {
     // 4B. Walkable Town Interior
     if (mode === "town") {
       if (!$("town-shop-win").classList.contains("hidden")) {
-        if (handleDosMenuKey("town-shop-win", e, () => { $("town-shop-win").classList.add("hidden"); audio.playSfx(2); })) return;
-        if (e.key === "Escape") { $("town-shop-win").classList.add("hidden"); audio.playSfx(2); }
+        const closeTownSub = () => {
+          $("town-shop-win").classList.add("hidden");
+          audio.playSfx(2);
+          audio.playBgm(getTownBgmId(townState.name));
+        };
+        if (handleDosMenuKey("town-shop-win", e, closeTownSub)) return;
+        if (e.key === "Escape") closeTownSub();
         return;
       }
       if (e.key === "Escape") { e.preventDefault(); audio.playSfx(2); audio.playBgm(0); showScreen("world"); return; }
