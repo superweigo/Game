@@ -608,6 +608,19 @@ export class TacticsEngine {
     );
   }
 
+  _handleEnemyDrop(killer, defender, events) {
+    if (!killer || killer.faction !== "ally" || !defender || !defender.dropItemId) return;
+    const dropItem = this.loader.itemById.get(defender.dropItemId);
+    if (!dropItem) return;
+    if (killer.inventory.length < 4) {
+      killer.inventory.push({ slot: killer.inventory.length, item_id: dropItem.item_id, item_name: dropItem.name, equipped: false });
+    } else {
+      this.convoy.push(dropItem.item_id);
+    }
+    events.push({ type: "drop", unit: killer, itemName: dropItem.name });
+    this.addLog(`★ 獲得敵人掉落物「${dropItem.name}」！`);
+  }
+
   resolveSpecialAttack(attacker, defender) {
     const sp = this.getSpecialAttack(attacker);
     if (!sp) return this.resolvePhysicalAttack(attacker, defender);
@@ -623,6 +636,7 @@ export class TacticsEngine {
     if (killed) {
       defender.alive = false;
       this.addLog(`★ ${attacker.name} 使出必殺技【${sp.name}】對 ${defender.name} 造成 ${dmg} 傷害並擊倒！`);
+      this._handleEnemyDrop(attacker, defender, events);
       const lvUp = this.grantExp(attacker, defender.rewardExp, defender.rewardGold);
       if (lvUp) events.push({ type: "levelup", unit: attacker, gains: lvUp });
     } else {
@@ -766,19 +780,7 @@ export class TacticsEngine {
       if (defender.faction === "ally") this.fallenAllies.add(defender.charId);
       this.addLog(`${attacker.name} 攻擊 ${defender.name} 造成 ${hit1.damage} 傷害並擊倒！`);
       if (attacker.faction === "ally") {
-        // Enemy item drop!
-        if (defender.dropItemId > 0) {
-          const dropItem = this.loader.itemById.get(defender.dropItemId);
-          if (dropItem) {
-            if (attacker.inventory.length < 4) {
-              attacker.inventory.push({ slot: attacker.inventory.length, item_id: dropItem.item_id, item_name: dropItem.name, equipped: false });
-            } else {
-              this.convoy.push(dropItem.item_id);
-            }
-            events.push({ type: "drop", unit: attacker, itemName: dropItem.name });
-            this.addLog(`★ 獲得敵人掉落物「${dropItem.name}」！`);
-          }
-        }
+        this._handleEnemyDrop(attacker, defender, events);
         const lvUp = this.grantExp(attacker, defender.rewardExp, defender.rewardGold);
         if (lvUp) events.push({ type: "levelup", unit: attacker, gains: lvUp });
       }
@@ -850,15 +852,41 @@ export class TacticsEngine {
     if (caster.mp < info.mp_cost) return [];
 
     caster.mp -= info.mp_cost;
+    const events = [];
+
+    // Self / empty-tile spells (魯拉 teleport & 變身成龍 transform_dragon) execute BEFORE unit-target loop!
+    if (spell.effect_type === "teleport") {
+      if (!this.getUnitAt(tx, ty) && this.getMoveCost(tx, ty, caster.moveType) < 99) {
+        caster.x = tx;
+        caster.y = ty;
+        events.push({ type: "buff", caster, target: caster, spellId, spellName: spell.name, text: "瞬間移動！" });
+        this.addLog(`${caster.name} 施展 ${spell.name} 瞬間移動至 (${tx},${ty})！`);
+      } else {
+        this.addLog(`${caster.name} 施展 ${spell.name}，但目標位置無法傳送！`);
+      }
+      caster.acted = true;
+      return events;
+    }
+    if (spell.effect_type === "transform_dragon") {
+      caster.atkBuff += 18;
+      caster.defBuff += 14;
+      events.push({ type: "buff", caster, target: caster, spellId, spellName: spell.name, text: "化身為龍！" });
+      this.addLog(`${caster.name} 施展 ${spell.name} 化身為巨龍（攻+18 防+14）！`);
+      caster.acted = true;
+      return events;
+    }
+
     const aoeTiles = this.getAoeTiles(tx, ty, info.aoe_radius);
     const affected = aoeTiles.map((t) => this.getUnitAt(t.x, t.y)).filter(Boolean);
-
-    const events = [];
     const isHeal = spell.effect_type.startsWith("heal") || spell.effect_type === "cure_status" || spell.effect_type.startsWith("buff");
+    const validTargets = affected.filter((t) => (isHeal ? t.faction === caster.faction : t.faction !== caster.faction));
+    if (!validTargets.length) {
+      // Do not waste MP or turn if no valid unit is inside the AoE!
+      caster.mp += info.mp_cost;
+      return null;
+    }
 
-    for (const target of affected) {
-      if (isHeal && target.faction !== caster.faction) continue;
-      if (!isHeal && target.faction === caster.faction) continue;
+    for (const target of validTargets) {
 
       if (spell.effect_type.startsWith("heal")) {
         const healAmt = 18 + level * 14 + Math.floor(caster.level * 1.5);
@@ -882,19 +910,6 @@ export class TacticsEngine {
       } else if (spell.effect_type === "debuff_agi") {
         target.agi = Math.max(1, target.agi - 6);
         events.push({ type: "debuff", caster, target, spellId, spellName: spell.name, text: "敏捷下降" });
-      } else if (spell.effect_type === "teleport") {
-        // 魯拉: teleport caster to target passable empty tile
-        if (!this.getUnitAt(tx, ty) && this.getMoveCost(tx, ty, caster.moveType) < 99) {
-          caster.x = tx;
-          caster.y = ty;
-          events.push({ type: "buff", caster, target: caster, spellId, spellName: spell.name, text: "瞬間移動！" });
-          this.addLog(`${caster.name} 施展 ${spell.name} 瞬間移動至 (${tx},${ty})！`);
-        }
-      } else if (spell.effect_type === "transform_dragon") {
-        caster.atkBuff += 18;
-        caster.defBuff += 14;
-        events.push({ type: "buff", caster, target: caster, spellId, spellName: spell.name, text: "化身為龍！" });
-        this.addLog(`${caster.name} 施展 ${spell.name} 化身為巨龍（攻+18 防+14）！`);
       } else if (spell.effect_type === "random_chaos") {
         const roll = Math.floor(Math.random() * 3);
         if (roll === 0) {
@@ -948,6 +963,7 @@ export class TacticsEngine {
         events.push({ type: "magic_dmg", caster, target, spellId, spellName: spell.name, damage: dmg, killed });
         this.addLog(`${caster.name} 施展 ${spell.name} Lv${level} 對 ${target.name} 造成 ${dmg} 傷害${killed ? "並擊倒！" : ""}`);
         if (killed && caster.faction === "ally") {
+          this._handleEnemyDrop(caster, target, events);
           const lvUp = this.grantExp(caster, target.rewardExp, target.rewardGold);
           if (lvUp) events.push({ type: "levelup", unit: caster, gains: lvUp });
         }
@@ -1291,7 +1307,7 @@ export class TacticsEngine {
     if (this.combatLog.length > 30) this.combatLog.pop();
   }
 
-  saveToLocalStorage(slot = 0) {
+  saveToLocalStorage(slot = 0, worldHeroPos = null) {
     const data = {
       savedAt: new Date().toLocaleString("zh-TW"),
       heroGender: this.heroGender,
@@ -1303,6 +1319,8 @@ export class TacticsEngine {
       clearedStages: Array.from(this.clearedStages),
       fallenAllies: Array.from(this.fallenAllies),
       convoy: this.convoy,
+      chests: this.chests,
+      worldHero: worldHeroPos,
       rosterIds: this.rosterIds,
       selectedDeployIds: this.selectedDeployIds,
       partyState: Array.from(this.partyState.entries()),
@@ -1364,6 +1382,8 @@ export class TacticsEngine {
     this.partyState = new Map(data.partyState || []);
     this.loadStage(data.stageId || 0, this.selectedDeployIds);
     this.turn = data.turn || 1;
+    if (Array.isArray(data.chests)) this.chests = data.chests;
+    this.savedWorldHero = data.worldHero || null;
     if (Array.isArray(data.units) && data.units.length) {
       this.units = data.units;
       this.nextUid = Math.max(...this.units.map((u) => u.uid)) + 1;

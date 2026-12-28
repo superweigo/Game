@@ -10,6 +10,11 @@ export class BattleAnimator {
     this.ctx = canvas.getContext("2d");
     this.loader = loader;
     this.speedMultiplier = 1.0; // 1.0 = normal, 0.4 = fast, 0 = off
+    this.aborted = false;
+  }
+
+  abort() {
+    this.aborted = true;
   }
 
   _drawHpHud(ctx, W, leftUnit, leftHp, rightUnit, rightHp) {
@@ -79,6 +84,7 @@ export class BattleAnimator {
     const actorBase = actorFrames[0] || null;
 
     for (let i = 0; i < total; i++) {
+      if (this.aborted) break;
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, W, H);
       if (bgRes) ctx.drawImage(bgRes.img, 0, 0, W, H);
@@ -140,6 +146,7 @@ export class BattleAnimator {
   }
 
   async playPhysical(attacker, defender, bgId, events, attRange = 1, defRange = 1, fgId = null) {
+    this.aborted = false;
     const bgRes = await this.loader.loadImage(this.loader.getBattleBgRelPath(bgId));
     const fgRes = await this.loader.loadImage(this.loader.getFgRelPath(fgId != null ? fgId : (bgId % 64)));
     const ackAtt = this.loader.getAckAnimation(attacker.charId);
@@ -166,13 +173,14 @@ export class BattleAnimator {
     const attDelays = this.loader.specs.rules.animation_frame_delays.entries[attacker.charId] || [];
     await this._playSwing(bgRes, fgRes, attacker, defender, attFrames, defFrames[0] || null, attDelays, hit1, hpState, attOnRight, attRange >= 2);
 
-    if (hit2) {
+    if (hit2 && !this.aborted) {
       const defDelays = this.loader.specs.rules.animation_frame_delays.entries[defender.charId] || [];
       await this._playSwing(bgRes, fgRes, defender, attacker, defFrames, attFrames[0] || null, defDelays, hit2, hpState, !attOnRight, defRange >= 2);
     }
   }
 
   async playMagic(caster, target, bgId, spellId, level = 1, fgId = null) {
+    this.aborted = false;
     const ctx = this.ctx;
     const W = this.canvas.width;
     const H = this.canvas.height;
@@ -194,6 +202,7 @@ export class BattleAnimator {
 
     const casterOnRight = !caster || caster.faction === "ally";
     for (let i = 0; i < Math.max(1, frames.length); i++) {
+      if (this.aborted) break;
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, W, H);
       if (bgRes) ctx.drawImage(bgRes.img, 0, 0, W, H);

@@ -178,6 +178,12 @@ function showScreen(next) {
     clearInterval(musicBandTimer);
     musicBandTimer = null;
   }
+  if (next !== "battle") {
+    if (renderer) renderer.edgeScrollDir = { x: 0, y: 0 };
+    $("battle-cmd-win").classList.add("hidden");
+    $("battle-sub-win").classList.add("hidden");
+    $("result-modal").classList.add("hidden");
+  }
   if (next === "world") {
     worldMenuActive = false;
     $("world-cmd-win").classList.add("hidden");
@@ -610,6 +616,7 @@ function openTownInterior(name = "聖克魯茲城", bgId = 1) {
   $("town-npc-face").src = loader.resolveImageUrl(loader.getPortraitRelPath(engine.getHeroCharId())).url;
   $("town-npc-name").textContent = `${name}廣場`;
   $("town-npc-text").textContent = "使用方向鍵或點擊移動勇者，靠近旅店老闆、神父、武器店主或居民按 Enter 交談。";
+  audio.playBgm(name.includes("村") ? 13 : 11); // Original Town / Village BGM!
   showScreen("town");
 }
 
@@ -643,9 +650,10 @@ async function renderTownInterior() {
     ctx.ellipse(x, y + 14, 12, 5, 0, 0, Math.PI * 2);
     ctx.fill();
     if (chrRes) {
-      const spIdx = Math.max(0, (charId - 1) * 4) + ((facing + (step & 1)) % 4);
-      const sx = (spIdx % 16) * 24, sy = Math.floor(spIdx / 16) * 24;
-      ctx.drawImage(chrRes.img, sx, sy, 24, 24, x - 18, y - 22, 36, 36);
+      // chr.png is 97 rows x 10 cols of 24x24 sprites (row = charId, col = facing*2 + frame)
+      const row = Math.min(96, Math.max(0, charId));
+      const col = Math.min(9, (facing % 4) * 2 + (step & 1));
+      ctx.drawImage(chrRes.img, col * 24, row * 24, 24, 24, x - 18, y - 22, 36, 36);
     }
     if (highlight) {
       ctx.strokeStyle = "#fff2a6";
@@ -814,6 +822,7 @@ function openTownShopModal() {
 }
 
 function openTownChurchModal() {
+  audio.playBgm(18); // Authentic Church Choir BGM (教堂的聖歌)!
   const win = $("town-shop-win");
   const renderChurch = () => {
     win.innerHTML = `
@@ -826,7 +835,7 @@ function openTownChurchModal() {
       </div>
       <div id="ch-rows" class="dos-list" style="max-height:220px;"></div>
     `;
-    $("btn-ch-close").onclick = () => win.classList.add("hidden");
+    $("btn-ch-close").onclick = () => { win.classList.add("hidden"); audio.playBgm(townState.name.includes("村") ? 13 : 11); };
     $("btn-ch-save").onclick = () => { audio.playSfx(0); openSaveModal("save"); };
     const box = $("ch-rows");
     // 1. Fallen Allies Revival section
@@ -936,7 +945,7 @@ async function renderEditor() {
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
   const mapSpec = loader.specs.maps.maps[editorState.mapId];
-  const tileRes = await loader.loadImage(`images/map_tiles/map_${String(editorState.mapId).padStart(2, "0")}.png`);
+  const tileRes = await loader.loadImage(loader.getMapTilesetRelPath(editorState.mapId));
   const tImg = tileRes ? tileRes.img : null;
 
   ctx.fillStyle = "#081210";
@@ -944,8 +953,9 @@ async function renderEditor() {
   for (let y = 0; y < 36; y++) {
     for (let x = 0; x < 36; x++) {
       const tid = editorState.grid[y][x];
-      if (tImg) {
-        const sx = (tid % 16) * 24, sy = Math.floor(tid / 16) * 24;
+      if (tImg && tid < 104) {
+        // map_XX.png is 8 cols x 13 rows of 24x24 tiles!
+        const sx = (tid % 8) * 24, sy = Math.floor(tid / 8) * 24;
         ctx.drawImage(tImg, sx, sy, 24, 24, x * 12, y * 12, 12, 12);
       } else {
         ctx.fillStyle = (tid & 1) ? "#2b5e4c" : "#1f4739";
@@ -965,7 +975,7 @@ async function renderEditor() {
     ctx.strokeRect(en.x * 12 + 1, en.y * 12 + 1, 10, 10);
   }
 
-  // Render tile palette (8x6 = 48 tiles visible at 28x28)
+  // Render tile palette (8x6 = 48 tiles visible at 28x28 from 8-col map_XX.png)
   const pal = $("editor-palette");
   const pctx = pal.getContext("2d");
   pctx.imageSmoothingEnabled = false;
@@ -974,7 +984,7 @@ async function renderEditor() {
   const totalTiles = Math.min(48, (mapSpec && mapSpec.tile_terrain_cost ? mapSpec.tile_terrain_cost.length : 48));
   for (let i = 0; i < totalTiles; i++) {
     const px = (i % 8) * 28, py = Math.floor(i / 8) * 28;
-    if (tImg) pctx.drawImage(tImg, (i % 16) * 24, Math.floor(i / 16) * 24, 24, 24, px + 2, py + 2, 24, 24);
+    if (tImg) pctx.drawImage(tImg, (i % 8) * 24, Math.floor(i / 8) * 24, 24, 24, px + 2, py + 2, 24, 24);
     if (i === editorState.brushTile) {
       pctx.strokeStyle = "#fff2a6";
       pctx.lineWidth = 2;
@@ -1205,6 +1215,7 @@ function openWorldDeploy(stageId = engine.stageId) {
       if (isHero) return;
       if (selected.has(cid)) selected.delete(cid);
       else if (selected.size < maxDeploy) selected.add(cid);
+      engine.selectedDeployIds = Array.from(selected);
       audio.playSfx(0);
       openWorldDeploy(stageId);
     };
@@ -1275,12 +1286,13 @@ function openSaveModal(saveMode) {
             </div>
           </div>`;
           $("btn-save-yes").onclick = () => {
-            engine.saveToLocalStorage(s.slot);
+            engine.saveToLocalStorage(s.slot, { x: worldHero.x, y: worldHero.y, facing: worldHero.facing });
             audio.playSfx(0);
             modal.classList.add("hidden");
           };
           $("btn-save-no").onclick = () => { audio.playSfx(2); renderSlots(); };
         } else if (engine.loadFromLocalStorage(s.slot)) {
+          if (engine.savedWorldHero) Object.assign(worldHero, engine.savedWorldHero);
           audio.playSfx(0);
           modal.classList.add("hidden");
           startStage(engine.stageId);
@@ -1425,6 +1437,24 @@ function openStageSelectModal() {
     };
     body.appendChild(btn);
   });
+  // Also list any saved custom scenarios (玩家01–09) created in 設計戰場!
+  for (let slot = 1; slot <= 9; slot++) {
+    const raw = localStorage.getItem(`dforce_custom_stage_${slot}`);
+    if (!raw) continue;
+    try {
+      const saved = JSON.parse(raw);
+      const btn = document.createElement("button");
+      btn.className = "dos-item gold";
+      btn.textContent = `★ 自訂戰場：玩家0${slot}（底圖 ${String((saved.mapId || 0) + 1).padStart(2, "0")}｜敵軍 ${(saved.enemies || []).length}）`;
+      btn.onclick = () => {
+        audio.playSfx(0);
+        modal.classList.add("hidden");
+        loadEditorSlot(slot);
+        testPlayCustomStage();
+      };
+      body.appendChild(btn);
+    } catch {}
+  }
   modal.classList.remove("hidden");
 }
 
@@ -1584,8 +1614,11 @@ function updateBattleHud() {
   const tx = Math.max(0, Math.min(engine.map.width - 1, cursorTile.x));
   const ty = Math.max(0, Math.min(engine.map.height - 1, cursorTile.y));
   const tt = engine.getTerrainType(tx, ty);
-  const df = engine.getTerrainDefBonus(tx, ty, renderer.selectedUnit ? renderer.selectedUnit.moveType : 1);
-  $("hud-terrain-line").textContent = `${TERRAIN_NAMES[tt] || "地形"} (${tx},${ty}) 防+${df}%`;
+  const mt = renderer.selectedUnit ? renderer.selectedUnit.moveType : 1;
+  const df = engine.getTerrainDefBonus(tx, ty, mt);
+  const mc = engine.getMoveCost(tx, ty, mt);
+  const mcTxt = mc >= 99 ? "不可" : `移耗${mc}`;
+  $("hud-terrain-line").textContent = `${TERRAIN_NAMES[tt] || "道路"} (${tx},${ty}) ${mcTxt} 防+${df}%`;
 }
 
 function openUnitCommandMenu(unit) {
@@ -1781,6 +1814,7 @@ function openBattleConditionModal() {
 }
 
 function openBattleSystemMenu() {
+  $("battle-sub-win").classList.add("hidden");
   const win = $("battle-cmd-win");
   win.style.left = "auto";
   win.style.top = "64px";
@@ -1963,12 +1997,18 @@ async function handleTileConfirm(tx, ty) {
       const caster = renderer.selectedUnit;
       const bgId = engine.getBattleBgId(tx, ty);
       const events = engine.resolveSpell(caster, activeSpell.spellId, activeSpell.level, tx, ty);
+      if (events === null) {
+        audio.playSfx(2);
+        renderer.addFloatText(tx, ty, "範圍內無目標", "#facc15");
+        return;
+      }
       await playMagicCutscene(caster, bgId, activeSpell.spellId, activeSpell.name, events, activeSpell.level);
       for (const ev of events) {
         if (ev.type === "heal") renderer.addFloatText(ev.target.x, ev.target.y, `+${ev.amount}`, "#4ade80");
         else if (ev.type === "magic_dmg") renderer.addFloatText(ev.target.x, ev.target.y, `-${ev.damage}`, "#f472b6");
         else if (ev.type === "buff" || ev.type === "debuff") renderer.addFloatText(ev.target.x, ev.target.y, ev.text, "#c084fc");
-        else if (ev.type === "levelup") renderer.addFloatText(ev.unit.x, ev.unit.y, `LEVEL UP!`, "#ffe878");
+        else if (ev.type === "drop") { audio.playSfx(10); renderer.addFloatText(ev.unit.x, ev.unit.y, `獲得 ${ev.itemName}`, "#38bdf8"); }
+        else if (ev.type === "levelup") { audio.playSfx(9); renderer.addFloatText(ev.unit.x, ev.unit.y, `LEVEL UP!`, "#ffe878"); }
       }
       clearSelection();
       updateBattleHud();
@@ -2020,6 +2060,7 @@ async function executeAttackSequence(attacker, defender, isSpecial = false) {
     const bDlg = BOSS_BATTLE_DIALOGUES[engine.stageId];
     if (boss && defender.uid === boss.uid && bDlg && bDlg.length) {
       bossTalkDone = true;
+      audio.playSfx(15);
       await playDialogueSequence(bDlg);
     }
   }
@@ -2028,10 +2069,14 @@ async function executeAttackSequence(attacker, defender, isSpecial = false) {
   await playPhysicalCutscene(attacker, defender, bgId, events);
   for (const ev of events) {
     if (ev.type === "attack" || ev.type === "counter") {
+      if (ev.miss) audio.playSfx(14);
+      else if (ev.crit) audio.playSfx(8);
       renderer.addFloatText(ev.defender.x, ev.defender.y, ev.miss ? "MISS" : `-${ev.damage}${ev.crit ? "!" : ""}`, ev.crit ? "#ffe878" : "#f87171");
     } else if (ev.type === "drop") {
+      audio.playSfx(10);
       renderer.addFloatText(ev.unit.x, ev.unit.y, `獲得 ${ev.itemName}`, "#38bdf8");
     } else if (ev.type === "levelup") {
+      audio.playSfx(9);
       renderer.addFloatText(ev.unit.x, ev.unit.y, `Lv.${ev.gains.level}!`, "#ffe878");
     }
   }
@@ -2057,10 +2102,17 @@ async function playPhysicalCutscene(attacker, defender, bgId, events) {
   const attRange = engine.getAttackRange(attacker);
   const defRange = engine.getAttackRange(defender);
   const fgId = engine.getBattleFgId(bgId);
+  let onSkipKey = null;
   await Promise.race([
     battleAnim.playPhysical(attacker, defender, bgId, events, attRange, defRange, fgId).then(() => new Promise((r) => setTimeout(r, 240))),
-    new Promise((r) => { modal.onclick = () => r(); }),
+    new Promise((r) => {
+      modal.onclick = () => r();
+      onSkipKey = (e) => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); r(); } };
+      window.addEventListener("keydown", onSkipKey);
+    }),
   ]);
+  if (onSkipKey) window.removeEventListener("keydown", onSkipKey);
+  battleAnim.abort();
   modal.onclick = null;
   modal.classList.add("hidden");
 }
@@ -2073,10 +2125,17 @@ async function playMagicCutscene(caster, bgId, spellId, spellName, events, level
   modal.classList.remove("hidden");
   const primaryTarget = (events && events.find((e) => e.target)) ? events.find((e) => e.target).target : null;
   const fgId = engine.getBattleFgId(bgId);
+  let onSkipKey = null;
   await Promise.race([
     battleAnim.playMagic(caster, primaryTarget, bgId, spellId, level, fgId).then(() => new Promise((r) => setTimeout(r, 200))),
-    new Promise((r) => { modal.onclick = () => r(); }),
+    new Promise((r) => {
+      modal.onclick = () => r();
+      onSkipKey = (e) => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); r(); } };
+      window.addEventListener("keydown", onSkipKey);
+    }),
   ]);
+  if (onSkipKey) window.removeEventListener("keydown", onSkipKey);
+  battleAnim.abort();
   modal.onclick = null;
   modal.classList.add("hidden");
 }
@@ -2138,10 +2197,12 @@ async function runEnemyPhase() {
       const sp = plan.spellPlan;
       const bgId = engine.getBattleBgId(sp.tx, sp.ty);
       const events = engine.resolveSpell(enemy, sp.spellId, sp.level, sp.tx, sp.ty);
-      await playMagicCutscene(enemy, bgId, sp.spellId, sp.name, events, sp.level);
-      for (const ev of events) {
-        if (ev.type === "heal") renderer.addFloatText(ev.target.x, ev.target.y, `+${ev.amount}`, "#4ade80");
-        else if (ev.type === "magic_dmg") renderer.addFloatText(ev.target.x, ev.target.y, `-${ev.damage}`, "#f472b6");
+      if (events && events.length) {
+        await playMagicCutscene(enemy, bgId, sp.spellId, sp.name, events, sp.level);
+        for (const ev of events) {
+          if (ev.type === "heal") renderer.addFloatText(ev.target.x, ev.target.y, `+${ev.amount}`, "#4ade80");
+          else if (ev.type === "magic_dmg") renderer.addFloatText(ev.target.x, ev.target.y, `-${ev.damage}`, "#f472b6");
+        }
       }
       if (engine.phase === "victory" || engine.phase === "defeat") { checkPhaseOver(); return; }
     } else if (plan.action === "attack" && plan.target && plan.target.alive) {
@@ -2287,7 +2348,7 @@ function bindEvents() {
     $("town-npc-text").textContent = `喝了杯熱茶稍作歇息（全員 HP+10 MP+5）！鄰桌客人說：「${pick ? cleanText(pick.text, engine.heroName) : "旅途保重！"}」`;
   };
   $("btn-town-buildings").onclick = () => { audio.playSfx(0); openTownBuildingsModal(); };
-  $("btn-town-exit").onclick = () => { audio.playSfx(2); showScreen("world"); };
+  $("btn-town-exit").onclick = () => { audio.playSfx(2); audio.playBgm(0); showScreen("world"); };
   const tCanvas = $("town-canvas");
   tCanvas.addEventListener("click", (e) => {
     if (!$("town-shop-win").classList.contains("hidden")) return;
@@ -2391,7 +2452,7 @@ function bindEvents() {
     audio.playBgm(0);
     showScreen("world");
   };
-  $("btn-retry-stage").onclick = () => { $("result-modal").classList.add("hidden"); startStage(engine.stageId); };
+  $("btn-retry-stage").onclick = () => { $("result-modal").classList.add("hidden"); engine.restAtInn(); startStage(engine.stageId); };
   $("btn-next-stage").onclick = () => { $("result-modal").classList.add("hidden"); startStage(engine.stageId + 1); };
 
   // Battle Canvas Mouse
@@ -2564,6 +2625,24 @@ function bindEvents() {
       }
       return;
     }
+    // 2B. Character Creation Screen (Gender & Naming keyboard controls)
+    if (mode === "create") {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        audio.playSfx(2);
+        if (!$("create-name-win").classList.contains("hidden")) {
+          $("create-name-win").classList.add("hidden");
+          $("create-gender-win").classList.remove("hidden");
+        } else {
+          showScreen("title");
+        }
+        return;
+      }
+      if (!$("create-gender-win").classList.contains("hidden")) {
+        if (handleDosMenuKey("create-gender-win", e)) return;
+      }
+      return;
+    }
     // 3. Story Opening
     if (mode === "story") {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); advanceStory(); }
@@ -2620,10 +2699,11 @@ function bindEvents() {
     // 4B. Walkable Town Interior
     if (mode === "town") {
       if (!$("town-shop-win").classList.contains("hidden")) {
+        if (handleDosMenuKey("town-shop-win", e, () => { $("town-shop-win").classList.add("hidden"); audio.playSfx(2); })) return;
         if (e.key === "Escape") { $("town-shop-win").classList.add("hidden"); audio.playSfx(2); }
         return;
       }
-      if (e.key === "Escape") { e.preventDefault(); audio.playSfx(2); showScreen("world"); return; }
+      if (e.key === "Escape") { e.preventDefault(); audio.playSfx(2); audio.playBgm(0); showScreen("world"); return; }
       if (e.key === "ArrowLeft" || e.key === "a") { e.preventDefault(); moveTownHero(-14, 0); return; }
       if (e.key === "ArrowRight" || e.key === "d") { e.preventDefault(); moveTownHero(14, 0); return; }
       if (e.key === "ArrowUp" || e.key === "w") { e.preventDefault(); moveTownHero(0, -10); return; }
@@ -2642,8 +2722,14 @@ function bindEvents() {
       if (e.key === "Escape") { audio.stopBgm(); showScreen("title"); }
       return;
     }
-    // 6. Tactical Battle
-    if (mode === "battle" && actionState !== "enemy_turn" && $("dialogue-modal").classList.contains("hidden")) {
+    // 6. Tactical Battle (block map controls while dialogue, cutscene, or result modal is active)
+    if (
+      mode === "battle" &&
+      actionState !== "enemy_turn" &&
+      $("dialogue-modal").classList.contains("hidden") &&
+      $("battle-cutscene").classList.contains("hidden") &&
+      $("result-modal").classList.contains("hidden")
+    ) {
       if (e.key === "p" || e.key === "P") {
         e.preventDefault();
         renderer.paused = !renderer.paused;
