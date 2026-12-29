@@ -1,13 +1,13 @@
 import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=33';
-import { Reko3Renderer } from './renderer.js?v=57';
-import { BattleEngine } from './engine/battle.js?v=57';
+import { Reko3Renderer } from './renderer.js?v=65';
+import { BattleEngine } from './engine/battle.js?v=65';
 import { UNIT_CLASSES } from './engine/classes.js?v=40';
 import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=38';
-import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=57';
+import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=61';
 import { STAGES } from './engine/stages.js?v=33';
-import { CampController } from './camp.js?v=58';
+import { CampController } from './camp.js?v=65';
 import { WorldMapController } from './worldmap.js?v=53';
-import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=49';
+import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=59';
 import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=54';
 import { Reko3Audio } from './audio.js?v=33';
 import { saveStore } from './save_store.js?v=33';
@@ -23,7 +23,7 @@ const MAIN_BATTLE_TEXT = {
   turnLimitRetreat: '戰鬥拖長了，所以要撤退．',
   defeatText: '劉備打了敗仗，復興漢室的夢想也成了泡影．',
   ambushShout: '時候到了，衝上去！',
-  noAlliesInRange: '範圍內沒有我軍．範圍內沒有我方軍隊．',
+  noAlliesInRange: '範圍內沒有我軍．',
   noEnemiesInRange: '攻擊範圍內沒有敵軍．',
   isEnemyUnit: '是敵方部隊．',
   cannotAttackAlly: '不能攻擊我方．',
@@ -668,8 +668,8 @@ async function main() {
     ui.mode = 'FUNC_MENU';
   }
 
-  function showCombatLog(res) {
-    audio.sfxHit();
+  function showCombatLog(res, fromCloseup = false) {
+    if (!fromCloseup) audio.sfxHit();
     const critTag = res.isCrit ? '會心一擊！' : '';
     const atkLine = res.blocked
       ? `格擋！${res.defender.general.name} 沒有損失兵力．`
@@ -687,7 +687,7 @@ async function main() {
       if (!ui.retreatGhosts) ui.retreatGhosts = [];
       ui.retreatGhosts.push({ hx: res.attacker.hx, hy: res.attacker.hy, spriteRow: res.attacker.spriteRow, tick: 0, maxTick: 32 });
     }
-    const lines = [atkLine];
+    const lines = fromCloseup ? [] : [atkLine];
     if (res.blocked) {
       addFloatText(res.defender.hx, res.defender.hy, '格擋!', '#aaccff');
     } else if (res.isCrit) {
@@ -695,14 +695,25 @@ async function main() {
     } else {
       addFloatText(res.defender.hx, res.defender.hy, `-${res.dmg}`, '#ffee55');
     }
+    let hasRetreat = false;
     if (res.defenderDefeated) {
-      const verb = res.defender.general.id === 5 ? '陣亡了！' : '撤退了！';
-      lines.push(res.defenderRetreatLine ? `${res.defender.general.name}：「${res.defenderRetreatLine}」` : `${res.defender.general.name}${verb}`);
+      hasRetreat = true;
+      const verb = res.defender.general.id === 5 ? '陣亡了！' : '-撤離戰場-';
+      lines.push(
+        res.defenderRetreatLine
+          ? `${res.defender.general.name}：「${res.defenderRetreatLine}」\n（${res.defender.general.name} ${verb}）`
+          : `${res.defender.general.name} ${verb}`
+      );
     } else if (res.counterDmg > 0) {
-      lines.push(`反擊了！${res.attacker.general.name} 損失了 ${res.counterDmg} 的兵力．`);
+      if (!fromCloseup) lines.push(`反擊了！${res.attacker.general.name} 損失了 ${res.counterDmg} 的兵力．`);
       addFloatText(res.attacker.hx, res.attacker.hy, `-${res.counterDmg}`, '#ff7766');
       if (res.attackerDefeated) {
-        lines.push(res.attackerRetreatLine ? `${res.attacker.general.name}：「${res.attackerRetreatLine}」` : `${res.attacker.general.name}撤退了！`);
+        hasRetreat = true;
+        lines.push(
+          res.attackerRetreatLine
+            ? `${res.attacker.general.name}：「${res.attackerRetreatLine}」\n（${res.attacker.general.name} -撤離戰場-）`
+            : `${res.attacker.general.name} -撤離戰場-`
+        );
       }
     }
     if (res.defMoraleCollapsed) {
@@ -711,6 +722,7 @@ async function main() {
     if (res.atkMoraleCollapsed) {
       lines.push(`${res.attacker.general.name}的部隊鬥志盡失，陷入混亂了！`);
     }
+    const hasLevelUp = Boolean(res.atkLeveled);
     if (res.atkLeveled) {
       audio.sfxLevelUp();
       const learned = res.attacker.lastLearnedStrategies?.length ? `學會${res.attacker.lastLearnedStrategies.join('、')}了．` : '';
@@ -722,10 +734,16 @@ async function main() {
         : res.attackerDefeated && res.attacker?.general
           ? res.attacker.general.id
           : null;
-    setDialogue(lines.join('\n'), '', portraitGid);
+    if (lines.length > 0) {
+      const prompt = (hasRetreat || hasLevelUp) ? '▼ 繼續' : '';
+      setDialogue(lines.join('\n'), prompt, portraitGid);
+    } else {
+      setDialogue('', '');
+    }
+    return { hasEvent: lines.length > 0, hasRetreat, hasLevelUp };
   }
 
-  function showStrategyLog(res) {
+  function showStrategyLog(res, fromCloseup = false) {
     const sName = res.strategy.name.replace(/\s/g, '');
     const el = res.strategy.element;
     if (el === 'heal' || el === 'heal_all' || el === 'heal_morale' || el === 'heal_morale_all') {
@@ -733,7 +751,7 @@ async function main() {
       addFloatText(res.target.hx, res.target.hy, `+${res.amount}`, '#66ff88');
       const extra = (el === 'heal_morale' || el === 'heal_morale_all') ? '與士氣' : '';
       setDialogue(`${res.caster.general.name} 施展「${sName}」，共恢復 ${res.amount} 兵力${extra}！`, '');
-      return;
+      return { hasEvent: true, hasRetreat: false };
     }
     if (el === 'inspire' || el === 'inspire_all' || el === 'morale_up' || el === 'morale_up_all') {
       audio.sfxHeal();
@@ -745,16 +763,16 @@ async function main() {
             ? `${res.caster.general.name} 施展「${sName}」，${res.target.general.name} 恢復清醒且士氣／策略上升！`
             : `${res.caster.general.name} 施展「${sName}」，${res.target.general.name} 士氣大幅上升！`;
       setDialogue(msg, '');
-      return;
+      return { hasEvent: true, hasRetreat: false };
     }
     if (!res.success) {
       audio.sfxCancel();
       addFloatText(res.target.hx, res.target.hy, '失敗', '#bbbbcc');
       setDialogue(`${res.caster.general.name}的計謀失敗了．`, '');
-      return;
+      return { hasEvent: true, hasRetreat: false };
     }
     if (el === 'fire' || el === 'rock' || el === 'water') {
-      audio.sfxFire();
+      if (!fromCloseup) audio.sfxFire();
       const hits = res.aoeHits && res.aoeHits.length > 0 ? res.aoeHits : [{ unit: res.target, dmg: res.amount, defeated: res.defeated }];
       for (const h of hits) {
         addFloatText(h.unit.hx, h.unit.hy, `-${h.dmg}`, el === 'water' ? '#66ccff' : '#ff9944');
@@ -763,15 +781,27 @@ async function main() {
           ui.retreatGhosts.push({ hx: h.unit.hx, hy: h.unit.hy, spriteRow: h.unit.spriteRow, tick: 0, maxTick: 32 });
         }
       }
-      const lines =
-        hits.length > 1
+      const lines = fromCloseup
+        ? []
+        : hits.length > 1
           ? [`${res.caster.general.name} 施展範圍策略「${sName}」，命中 ${hits.length} 支敵軍，對 ${res.target.general.name} 造成 ${res.amount} 點傷害！`]
           : [`${res.caster.general.name} 施展「${sName}」，造成 ${res.target.general.name} ${res.amount} 點傷害！`];
+      let hasRetreat = false;
       if (res.defeated) {
-        lines.push(res.retreatLine ? `${res.target.general.name}：「${res.retreatLine}」` : `${res.target.general.name} 部隊撤退！`);
+        hasRetreat = true;
+        lines.push(
+          res.retreatLine
+            ? `${res.target.general.name}：「${res.retreatLine}」\n（${res.target.general.name} -撤離戰場-）`
+            : `${res.target.general.name} -撤離戰場-`
+        );
       }
-      setDialogue(lines.join('\n'), '');
-      return;
+      if (lines.length > 0) {
+        const portraitGid = hasRetreat && res.target?.general ? res.target.general.id : null;
+        setDialogue(lines.join('\n'), hasRetreat ? '▼ 繼續' : '', portraitGid);
+      } else {
+        setDialogue('', '');
+      }
+      return { hasEvent: lines.length > 0, hasRetreat };
     }
     if (el === 'morale_down') {
       audio.sfxConfuse();
@@ -882,9 +912,9 @@ async function main() {
         text: faction === 'ally' ? '友軍行動' : '敵軍行動',
         color: faction === 'ally' ? '#88ffaa' : '#ff9988',
         tick: 0,
-        maxTick: 34,
+        maxTick: 60,
       };
-      await sleep(520);
+      await sleep(900);
 
       const activeUnits = engine.units.filter((u) => u.alive && u.faction === faction && !u.acted);
       for (const u of activeUnits) {
@@ -927,14 +957,17 @@ async function main() {
               maxTick: 32,
             };
             // Authentic 1995 REKO3: Offensive elemental strategies (火計/水計/落石) play close-up soldier & fire/water/rock scene!
-            if (ui.combatAnimEnabled && ['fire', 'water', 'rock'].includes(action.strategy.element)) {
+            const usedCloseup = ui.combatAnimEnabled && ['fire', 'water', 'rock'].includes(action.strategy.element);
+            if (usedCloseup) {
               const tAttr = engine.getTerrainAttr(action.target.hx, action.target.hy);
               await new Promise((resolve) => combatCloseup.startStrategy(u, action.target, action.strategy, res, resolve, tAttr));
             }
-            showStrategyLog(res);
-            const dwellMs = [960, 820, 680, 520, 360][Math.max(0, Math.min(4, (ui.moveSpeedLevel || 3) - 1))];
-            await sleep(dwellMs);
-            setDialogue('', '');
+            const logInfo = showStrategyLog(res, usedCloseup) || { hasEvent: true, hasRetreat: false };
+            if (logInfo.hasEvent) {
+              const baseDwell = [960, 820, 680, 520, 360][Math.max(0, Math.min(4, (ui.moveSpeedLevel || 3) - 1))];
+              await sleep(logInfo.hasRetreat ? Math.max(1250, baseDwell) : baseDwell);
+              setDialogue('', '');
+            }
           } else if (action.target && action.target.alive) {
             if (engine.canTriggerStageDuel(u, action.target)) {
               const challenger = u.faction === 'player' ? u : action.target;
@@ -944,7 +977,8 @@ async function main() {
               return;
             }
             const res = engine.executeAttack(u, action.target);
-            if (ui.combatAnimEnabled) {
+            const usedCloseup = Boolean(ui.combatAnimEnabled);
+            if (usedCloseup) {
               const tAttr = engine.getTerrainAttr(action.target.hx, action.target.hy);
               ui.clashFx = { hx: action.target.hx, hy: action.target.hy, tick: 0, maxTick: 22 };
               await new Promise((resolve) => combatCloseup.start(u, action.target, res, resolve, tAttr));
@@ -952,10 +986,13 @@ async function main() {
               ui.clashFx = { hx: action.target.hx, hy: action.target.hy, tick: 0, maxTick: 24 };
               audio.sfxSlash();
             }
-            showCombatLog(res);
-            const dwellMs = [960, 820, 680, 520, 360][Math.max(0, Math.min(4, (ui.moveSpeedLevel || 3) - 1))];
-            await sleep(dwellMs);
-            setDialogue('', '');
+            const logInfo = showCombatLog(res, usedCloseup) || { hasEvent: true, hasRetreat: false, hasLevelUp: false };
+            if (logInfo.hasEvent) {
+              const baseDwell = [960, 820, 680, 520, 360][Math.max(0, Math.min(4, (ui.moveSpeedLevel || 3) - 1))];
+              const waitMs = logInfo.hasRetreat ? Math.max(1250, baseDwell) : logInfo.hasLevelUp ? Math.max(1100, baseDwell) : baseDwell;
+              await sleep(waitMs);
+              setDialogue('', '');
+            }
           } else {
             engine.waitUnit(u);
           }
@@ -996,13 +1033,21 @@ async function main() {
             addFloatText(h.unit.hx, h.unit.hy, `+${h.amount}`, '#66ff88');
             bannerText = `${uName} 兵力恢復 ${h.amount}（${h.terrain}）`;
           }
-          ui.phaseBanner = { text: bannerText, color: bannerColor, tick: 0, maxTick: 28 };
-          await delay(420);
+          ui.phaseBanner = { text: bannerText, color: bannerColor, tick: 0, maxTick: 68 };
+          await sleep(1150);
         }
       }
       if (engine.phase === 'PLAYER' && engine.lastRecovered?.length > 0) {
-        for (const ru of engine.lastRecovered) addFloatText(ru.hx, ru.hy, '恢復！', '#88ffee');
-        setDialogue(`${engine.lastRecovered.map((u) => u.general.name).join('、')} 從混亂中恢復！`, '');
+        // Authentic 1995 REKO3: Focus each general recovering from confusion one by one
+        for (const ru of engine.lastRecovered) {
+          if (scene !== 'BATTLE') break;
+          centerCameraOn(ru.hx, ru.hy);
+          ui.cursor = { hx: ru.hx, hy: ru.hy };
+          audio.sfxHeal();
+          addFloatText(ru.hx, ru.hy, '恢復！', '#88ffee');
+          ui.phaseBanner = { text: `${ru.general.name} 恢復正常了！`, color: '#88ffee', tick: 0, maxTick: 58 };
+          await sleep(950);
+        }
       }
     }
 
@@ -1014,7 +1059,7 @@ async function main() {
           text: `第 ${engine.turn} 回合　劉備軍`,
           color: '#ffee66',
           tick: 0,
-          maxTick: 34,
+          maxTick: 60,
         };
       }
       // Check authentic mid-battle historical events & story branches
@@ -1328,19 +1373,20 @@ async function main() {
         const wonStageId = currentStage.id;
         camp.applyBattleProgress(wonStageId, engine.exportPartyProgress());
         if (camp.stageIndex >= camp.getTotalStages()) {
-          const topGenerals = (camp.roster || [])
-            .map((gid) => {
+          const rosterEntries = Object.entries(camp.roster || {});
+          const topGenerals = rosterEntries
+            .map(([gidStr, st]) => {
+              const gid = Number(gidStr);
               const g = generals[gid];
-              const st = camp.partyState?.[gid] || {};
-              const cls = UNIT_CLASSES?.[st.classKey] || {};
-              return { name: g?.name || `#${gid}`, level: st.level || 1, className: cls.name || '步兵' };
+              const cls = UNIT_CLASSES?.[st?.classKey] || {};
+              return { name: g?.name || `#${gid}`, level: st?.level || 1, className: cls.name || '步兵' };
             })
             .sort((a, b) => b.level - a.level)
             .slice(0, 5);
           titleEnding.startEnding(camp.campaignFlags, {
-            endingTitle: (camp.campaignFlags?.savedGuanYu && camp.campaignFlags?.savedPangTong) ? '真結局・漢室中興' : '標準結局・大漢重光',
+            endingTitle: (camp.campaignFlags?.guanYuSaved && camp.campaignFlags?.pangTongSaved) ? '真結局・漢室中興' : '標準結局・大漢重光',
             stagesCleared: camp.getTotalStages(),
-            rosterCount: (camp.roster || []).length,
+            rosterCount: rosterEntries.length,
             gold: camp.gold || 0,
             topGenerals,
           });
@@ -1861,13 +1907,13 @@ async function main() {
             ui.mode = 'MOVING';
             const tAttr = engine.getTerrainAttr(target.hx, target.hy);
             combatCloseup.start(attacker, target, res, () => {
-              showCombatLog(res);
+              showCombatLog(res, true);
               clearSelection();
               checkAutoEndPlayerPhase();
             }, tAttr);
           } else {
             audio.sfxSlash();
-            showCombatLog(res);
+            showCombatLog(res, false);
             clearSelection();
             checkAutoEndPlayerPhase();
           }
@@ -1932,11 +1978,11 @@ async function main() {
           const tAttr = engine.getTerrainAttr(target.hx, target.hy);
           clearSelection();
           combatCloseup.startStrategy(caster, target, strat, res, () => {
-            showStrategyLog(res);
+            showStrategyLog(res, true);
             checkAutoEndPlayerPhase();
           }, tAttr);
         } else {
-          showStrategyLog(res);
+          showStrategyLog(res, false);
           clearSelection();
           checkAutoEndPlayerPhase();
         }

@@ -2,13 +2,15 @@
   "2": [
     {
       "type": "indoor",
-      "pmapId": 4,
-      "location": "徐州",
-      "footer": "第一章　群雄割據",
-      "speakerName": null,
-      "generalId": null,
+      "pmapId": 2,
+      "location": "信都議事廳",
+      "footer": "第一章　界橋之戰",
+      "speakerName": "藩宮",
+      "generalId": 220,
       "lines": [
-        "第一章界橋之戰"
+        "劉備，您救了信都，太謝謝你了．",
+        "哦，……劉備，請讓我也加入援軍以報答您救信都之恩．",
+        "藩宮加入了劉備軍！"
       ],
       "actors": [
         {
@@ -16,39 +18,31 @@
           "generalId": 0,
           "spriteRow": 0,
           "x": 120,
-          "y": 256,
+          "y": 240,
           "facing": "UR"
         },
         {
           "id": "g_1",
           "generalId": 1,
           "spriteRow": 1,
-          "x": 248,
-          "y": 128,
-          "facing": "DR"
+          "x": 184,
+          "y": 208,
+          "facing": "UR"
         },
         {
           "id": "g_2",
           "generalId": 2,
           "spriteRow": 2,
-          "x": 360,
-          "y": 208,
-          "facing": "UL"
-        },
-        {
-          "id": "g_82",
-          "generalId": 82,
-          "spriteRow": 12,
-          "x": 184,
-          "y": 160,
-          "facing": "DR"
+          "x": 152,
+          "y": 256,
+          "facing": "UR"
         },
         {
           "id": "g_220",
           "generalId": 220,
           "spriteRow": 10,
-          "x": 216,
-          "y": 208,
+          "x": 264,
+          "y": 176,
           "facing": "DL"
         }
       ]
@@ -6973,6 +6967,171 @@
         "toX": 408,
         "toY": 112
       }
+    }
+  ],
+  "61": [
+    {
+      "type": "indoor",
+      "pmapId": 0,
+      "location": "廣川營帳",
+      "footer": "第一章　界橋之戰",
+      "speakerName": "韓英",
+      "generalId": 244,
+      "lines": [
+        "劉備，請原諒冒昧來訪．我們是信都城的武將，我叫韓英．",
+        "信都城被袁紹佔領了，我們倆是奉命守城的．因袁紹軍攻勢猛烈……",
+        "如此讓袁紹為所欲為，也太令人心灰意冷了．劉備，請讓我們加入吧．"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 240,
+          "facing": "UR"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 184,
+          "y": 208,
+          "facing": "UR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 152,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_244",
+          "generalId": 244,
+          "spriteRow": 10,
+          "x": 264,
+          "y": 176,
+          "facing": "DL"
+        },
+        {
+          "id": "g_245",
+          "generalId": 245,
+          "spriteRow": 10,
+          "x": 296,
+          "y": 192,
+          "facing": "DL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 0,
+      "location": "廣川營帳",
+      "footer": "第一章　界橋之戰",
+      "speakerName": "郭適",
+      "generalId": 245,
+      "lines": [
+        "我叫郭適，初次與你見面．",
+        "我一定要報此仇，請讓我們加入吧．"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 240,
+          "facing": "UR"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 184,
+          "y": 208,
+          "facing": "UR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 152,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_244",
+          "generalId": 244,
+          "spriteRow": 10,
+          "x": 264,
+          "y": 176,
+          "facing": "DL"
+        },
+        {
+          "id": "g_245",
+          "generalId": 245,
+          "spriteRow": 10,
+          "x": 296,
+          "y": 192,
+          "facing": "DL"
+        }
+      ]
+    },
+    {
+      "type": "indoor",
+      "pmapId": 0,
+      "location": "廣川營帳",
+      "footer": "第一章　界橋之戰",
+      "speakerName": "劉備",
+      "generalId": 0,
+      "lines": [
+        "你們倆個加入我軍，我們的陣營又強大了．好好幹吧！",
+        "韓英、郭適加入劉備軍！"
+      ],
+      "actors": [
+        {
+          "id": "g_0",
+          "generalId": 0,
+          "spriteRow": 0,
+          "x": 120,
+          "y": 240,
+          "facing": "UR"
+        },
+        {
+          "id": "g_1",
+          "generalId": 1,
+          "spriteRow": 1,
+          "x": 184,
+          "y": 208,
+          "facing": "UR"
+        },
+        {
+          "id": "g_2",
+          "generalId": 2,
+          "spriteRow": 2,
+          "x": 152,
+          "y": 256,
+          "facing": "UR"
+        },
+        {
+          "id": "g_244",
+          "generalId": 244,
+          "spriteRow": 10,
+          "x": 264,
+          "y": 176,
+          "facing": "DL"
+        },
+        {
+          "id": "g_245",
+          "generalId": 245,
+          "spriteRow": 10,
+          "x": 296,
+          "y": 192,
+          "facing": "DL"
+        }
+      ]
     }
   ]
 }

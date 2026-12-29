@@ -4435,5 +4435,196 @@
     "counterattack": "Defender counterattacks if alive and attacker is within defender's equipped_weapon.attack_range",
     "turn_structure": "Phase-based SRPG: Player Phase -> Enemy Phase (units act once per phase, sorted/selectable freely during Player Phase)",
     "victory_defeat": "Stage clears when all enemies (or boss) are defeated; Game Over when protagonist falls"
+  },
+  "original_shops": {
+    "source": "DFORCE.ORI @0x9f43..0x9fee (10 item shops + 10 weapon shops, 6 items each) & dispatcher @0x18ce6..0x18de2",
+    "story_stage_thresholds": [
+      0,
+      3,
+      6,
+      9,
+      12,
+      15,
+      18,
+      21,
+      24,
+      27
+    ],
+    "chapter_labels": [
+      "第 1 階段（聖克魯茲城）",
+      "第 2 階段（馬蘭村）",
+      "第 3 階段（巴魯薩城）",
+      "第 4 階段（丹托鎮）",
+      "第 5 階段（艾隆鎮）",
+      "第 6 階段（吉普賽營地）",
+      "第 7 階段（吉普賽村莊）",
+      "第 8 階段（華特爾城）",
+      "第 9 階段（多拉肯村）",
+      "第 10 階段（安遜城／終章）"
+    ],
+    "item_shops": [
+      [
+        36,
+        37,
+        38,
+        39,
+        40,
+        43
+      ],
+      [
+        36,
+        37,
+        38,
+        39,
+        40,
+        43
+      ],
+      [
+        36,
+        37,
+        38,
+        39,
+        40,
+        43
+      ],
+      [
+        36,
+        37,
+        38,
+        39,
+        40,
+        43
+      ],
+      [
+        36,
+        37,
+        38,
+        39,
+        40,
+        41
+      ],
+      [
+        37,
+        38,
+        39,
+        40,
+        42,
+        43
+      ],
+      [
+        37,
+        38,
+        39,
+        40,
+        42,
+        43
+      ],
+      [
+        37,
+        38,
+        39,
+        40,
+        42,
+        43
+      ],
+      [
+        37,
+        38,
+        39,
+        40,
+        42,
+        43
+      ],
+      [
+        37,
+        38,
+        39,
+        40,
+        42,
+        43
+      ]
+    ],
+    "weapon_shops": [
+      [
+        2,
+        3,
+        8,
+        14,
+        20,
+        26
+      ],
+      [
+        3,
+        9,
+        15,
+        21,
+        26,
+        27
+      ],
+      [
+        2,
+        8,
+        14,
+        20,
+        26,
+        27
+      ],
+      [
+        3,
+        8,
+        14,
+        20,
+        21,
+        26
+      ],
+      [
+        3,
+        9,
+        15,
+        20,
+        21,
+        26
+      ],
+      [
+        3,
+        9,
+        16,
+        21,
+        29,
+        30
+      ],
+      [
+        4,
+        9,
+        16,
+        21,
+        29,
+        30
+      ],
+      [
+        4,
+        10,
+        16,
+        22,
+        29,
+        30
+      ],
+      [
+        4,
+        10,
+        17,
+        23,
+        30,
+        32
+      ],
+      [
+        5,
+        11,
+        17,
+        23,
+        30,
+        32
+      ]
+    ]
   }
 }

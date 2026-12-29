@@ -435,10 +435,10 @@
     "chapter": 1,
     "section": 0,
     "scene": 6,
-    "mapId": 2,
+    "mapId": 3,
     "maxTurns": 30,
     "boss": "淳于瓊",
-    "objective": "一、擊破淳于瓊．",
+    "objective": "一、淳于瓊敗退．\n二、劉備到達城門．",
     "introLines": [
       "第一章界橋之戰",
       "兩軍在清河和巨鹿對峙，互相窺視對方的動態，兩軍隔著邊境對峙的狀態持續了好幾個月．",
@@ -663,7 +663,13 @@
       }
     ],
     "turnEvents": [],
-    "retreatLines": {}
+    "retreatLines": {},
+    "objectiveTile": {
+      "hx": 1,
+      "hy": 2
+    },
+    "objectiveActorId": 0,
+    "victoryByTile": true
   },
   {
     "battleIndex": 3,
@@ -934,7 +940,7 @@
     "mapId": 4,
     "maxTurns": 30,
     "boss": "張郃",
-    "objective": "一、擊破張郃．",
+    "objective": "一、張郃敗退．\n二、劉備到達西面鹿砦．",
     "introLines": [
       "第一章界橋之戰",
       "為討伐董卓而聚集的群雄，隨著聯軍解散，各自回到了自己的領地．聯軍主帥袁紹，用計奪取了韓馥的冀州，形成了以鄴城為據點的一大勢力．",
@@ -1251,7 +1257,13 @@
     "turnEvents": [],
     "retreatLines": {
       "0": "繳獲了黃金２００！"
-    }
+    },
+    "objectiveTile": {
+      "hx": 0,
+      "hy": 10
+    },
+    "objectiveActorId": 0,
+    "victoryByTile": true
   },
   {
     "battleIndex": 5,
@@ -1261,7 +1273,7 @@
     "mapId": 6,
     "maxTurns": 40,
     "boss": "袁紹",
-    "objective": "一、擊破袁紹．",
+    "objective": "一、袁紹撤退．\n二、劉備奪取兵糧庫．",
     "introLines": [
       "第一章界橋之戰",
       "請聽使者講話．",
@@ -1648,7 +1660,13 @@
     ],
     "turnEvents": [],
     "retreatLines": {},
-    "victoryGold": 200
+    "victoryGold": 200,
+    "objectiveTile": {
+      "hx": 27,
+      "hy": 1
+    },
+    "objectiveActorId": 0,
+    "victoryByTile": true
   },
   {
     "battleIndex": 6,
@@ -1658,7 +1676,7 @@
     "mapId": 7,
     "maxTurns": 30,
     "boss": "管亥",
-    "objective": "一、擊破管亥．",
+    "objective": "一、全數殲滅敵人．\n二、劉備進入城門．",
     "introLines": [
       "第一章支援北海•徐州",
       "趙雲殺了管亥，劉備軍打敗了草寇．"
@@ -1953,7 +1971,13 @@
     ],
     "turnEvents": [],
     "retreatLines": {},
-    "victoryGold": 300
+    "victoryGold": 300,
+    "objectiveTile": {
+      "hx": 2,
+      "hy": 2
+    },
+    "objectiveActorId": 0,
+    "victoryByTile": true
   },
   {
     "battleIndex": 7,
@@ -2306,7 +2330,7 @@
     "mapId": 7,
     "maxTurns": 30,
     "boss": "曹操",
-    "objective": "一、擊破曹操．",
+    "objective": "一、曹操撤退．\n二、劉備進入徐州城．",
     "introLines": [
       "第一章支援北海•徐州",
       "什麼！陳留遭呂布偷襲！壞了，忘了呂布的事．噯，沒辦法．全軍撤退！陶謙、劉備暫且留著你們的命！"
@@ -2707,7 +2731,13 @@
     "turnEvents": [],
     "retreatLines": {
       "0": "得到黃金３００．"
-    }
+    },
+    "objectiveTile": {
+      "hx": 2,
+      "hy": 2
+    },
+    "objectiveActorId": 0,
+    "victoryByTile": true
   },
   {
     "battleIndex": 9,
@@ -2717,7 +2747,7 @@
     "mapId": 10,
     "maxTurns": 40,
     "boss": "李明",
-    "objective": "一、擊破李明．",
+    "objective": "一、全數殲滅敵人．\n二、劉備到達西北鹿砦．",
     "introLines": [
       "第一章　餓虎呂布來訪",
       "怎麼要和劉備打仗？這將釀成我的終身錯事，還是投降吧．",
@@ -2971,7 +3001,13 @@
     ],
     "turnEvents": [],
     "retreatLines": {},
-    "victoryGold": 400
+    "victoryGold": 400,
+    "objectiveTile": {
+      "hx": 4,
+      "hy": 2
+    },
+    "objectiveActorId": 0,
+    "victoryByTile": true
   },
   {
     "battleIndex": 10,
@@ -2981,7 +3017,7 @@
     "mapId": 12,
     "maxTurns": 30,
     "boss": "趙何",
-    "objective": "一、擊破趙何．",
+    "objective": "一、全數殲滅敵人．\n二、敵軍投降．",
     "introLines": [
       "第一章　餓虎呂布來訪",
       "主公，我先走了．",
@@ -3229,7 +3265,8 @@
     ],
     "turnEvents": [],
     "retreatLines": {},
-    "victoryGold": 400
+    "victoryGold": 400,
+    "surrenderObjective": true
   },
   {
     "battleIndex": 11,
@@ -3239,7 +3276,7 @@
     "mapId": 11,
     "maxTurns": 30,
     "boss": "董梁",
-    "objective": "一、擊破董梁．",
+    "objective": "一、全數殲滅敵人．\n二、敵軍投降．",
     "introLines": [
       "第一章　餓虎呂布來訪",
       "劉備部隊掃平夏丘草寇．"
@@ -3486,7 +3523,8 @@
     ],
     "turnEvents": [],
     "retreatLines": {},
-    "victoryGold": 400
+    "victoryGold": 400,
+    "surrenderObjective": true
   },
   {
     "battleIndex": 12,
@@ -3919,7 +3957,7 @@
     "mapId": 11,
     "maxTurns": 30,
     "boss": "張遼",
-    "objective": "一、擊破張遼．",
+    "objective": "一、全數殲滅敵人．\n二、敵軍投降．",
     "introLines": [
       "第一章　討伐呂布之戰",
       "徐州議事廳",
@@ -4203,7 +4241,8 @@
     ],
     "turnEvents": [],
     "retreatLines": {},
-    "victoryGold": 500
+    "victoryGold": 500,
+    "surrenderObjective": true
   },
   {
     "battleIndex": 14,
@@ -4213,7 +4252,7 @@
     "mapId": 11,
     "maxTurns": 30,
     "boss": "高順",
-    "objective": "一、擊破高順．",
+    "objective": "一、全數殲滅敵人．\n二、敵軍投降．",
     "introLines": [
       "第一章　討伐呂布之戰",
       "徐州議事廳",
@@ -4524,7 +4563,8 @@
     ],
     "turnEvents": [],
     "retreatLines": {},
-    "victoryGold": 500
+    "victoryGold": 500,
+    "surrenderObjective": true
   },
   {
     "battleIndex": 15,
@@ -5360,7 +5400,7 @@
     "mapId": 8,
     "maxTurns": 30,
     "boss": "車冑",
-    "objective": "一、擊破車冑．",
+    "objective": "一、車冑撤退．\n二、劉備到達西南村．",
     "introLines": [
       "第一章　徐州攻防戰",
       "是啊…………不過，現在袁紹的實力大增，以你手裡的兵力不能取勝，因此不能讓你出征．最近我要和袁紹有個了斷，劉備，到那時你再出力吧",
@@ -5783,7 +5823,13 @@
       }
     ],
     "turnEvents": [],
-    "retreatLines": {}
+    "retreatLines": {},
+    "objectiveTile": {
+      "hx": 1,
+      "hy": 16
+    },
+    "objectiveActorId": 0,
+    "victoryByTile": true
   },
   {
     "battleIndex": 18,
@@ -6267,7 +6313,7 @@
     "mapId": 17,
     "maxTurns": 40,
     "boss": "？？？",
-    "objective": "一、擊破？？？．",
+    "objective": "一、郭圖敗退．\n二、劉備奪取糧倉．",
     "introLines": [
       "第二章　官渡之戰"
     ],
@@ -6510,7 +6556,13 @@
       }
     ],
     "turnEvents": [],
-    "retreatLines": {}
+    "retreatLines": {},
+    "objectiveTile": {
+      "hx": 8,
+      "hy": 23
+    },
+    "objectiveActorId": 0,
+    "victoryByTile": true
   },
   {
     "battleIndex": 20,
@@ -6844,7 +6896,7 @@
     "mapId": 19,
     "maxTurns": 30,
     "boss": "曹仁",
-    "objective": "一、擊破曹仁．",
+    "objective": "一、曹仁敗退．\n二、劉備到達西南鹿砦．",
     "introLines": [
       "第二章　官渡之戰",
       "劉備，怎麼啦？",
@@ -7276,7 +7328,13 @@
       }
     ],
     "retreatLines": {},
-    "victoryGold": 700
+    "victoryGold": 700,
+    "objectiveTile": {
+      "hx": 1,
+      "hy": 16
+    },
+    "objectiveActorId": 0,
+    "victoryByTile": true
   },
   {
     "battleIndex": 22,
@@ -8219,7 +8277,7 @@
     "mapId": 38,
     "maxTurns": 30,
     "boss": "夏侯惇",
-    "objective": "一、擊破夏侯惇．",
+    "objective": "一、夏侯惇敗退．\n二、諸葛亮奪取糧倉．",
     "introLines": [
       "第二章　曹操南征",
       "什麼，火計被識破了！？唉，再早一點誘敵過來就好了……．",
@@ -8611,7 +8669,13 @@
     ],
     "retreatLines": {
       "0": "繳獲了黃金９００！"
-    }
+    },
+    "objectiveTile": {
+      "hx": 29,
+      "hy": 5
+    },
+    "objectiveActorId": 125,
+    "victoryByTile": true
   },
   {
     "battleIndex": 25,
@@ -9097,7 +9161,7 @@
     "mapId": 45,
     "maxTurns": 30,
     "boss": "蔡瑁",
-    "objective": "一、擊破蔡瑁．",
+    "objective": "一、蔡瑁敗退．\n二、劉備到達西北鹿砦．",
     "introLines": [
       "第二章　曹操南征",
       "是啊，沒辦法，只好服他了．"
@@ -9436,7 +9500,13 @@
     "turnEvents": [],
     "retreatLines": {
       "0": "繳獲了黃金９００！"
-    }
+    },
+    "objectiveTile": {
+      "hx": 0,
+      "hy": 3
+    },
+    "objectiveActorId": 0,
+    "victoryByTile": true
   },
   {
     "battleIndex": 27,
@@ -9446,7 +9516,7 @@
     "mapId": 26,
     "maxTurns": 30,
     "boss": "曹操",
-    "objective": "一、擊破曹操．",
+    "objective": "一、曹操退兵．\n二、劉備逃至東南村或西北橋上．",
     "introLines": [
       "第二章　曹操南征",
       "我滾！我滾！"
@@ -9921,7 +9991,23 @@
       }
     ],
     "turnEvents": [],
-    "retreatLines": {}
+    "retreatLines": {},
+    "objectiveAnyTiles": [
+      {
+        "hx": 28,
+        "hy": 16
+      },
+      {
+        "hx": 0,
+        "hy": 10
+      },
+      {
+        "hx": 1,
+        "hy": 10
+      }
+    ],
+    "objectiveActorId": 0,
+    "victoryByTile": true
   },
   {
     "battleIndex": 28,
@@ -10299,7 +10385,7 @@
     "mapId": 31,
     "maxTurns": 35,
     "boss": "劉度",
-    "objective": "一、擊破劉度．",
+    "objective": "一、劉度敗退．\n二、敵軍投降．",
     "introLines": [
       "第三章　荊州南部征服戰",
       "可惡！撤退……",
@@ -10642,7 +10728,8 @@
     "retreatLines": {
       "0": "劉備軍佔領了零陵．"
     },
-    "victoryGold": 1000
+    "victoryGold": 1000,
+    "surrenderObjective": true
   },
   {
     "battleIndex": 30,
@@ -10652,7 +10739,7 @@
     "mapId": 30,
     "maxTurns": 35,
     "boss": "金旋",
-    "objective": "一、擊破金旋．",
+    "objective": "一、金旋敗退．\n二、敵軍投降．",
     "introLines": [
       "第三章　荊州南部征服戰",
       "但是，曹操這種人不吃點苦不知天高地厚，給他點顏色，他就老實了．",
@@ -10992,7 +11079,8 @@
     "retreatLines": {
       "0": "劉備軍佔領了武陵．"
     },
-    "victoryGold": 1000
+    "victoryGold": 1000,
+    "surrenderObjective": true
   },
   {
     "battleIndex": 31,
@@ -11002,7 +11090,7 @@
     "mapId": 29,
     "maxTurns": 35,
     "boss": "趙範",
-    "objective": "一、擊破趙範．",
+    "objective": "一、趙範敗退．\n二、敵軍投降．",
     "introLines": [
       "第三章　荊州南部征服戰",
       "劉備軍佔領了桂陽．"
@@ -11361,7 +11449,8 @@
     "retreatLines": {
       "0": "劉備軍佔領了桂陽．"
     },
-    "victoryGold": 1000
+    "victoryGold": 1000,
+    "surrenderObjective": true
   },
   {
     "battleIndex": 32,
@@ -11371,7 +11460,7 @@
     "mapId": 32,
     "maxTurns": 30,
     "boss": "韓玄",
-    "objective": "一、擊破韓玄．",
+    "objective": "一、韓玄敗退．\n二、敵軍投降．",
     "introLines": [
       "第三章　荊州南部征服戰",
       "周倉等級提高了！",
@@ -11836,7 +11925,8 @@
     "retreatLines": {
       "0": "劉備軍佔領了長沙．"
     },
-    "victoryGold": 1000
+    "victoryGold": 1000,
+    "surrenderObjective": true
   },
   {
     "battleIndex": 33,
@@ -11846,7 +11936,7 @@
     "mapId": 28,
     "maxTurns": 30,
     "boss": "周瑜",
-    "objective": "一、擊破周瑜．",
+    "objective": "一、周瑜撤退．\n二、佔領四個鹿砦．",
     "introLines": [
       "第三章　荊州所有權的糾紛",
       "沒問題．主公哭一會，到了不可收拾的時候，我有良策．",
@@ -12360,7 +12450,26 @@
       }
     ],
     "turnEvents": [],
-    "retreatLines": {}
+    "retreatLines": {},
+    "objectiveAllTiles": [
+      {
+        "hx": 25,
+        "hy": 1
+      },
+      {
+        "hx": 37,
+        "hy": 2
+      },
+      {
+        "hx": 17,
+        "hy": 21
+      },
+      {
+        "hx": 37,
+        "hy": 21
+      }
+    ],
+    "victoryByTile": true
   },
   {
     "battleIndex": 34,
@@ -17397,7 +17506,7 @@
     "mapId": 41,
     "maxTurns": 38,
     "boss": "呂蒙",
-    "objective": "一、擊破呂蒙．",
+    "objective": "一、全殲敵人．\n二、我軍到達西面村莊．",
     "introLines": [
       "第三章　蜀漢建國",
       "第三章　蜀漢建國",
@@ -17709,7 +17818,13 @@
       }
     ],
     "turnEvents": [],
-    "retreatLines": {}
+    "retreatLines": {},
+    "objectiveTile": {
+      "hx": 3,
+      "hy": 9
+    },
+    "objectiveActorId": null,
+    "victoryByTile": true
   },
   {
     "battleIndex": 46,
@@ -19213,7 +19328,7 @@
     "mapId": 47,
     "maxTurns": 30,
     "boss": "于禁",
-    "objective": "一、擊破于禁．",
+    "objective": "一、于禁撤退．\n二、自軍部隊奪取糧倉．",
     "introLines": [
       "第四章　奪回荊州",
       "哦，快讓進來．"
@@ -19641,7 +19756,13 @@
     ],
     "turnEvents": [],
     "retreatLines": {},
-    "victoryGold": 1500
+    "victoryGold": 1500,
+    "objectiveTile": {
+      "hx": 24,
+      "hy": 14
+    },
+    "objectiveActorId": null,
+    "victoryByTile": true
   },
   {
     "battleIndex": 50,
@@ -19651,7 +19772,7 @@
     "mapId": 46,
     "maxTurns": 30,
     "boss": "徐晃",
-    "objective": "一、擊破徐晃．",
+    "objective": "一、徐晃撤退．\n二、佔領兩個鹿砦．",
     "introLines": [
       "第四章　奪回荊州",
       "哦，快讓進來．",
@@ -20084,7 +20205,18 @@
       }
     ],
     "retreatLines": {},
-    "victoryGold": 1500
+    "victoryGold": 1500,
+    "objectiveAllTiles": [
+      {
+        "hx": 16,
+        "hy": 14
+      },
+      {
+        "hx": 17,
+        "hy": 17
+      }
+    ],
+    "victoryByTile": true
   },
   {
     "battleIndex": 51,
@@ -25380,5 +25512,232 @@
       }
     ],
     "retreatLines": {}
+  },
+  {
+    "battleIndex": 61,
+    "chapter": 1,
+    "section": 0,
+    "scene": 4,
+    "mapId": 2,
+    "maxTurns": 25,
+    "boss": "逢紀",
+    "objective": "一、逢紀的潰敗．",
+    "introLines": [
+      "那是？兄長，像是袁紹軍．",
+      "什麼，袁紹軍！袁紹軍正與公孫瓚軍打仗呢，為什麼出現在這裡？",
+      "什麼，有軍隊？誰的軍隊？噢，原來是平原的劉備軍，是去支援公孫瓚的．本來是在這裡布陣，打公孫瓚的背後．也好就打劉備．將士們，迎擊劉備軍．",
+      "大哥，袁紹軍打過來了．",
+      "既然打過來了，就教訓教訓他．"
+    ],
+    "unitCount": 9,
+    "playerSpawns": [
+      {
+        "slot": 0,
+        "generalId": 0,
+        "name": "劉備",
+        "hx": 18,
+        "hy": 0,
+        "isAlly": false
+      },
+      {
+        "slot": 1,
+        "generalId": null,
+        "name": null,
+        "hx": 17,
+        "hy": 0,
+        "isAlly": false
+      },
+      {
+        "slot": 2,
+        "generalId": null,
+        "name": null,
+        "hx": 19,
+        "hy": 0,
+        "isAlly": false
+      },
+      {
+        "slot": 3,
+        "generalId": null,
+        "name": null,
+        "hx": 19,
+        "hy": 1,
+        "isAlly": false
+      }
+    ],
+    "duels": [
+      {
+        "attackerGeneralId": 1,
+        "attackerName": "關羽",
+        "defenderGeneralId": 54,
+        "defenderName": "逢紀",
+        "script": [
+          {
+            "side": "left",
+            "generalId": 1,
+            "text": "對面的主將聽著，關羽要與你們決一勝負！"
+          },
+          {
+            "side": "right",
+            "generalId": 54,
+            "text": "好，放馬過來！"
+          },
+          {
+            "side": "left",
+            "generalId": 1,
+            "text": "你叫什麼名字？"
+          },
+          {
+            "side": "left",
+            "generalId": 1,
+            "text": "我叫關羽關雲長．"
+          },
+          {
+            "side": "right",
+            "generalId": 54,
+            "text": "關羽……？什麼！是關羽？是那個大名遠揚的關羽？"
+          },
+          {
+            "side": "left",
+            "generalId": 1,
+            "text": "噢，知道我的名字啊，那麼某種程度上也知道我的厲害吧．"
+          },
+          {
+            "side": "right",
+            "generalId": 54,
+            "text": "放屁！殺啊！",
+            "flash": true
+          },
+          {
+            "side": "right",
+            "generalId": 54,
+            "text": "不愧是擊敗呂布軍的英雄……實在打不過．"
+          },
+          {
+            "side": "left",
+            "generalId": 1,
+            "text": "看刀！",
+            "flash": true
+          },
+          {
+            "side": "right",
+            "generalId": 54,
+            "text": "噢！再也堅持不了啦，既然是關羽，我還是快逃吧．",
+            "flash": true,
+            "defeatRight": true
+          }
+        ]
+      }
+    ],
+    "hiddenTreasures": [],
+    "units": [
+      {
+        "slot": 0,
+        "generalId": 54,
+        "name": "逢紀",
+        "hx": 0,
+        "hy": 2,
+        "factionCode": 1,
+        "aiCode": 0,
+        "aiType": "charge",
+        "classId": 0,
+        "level": 6
+      },
+      {
+        "slot": 1,
+        "generalId": 256,
+        "name": "步兵隊",
+        "hx": 4,
+        "hy": 6,
+        "factionCode": 1,
+        "aiCode": 4,
+        "aiType": "charge",
+        "classId": 0,
+        "level": 4
+      },
+      {
+        "slot": 2,
+        "generalId": 257,
+        "name": "步兵隊",
+        "hx": 7,
+        "hy": 7,
+        "factionCode": 1,
+        "aiCode": 1,
+        "aiType": "passive",
+        "classId": 0,
+        "level": 4
+      },
+      {
+        "slot": 3,
+        "generalId": 274,
+        "name": "弓兵隊",
+        "hx": 1,
+        "hy": 3,
+        "factionCode": 1,
+        "aiCode": 0,
+        "aiType": "charge",
+        "classId": 3,
+        "level": 3
+      },
+      {
+        "slot": 4,
+        "generalId": 292,
+        "name": "騎兵隊",
+        "hx": 9,
+        "hy": 8,
+        "factionCode": 1,
+        "aiCode": 1,
+        "aiType": "passive",
+        "classId": 6,
+        "level": 1
+      },
+      {
+        "slot": 5,
+        "generalId": 293,
+        "name": "騎兵隊",
+        "hx": 10,
+        "hy": 8,
+        "factionCode": 1,
+        "aiCode": 1,
+        "aiType": "passive",
+        "classId": 6,
+        "level": 1
+      },
+      {
+        "slot": 6,
+        "generalId": 310,
+        "name": "賊兵",
+        "hx": 1,
+        "hy": 4,
+        "factionCode": 1,
+        "aiCode": 0,
+        "aiType": "charge",
+        "classId": 9,
+        "level": 3
+      },
+      {
+        "slot": 7,
+        "generalId": 311,
+        "name": "賊兵",
+        "hx": 6,
+        "hy": 5,
+        "factionCode": 1,
+        "aiCode": 1,
+        "aiType": "passive",
+        "classId": 9,
+        "level": 2
+      },
+      {
+        "slot": 8,
+        "generalId": 312,
+        "name": "賊兵",
+        "hx": 4,
+        "hy": 4,
+        "factionCode": 1,
+        "aiCode": 1,
+        "aiType": "passive",
+        "classId": 9,
+        "level": 2
+      }
+    ]
   }
 ]

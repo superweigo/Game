@@ -3,7 +3,7 @@ import { STAGES } from './engine/stages.js';
 import { UNIT_CLASSES } from './engine/classes.js';
 import { ITEMS, CHENLIU_SHOP_IDS, SHOP_ITEM_IDS, DEFAULT_INVENTORY } from './engine/items.js';
 import { STRATEGIES, CLASS_STRATEGY_LEVELS, getLearnedStrategies } from './engine/strategies.js';
-import { buildStageFromExtracted } from './engine/scenario_loader.js';
+import { buildStageFromExtracted } from './engine/scenario_loader.js?v=65';
 import { saveStore } from './save_store.js';
 
 // Authentic historical chapter intro CGs from PACKGRP.R3
@@ -463,11 +463,20 @@ export class CampController {
   }
 
   getTotalStages() {
-    return Math.max(STAGES.length, this.allBattles.length);
+    // Main campaign spans 0..60 (61 stages ending at 鄴城之戰); index 61 is optional Ch.1 branch 廣川之戰.
+    return 61;
   }
 
   getNextStageTitle() {
     if (this.stageIndex < STAGES.length) return STAGES[this.stageIndex].title;
+    const SPECIAL_TITLES = {
+      2: '第一章　信都之戰',
+      3: '第一章　清河之戰',
+      4: '第一章　巨鹿之戰',
+      5: '第一章　界橋之戰',
+      61: '第一章　廣川之戰',
+    };
+    if (SPECIAL_TITLES[this.stageIndex]) return SPECIAL_TITLES[this.stageIndex];
     const b = this.allBattles[this.stageIndex];
     if (b) {
       const chNames = ['序章', '第一章', '第二章', '第三章', '第四章'];
@@ -485,25 +494,38 @@ export class CampController {
 
   checkStoryRecruits() {
     const joined = [];
+    const effectiveStage = this.stageIndex === 61 ? 2 : this.stageIndex;
+    const recruitOne = (rec) => {
+      if (!this.roster[rec.gid]) {
+        const ng = this.campaignFlags?.ngPlusRoster?.[String(rec.gid)];
+        this.roster[rec.gid] = ng
+          ? {
+              level: ng.level,
+              exp: 0,
+              classKey: ng.classKey,
+              equipment: { ...ng.equipment },
+              bag: [...(ng.bag || [])],
+              loyalty: 100,
+            }
+          : { level: rec.level, exp: 0, classKey: rec.classKey };
+        if (this.generals[rec.gid]) this.getFace(this.generals[rec.gid].faceId);
+        joined.push(ng ? `${rec.msg}（二周目繼承 Lv.99 滿裝！）` : rec.msg);
+      }
+    };
+    // Authentic SNR1M.R3 Ch.1 route-specific recruits: 信都 -> 藩宮(220), 廣川 -> 韓英(244) & 郭適(245)
+    if (effectiveStage >= 3) {
+      if (this.campaignFlags?.wonXindu) {
+        recruitOne({ gid: 220, level: 4, classKey: 'martial_artist', msg: '藩宮（武道家 Lv.4）感念救信都之恩，加入了劉備軍！' });
+      }
+      if (this.campaignFlags?.wonGuangchuan || !this.campaignFlags?.wonXindu) {
+        for (const rec of STORY_RECRUITS[3]) recruitOne(rec);
+      }
+    }
     for (const [reqStageStr, list] of Object.entries(STORY_RECRUITS)) {
-      if (this.stageIndex >= Number(reqStageStr)) {
-        for (const rec of list) {
-          if (!this.roster[rec.gid]) {
-            const ng = this.campaignFlags?.ngPlusRoster?.[String(rec.gid)];
-            this.roster[rec.gid] = ng
-              ? {
-                  level: ng.level,
-                  exp: 0,
-                  classKey: ng.classKey,
-                  equipment: { ...ng.equipment },
-                  bag: [...(ng.bag || [])],
-                  loyalty: 100,
-                }
-              : { level: rec.level, exp: 0, classKey: rec.classKey };
-            this.getFace(this.generals[rec.gid].faceId);
-            joined.push(ng ? `${rec.msg}（二周目繼承 Lv.99 滿裝！）` : rec.msg);
-          }
-        }
+      const req = Number(reqStageStr);
+      if (req === 3) continue;
+      if (effectiveStage >= req) {
+        for (const rec of list) recruitOne(rec);
       }
     }
     return joined;
@@ -541,9 +563,22 @@ export class CampController {
       }
     }
     // Authentic 1995 SNR1M.R3 route convergence:
+    // - Winning 虎牢關 (stage 1) -> 平原城 (reset Ch.1 first route choice: 信都 vs 廣川)
+    // - Winning 信都 (stage 2) or 廣川 (stage 61) -> 信都城 / 廣川營帳 (stage 3, reset 清河 vs 巨鹿 choice)
     // - Choosing 清河路線 (stage 3) leads directly to 界橋之戰 (stage 5)!
     // - Choosing 夏丘路線 (stage 13) leads directly to 下邳之戰 (stage 15)!
-    if (stageId === 3 && this.campaignFlags?.ch1Route === 'qinghe') {
+    if (stageId === 1) {
+      this.campaignFlags.ch1FirstRoute = null;
+      this.stageIndex = 2;
+    } else if (stageId === 2) {
+      this.campaignFlags.wonXindu = true;
+      this.campaignFlags.ch1Route = null;
+      this.stageIndex = 3;
+    } else if (stageId === 61) {
+      this.campaignFlags.wonGuangchuan = true;
+      this.campaignFlags.ch1Route = null;
+      this.stageIndex = 3;
+    } else if (stageId === 3 && this.campaignFlags?.ch1Route === 'qinghe') {
       this.stageIndex = 5;
     } else if (stageId === 13 && this.campaignFlags?.ch1LuBuRoute === 'xiaqiu') {
       this.stageIndex = 15;
@@ -638,10 +673,12 @@ export class CampController {
   }
 
   getLocationName() {
+    if (this.stageIndex === 0 || this.stageIndex === 1) return '陳留';
+    if (this.stageIndex === 2) return '平原';
+    if (this.stageIndex === 61) return '廣川';
+    if (this.stageIndex === 3 && this.campaignFlags?.wonGuangchuan && !this.campaignFlags?.wonXindu) return '廣川營帳';
     const stageShop = this.townData?.stageShops?.[String(this.stageIndex)];
     if (stageShop?.townName) return stageShop.townName;
-    if (this.stageIndex === 0) return '陳留';
-    if (this.stageIndex === 1) return '陳留';
     const b = this.allBattles[this.stageIndex];
     if (b) {
       const names = ['陳留', '界橋', '新野', '益州', '許昌'];
@@ -826,7 +863,7 @@ export class CampController {
         meta.title = '蜀王宮殿';
         npcs = [
           { id: 'hist_zhuge', generalId: 125, name: '諸葛亮', spriteRow: 3, x: 292, y: 138, facing: 'DL' },
-          { id: 'hist_pangtong', generalId: 174, name: '龐統', spriteRow: 12, x: 224, y: 158, facing: 'DR' },
+          { id: 'hist_pangtong', generalId: 132, name: '龐統', spriteRow: 12, x: 224, y: 158, facing: 'DR' },
           { id: 'guanyu', generalId: 1, name: '關羽', spriteRow: 1, x: 326, y: 178, facing: 'UL' },
           { id: 'hist_zhaoyun', generalId: 53, name: '趙雲', spriteRow: 5, x: 178, y: 184, facing: 'DR' },
           { id: 'liubei', generalId: 0, name: '劉備', spriteRow: 0, x: 244, y: 212, facing: 'UR' },
@@ -837,7 +874,7 @@ export class CampController {
         npcs = [
           { id: 'hist_zhuge', generalId: 125, name: '諸葛亮', spriteRow: 3, x: 292, y: 138, facing: 'DL' },
           { id: 'guanyu', generalId: 1, name: '關羽', spriteRow: 1, x: 224, y: 158, facing: 'DR' },
-          { id: 'hist_machao', generalId: 202, name: '馬超', spriteRow: 7, x: 326, y: 178, facing: 'UL' },
+          { id: 'hist_machao', generalId: 189, name: '馬超', spriteRow: 7, x: 326, y: 178, facing: 'UL' },
           { id: 'hist_jiangwei', generalId: 243, name: '姜維', spriteRow: 6, x: 178, y: 184, facing: 'DR' },
           { id: 'liubei', generalId: 0, name: '劉備', spriteRow: 0, x: 244, y: 212, facing: 'UR' },
         ];
@@ -873,7 +910,7 @@ export class CampController {
             ? { id: 'hist_garden_2', generalId: null, name: '司馬徽', spriteRow: 15, x: 274, y: 148, facing: 'DL' }
             : ch === 3
               ? { id: 'hist_garden_3', generalId: 169, name: '黃忠', spriteRow: 10, x: 274, y: 148, facing: 'DL' }
-              : { id: 'hist_garden_4', generalId: 126, name: '關平', spriteRow: 5, x: 274, y: 148, facing: 'DL' };
+              : { id: 'hist_garden_4', generalId: 127, name: '關平', spriteRow: 5, x: 274, y: 148, facing: 'DL' };
       npcs = [
         gNpc,
         { id: 'liubei', generalId: 0, name: '劉備', spriteRow: 0, x: 214, y: 204, facing: 'UR' },
@@ -887,17 +924,17 @@ export class CampController {
             ]
           : ch === 2
             ? [
-                { id: 'hist_xushu', generalId: 113, name: '徐庶', spriteRow: 12, x: 272, y: 144, facing: 'DL' },
+                { id: 'hist_xushu', generalId: 111, name: '徐庶', spriteRow: 12, x: 272, y: 144, facing: 'DL' },
                 { id: 'hist_zhuge', generalId: 125, name: '諸葛亮', spriteRow: 3, x: 188, y: 168, facing: 'DR' },
               ]
             : ch === 3
               ? [
-                  { id: 'hist_weiyan', generalId: 189, name: '魏延', spriteRow: 10, x: 272, y: 144, facing: 'DL' },
+                  { id: 'hist_weiyan', generalId: 126, name: '魏延', spriteRow: 10, x: 272, y: 144, facing: 'DL' },
                   { id: 'jianyong', generalId: 82, name: '簡雍', spriteRow: 13, x: 188, y: 168, facing: 'DR' },
                 ]
               : [
                   { id: 'hist_huangzhong', generalId: 169, name: '黃忠', spriteRow: 10, x: 272, y: 144, facing: 'DL' },
-                  { id: 'hist_weiyan', generalId: 189, name: '魏延', spriteRow: 9, x: 188, y: 168, facing: 'DR' },
+                  { id: 'hist_weiyan', generalId: 126, name: '魏延', spriteRow: 9, x: 188, y: 168, facing: 'DR' },
                 ];
       npcs = [
         ...mList,
@@ -1009,6 +1046,10 @@ export class CampController {
         this.campaignFlags.reputation = Math.min(100, (this.campaignFlags.reputation ?? 50) + 5);
         const giftId = ch >= 3 ? 'rice' : ch === 2 ? 'wheat' : 'herb';
         this.inventory[giftId] = (this.inventory[giftId] || 0) + 1;
+        if (this.roster[0]?.bag && this.roster[0].bag.length < 8) {
+          this.roster[0].bag.push(giftId);
+          this.syncEquipmentFromBag(this.roster[0]);
+        }
         this.audio?.sfxLevelUp();
         this.activeDialogue = {
           generalId: 0,
@@ -1095,17 +1136,17 @@ export class CampController {
         hist_zhaoyun: { generalId: 53, text: '趙雲：「常山趙子龍隨時聽候主公差遣！凡遇強敵，請命子龍作先鋒！」' },
         hist_sunqian: { generalId: 63, text: '孫乾：「公祐願竭盡所能替主公打理內政與外交，出征前別忘了添購恢復豆與酒。」' },
         hist_mizhu: { generalId: 64, text: '糜竺：「徐州富庶，糜家願傾囊相助主公匡扶漢室，軍需補給請交給我！」' },
-        hist_xushu: { generalId: 113, text: '徐庶：「曹軍雖眾，只要善用地形與火水計謀，定能以寡擊眾．」' },
+        hist_xushu: { generalId: 111, text: '徐庶：「曹軍雖眾，只要善用地形與火水計謀，定能以寡擊眾．」' },
         hist_zhuge: { generalId: 125, text: `諸葛亮：「亮觀天象與敵勢，${this.getNextBattleBrief()}」` },
-        hist_pangtong: { generalId: 174, text: '龐統：「入蜀之路山勢險峻，宜多攜帶山岳適性佳的步兵與賊兵，並提防敵軍伏兵．」' },
-        hist_weiyan: { generalId: 189, text: '魏延：「主公儘管下令，敵陣再堅固，我也一刀劈開！」' },
+        hist_pangtong: { generalId: 132, text: '龐統：「入蜀之路山勢險峻，宜多攜帶山岳適性佳的步兵與賊兵，並提防敵軍伏兵．」' },
+        hist_weiyan: { generalId: 126, text: '魏延：「主公儘管下令，敵陣再堅固，我也一刀劈開！」' },
         hist_huangzhong: { generalId: 169, text: '黃忠：「莫看老夫年邁，百步穿楊的箭術與寶刀可從未生鏽！」' },
-        hist_machao: { generalId: 202, text: '馬超：「西涼鐵騎願為主公衝鋒陷陣，誓斬曹賊以報父仇！」' },
+        hist_machao: { generalId: 189, text: '馬超：「西涼鐵騎願為主公衝鋒陷陣，誓斬曹賊以報父仇！」' },
         hist_jiangwei: { generalId: 243, text: '姜維：「丞相授我兵法奧義，維定當竭力輔佐大漢北伐中原！」' },
         hist_garden_1: { generalId: 15, text: '陶謙使者：「徐州百姓感念劉皇叔仁德，若曹軍來犯，懇請玄德公仗義相救！」' },
         hist_garden_2: { generalId: null, text: '司馬徽（水鏡先生）：「臥龍、鳳雛，兩人得一，可安天下．主公切莫錯過臥龍先生啊！」' },
         hist_garden_3: { generalId: 169, text: '黃忠：「養精蓄銳方能決勝千里，主公不妨在庭園稍作歇息再行出兵．」' },
-        hist_garden_4: { generalId: 126, text: '關平：「孩兒正隨父親勤練刀法，北伐大業定不負伯父所託！」' },
+        hist_garden_4: { generalId: 127, text: '關平：「孩兒正隨父親勤練刀法，北伐大業定不負伯父所託！」' },
       };
       return { ...(histMap[npcId] || { generalId: 0, text: this.getNextBattleBrief() }), askMarch: false };
     }
@@ -1201,11 +1242,22 @@ export class CampController {
       return { generalId: 189, text: '錦馬超誓破曹軍，直搗許昌與鄴城！', askMarch: false };
     }
     if (npcId === 'zhangfei') {
-      return {
-        generalId: 2,
-        text: this.stageIndex === 0 ? '大哥，快出征吧，準備好的話，跟關羽說一聲．' : '說什麼呀？現在當然是乘勝追擊虎牢關了！',
-        askMarch: false,
-      };
+      const ch = this.getCurrentChapter();
+      const nextBoss = this.allBattles?.[this.stageIndex]?.boss || '敵軍';
+      const nextTitle = this.getNextStageTitle();
+      let zfText = '大哥，快出征吧，準備好的話，跟關羽說一聲．';
+      if (this.stageIndex === 1) {
+        zfText = '說什麼呀？現在當然是乘勝追擊虎牢關了！';
+      } else if (ch === 1) {
+        zfText = `大哥！聽說下一戰要對上「${nextBoss}」（${nextTitle}），俺老張的丈八蛇矛早就按捺不住了！`;
+      } else if (ch === 2) {
+        zfText = `曹操大軍步步進逼！下一戰「${nextTitle}」，大哥快下令，讓俺去把${nextBoss}打得落花流水！`;
+      } else if (ch === 3) {
+        zfText = `不管是西川還是漢中，俺老張都不怕！整備完畢就立刻出發打「${nextTitle}」吧！`;
+      } else if (ch >= 4) {
+        zfText = `終於殺到中原腹地了！下一戰「${nextTitle}」，俺一定要親手擊破${nextBoss}，助大哥復興漢室！`;
+      }
+      return { generalId: 2, text: zfText, askMarch: false };
     }
     if (npcId === 'caocao') {
       return {
@@ -1217,9 +1269,15 @@ export class CampController {
         askMarch: false,
       };
     }
+    const nextTitle = this.getNextStageTitle();
     return {
       generalId: 0,
-      text: this.stageIndex === 0 ? '討伐董卓的聯軍陷入困境，我們不能坐視不管．' : '敵人逃到了前面的虎牢關，先整備好再出發吧．',
+      text:
+        this.stageIndex === 0
+          ? '討伐董卓的聯軍陷入困境，我們不能坐視不管．'
+          : this.stageIndex === 1
+            ? '敵人逃到了前面的虎牢關，先整備好再出發吧．'
+            : `下一戰是「${nextTitle}」，先在城內整備好兵馬與道具再出發吧．`,
       askMarch: false,
     };
   }
@@ -1758,21 +1816,7 @@ export class CampController {
         const btnY = (this.lastDialogueBoxY ?? 220) + 54;
         if (this.hit(p, { x: 356, y: btnY, w: 68, h: 24 })) {
           this.activeDialogue = null;
-          // Sync deploy selection with current roster
-          for (const gidStr of Object.keys(this.roster)) {
-            const gid = Number(gidStr);
-            if (this.deploySelected.size < 8) {
-              this.deploySelected.add(gid);
-              if (this.deployOrder && !this.deployOrder.includes(gid)) this.deployOrder.push(gid);
-            }
-          }
-          // Authentic 1995 REKO3: Prologue asks Pre-Battle Item Exchange -> Save -> March; Ch1-4 opens Deployment Picker first!
-          if (this.getCurrentChapter() === 0 && Object.keys(this.roster).length <= 8) {
-            this.promptPreBattleExchange();
-          } else {
-            this.subView = 'DEPLOY';
-            this.statusMsg = '讓哪名武將參加戰鬥？';
-          }
+          this.openDeployPicker();
           return;
         }
         if (this.hit(p, { x: 432, y: btnY, w: 68, h: 24 })) {
@@ -2179,23 +2223,63 @@ export class CampController {
       return;
     }
 
-    // === Classic 1995 "道具屋" (BUY -> 哪位要？ recipient picker / SELL per-general bag!) ===
+    // === Authentic 1995 "道具屋" (MAIN.EXE: BUY -> 買什麼？ -> 可以交給誰？(paginated!) -> 確認; SELL -> 想賣哪位的東西？(paginated!) -> 賣什麼？ -> 黃金收購確認) ===
     if (this.subView === 'SHOP') {
       const mv = CAMP_LAYOUT.MAIN_VIEW;
       const lx = mv.x + 96;
       const ly = mv.y + 44;
+      const allIds = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
 
-      // Authentic 1995 "哪位要？" general recipient picker after selecting an item to buy!
-      if (this.shopPendingItemId) {
-        const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b).slice(0, 8);
+      // Step 3 Confirmation modal (BUY or SELL)
+      if (this.shopPendingBuyConfirm || this.shopPendingSell) {
+        const bx = mv.x + 116;
+        const by = mv.y + 104;
+        if (this.hit(p, { x: bx + 68, y: by + 84, w: 60, h: 24 })) {
+          if (this.shopPendingBuyConfirm) {
+            const { itemId, targetGid } = this.shopPendingBuyConfirm;
+            this.shopPendingBuyConfirm = null;
+            this.shopPendingItemId = null;
+            this.buyItem(itemId, targetGid);
+          } else if (this.shopPendingSell) {
+            const { itemId, gid, bagIdx } = this.shopPendingSell;
+            this.shopPendingSell = null;
+            this.sellItem(itemId, gid, bagIdx);
+            const rem = this.roster[gid]?.bag?.length || 0;
+            if (rem === 0) this.shopSellOwnerGid = null;
+          }
+          return;
+        }
+        if (this.hit(p, { x: bx + 148, y: by + 84, w: 60, h: 24 })) {
+          this.shopPendingBuyConfirm = null;
+          this.shopPendingSell = null;
+          return;
+        }
+        return;
+      }
+
+      // Authentic 1995 BUY Step 2: "可以交給誰？" paginated general recipient picker (7 per page!)
+      if (this.shopMode === 'BUY' && this.shopPendingItemId) {
+        const gPage = this.shopGeneralPage || 0;
+        const gMaxPage = Math.max(0, Math.ceil(allIds.length / 7) - 1);
+        const pageIds = allIds.slice(gPage * 7, gPage * 7 + 7);
         const rx = lx + 216;
         const ry = ly;
-        if (this.hit(p, { x: rx, y: ry, w: 178, h: 210 })) {
+        if (this.hit(p, { x: rx, y: ry + 180, w: 178, h: 28 })) {
+          this.shopGeneralPage = gPage >= gMaxPage ? 0 : gPage + 1;
+          return;
+        }
+        if (this.hit(p, { x: rx, y: ry, w: 178, h: 178 })) {
           const idx = Math.floor((p.y - (ry + 30)) / 21);
-          const targetGid = ids[idx];
+          const targetGid = pageIds[idx];
           if (targetGid !== undefined) {
-            this.buyItem(this.shopPendingItemId, targetGid);
-            this.shopPendingItemId = null;
+            const bagLen = (this.roster[targetGid]?.bag || []).length;
+            if (bagLen >= 8) {
+              this.audio?.sfxCancel();
+              this.statusMsg = MAIN_CAMP_STRINGS.shopBagFull;
+            } else {
+              const item = ITEMS[this.shopPendingItemId];
+              this.shopPendingBuyConfirm = { itemId: this.shopPendingItemId, targetGid, price: item?.price || 0 };
+            }
           }
           return;
         }
@@ -2208,28 +2292,52 @@ export class CampController {
       if (this.hit(p, { x: lx, y: ly - 28, w: 96, h: 24 })) {
         this.shopMode = 'BUY';
         this.shopPage = 0;
+        this.shopGeneralPage = 0;
         this.shopSelectedIdx = 0;
         this.shopPendingItemId = null;
+        this.shopSellOwnerGid = null;
+        this.shopPendingSell = null;
+        this.shopPendingBuyConfirm = null;
+        this.statusMsg = MAIN_CAMP_STRINGS.shopBuyAsk;
         return;
       }
       if (this.hit(p, { x: lx + 104, y: ly - 28, w: 96, h: 24 })) {
         this.shopMode = 'SELL';
         this.shopPage = 0;
+        this.shopGeneralPage = 0;
         this.shopSelectedIdx = 0;
         this.shopPendingItemId = null;
+        this.shopSellOwnerGid = null;
+        this.shopPendingSell = null;
+        this.shopPendingBuyConfirm = null;
+        this.statusMsg = '想賣哪位的東西？';
         return;
       }
-      // Next page button (bottom-right of item box)
+
+      // Right-side bottom button: Page switch OR "換武將" in SELL bag view
       if (this.hit(p, { x: lx + 216, y: ly + 144, w: 178, h: 28 })) {
-        const totalList = this.shopMode === 'BUY' ? this.getShopItemIds() : this.getShopSellEntries();
-        const maxPage = Math.max(0, Math.ceil(totalList.length / 8) - 1);
-        this.shopPage = this.shopPage >= maxPage ? 0 : this.shopPage + 1;
-        this.shopSelectedIdx = 0;
+        if (this.shopMode === 'BUY') {
+          const fullList = this.getShopItemIds();
+          const maxPage = Math.max(0, Math.ceil(fullList.length / 8) - 1);
+          this.shopPage = this.shopPage >= maxPage ? 0 : this.shopPage + 1;
+          this.shopSelectedIdx = 0;
+        } else if (this.shopSellOwnerGid === null || this.shopSellOwnerGid === undefined) {
+          const gMaxPage = Math.max(0, Math.ceil(allIds.length / 7) - 1);
+          this.shopGeneralPage = (this.shopGeneralPage || 0) >= gMaxPage ? 0 : (this.shopGeneralPage || 0) + 1;
+          this.shopSelectedIdx = 0;
+        } else {
+          // Back to "想賣哪位的東西？"
+          this.shopSellOwnerGid = null;
+          this.shopSelectedIdx = 0;
+          this.statusMsg = '想賣哪位的東西？';
+        }
         return;
       }
+
+      // Left list clicks
       if (this.hit(p, { x: lx, y: ly, w: 208, h: 210 })) {
-        const idx = Math.floor((p.y - (ly + 14)) / 23);
         if (this.shopMode === 'BUY') {
+          const idx = Math.floor((p.y - (ly + 14)) / 23);
           const fullList = this.getShopItemIds();
           const itemId = fullList.slice(this.shopPage * 8, this.shopPage * 8 + 8)[idx];
           if (itemId) {
@@ -2240,20 +2348,49 @@ export class CampController {
               this.statusMsg = `看來黃金不夠了！（需要 ${item.price} 金）`;
             } else {
               this.shopPendingItemId = itemId;
+              this.shopGeneralPage = 0;
               this.statusMsg = MAIN_CAMP_STRINGS.shopWho;
             }
           }
+        } else if (this.shopSellOwnerGid === null || this.shopSellOwnerGid === undefined) {
+          // SELL Step 1: Pick which general's items to sell ("想賣哪位的東西？")
+          const idx = Math.floor((p.y - (ly + 32)) / 23);
+          const gPage = this.shopGeneralPage || 0;
+          const gid = allIds.slice(gPage * 7, gPage * 7 + 7)[idx];
+          if (gid !== undefined) {
+            const bag = this.roster[gid]?.bag || [];
+            if (bag.length === 0) {
+              this.audio?.sfxCancel();
+              this.statusMsg = '您沒有什麼東西可賣．';
+            } else {
+              this.shopSellOwnerGid = gid;
+              this.shopSelectedIdx = 0;
+              this.statusMsg = `${this.generals[gid]?.name}：${MAIN_CAMP_STRINGS.shopSellWhat}`;
+            }
+          }
         } else {
-          const sellList = this.getShopSellEntries();
-          const entry = sellList.slice(this.shopPage * 8, this.shopPage * 8 + 8)[idx];
-          if (entry) {
+          // SELL Step 2: Pick item from selected general's 8-slot bag ("賣什麼？")
+          const idx = Math.floor((p.y - (ly + 30)) / 22);
+          const bag = this.roster[this.shopSellOwnerGid]?.bag || [];
+          const itemId = bag[idx];
+          if (itemId && ITEMS[itemId]) {
             this.shopSelectedIdx = idx;
-            this.sellItem(entry.itemId, entry.gid, entry.bagIdx);
+            const item = ITEMS[itemId];
+            if (!item.price || item.price <= 0) {
+              this.audio?.sfxCancel();
+              this.statusMsg = `「${item.name}」是不能賣的稀世珍寶．`;
+            } else {
+              const sellPrice = Math.max(25, Math.floor(item.price * 0.5));
+              this.shopPendingSell = { gid: this.shopSellOwnerGid, bagIdx: idx, itemId, price: sellPrice };
+            }
           }
         }
         return;
       }
       this.shopPendingItemId = null;
+      this.shopSellOwnerGid = null;
+      this.shopPendingSell = null;
+      this.shopPendingBuyConfirm = null;
       this.subView = 'MAP';
       return;
     }
@@ -2568,9 +2705,13 @@ export class CampController {
                   this.roomFadeAlpha = 1;
                   this.shopMode = mode;
                   this.shopPage = 0;
+                  this.shopGeneralPage = 0;
                   this.shopSelectedIdx = 0;
                   this.shopPendingItemId = null;
-                  this.statusMsg = mode === 'BUY' ? MAIN_CAMP_STRINGS.shopBuyAsk : '要賣掉什麼道具呢？';
+                  this.shopSellOwnerGid = null;
+                  this.shopPendingSell = null;
+                  this.shopPendingBuyConfirm = null;
+                  this.statusMsg = mode === 'BUY' ? MAIN_CAMP_STRINGS.shopBuyAsk : '想賣哪位的東西？';
                 };
                 this.dialogueAlpha = 0;
                 this.activeDialogue = {
@@ -2626,19 +2767,34 @@ export class CampController {
           return;
         }
         if (locId === 'shopkeeper' || locId === 'apothecary') {
-          this.shopType = locId === 'apothecary' ? 'APOTHECARY' : 'SHOP';
-          const shopCfg = this.getStageShopConfig();
-          const shopPmapId =
-            this.shopType === 'APOTHECARY'
-              ? 9
-              : shopCfg?.shopPmapId ?? (this.getCurrentChapter() === 0 ? 14 : 11);
-          if (this.getPmapImage && shopPmapId !== 14) this.getPmapImage(shopPmapId);
-          this.subView = 'SHOP';
-          this.shopMode = 'BUY';
-          this.shopPage = 0;
-          this.shopSelectedIdx = 0;
-          this.shopPendingItemId = null;
-          this.statusMsg = MAIN_CAMP_STRINGS.shopBuyAsk;
+          const isApoth = locId === 'apothecary';
+          const openMode = (mode) => {
+            this.shopType = isApoth ? 'APOTHECARY' : 'SHOP';
+            const shopCfg = this.getStageShopConfig();
+            const shopPmapId =
+              this.shopType === 'APOTHECARY'
+                ? 9
+                : shopCfg?.shopPmapId ?? (this.getCurrentChapter() === 0 ? 14 : 11);
+            if (this.getPmapImage && shopPmapId !== 14) this.getPmapImage(shopPmapId);
+            this.subView = 'SHOP';
+            this.shopMode = mode;
+            this.shopPage = 0;
+            this.shopGeneralPage = 0;
+            this.shopSelectedIdx = 0;
+            this.shopPendingItemId = null;
+            this.shopSellOwnerGid = null;
+            this.shopPendingSell = null;
+            this.shopPendingBuyConfirm = null;
+            this.statusMsg = mode === 'BUY' ? MAIN_CAMP_STRINGS.shopBuyAsk : '想賣哪位的東西？';
+          };
+          this.dialogueAlpha = 0;
+          this.activeDialogue = {
+            generalId: null,
+            text: isApoth
+              ? '藥舖老闆：「歡迎光臨藥舖！需要買藥還是賣出？」'
+              : '道具屋老闆：「歡迎光臨！請問需要買什麼還是賣東西？」',
+            askShopGreeting: { openMode },
+          };
         } else if (
           locId === 'hall' ||
           locId === 'tavern' ||
@@ -2721,8 +2877,67 @@ export class CampController {
     }
   }
 
+  openDeployPicker(skipRouteChoice = false) {
+    // Authentic 1995 SNR1M.R3 pre-march route choices when departing 平原城 or 信都城/廣川營帳!
+    if (!skipRouteChoice) {
+      if (this.stageIndex === 2 && !this.campaignFlags?.ch1FirstRoute) {
+        this.dialogueAlpha = 0;
+        this.activeDialogue = {
+          generalId: null,
+          text: '簡雍：「主公，去界橋的話，從平原走有兩條路，一條經過廣川，一條經過信都城．」\n關羽：「兄長，你要走廣川這條路，還是走信都城這條路？」\n【是】走信都城（對陣淳于瓊，勝後藩宮加入、城內有道具屋）\n【否】走廣川（對陣逢紀，關羽單挑逢紀，勝後韓英・郭適加入）',
+          askStoryBranch: {
+            onYes: () => {
+              this.campaignFlags.ch1FirstRoute = 'xindu';
+              this.stageIndex = 2;
+              this.openDeployPicker(true);
+            },
+            onNo: () => {
+              this.campaignFlags.ch1FirstRoute = 'guangchuan';
+              this.stageIndex = 61;
+              this.openDeployPicker(true);
+            },
+          },
+        };
+        return;
+      }
+      if (this.stageIndex === 3 && !this.campaignFlags?.ch1Route) {
+        this.dialogueAlpha = 0;
+        this.activeDialogue = {
+          generalId: null,
+          text: '簡雍：「這裡到界橋有兩條路，一條經過清河，另一條經過巨鹿．」\n張飛：「大哥，清河和巨鹿，你選擇哪條路？快決定吧．」\n【是】通過清河（對陣麴義，趙雲援軍，突破後直抵界橋）\n【否】通過巨鹿（對陣張郃，關純・耿武加入，突破後直抵界橋）',
+          askStoryBranch: {
+            onYes: () => {
+              this.campaignFlags.ch1Route = 'qinghe';
+              this.stageIndex = 3;
+              this.openDeployPicker(true);
+            },
+            onNo: () => {
+              this.campaignFlags.ch1Route = 'julu';
+              this.stageIndex = 4;
+              this.openDeployPicker(true);
+            },
+          },
+        };
+        return;
+      }
+    }
+    for (const gidStr of Object.keys(this.roster)) {
+      const gid = Number(gidStr);
+      if (this.deploySelected.size < 8) {
+        this.deploySelected.add(gid);
+        if (this.deployOrder && !this.deployOrder.includes(gid)) this.deployOrder.push(gid);
+      }
+    }
+    if (this.getCurrentChapter() === 0 && Object.keys(this.roster).length <= 8) {
+      this.promptPreBattleExchange();
+    } else {
+      this.subView = 'DEPLOY';
+      this.statusMsg = '讓哪名武將參加戰鬥？';
+    }
+  }
+
   launchSelectedBattle() {
-    const targetIdx = Math.min(this.stageIndex, this.getTotalStages() - 1);
+    const targetIdx = this.stageIndex < this.allBattles.length ? this.stageIndex : this.getTotalStages() - 1;
     const filteredRoster = {};
     for (const [gidStr, st] of Object.entries(this.roster)) {
       const gid = Number(gidStr);
@@ -2977,24 +3192,12 @@ export class CampController {
   }
 
   hasStoryBranchChoice(wonStageId) {
-    return [2, 7, 8, 12, 15, 18, 20, 21, 23, 24, 25, 28, 32, 36, 37, 40, 44, 47, 49, 51].includes(wonStageId);
+    // Stage 2 (信都) / Stage 61 (廣川) route choice (清河 vs 巨鹿) now triggers authentically on pre-march departure from 信都城/廣川營帳!
+    return [7, 8, 12, 15, 18, 20, 21, 23, 24, 25, 28, 32, 36, 37, 40, 44, 47, 49, 51].includes(wonStageId);
   }
 
   checkStoryBranchChoice(wonStageId) {
     const BRANCHES = {
-      2: {
-        text: '簡雍：「這裡到界橋有兩條路，一條經過清河，另一條經過巨鹿．」\n張飛：「大哥，清河和巨鹿，你選擇哪條路？快決定吧．」\n【是】通過清河（對陣麴義，突破後直抵界橋）\n【否】通過巨鹿（對陣張郃，突破後直抵界橋）',
-        onYes: () => {
-          this.stageIndex = 3;
-          this.campaignFlags.ch1Route = 'qinghe';
-          this.activeDialogue = { generalId: 0, text: '明白了，那麼去清河吧．' };
-        },
-        onNo: () => {
-          this.stageIndex = 4;
-          this.campaignFlags.ch1Route = 'julu';
-          this.activeDialogue = { generalId: 0, text: '明白了，那麼去巨鹿吧．' };
-        },
-      },
       7: {
         text: '關羽：「兄長，是與曹操作戰，還是派張飛前去曹操營帳求和？請兄長決定！」\n【是】與曹操作戰（正面迎戰曹操軍）\n【否】派張飛求和（說服曹操退兵，直接駐守小沛）',
         onYes: () => {
@@ -3743,63 +3946,136 @@ export class CampController {
     renderer.drawText('賣　出', lx + 130, ly - 22, this.shopMode === 'SELL' ? UI_COLORS.TEXT_YELLOW : '#99aacc', 13);
 
     const isBuy = this.shopMode === 'BUY';
-    const fullList = isBuy ? this.getShopItemIds() : this.getShopSellEntries();
-    const pageItems = fullList.slice(this.shopPage * 8, this.shopPage * 8 + 8);
+    const allIds = Object.keys(this.roster).map(Number).sort((a, b) => a - b);
+    const fullList = isBuy ? this.getShopItemIds() : [];
+    const pageItems = isBuy ? fullList.slice(this.shopPage * 8, this.shopPage * 8 + 8) : [];
 
     renderer.drawKoeiPopup(lx, ly, 208, 210);
-    if (pageItems.length === 0) {
-      renderer.drawText('您沒有什麼東西可賣．', lx + 22, ly + 24, '#99aacc', 12);
-    } else {
-      pageItems.forEach((entry, idx) => {
-        const itemId = isBuy ? entry : entry.itemId;
+    if (isBuy) {
+      pageItems.forEach((itemId, idx) => {
         const item = ITEMS[itemId];
         const iy = ly + 14 + idx * 23;
-        const price = isBuy ? item.price : Math.max(25, Math.floor((item.price || 100) * 0.5));
-        const canAct = !isBuy || this.gold >= price;
+        const price = item.price;
+        const canAct = this.gold >= price;
         if (idx === this.shopSelectedIdx) {
           renderer.ctx.fillStyle = 'rgba(110, 170, 255, 0.32)';
           renderer.ctx.fillRect(lx + 8, iy - 2, 192, 20);
         }
-        const label = isBuy ? item.name : `${entry.ownerName.slice(0, 2)}·${item.name}`;
         renderer.drawItemIcon(item, lx + 11, iy, 13);
-        renderer.drawText(label, lx + 27, iy, canAct ? '#ffffff' : '#778899', 12);
+        renderer.drawText(item.name, lx + 27, iy, canAct ? '#ffffff' : '#778899', 12);
         renderer.drawText(`${price}金`, lx + 150, iy, canAct ? '#ffee66' : '#aa6655', 12);
       });
+    } else if (this.shopSellOwnerGid === null || this.shopSellOwnerGid === undefined) {
+      // Authentic 1995 SELL Step 1: "想賣哪位的東西？" paginated general list!
+      renderer.drawText('想賣哪位的東西？', lx + 14, ly + 10, UI_COLORS.TEXT_YELLOW, 12);
+      const gPage = this.shopGeneralPage || 0;
+      const gSlice = allIds.slice(gPage * 7, gPage * 7 + 7);
+      gSlice.forEach((gid, idx) => {
+        const g = this.generals[gid];
+        const bagLen = (this.roster[gid]?.bag || []).length;
+        const iy = ly + 32 + idx * 23;
+        if (idx === this.shopSelectedIdx) {
+          renderer.ctx.fillStyle = 'rgba(110, 170, 255, 0.32)';
+          renderer.ctx.fillRect(lx + 8, iy - 2, 192, 20);
+        }
+        renderer.drawText(g?.name || `#${gid}`, lx + 16, iy, bagLen > 0 ? '#ffffff' : '#778899', 12);
+        renderer.drawText(`攜帶 ${bagLen}/8`, lx + 132, iy, bagLen > 0 ? UI_COLORS.TEXT_CYAN : '#778899', 11);
+      });
+    } else {
+      // Authentic 1995 SELL Step 2: Selected general's 8-slot bag ("賣什麼？")
+      const ownerName = this.generals[this.shopSellOwnerGid]?.name || '';
+      const bag = this.roster[this.shopSellOwnerGid]?.bag || [];
+      renderer.drawText(`${ownerName} 的攜帶品：`, lx + 14, ly + 10, UI_COLORS.TEXT_YELLOW, 12);
+      if (bag.length === 0) {
+        renderer.drawText('您沒有什麼東西可賣．', lx + 20, ly + 38, '#99aacc', 12);
+      } else {
+        bag.forEach((itemId, idx) => {
+          const item = ITEMS[itemId];
+          if (!item) return;
+          const iy = ly + 30 + idx * 22;
+          const isRare = !item.price || item.price <= 0;
+          const price = isRare ? 0 : Math.max(25, Math.floor(item.price * 0.5));
+          if (idx === this.shopSelectedIdx) {
+            renderer.ctx.fillStyle = 'rgba(110, 170, 255, 0.32)';
+            renderer.ctx.fillRect(lx + 8, iy - 2, 192, 19);
+          }
+          renderer.drawItemIcon(item, lx + 11, iy, 13);
+          renderer.drawText(item.name, lx + 27, iy, isRare ? '#99aacc' : '#ffffff', 12);
+          renderer.drawText(isRare ? '非賣品' : `${price}金`, lx + 148, iy, isRare ? '#8899aa' : '#ffee66', 11);
+        });
+      }
     }
 
-    // Right box: either authentic 1995 "哪位要？" general recipient picker OR item detail!
-    if (this.shopPendingItemId) {
+    // Right box: either authentic 1995 "可以交給誰？" paginated recipient picker OR item detail!
+    if (isBuy && this.shopPendingItemId) {
       const pendingItem = ITEMS[this.shopPendingItemId];
-      const ids = Object.keys(this.roster).map(Number).sort((a, b) => a - b).slice(0, 8);
-      renderer.drawKoeiPopup(lx + 216, ly, 178, 210);
-      renderer.drawText(`哪位要「${pendingItem?.name || ''}」？`, lx + 226, ly + 10, UI_COLORS.TEXT_YELLOW, 12);
-      ids.forEach((gid, idx) => {
+      const gPage = this.shopGeneralPage || 0;
+      const gTotalPages = Math.max(1, Math.ceil(allIds.length / 7));
+      const pageIds = allIds.slice(gPage * 7, gPage * 7 + 7);
+      renderer.drawKoeiPopup(lx + 216, ly, 178, 178);
+      renderer.drawText(`可以交給誰？(${pendingItem?.name || ''})`, lx + 224, ly + 10, UI_COLORS.TEXT_YELLOW, 11);
+      pageIds.forEach((gid, idx) => {
         const g = this.generals[gid];
         const bagLen = (this.roster[gid]?.bag || []).length;
         const ry = ly + 32 + idx * 21;
         renderer.drawText(g.name, lx + 230, ry, bagLen >= 8 ? '#778899' : '#ffffff', 12);
         renderer.drawText(`${bagLen}/8`, lx + 344, ry, bagLen >= 8 ? '#ff7766' : UI_COLORS.TEXT_CYAN, 11);
       });
+      renderer.drawKoeiPopup(lx + 216, ly + 180, 178, 28);
+      renderer.drawText(`翻頁 (${gPage + 1}/${gTotalPages})`, lx + 266, ly + 187, UI_COLORS.TEXT_CYAN, 12);
     } else {
-      const selEntry = pageItems[this.shopSelectedIdx] || pageItems[0];
-      const selId = selEntry ? (isBuy ? selEntry : selEntry.itemId) : null;
+      let selId = null;
+      if (isBuy) {
+        selId = pageItems[this.shopSelectedIdx] || pageItems[0] || null;
+      } else if (this.shopSellOwnerGid !== null && this.shopSellOwnerGid !== undefined) {
+        const bag = this.roster[this.shopSellOwnerGid]?.bag || [];
+        selId = bag[this.shopSelectedIdx] || bag[0] || null;
+      }
       const sel = selId ? ITEMS[selId] : null;
       renderer.drawKoeiPopup(lx + 216, ly, 178, 134);
       if (sel) {
         renderer.drawItemIcon(sel, lx + 226, ly + 14, 15);
         renderer.drawText(sel.name, lx + 245, ly + 14, UI_COLORS.TEXT_YELLOW, 14);
-        renderer.drawText(`持有數：${this.inventory[selId] || 0}`, lx + 230, ly + 38, UI_COLORS.TEXT_CYAN, 12);
+        renderer.drawText(`所持黃金：${this.gold} 金`, lx + 230, ly + 38, UI_COLORS.TEXT_CYAN, 12);
         renderer.drawWrappedText(sel.desc, lx + 230, ly + 62, 152, 18, '#ffffff', 12, 3);
       } else {
-        renderer.drawText('我是商人．', lx + 230, ly + 22, '#ffffff', 13);
-        renderer.drawText(isBuy ? MAIN_CAMP_STRINGS.shopBuyAsk : MAIN_CAMP_STRINGS.shopSellWhat, lx + 230, ly + 48, '#ffd870', 12);
+        renderer.drawText('歡迎光臨！', lx + 230, ly + 22, '#ffffff', 13);
+        renderer.drawText(isBuy ? MAIN_CAMP_STRINGS.shopBuyAsk : '想賣哪位的東西？', lx + 230, ly + 48, '#ffd870', 12);
+        renderer.drawText(`所持黃金：${this.gold} 金`, lx + 230, ly + 74, UI_COLORS.TEXT_CYAN, 12);
       }
-      renderer.drawText(isBuy ? '買什麼？／框外：歡迎再來．' : '賣什麼？／框外：歡迎再來．', lx + 224, ly + 114, '#ffd870', 10);
+      renderer.drawText(isBuy ? '買什麼？／框外：離開' : '賣什麼？／框外：離開', lx + 224, ly + 114, '#ffd870', 10);
 
-      // Page switch button
-      const totalPages = Math.max(1, Math.ceil(fullList.length / 8));
+      // Right-bottom action button: Page switch OR "換武將"
       renderer.drawKoeiPopup(lx + 216, ly + 144, 178, 28);
-      renderer.drawText(`翻頁 (${this.shopPage + 1}/${totalPages})`, lx + 266, ly + 151, UI_COLORS.TEXT_CYAN, 12);
+      if (isBuy) {
+        const totalPages = Math.max(1, Math.ceil(fullList.length / 8));
+        renderer.drawText(`翻頁 (${this.shopPage + 1}/${totalPages})`, lx + 266, ly + 151, UI_COLORS.TEXT_CYAN, 12);
+      } else if (this.shopSellOwnerGid === null || this.shopSellOwnerGid === undefined) {
+        const gTotalPages = Math.max(1, Math.ceil(allIds.length / 7));
+        renderer.drawText(`武將翻頁 (${(this.shopGeneralPage || 0) + 1}/${gTotalPages})`, lx + 250, ly + 151, UI_COLORS.TEXT_CYAN, 12);
+      } else {
+        renderer.drawText('← 換一位武將', lx + 260, ly + 151, UI_COLORS.TEXT_YELLOW, 12);
+      }
+    }
+
+    // Authentic 1995 BUY / SELL confirmation modal ("黃金收購 / 交給誰確認")
+    if (this.shopPendingBuyConfirm || this.shopPendingSell) {
+      const bx = mv.x + 116;
+      const by = mv.y + 104;
+      const bw = 280;
+      const bh = 118;
+      renderer.drawKoeiPopup(bx, by, bw, bh);
+      let msg = '';
+      if (this.shopPendingBuyConfirm) {
+        const { itemId, targetGid, price } = this.shopPendingBuyConfirm;
+        msg = `將「${ITEMS[itemId]?.name || ''}」（${price} 金）交給 ${this.generals[targetGid]?.name || ''}，可以嗎？`;
+      } else {
+        const { itemId, price } = this.shopPendingSell;
+        msg = `「${ITEMS[itemId]?.name || ''}」以黃金 ${price} 收購，可以嗎？`;
+      }
+      renderer.drawWrappedText(msg, bx + 16, by + 18, bw - 32, 22, '#ffffff', 13, 3);
+      renderer.drawGreyButton(bx + 68, by + 84, 60, 24, '　是　', false);
+      renderer.drawGreyButton(bx + 148, by + 84, 60, 24, '　否　', false);
     }
   }
 

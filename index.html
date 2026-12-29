@@ -737,10 +737,11 @@
       </div>
 
       <div class="save-toolbar" aria-label="全部遊戲存檔管理">
-        <span class="toolbar-label">存檔管理中心</span>
+        <span class="toolbar-label">存檔與暫存工具</span>
         <button type="button" class="tool-btn" id="btn-export-all">💾 全部遊戲一鍵備份</button>
         <button type="button" class="tool-btn" id="btn-import-all">📂 匯入存檔備份</button>
         <button type="button" class="tool-btn" id="btn-refresh-saves" title="重新掃描瀏覽器存檔狀態">↻ 更新狀態</button>
+        <button type="button" class="tool-btn" id="btn-clear-cache" title="清除所有遊戲快取與 Service Worker（不會刪除存檔）">🧹 一鍵清除暫存</button>
       </div>
     </header>
 
@@ -769,6 +770,7 @@
       const btnExportAll = document.getElementById('btn-export-all');
       const btnImportAll = document.getElementById('btn-import-all');
       const btnRefreshSaves = document.getElementById('btn-refresh-saves');
+      const btnClearCache = document.getElementById('btn-clear-cache');
 
       let gamesList = [];
       let cardViews = [];
@@ -1416,12 +1418,52 @@
         window.addEventListener('pageshow', refreshAllSaveStatuses);
       }
 
+      async function clearGameCaches() {
+        const ok = window.confirm(
+          '確定要清除所有遊戲的網頁暫存（快取／Service Worker）嗎？\n\n※ 放心：您的遊戲存檔（localStorage 與 IndexedDB）完全不會被刪除。'
+        );
+        if (!ok) return;
+
+        let clearedCaches = 0;
+        let unregisteredSw = 0;
+
+        try {
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            for (const key of keys) {
+              const deleted = await caches.delete(key);
+              if (deleted) clearedCaches++;
+            }
+          }
+          if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            for (const reg of regs) {
+              const done = await reg.unregister();
+              if (done) unregisteredSw++;
+            }
+          }
+          try {
+            sessionStorage.clear();
+          } catch (e) {}
+
+          showToast(
+            `✅ 已清除 ${clearedCaches} 組快取與 ${unregisteredSw} 個 Service Worker（存檔已完整保留），即將重新整理…`
+          );
+          setTimeout(() => {
+            window.location.reload();
+          }, 1100);
+        } catch (err) {
+          showToast(`清除暫存時發生錯誤：${err.message || err}`, true);
+        }
+      }
+
       btnExportAll.addEventListener('click', exportAllGames);
       btnImportAll.addEventListener('click', importAllGames);
       btnRefreshSaves.addEventListener('click', async () => {
         await refreshAllSaveStatuses();
         showToast('已更新所有遊戲的本機存檔狀態。');
       });
+      btnClearCache.addEventListener('click', clearGameCaches);
 
       async function init() {
         try {

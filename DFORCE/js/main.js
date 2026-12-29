@@ -10,7 +10,7 @@
 
 import { DataLoader, cleanText } from "./dataLoader.js";
 import { AudioEngine } from "./audioEngine.js";
-import { TacticsEngine, TERRAIN_NAMES } from "./tacticsEngine.js";
+import { TacticsEngine, TERRAIN_NAMES, MOVE_TYPE_NAMES, INNATE_SKILL_NAMES } from "./tacticsEngine.js";
 import { MapRenderer } from "./renderer.js";
 import { BattleAnimator } from "./battleAnimator.js";
 import { MoviePlayer } from "./moviePlayer.js";
@@ -51,11 +51,13 @@ let townState = {
   heroY: 360,
   facing: 0,
   step: 0,
+  // Exact TALK.BLK & FACE2 NPC portraits: 97=旅店接待員, 92=聖域神父, 93=武器店主, 94=道具店主, 103=聖克魯茲國王!
   npcs: [
-    { id: "inn", name: "旅店老闆", charId: 35, x: 150, y: 300, talkId: 1170 },
-    { id: "church", name: "聖域神父", charId: 36, x: 305, y: 295, talkId: 1169 },
-    { id: "shop", name: "武器店主", charId: 37, x: 465, y: 295, talkId: 1171 },
-    { id: "villager", name: "城鎮居民", charId: 38, x: 605, y: 330, talkId: 541 },
+    { id: "inn", name: "旅店接待員", charId: 97, x: 150, y: 300, talkId: 1170 },
+    { id: "church", name: "聖域神父", charId: 92, x: 305, y: 295, talkId: 1169 },
+    { id: "weapon_shop", name: "武器店主", charId: 93, x: 440, y: 295, talkId: 1171 },
+    { id: "villager", name: "聖克魯茲國王", charId: 103, x: 605, y: 330, talkId: 81 },
+    { id: "item_shop", name: "道具店主", charId: 94, x: 515, y: 295, talkId: 1181 },
   ],
 };
 let editorReturnScreen = "world";
@@ -285,10 +287,11 @@ function getTitleItems() {
     { label: "離開遊戲", icon: 6,  action: () => { audio.unlock(); audio.playSfx(2); showQuitConfirm(); } },
     { label: "音樂欣賞", icon: 22, action: () => { audio.unlock(); audio.playSfx(0); showScreen("music"); } },
     { label: "設計戰場", icon: 19, action: () => { audio.unlock(); audio.playSfx(0); openScenarioEditor("title"); } },
-    { label: "選擇戰役", icon: 17, action: () => { audio.unlock(); audio.playSfx(0); openStageSelectModal(); } },
+    { label: "選擇戰役", icon: 17, disabled: engine.clearedStages.size === 0, action: () => { audio.unlock(); audio.playSfx(0); openStageSelectModal(); } },
     {
       label: "結局畫面",
       icon: 9,
+      disabled: !engine.clearedStages.has(29),
       action: () => {
         audio.unlock(); audio.playSfx(0);
         const ep = engine.getBranchingEndingDialogues();
@@ -309,7 +312,8 @@ function renderTitleMenu() {
     const btn = document.createElement("button");
     btn.className = `dos-item ${idx === titleCursor ? "active" : ""}`;
     btn.disabled = !!it.disabled;
-    btn.innerHTML = `${iconSpan(it.icon)}<span>${it.label}</span>`;
+    // Authentic 1995 DOS Title Menu: pure Chinese text + cursor arrow (no battle icons!)
+    btn.innerHTML = `<span style="color:#fff2a6;width:14px;display:inline-block;">${idx === titleCursor ? "▶" : ""}</span><span>${it.label}</span>`;
     btn.onmouseenter = () => {
       if (!it.disabled && titleCursor !== idx) {
         titleCursor = idx;
@@ -328,15 +332,16 @@ function showQuitConfirm() {
   $("title-dlg-text").textContent = loader.getDialogueText(2, engine.heroName);
   const ch = $("title-dlg-choices");
   ch.innerHTML = "";
-  const bNo = document.createElement("button");
-  bNo.className = "dos-mini-btn gold";
-  bNo.textContent = "否（留在遊戲）";
-  bNo.onclick = () => { audio.playSfx(0); dlg.classList.add("hidden"); };
+  // Authentic SYS.TAB[1..2]: 是 / 否
   const bYes = document.createElement("button");
   bYes.className = "dos-mini-btn";
-  bYes.textContent = "是（回到標題）";
+  bYes.textContent = "是";
   bYes.onclick = () => { audio.stopBgm(); dlg.classList.add("hidden"); };
-  ch.append(bNo, bYes);
+  const bNo = document.createElement("button");
+  bNo.className = "dos-mini-btn gold";
+  bNo.textContent = "否";
+  bNo.onclick = () => { audio.playSfx(0); dlg.classList.add("hidden"); };
+  ch.append(bYes, bNo);
   dlg.classList.remove("hidden");
 }
 
@@ -595,6 +600,7 @@ async function drawWorldMap() {
 
 function enterWorldLocationAtHero() {
   const near = getNearestWorldLocation(3.5);
+  const curStory = engine.getCurrentStoryStage();
   if (!near) {
     openTownInterior("聖克魯茲城", 1);
     return;
@@ -605,7 +611,14 @@ function enterWorldLocationAtHero() {
   } else if (loc.name.includes("城") || loc.name.includes("村") || loc.name.includes("鎮")) {
     openTownInterior(loc.name, 1 + (idx % 6));
   } else {
-    openWorldDeploy(Math.min(30, idx));
+    // Authentic linear story progression: only current story stage (or already-cleared stages) can be entered!
+    if (idx > curStory && !engine.clearedStages.has(idx)) {
+      audio.playSfx(2);
+      const st = loader.specs.stages.stages[curStory];
+      $("world-hint").textContent = `尚未推進至此劇情！請先出征第 ${curStory + 1} 關【${st ? st.title : ""}】`;
+      return;
+    }
+    openWorldDeploy(Math.min(curStory, idx));
   }
 }
 
@@ -631,9 +644,14 @@ function openTownInterior(name = "聖克魯茲城", bgId = 1) {
   $("town-name-bar").textContent = name;
   $("town-gold-bar").textContent = `金錢：${engine.gold} G`;
   $("town-shop-win").classList.add("hidden");
-  $("town-npc-face").src = loader.resolveImageUrl(loader.getPortraitRelPath(engine.getHeroCharId())).url;
-  $("town-npc-name").textContent = `${name}廣場`;
-  $("town-npc-text").textContent = "使用方向鍵或點擊移動勇者，靠近旅店老闆、神父、武器店主或居民按 Enter 交談。";
+  $("town-npc-face").src = loader.resolveImageUrl(loader.getPortraitRelPath(103)).url;
+  $("town-npc-face").parentElement.style.backgroundImage = `url("${loader.resolveImageUrl(loader.getFaceBgRelPath(103)).url}")`;
+  $("town-npc-face").parentElement.style.backgroundSize = "100% 200%";
+  $("town-npc-face").parentElement.style.backgroundPosition = "top";
+  $("town-npc-name").textContent = name.includes("城") ? "聖克魯茲國王" : `${name}廣場`;
+  $("town-npc-text").textContent = name.includes("城")
+    ? loader.getDialogueText(81, engine.heroName)
+    : `歡迎來到${name}！請由下方圖示選單選擇設施，或按 ESC 返回大地圖。`;
   audio.playBgm(getTownBgmId(name));
   showScreen("town");
 }
@@ -658,10 +676,16 @@ async function renderTownInterior() {
 }
 
 function interactTownNpc(specificNpc = null) {
-  const npc = specificNpc || townState.npcs.find((n) => Math.hypot(n.x - townState.heroX, n.y - townState.heroY) < 62);
+  const npc = specificNpc || townState.npcs[3];
   if (!npc) return;
+  const port = loader.resolveImageUrl(loader.getPortraitRelPath(npc.charId));
+  const fbg = loader.resolveImageUrl(loader.getFaceBgRelPath(npc.charId));
   $("town-npc-name").textContent = npc.name;
-  $("town-npc-face").src = loader.resolveImageUrl(loader.getPortraitRelPath(npc.charId)).url;
+  $("town-npc-face").src = port.url;
+  $("town-npc-face").className = port.isHD ? "port-img" : "port-img pixel-blink";
+  $("town-npc-face").parentElement.style.backgroundImage = `url("${fbg.url}")`;
+  $("town-npc-face").parentElement.style.backgroundSize = "100% 200%";
+  $("town-npc-face").parentElement.style.backgroundPosition = "top";
 
   if (npc.id === "inn") {
     engine.restAtInn();
@@ -672,10 +696,14 @@ function interactTownNpc(specificNpc = null) {
     audio.playSfx(6);
     $("town-npc-text").textContent = loader.getDialogueText(1169, engine.heroName) || "願光明女神祝福你們！全體異常與傷勢已淨化。";
     openTownChurchModal();
-  } else if (npc.id === "shop") {
+  } else if (npc.id === "weapon_shop") {
     audio.playSfx(0);
-    $("town-npc-text").textContent = loader.getDialogueText(1171, engine.heroName) || "歡迎光臨武器道具店，請隨意挑選！";
-    openTownShopModal();
+    $("town-npc-text").textContent = loader.getDialogueText(1171, engine.heroName) || "嗨！這位客人，本店提供您購買武器、賣出舊武器以及武器的說明服務。";
+    openTownShopModal("weapon");
+  } else if (npc.id === "item_shop") {
+    audio.playSfx(0);
+    $("town-npc-text").textContent = loader.getDialogueText(1181, engine.heroName) || "嗨！這位客人，本店提供您購買道具、賣出舊道具以及道具的說明服務。";
+    openTownShopModal("item");
   } else {
     audio.playSfx(0);
     // Cycle authentic TALK.BLK dialogues mapped to current building/town region across all 1,290 lines!
@@ -726,72 +754,184 @@ function openTownBuildingsModal() {
   win.classList.remove("hidden");
 }
 
-function openTownShopModal() {
+function getOriginalShopTier() {
+  const cfg = loader.specs.rules.original_shops;
+  const thresholds = (cfg && cfg.story_stage_thresholds) || [0, 3, 6, 9, 12, 15, 18, 21, 24, 27];
+  const cleared = engine.clearedStages ? engine.clearedStages.size : 0;
+  let tier = 0;
+  for (let i = 0; i < thresholds.length; i++) {
+    if (cleared >= thresholds[i]) tier = i;
+  }
+  return Math.max(0, Math.min(9, tier));
+}
+
+function getOriginalShopItems(shopType = "weapon") {
+  const tier = getOriginalShopTier();
+  const cfg = loader.specs.rules.original_shops;
+  const table = shopType === "weapon"
+    ? (cfg && cfg.weapon_shops) || [[2, 3, 8, 14, 20, 26]]
+    : (cfg && cfg.item_shops) || [[36, 37, 38, 39, 40, 43]];
+  const ids = table[Math.min(tier, table.length - 1)] || [];
+  return ids.map((id) => loader.itemById.get(id)).filter(Boolean);
+}
+
+function openTownShopModal(shopType = "weapon") {
   audio.playBgm(17); // Authentic Shop BGM (金錢的樂章)!
   const win = $("town-shop-win");
-  // Tiered town shop inventory based on town progression & stages cleared!
-  const tier = Math.min(4, Math.floor((townState.bgId + engine.clearedStages.size) / 3));
-  const maxPriceByTier = [350, 900, 2000, 4500, 99999];
-  const priceCap = maxPriceByTier[tier] || 99999;
-  const shopItems = loader.specs.rules.items.filter(
-    (it) => it.buy_price > 0 && it.item_id <= 51 && (it.item_id >= 36 || it.buy_price <= priceCap)
-  );
+  const isWeapon = shopType === "weapon";
+  const tier = getOriginalShopTier();
+  const cfg = loader.specs.rules.original_shops;
+  const stageLabel = (cfg && cfg.chapter_labels && cfg.chapter_labels[tier]) || `第 ${tier + 1} 階段`;
+  const shopItems = getOriginalShopItems(shopType);
+  const dlgBase = isWeapon ? 1171 : 1181; // 1171..1179 武器屋, 1181..1189 道具店
+  let targetRecipient = engine.getHeroCharId();
+
   win.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;" class="dos-win-title">
-      <span>${townState.name}武器道具店（等級 ${tier + 1}）</span>
+      <span>${isWeapon ? "武器屋" : "道具店"}（${stageLabel}）</span>
       <div>
         <button id="btn-ts-buy" class="dos-mini-btn gold">購買</button>
         <button id="btn-ts-sell" class="dos-mini-btn">賣出</button>
+        <button id="btn-ts-info" class="dos-mini-btn">說明</button>
         <button id="btn-ts-close" class="dos-mini-btn">關閉</button>
       </div>
     </div>
-    <div id="ts-rows" class="dos-list" style="max-height:220px;"></div>
+    <div id="ts-recipient-bar" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;align-items:center;font-size:11px;color:#cbe8e0;"></div>
+    <div id="ts-rows" class="dos-list" style="max-height:195px;"></div>
   `;
   $("btn-ts-close").onclick = () => { win.classList.add("hidden"); audio.playBgm(getTownBgmId(townState.name)); };
+
+  const setActiveTab = (activeId) => {
+    ["btn-ts-buy", "btn-ts-sell", "btn-ts-info"].forEach((id) => {
+      const el = $(id);
+      if (el) el.classList.toggle("gold", id === activeId);
+    });
+  };
+
+  const renderRecipientBar = (visible) => {
+    const bar = $("ts-recipient-bar");
+    bar.style.display = visible ? "flex" : "none";
+    if (!visible) return;
+    bar.innerHTML = `<span style="color:#fff2a6;">交給：</span>`;
+    for (const cid of engine.rosterIds) {
+      const st = engine.getOrInitAllyState(cid);
+      const b = document.createElement("button");
+      b.className = `dos-mini-btn ${targetRecipient === cid ? "gold" : ""}`;
+      b.style.padding = "2px 6px";
+      b.textContent = `${st.name}(${st.inventory.length}/4)`;
+      b.onclick = () => {
+        targetRecipient = cid;
+        audio.playSfx(0);
+        renderRecipientBar(true);
+      };
+      bar.appendChild(b);
+    }
+    const convoyBtn = document.createElement("button");
+    convoyBtn.className = `dos-mini-btn ${targetRecipient === null ? "gold" : ""}`;
+    convoyBtn.style.padding = "2px 6px";
+    convoyBtn.textContent = `倉庫(${engine.convoy.length})`;
+    convoyBtn.onclick = () => {
+      targetRecipient = null;
+      audio.playSfx(0);
+      renderRecipientBar(true);
+    };
+    bar.appendChild(convoyBtn);
+  };
+
   const showBuy = () => {
+    setActiveTab("btn-ts-buy");
+    renderRecipientBar(true);
+    $("town-npc-text").textContent = loader.getDialogueText(dlgBase + 2, engine.heroName) || "這些就是本店的販賣列表，請選擇您所想要購買的商品。";
     const box = $("ts-rows"); box.innerHTML = "";
     for (const it of shopItems) {
       const btn = document.createElement("button");
       btn.className = "dos-item";
       btn.style.justifyContent = "space-between";
-      btn.innerHTML = `<span style="display:flex;align-items:center;gap:5px;">${iconSpan(52 + it.item_id)}${it.name} ${it.atk_bonus ? "(攻+" + it.atk_bonus + ")" : ""}</span><span style="color:#ffe878;">${it.buy_price}G</span>`;
+      const statTxt = it.atk_bonus ? ` (攻+${it.atk_bonus}${it.def_bonus ? "/防+" + it.def_bonus : ""})` : "";
+      btn.innerHTML = `<span style="display:flex;align-items:center;gap:5px;">${iconSpan(52 + it.item_id)}${it.name}${statTxt}</span><span style="color:#ffe878;">${it.buy_price}G</span>`;
       btn.onmouseenter = () => {
-        // Authentic TALK.BLK #1174 with <CTRL_1> price substitution!
-        const quote = loader.getDialogueText(1174, engine.heroName, { 1: `${it.buy_price} G` });
+        const quote = loader.getDialogueText(dlgBase + 3, engine.heroName, { 1: `${it.buy_price} G` });
         $("town-npc-text").textContent = `${it.name}（${loader.getItemDescription(it.item_id, engine.heroName)}）｜${quote}`;
       };
       btn.onclick = () => {
-        const res = engine.buyItem(it.item_id, engine.getHeroCharId());
-        $("town-npc-text").textContent = res.msg;
+        if (engine.gold < it.buy_price) {
+          $("town-npc-text").textContent = loader.getDialogueText(dlgBase + 5, engine.heroName) || "這位客人對不起唷，您付不起這件商品的錢唷。";
+          audio.playSfx(2);
+          return;
+        }
+        const res = engine.buyItem(it.item_id, targetRecipient);
+        const thx = loader.getDialogueText(dlgBase + 4, engine.heroName);
+        $("town-npc-text").textContent = res.ok ? `${res.msg}（${thx}）` : res.msg;
         $("town-gold-bar").textContent = `金錢：${engine.gold} G`;
+        renderRecipientBar(true);
         audio.playSfx(res.ok ? 0 : 2);
       };
       box.appendChild(btn);
     }
   };
+
   const showSell = () => {
+    setActiveTab("btn-ts-sell");
+    renderRecipientBar(false);
+    $("town-npc-text").textContent = loader.getDialogueText(dlgBase + 6, engine.heroName) || "要賣東西是嗎？好的，請您先選擇要賣出的物品。";
     const box = $("ts-rows"); box.innerHTML = "";
+    let count = 0;
     for (const cid of engine.rosterIds) {
       const st = engine.getOrInitAllyState(cid);
       st.inventory.forEach((it, idx) => {
         const meta = loader.itemById.get(it.item_id);
+        const sellPrice = meta ? meta.sell_price : 0;
         const btn = document.createElement("button");
         btn.className = "dos-item";
         btn.style.justifyContent = "space-between";
-        btn.innerHTML = `<span>${st.name}：${it.item_name}</span><span style="color:#86efac;">+${meta ? meta.sell_price : 5}G</span>`;
+        btn.innerHTML = `<span>${st.name}：${it.item_name}${it.equipped ? " [裝備中]" : ""}</span><span style="color:${it.equipped || sellPrice <= 0 ? "#f87171" : "#86efac"};">${it.equipped ? "不可賣" : (sellPrice > 0 ? `+${sellPrice}G` : "不可賣")}</span>`;
+        btn.onmouseenter = () => {
+          if (it.equipped) {
+            $("town-npc-text").textContent = "裝備中的武器不能賣出。";
+          } else if (sellPrice <= 0) {
+            $("town-npc-text").textContent = loader.getDialogueText(dlgBase + 8, engine.heroName) || "對不起，這件物品本店沒有辦法收唷。";
+          } else {
+            $("town-npc-text").textContent = loader.getDialogueText(dlgBase + 7, engine.heroName, { 1: `${sellPrice} G` });
+          }
+        };
         btn.onclick = () => {
           const res = engine.sellItemFromAlly(cid, idx);
           $("town-npc-text").textContent = res.msg;
           $("town-gold-bar").textContent = `金錢：${engine.gold} G`;
-          audio.playSfx(0);
-          showSell();
+          audio.playSfx(res.ok ? 0 : 2);
+          if (res.ok) showSell();
         };
         box.appendChild(btn);
+        count++;
       });
     }
+    if (count === 0) {
+      box.innerHTML = `<div style="padding:8px;color:#cbe8e0;font-size:12px;">目前夥伴身上沒有可賣出的物品。</div>`;
+    }
   };
+
+  const showInfo = () => {
+    setActiveTab("btn-ts-info");
+    renderRecipientBar(false);
+    $("town-npc-text").textContent = loader.getDialogueText(dlgBase + 1, engine.heroName) || "本店有以下的幾項商品，請選擇您想要查詢詳細說明的商品。";
+    const box = $("ts-rows"); box.innerHTML = "";
+    for (const it of shopItems) {
+      const btn = document.createElement("button");
+      btn.className = "dos-item";
+      btn.style.justifyContent = "space-between";
+      btn.innerHTML = `<span style="display:flex;align-items:center;gap:5px;">${iconSpan(52 + it.item_id)}${it.name}</span><span style="color:#cbe8e0;font-size:11px;">查看說明</span>`;
+      btn.onclick = () => {
+        audio.playSfx(0);
+        const statTxt = it.atk_bonus ? `攻擊力 +${it.atk_bonus}${it.def_bonus ? `／防禦力 +${it.def_bonus}` : ""}，` : "";
+        $("town-npc-text").textContent = `【${it.name}】${statTxt}售價 ${it.buy_price} G（賣價 ${it.sell_price} G）— ${loader.getItemDescription(it.item_id, engine.heroName)}`;
+      };
+      box.appendChild(btn);
+    }
+  };
+
   $("btn-ts-buy").onclick = showBuy;
   $("btn-ts-sell").onclick = showSell;
+  $("btn-ts-info").onclick = showInfo;
   showBuy();
   win.classList.remove("hidden");
 }
@@ -1017,7 +1157,7 @@ async function testPlayCustomStage() {
 function openWorldTown() {
   const win = $("world-sub-win");
   const townBg = loader.resolveImageUrl(loader.getTownBgRelPath(1)).url;
-  const shopItems = loader.specs.rules.items.filter((it) => it.buy_price > 0 && it.item_id <= 51);
+  const shopItems = [...getOriginalShopItems("weapon"), ...getOriginalShopItems("item")];
   win.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;" class="dos-win-title">
       <span>聖克魯茲城（旅店／教會／商店）</span>
@@ -1149,24 +1289,23 @@ function openWorldParty() {
   win.classList.remove("hidden");
 }
 
-function openWorldDeploy(stageId = engine.stageId) {
+function openWorldDeploy(stageId = engine.getCurrentStoryStage()) {
   const win = $("world-sub-win");
-  const maxDeploy = engine.getMaxDeployForStage(stageId);
+  // Authentic linear story progression: always deploy to current story stage (no skipping ahead!)
+  const curStage = Math.min(29, stageId != null ? stageId : engine.getCurrentStoryStage());
+  const maxDeploy = engine.getMaxDeployForStage(curStage);
   const selected = new Set(engine.selectedDeployIds.slice(0, maxDeploy));
   selected.add(engine.getHeroCharId());
-  const st = loader.specs.stages.stages[stageId] || loader.specs.stages.stages[0];
+  const st = loader.specs.stages.stages[curStage] || loader.specs.stages.stages[0];
 
   win.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;" class="dos-win-title">
-      <span>出征配置：第 ${stageId + 1} 關 ${st.title || ""}</span>
+      <span>出征配置：第 ${curStage + 1} 關 ${st.title || ""}</span>
       <button id="btn-wsub-close" class="dos-mini-btn">關閉</button>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;">
       <span id="dep-cnt" style="color:#ffe878;"></span>
-      <div>
-        <button id="btn-dep-prev" class="dos-mini-btn">◀ 上一關</button>
-        <button id="btn-dep-next" class="dos-mini-btn">下一關 ▶</button>
-      </div>
+      <span style="color:#cbe8e0;">主線進度：第 ${curStage + 1} / 30 關</span>
     </div>
     <div id="dep-list" class="dos-list" style="max-height:280px;"></div>
     <div style="margin-top:8px;display:flex;justify-content:flex-end;">
@@ -1174,8 +1313,6 @@ function openWorldDeploy(stageId = engine.stageId) {
     </div>
   `;
   $("btn-wsub-close").onclick = () => win.classList.add("hidden");
-  $("btn-dep-prev").onclick = () => openWorldDeploy(Math.max(0, stageId - 1));
-  $("btn-dep-next").onclick = () => openWorldDeploy(Math.min(30, stageId + 1));
 
   const upd = () => { $("dep-cnt").textContent = `已經派出：${selected.size} ／ 上限：${maxDeploy}`; };
   upd();
@@ -1194,14 +1331,14 @@ function openWorldDeploy(stageId = engine.stageId) {
       else if (selected.size < maxDeploy) selected.add(cid);
       engine.selectedDeployIds = Array.from(selected);
       audio.playSfx(0);
-      openWorldDeploy(stageId);
+      openWorldDeploy(curStage);
     };
     list.appendChild(btn);
   }
   $("btn-dep-go").onclick = () => {
     engine.selectedDeployIds = Array.from(selected);
     win.classList.add("hidden");
-    startStage(stageId);
+    startStage(curStage);
   };
   win.classList.remove("hidden");
 }
@@ -1240,26 +1377,37 @@ function initMusicRoom(bgmTitles) {
  * ------------------------------------------------------------------------ */
 function openSaveModal(saveMode) {
   const modal = $("system-modal");
-  $("sys-modal-title").textContent = saveMode === "save" ? "□儲存檔案□（檔案存取選單）" : "□載入檔案□（檔案存取選單）";
+  $("sys-modal-title").textContent = saveMode === "save" ? "□儲存檔案□　檔案存取選單" : "□載入檔案□　檔案存取選單";
+  $("btn-sys-close").textContent = "離開";
   const body = $("sys-modal-body");
   const renderSlots = () => {
-    body.innerHTML = "";
+    body.innerHTML = `<div class="dos-save-hdr">
+      <span>存　檔　的　地　點</span><span>存檔日期</span><span>存檔時間</span><span>隊員數</span>
+    </div>`;
     for (const s of engine.listSaveSlots(6)) {
       const btn = document.createElement("button");
       btn.className = "dos-item";
-      btn.style.justifyContent = "space-between";
       btn.disabled = saveMode === "load" && s.empty;
+      let dateStr = "—", timeStr = "—";
+      if (!s.empty && s.savedAt) {
+        const dt = new Date(s.savedAt);
+        if (!Number.isNaN(dt.getTime())) {
+          dateStr = `${String(dt.getMonth() + 1).padStart(2, "0")}/${String(dt.getDate()).padStart(2, "0")}`;
+          timeStr = `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+        }
+      }
       btn.innerHTML = s.empty
-        ? `<span>槽位 ${s.slot + 1}：— 空白 —</span><span></span>`
-        : `<span>槽位 ${s.slot + 1}：${s.heroName}｜${s.stageTitle}（${s.partyCount || 6}人）</span><span style="color:#cbe8e0;font-size:11px;">${s.savedAt ? s.savedAt.slice(5, 16) + " " : ""}${s.gold}G</span>`;
+        ? `<div class="dos-save-row"><span>${s.slot + 1}. — 無資料 —</span><span>—</span><span>—</span><span>—</span></div>`
+        : `<div class="dos-save-row"><span>${s.slot + 1}. ${s.stageTitle}</span><span style="font-size:11px;color:#cbe8e0;">${dateStr}</span><span style="font-size:11px;color:#cbe8e0;">${timeStr}</span><span style="color:#fff2a6;">${s.partyCount || 6}人</span></div>`;
       btn.onclick = () => {
         if (saveMode === "save") {
-          // Authentic SYS.TAB confirmation prompt: 您確定要儲存檔案嗎？（是／否）
-          body.innerHTML = `<div style="padding:10px;text-align:center;">
-            <div style="color:#fff2a6;margin-bottom:10px;font-size:15px;">您確定要儲存檔案至槽位 ${s.slot + 1} 嗎？</div>
+          // Authentic SYS.TAB[15..17]: 您確定要儲存檔案嗎？ (儲存 / 取消)
+          body.innerHTML = `<div style="padding:12px;text-align:center;">
+            <div style="color:#fff2a6;margin-bottom:10px;font-size:15px;">您確定要儲存檔案嗎？</div>
+            <div style="font-size:12px;color:#cbe8e0;margin-bottom:10px;">（檔案 ${s.slot + 1}）</div>
             <div style="display:flex;gap:12px;justify-content:center;">
-              <button id="btn-save-yes" class="dos-mini-btn gold">是</button>
-              <button id="btn-save-no" class="dos-mini-btn">否</button>
+              <button id="btn-save-yes" class="dos-mini-btn gold">儲存</button>
+              <button id="btn-save-no" class="dos-mini-btn">取消</button>
             </div>
           </div>`;
           $("btn-save-yes").onclick = () => {
@@ -1320,51 +1468,73 @@ function openSaveModal(saveMode) {
 function openSettingsModal() {
   const modal = $("system-modal");
   $("sys-modal-title").textContent = "系統設定視窗";
+  $("btn-sys-close").textContent = "結束";
   const body = $("sys-modal-body");
   const render = () => {
     body.innerHTML = "";
-    // Exact 6 original SYS.TAB[15..27, 37..40] system settings in original order & wording
-    const rows = [
-      { label: `遊戲音樂：${audio.bgmEnabled ? "開啟" : "關閉"}`, fn: () => { audio.toggleBgm(); render(); } },
-      { label: `遊戲音效：${audio.sfxEnabled ? "開啟" : "關閉"}`, fn: () => { audio.toggleSfx(); render(); } },
+    // Exact 6 original SYS.TAB[14..30, 37..40] DOS two-choice rows: [開啟][關閉] / [快速][慢速]
+    const toggleRows = [
       {
-        label: `戰鬥動畫顯示：${battleAnim.speedMultiplier > 0 ? "開啟" : "關閉"}`,
-        fn: () => {
-          battleAnim.speedMultiplier = battleAnim.speedMultiplier > 0 ? 0 : 1;
-          render();
-        },
+        label: "遊戲音樂",
+        a: "開啟", b: "關閉", isA: audio.bgmEnabled,
+        setA: () => { if (!audio.bgmEnabled) audio.toggleBgm(); render(); },
+        setB: () => { if (audio.bgmEnabled) audio.toggleBgm(); render(); },
       },
       {
-        label: `訊息顯示速度：${msgSpeed === "fast" ? "快速" : "慢速"}`,
-        fn: () => {
-          msgSpeed = msgSpeed === "fast" ? "slow" : "fast";
-          render();
-        },
+        label: "遊戲音效",
+        a: "開啟", b: "關閉", isA: audio.sfxEnabled,
+        setA: () => { if (!audio.sfxEnabled) audio.toggleSfx(); render(); },
+        setB: () => { if (audio.sfxEnabled) audio.toggleSfx(); render(); },
       },
       {
-        label: `地圖網點：${renderer && renderer.showGrid ? "開啟" : "關閉"}`,
-        fn: () => {
-          if (renderer) renderer.showGrid = !renderer.showGrid;
-          render();
-        },
+        label: "戰鬥動畫顯示",
+        a: "開啟", b: "關閉", isA: battleAnim.speedMultiplier > 0,
+        setA: () => { battleAnim.speedMultiplier = 1; render(); },
+        setB: () => { battleAnim.speedMultiplier = 0; render(); },
+      },
+      {
+        label: "訊息顯示速度",
+        a: "快速", b: "慢速", isA: msgSpeed === "fast",
+        setA: () => { msgSpeed = "fast"; render(); },
+        setB: () => { msgSpeed = "slow"; render(); },
+      },
+      {
+        label: "地圖網點",
+        a: "開啟", b: "關閉", isA: !!(renderer && renderer.showGrid),
+        setA: () => { if (renderer) renderer.showGrid = true; render(); },
+        setB: () => { if (renderer) renderer.showGrid = false; render(); },
       },
     ];
-    for (const r of rows) {
-      const b = document.createElement("button");
-      b.className = "dos-item";
-      b.textContent = r.label;
-      b.onclick = () => { audio.playSfx(0); r.fn(); };
-      body.appendChild(b);
+    for (const r of toggleRows) {
+      const row = document.createElement("div");
+      row.className = "dos-setting-row";
+      row.innerHTML = `<span>${r.label}</span>
+        <div class="dos-setting-btns">
+          <button class="dos-mini-btn ${r.isA ? "gold" : ""}" data-opt="a">${r.a}</button>
+          <button class="dos-mini-btn ${!r.isA ? "gold" : ""}" data-opt="b">${r.b}</button>
+        </div>`;
+      row.querySelector('[data-opt="a"]').onclick = () => { audio.playSfx(0); r.setA(); };
+      row.querySelector('[data-opt="b"]').onclick = () => { audio.playSfx(0); r.setB(); };
+      body.appendChild(row);
     }
-    // 6. Original SYS.TAB RGB Window Background Color Tuner (R-/R+ G-/G+ B-/B+)
+    // 6. Original SYS.TAB RGB Window Background Color Tuner (Ｒ－ Ｒ＋ Ｇ－ Ｇ＋ Ｂ－ Ｂ＋)
     const rgbBox = document.createElement("div");
-    rgbBox.style.cssText = "padding:6px 8px;border-top:1px solid rgba(255,255,255,0.2);margin-top:4px;font-size:12px;";
-    rgbBox.innerHTML = `<div style="color:#fff2a6;margin-bottom:4px;">遊戲視窗底色：R:${winRgb[0]} G:${winRgb[1]} B:${winRgb[2]}</div>
-      <div style="display:flex;gap:4px;flex-wrap:wrap;">
+    rgbBox.className = "dos-setting-row";
+    rgbBox.style.flexDirection = "column";
+    rgbBox.style.alignItems = "stretch";
+    rgbBox.style.gap = "5px";
+    rgbBox.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;">
+        <span>遊戲視窗底色</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#fff2a6;">
+          <span style="display:inline-block;width:28px;height:12px;border:1px solid #fff;background:rgb(${winRgb[0]},${winRgb[1]},${winRgb[2]});"></span>
+          R:${winRgb[0]} G:${winRgb[1]} B:${winRgb[2]}
+        </span>
+      </div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
         <button class="dos-mini-btn" data-c="0" data-d="-15">Ｒ－</button><button class="dos-mini-btn" data-c="0" data-d="15">Ｒ＋</button>
         <button class="dos-mini-btn" data-c="1" data-d="-15">Ｇ－</button><button class="dos-mini-btn" data-c="1" data-d="15">Ｇ＋</button>
         <button class="dos-mini-btn" data-c="2" data-d="-15">Ｂ－</button><button class="dos-mini-btn" data-c="2" data-d="15">Ｂ＋</button>
-        <button class="dos-mini-btn gold" id="btn-rgb-reset">還原</button>
+        <button class="dos-mini-btn gold" id="btn-rgb-reset">預設</button>
       </div>`;
     rgbBox.querySelectorAll("button[data-c]").forEach((btn) => {
       btn.onclick = () => {
@@ -1378,36 +1548,30 @@ function openSettingsModal() {
     };
     body.appendChild(rgbBox);
 
-    // Optional remake display extensions cleanly separated below original 6 settings
-    const extDiv = document.createElement("div");
-    extDiv.style.cssText = "padding:6px 4px 2px;border-top:1px dashed rgba(255,255,255,0.25);margin-top:6px;font-size:11px;color:#cbe8e0;";
-    extDiv.textContent = "── 重製版顯示延伸 ──";
-    body.appendChild(extDiv);
-    const extRows = [
-      {
-        label: `美術畫風：${loader.useHdArt ? "風格 C HD 重繪" : "原版 1995 256色像素"}`,
-        fn: () => {
-          loader.setUseHdArt(!loader.useHdArt);
-          $("title-bg-img").src = loader.resolveImageUrl("images/pcx360/pcx360_00.png").url;
-          render();
-        },
-      },
-      {
-        label: `字型樣式：${useBitmapFont ? "原版 16×15 點陣 (FONT1616)" : "清晰明體"}`,
-        fn: () => {
-          useBitmapFont = !useBitmapFont;
-          document.body.classList.toggle("bitmap-font-mode", useBitmapFont);
-          render();
-        },
-      },
-    ];
-    for (const r of extRows) {
-      const b = document.createElement("button");
-      b.className = "dos-item";
-      b.textContent = r.label;
-      b.onclick = () => { audio.playSfx(0); r.fn(); };
-      body.appendChild(b);
-    }
+    // Compact remake display extension row (1995 Pixel default vs HD Style C / Bitmap Font)
+    const extRow = document.createElement("div");
+    extRow.className = "dos-setting-row";
+    extRow.style.borderBottom = "none";
+    extRow.style.fontSize = "11px";
+    extRow.style.color = "#cbe8e0";
+    extRow.innerHTML = `<span>顯示延伸</span>
+      <div class="dos-setting-btns">
+        <button class="dos-mini-btn ${!loader.useHdArt ? "gold" : ""}" id="btn-ext-art">${loader.useHdArt ? "風格C HD" : "原版像素"}</button>
+        <button class="dos-mini-btn ${useBitmapFont ? "gold" : ""}" id="btn-ext-font">${useBitmapFont ? "點陣字型" : "清晰明體"}</button>
+      </div>`;
+    extRow.querySelector("#btn-ext-art").onclick = () => {
+      audio.playSfx(0);
+      loader.setUseHdArt(!loader.useHdArt);
+      $("title-bg-img").src = loader.resolveImageUrl("images/pcx360/pcx360_00.png").url;
+      render();
+    };
+    extRow.querySelector("#btn-ext-font").onclick = () => {
+      audio.playSfx(0);
+      useBitmapFont = !useBitmapFont;
+      document.body.classList.toggle("bitmap-font-mode", useBitmapFont);
+      render();
+    };
+    body.appendChild(extRow);
   };
   render();
   modal.classList.remove("hidden");
@@ -1439,6 +1603,8 @@ function openStageSelectModal() {
   body.appendChild(wfBtn);
 
   loader.specs.stages.stages.slice(0, 31).forEach((st) => {
+    // Only allow replaying already-cleared stages (or current story frontier)
+    if (!engine.clearedStages.has(st.stage_id) && st.stage_id !== engine.getCurrentStoryStage()) return;
     const btn = document.createElement("button");
     btn.className = "dos-item";
     btn.textContent = `第 ${String(st.stage_id + 1).padStart(2, "0")} 關：${st.title || "戰場"}`;
@@ -1659,11 +1825,14 @@ function updateBattleHud() {
   const tx = Math.max(0, Math.min(engine.map.width - 1, cursorTile.x));
   const ty = Math.max(0, Math.min(engine.map.height - 1, cursorTile.y));
   const tt = engine.getTerrainType(tx, ty);
-  const mt = renderer.selectedUnit ? renderer.selectedUnit.moveType : 1;
+  const hoveredUnit = engine.getUnitAt(tx, ty);
+  const refUnit = renderer.selectedUnit || hoveredUnit;
+  const mt = refUnit ? refUnit.moveType : 1;
   const df = engine.getTerrainDefBonus(tx, ty, mt);
   const mc = engine.getMoveCost(tx, ty, mt);
   const mcTxt = mc >= 99 ? "不可" : `移耗${mc}`;
-  $("hud-terrain-line").textContent = `${TERRAIN_NAMES[tt] || "道路"} (${tx},${ty}) ${mcTxt} 防+${df}%`;
+  const mtLbl = MOVE_TYPE_NAMES[Math.max(0, Math.min(4, mt - 1))] || "步兵";
+  $("hud-terrain-line").textContent = `${TERRAIN_NAMES[tt] || "道路"} [${mtLbl}] ${mcTxt} 防+${df}%`;
 }
 
 function openUnitCommandMenu(unit) {
@@ -1690,10 +1859,11 @@ function openUnitCommandMenu(unit) {
   const crossGrid = document.createElement("div");
   crossGrid.className = "dos-cross-grid";
   const slots = [
-    { dir: "up",    col: 2, row: 1, label: "戰鬥", icon: 17, disabled: !targets.length, fn: () => enterAttackMode(unit) },
-    { dir: "left",  col: 1, row: 2, label: "魔法", icon: 11, disabled: !unit.spells.length || unit.silenceTurns > 0, fn: () => openSpellMenu(unit) },
-    { dir: "right", col: 3, row: 2, label: "道具", icon: 12, disabled: !unit.inventory.length, fn: () => openItemMenu(unit) },
-    { dir: "down",  col: 2, row: 3, label: "待機", icon: 18, disabled: false, fn: () => { unit.acted = true; clearSelection(); updateBattleHud(); checkPhaseOver(); } },
+    { dir: "up",     col: 2, row: 1, label: "戰鬥", icon: 17, disabled: !targets.length, fn: () => enterAttackMode(unit) },
+    { dir: "left",   col: 1, row: 2, label: "魔法", icon: 11, disabled: !unit.spells.length || unit.silenceTurns > 0, fn: () => openSpellMenu(unit) },
+    { dir: "center", col: 2, row: 2, label: "狀況", icon: 10, disabled: false, fn: () => openUnitDetailModal(unit) },
+    { dir: "right",  col: 3, row: 2, label: "道具", icon: 12, disabled: !unit.inventory.length, fn: () => openItemMenu(unit) },
+    { dir: "down",   col: 2, row: 3, label: "休息", icon: 18, disabled: false, fn: () => { unit.acted = true; clearSelection(); updateBattleHud(); checkPhaseOver(); } },
   ];
 
   let firstActive = false;
@@ -1722,11 +1892,8 @@ function openUnitCommandMenu(unit) {
   win.appendChild(crossGrid);
   win.appendChild(labelEl);
 
-  // Compact bottom icon strip for 狀況(10), 必殺技, 搜尋寶箱, 取消(6)
-  const extras = document.createElement("div");
-  extras.className = "dos-cross-extras";
+  // Only show contextual extra icons (必殺技 / 搜尋寶箱) when available — keeps cross ring crisp!
   const extraList = [
-    { label: "狀況", icon: 10, show: true, fn: () => openUnitDetailModal(unit) },
     {
       label: spAttack ? spAttack.name : "必殺",
       icon: 14,
@@ -1748,32 +1915,26 @@ function openUnitCommandMenu(unit) {
         clearSelection(); updateBattleHud(); checkPhaseOver();
       },
     },
-    {
-      label: unit.moved ? "取消移動" : "取消",
-      icon: 6,
-      show: true,
-      fn: () => {
-        if (unit.moved) { engine.undoMove(unit); enterMoveMode(unit); }
-        else clearSelection();
-      },
-    },
-  ];
-  for (const ex of extraList) {
-    if (!ex.show) continue;
-    const eb = document.createElement("button");
-    eb.className = "dos-cross-btn";
-    eb.dataset.label = ex.label;
-    eb.title = ex.label;
-    eb.innerHTML = iconSpan(ex.icon);
-    eb.onmouseenter = () => {
-      win.querySelectorAll(".dos-cross-btn").forEach((x) => x.classList.remove("active"));
-      eb.classList.add("active");
-      labelEl.textContent = `${unit.name}：${ex.label}`;
-    };
-    eb.onclick = () => { audio.playSfx(0); win.classList.add("hidden"); ex.fn(); };
-    extras.appendChild(eb);
+  ].filter((ex) => ex.show);
+  if (extraList.length > 0) {
+    const extras = document.createElement("div");
+    extras.className = "dos-cross-extras";
+    for (const ex of extraList) {
+      const eb = document.createElement("button");
+      eb.className = "dos-cross-btn";
+      eb.dataset.label = ex.label;
+      eb.title = ex.label;
+      eb.innerHTML = iconSpan(ex.icon);
+      eb.onmouseenter = () => {
+        win.querySelectorAll(".dos-cross-btn").forEach((x) => x.classList.remove("active"));
+        eb.classList.add("active");
+        labelEl.textContent = `${unit.name}：${ex.label}`;
+      };
+      eb.onclick = () => { audio.playSfx(0); win.classList.add("hidden"); ex.fn(); };
+      extras.appendChild(eb);
+    }
+    win.appendChild(extras);
   }
-  win.appendChild(extras);
   win.classList.remove("hidden");
 }
 
@@ -1821,8 +1982,8 @@ function openUnitDetailModal(unit) {
           <div><b>攻擊力：</b>${unit.atk}${w && w.atk_bonus ? "+" + w.atk_bonus : ""}</div>
           <div><b>防禦力：</b>${unit.def}${w && w.def_bonus ? "+" + w.def_bonus : ""}</div>
           <div><b>敏捷度：</b>${unit.agi}</div>
-          <div><b>移動力：</b>${unit.move}</div>
-          <div><b>會心率：</b>${unit.critRate || 6}%</div>
+          <div><b>移動力：</b>${unit.move}（${MOVE_TYPE_NAMES[Math.max(0, Math.min(4, (unit.moveType || 1) - 1))]}）</div>
+          <div><b>固有技：</b>${INNATE_SKILL_NAMES[unit.specialSkillId] || "無"}</div>
           <div><b>經驗值：</b>${unit.exp}/100</div>
         </div>
       </div>
@@ -1875,6 +2036,36 @@ function openBattleConditionModal() {
   modal.classList.remove("hidden");
 }
 
+function openBattleLeaveConfirm() {
+  const modal = $("system-modal");
+  $("sys-modal-title").textContent = "離開戰場";
+  $("btn-sys-close").textContent = "取消";
+  const body = $("sys-modal-body");
+  body.innerHTML = `<div style="padding:12px;text-align:center;">
+    <div style="color:#fff2a6;margin-bottom:12px;font-size:15px;">您確定要離開嗎？</div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <button id="btn-bl-world" class="dos-mini-btn gold">撤退回大地圖</button>
+      <button id="btn-bl-title" class="dos-mini-btn">回到標題</button>
+      <button id="btn-bl-no" class="dos-mini-btn">否</button>
+    </div>
+  </div>`;
+  $("btn-bl-world").onclick = () => {
+    audio.playSfx(2);
+    modal.classList.add("hidden");
+    engine.syncPartyFromBattle(false);
+    audio.playBgm(0);
+    showScreen("world");
+  };
+  $("btn-bl-title").onclick = () => {
+    audio.playSfx(2);
+    modal.classList.add("hidden");
+    audio.stopBgm();
+    showScreen("title");
+  };
+  $("btn-bl-no").onclick = () => { audio.playSfx(0); modal.classList.add("hidden"); };
+  modal.classList.remove("hidden");
+}
+
 function openBattleSystemMenu() {
   $("battle-sub-win").classList.add("hidden");
   const win = $("battle-cmd-win");
@@ -1882,24 +2073,26 @@ function openBattleSystemMenu() {
   win.style.left = "auto";
   win.style.top = "64px";
   win.style.right = "14px";
-  win.innerHTML = `<div class="dos-win-title">戰場選單</div>`;
+  win.innerHTML = `<div class="dos-win-title">戰場選單</div><div class="battle-sys-grid" id="battle-sys-grid"></div>`;
+  const grid = $("battle-sys-grid");
+  // Authentic SYS.TAB icons & wording (compact 2-column DOS icon menu + leave confirmation!)
   const cmds = [
-    { label: "結束回合", icon: 18, gold: true, fn: () => runEnemyPhase() },
-    { label: "部隊一覽", icon: 10, fn: () => openRosterOverviewModal() },
-    { label: "戰場狀況", icon: 9,  fn: () => openBattleConditionModal() },
+    { label: "休息（回合結束）", icon: 18, gold: true, fn: () => runEnemyPhase() },
+    { label: "狀況（部隊一覽）", icon: 10, fn: () => openRosterOverviewModal() },
+    { label: "戰場狀況", icon: 9, fn: () => openBattleConditionModal() },
     { label: `大地圖顯示：${renderer.showMinimap ? "開" : "關"}`, icon: 19, fn: () => { renderer.showMinimap = !renderer.showMinimap; } },
-    { label: "存入資料", icon: 3,  fn: () => openSaveModal("save") },
-    { label: "載入資料", icon: 4,  fn: () => openSaveModal("load") },
-    { label: "系統設定", icon: 5,  fn: () => openSettingsModal() },
-    { label: "返回大地圖", icon: 21, fn: () => { engine.syncPartyFromBattle(false); audio.playBgm(0); showScreen("world"); } },
-    { label: "回到標題", icon: 6,  fn: () => { audio.stopBgm(); showScreen("title"); } },
+    { label: "存入資料", icon: 3, fn: () => openSaveModal("save") },
+    { label: "載入資料", icon: 4, fn: () => openSaveModal("load") },
+    { label: "設定", icon: 5, fn: () => openSettingsModal() },
+    { label: "離開", icon: 6, fn: () => openBattleLeaveConfirm() },
   ];
   cmds.forEach((c, i) => {
     const b = document.createElement("button");
     b.className = `dos-item ${c.gold ? "gold" : ""} ${i === 0 ? "active" : ""}`;
+    b.style.fontSize = "12px";
     b.innerHTML = `${iconSpan(c.icon)}<span>${c.label}</span>`;
     b.onclick = () => { audio.playSfx(0); win.classList.add("hidden"); c.fn(); };
-    win.appendChild(b);
+    grid.appendChild(b);
   });
   win.classList.remove("hidden");
 }
@@ -1928,17 +2121,19 @@ function enterAttackMode(unit) {
 
 function openSpellMenu(unit) {
   const sub = $("battle-sub-win");
-  sub.innerHTML = `<div class="dos-win-title">法術（可選施放等級｜MP ${unit.mp}/${unit.mpMax}）</div>`;
-  const rankLabels = ["一級", "二級", "三級", "四級"];
+  sub.innerHTML = `<div class="dos-win-title">魔法（法力 ${unit.mp}/${unit.mpMax}）</div>`;
+  const rankLabels = ["法術一級", "法術二級", "法術三級", "法術四級"];
   for (const sp of unit.spells) {
     const maxRank = Math.max(1, Math.min(4, sp.level || 1));
     for (let lv = 1; lv <= maxRank; lv++) {
       const info = engine.getSpellLevelInfo(sp.spell_id, lv);
       if (!info) continue;
+      const lacksMp = unit.mp < info.info.mp_cost;
       const btn = document.createElement("button");
       btn.className = "dos-item";
-      btn.disabled = unit.mp < info.info.mp_cost;
-      btn.innerHTML = `${iconSpan(26 + sp.spell_id)}<span>${sp.spell_name} ${rankLabels[lv - 1] || "Lv" + lv} (MP${info.info.mp_cost})</span>`;
+      btn.style.justifyContent = "space-between";
+      btn.disabled = lacksMp;
+      btn.innerHTML = `<span style="display:flex;align-items:center;gap:5px;">${iconSpan(26 + sp.spell_id)}<span>${sp.spell_name}　${rankLabels[lv - 1] || "法術" + lv + "級"}</span></span><span style="color:${lacksMp ? "#f87171" : "#cbe8e0"};font-size:11px;">${lacksMp ? "法力不足" : "MP " + info.info.mp_cost}</span>`;
       btn.onclick = () => {
         sub.classList.add("hidden");
         actionState = "spell";
@@ -2381,7 +2576,7 @@ function bindEvents() {
   $("btn-w-town").onclick = () => { audio.playSfx(0); openTownInterior($("world-loc-name").textContent || "聖克魯茲城", 1); };
   $("btn-w-waterfall").onclick = () => { audio.playSfx(0); enterTrainingWaterfall(); };
   $("btn-w-party").onclick = () => { audio.playSfx(0); openWorldParty(); };
-  $("btn-w-deploy").onclick = () => { audio.playSfx(0); openWorldDeploy(engine.stageId); };
+  $("btn-w-deploy").onclick = () => { audio.playSfx(0); openWorldDeploy(engine.getCurrentStoryStage()); };
   $("btn-w-editor").onclick = () => { audio.playSfx(0); openScenarioEditor("world"); };
   $("btn-w-save").onclick = () => { audio.playSfx(0); openSaveModal("save"); };
   $("btn-w-load").onclick = () => { audio.playSfx(0); openSaveModal("load"); };
@@ -2433,7 +2628,8 @@ function bindEvents() {
 
   // Authentic Castle / Town Command Menu Controls
   $("btn-town-palace").onclick = () => interactTownNpc(townState.npcs[3]);
-  $("btn-town-shop").onclick = () => interactTownNpc(townState.npcs[2]);
+  $("btn-town-weapon").onclick = () => interactTownNpc(townState.npcs[2]);
+  $("btn-town-shop").onclick = () => interactTownNpc(townState.npcs[4]);
   $("btn-town-inn").onclick = () => interactTownNpc(townState.npcs[0]);
   $("btn-town-church").onclick = () => interactTownNpc(townState.npcs[1]);
   $("btn-town-tea").onclick = () => {
@@ -2445,8 +2641,14 @@ function bindEvents() {
     }
     const allDlgs = loader.specs.dialogues.dialogues || [];
     const pick = allDlgs[Math.floor(Math.random() * allDlgs.length)];
-    $("town-npc-name").textContent = "酒館喝茶";
-    $("town-npc-text").textContent = `喝了杯熱茶稍作歇息（全員 HP+10 MP+5）！鄰桌客人說：「${pick ? cleanText(pick.text, engine.heroName) : "旅途保重！"}」`;
+    const port = loader.resolveImageUrl(loader.getPortraitRelPath(96)); // 96 = 紅領結酒館酒保
+    const fbg = loader.resolveImageUrl(loader.getFaceBgRelPath(96));
+    $("town-npc-face").src = port.url;
+    $("town-npc-face").parentElement.style.backgroundImage = `url("${fbg.url}")`;
+    $("town-npc-face").parentElement.style.backgroundSize = "100% 200%";
+    $("town-npc-face").parentElement.style.backgroundPosition = "top";
+    $("town-npc-name").textContent = "酒館酒保";
+    $("town-npc-text").textContent = `喝了杯熱茶稍作歇息（全員 HP+10 MP+5）！酒保說：「${pick ? cleanText(pick.text, engine.heroName) : "旅途保重！"}」`;
   };
   $("btn-town-buildings").onclick = () => { audio.playSfx(0); openTownBuildingsModal(); };
   $("btn-town-exit").onclick = () => { audio.playSfx(2); audio.playBgm(0); showScreen("world"); };
@@ -2568,11 +2770,20 @@ function bindEvents() {
 
   bCanvas.addEventListener("mouseleave", () => {
     renderer.edgeScrollDir = { x: 0, y: 0 };
+    isDragging = false;
   });
+  // Prevent runaway scrolling when switching to another browser tab or OS window!
+  const stopCameraPan = () => {
+    if (renderer) renderer.edgeScrollDir = { x: 0, y: 0 };
+    isDragging = false;
+  };
+  window.addEventListener("blur", stopCameraPan);
+  document.addEventListener("mouseleave", stopCameraPan);
+  document.addEventListener("visibilitychange", stopCameraPan);
 
   window.addEventListener("mousemove", (e) => {
-    if (mode !== "battle") {
-      if (renderer) renderer.edgeScrollDir = { x: 0, y: 0 };
+    if (mode !== "battle" || !document.hasFocus()) {
+      stopCameraPan();
       return;
     }
     if (isDragging) {
@@ -2581,20 +2792,9 @@ function bindEvents() {
       renderer.panBy(dx, dy);
       lastMouse = { x: e.clientX, y: e.clientY };
     }
-    // Mouse edge-scrolling: moving cursor within 36px of any battle-canvas edge pans camera!
-    const rect = bCanvas.getBoundingClientRect();
-    const rx = e.clientX - rect.left;
-    const ry = e.clientY - rect.top;
-    const edge = 36;
-    const menuOpen = !$("battle-cmd-win").classList.contains("hidden") || !$("battle-sub-win").classList.contains("hidden") || !$("dialogue-modal").classList.contains("hidden");
-    if (!menuOpen && rx >= 0 && ry >= 0 && rx <= rect.width && ry <= rect.height) {
-      renderer.edgeScrollDir = {
-        x: rx < edge ? -1 : rx > rect.width - edge ? 1 : 0,
-        y: ry < edge ? -1 : ry > rect.height - edge ? 1 : 0,
-      };
-    } else {
-      renderer.edgeScrollDir = { x: 0, y: 0 };
-    }
+    // Disable passive hover edge-scroll (causes runaway pan when moving cursor to another window);
+    // players pan cleanly via Left-Drag, Mouse Wheel, Arrow/WASD auto-follow, or Minimap click!
+    renderer.edgeScrollDir = { x: 0, y: 0 };
 
     const t = renderer.screenToTile(e.clientX, e.clientY);
     if (t.x >= 0 && t.y >= 0 && t.x < engine.map.width && t.y < engine.map.height) {
@@ -2647,9 +2847,9 @@ function bindEvents() {
   function handleDosMenuKey(containerId, e, onEsc = null) {
     const box = $(containerId);
     if (!box || box.classList.contains("hidden")) return false;
-    // Direct 4-way directional mapping for authentic Shining Force / DFORCE cross ring!
+    // Direct 4-way directional mapping (+ Tab/I for center 狀況 & extras) for authentic DFORCE cross ring!
     if (box.classList.contains("dos-cross-wrap")) {
-      const dirMap = { ArrowUp: "up", w: "up", ArrowDown: "down", s: "down", ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right" };
+      const dirMap = { ArrowUp: "up", w: "up", ArrowDown: "down", s: "down", ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right", i: "center", I: "center" };
       const targetDir = dirMap[e.key];
       if (targetDir) {
         const targetBtn = box.querySelector(`.dos-cross-btn[data-dir="${targetDir}"]:not(:disabled)`);
@@ -2662,6 +2862,20 @@ function bindEvents() {
           audio.playSfx(0);
           return true;
         }
+      }
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const allBtns = Array.from(box.querySelectorAll(".dos-cross-btn:not(:disabled)"));
+        if (allBtns.length) {
+          const curIdx = allBtns.findIndex((b) => b.classList.contains("active"));
+          const nxt = allBtns[(curIdx + 1) % allBtns.length];
+          allBtns.forEach((b) => b.classList.remove("active"));
+          nxt.classList.add("active");
+          const lbl = $("cmd-cross-label");
+          if (lbl && renderer.selectedUnit) lbl.textContent = `${renderer.selectedUnit.name}：${nxt.dataset.label}`;
+          audio.playSfx(0);
+        }
+        return true;
       }
       if (e.key === "Enter" || e.key === " ") {
         const act = box.querySelector(".dos-cross-btn.active:not(:disabled)") || box.querySelector(".dos-cross-btn:not(:disabled)");
@@ -2722,14 +2936,15 @@ function bindEvents() {
         return;
       }
       const items = getTitleItems();
+      // Column-major 2x4 navigation: Left col 0..3, Right col 4..7 (Up/Down = ±1, Left/Right = ±4)
       if (e.key === "ArrowDown" || e.key === "s" || e.key === "ArrowRight" || e.key === "d") {
         e.preventDefault();
-        const step = (e.key === "ArrowDown" || e.key === "s") ? 2 : 1;
+        const step = (e.key === "ArrowRight" || e.key === "d") ? 4 : 1;
         do { titleCursor = (titleCursor + step) % items.length; } while (items[titleCursor].disabled);
         audio.playSfx(0); renderTitleMenu();
       } else if (e.key === "ArrowUp" || e.key === "w" || e.key === "ArrowLeft" || e.key === "a") {
         e.preventDefault();
-        const step = (e.key === "ArrowUp" || e.key === "w") ? 2 : 1;
+        const step = (e.key === "ArrowLeft" || e.key === "a") ? 4 : 1;
         do { titleCursor = (titleCursor - step + items.length) % items.length; } while (items[titleCursor].disabled);
         audio.playSfx(0); renderTitleMenu();
       } else if (e.key === "Enter" || e.key === " ") {
@@ -2795,8 +3010,10 @@ function bindEvents() {
             lastWorldNodeId = stepped.loc.id;
             audio.playSfx(0);
             if (stepped.loc.name.includes("∼")) {
-              // Road encounter node (e.g., 聖克魯茲∼古代神殿) automatically triggers battlefield deploy!
-              openWorldDeploy(Math.min(30, stepped.idx));
+              const curStory = engine.getCurrentStoryStage();
+              if (stepped.idx <= curStory || engine.clearedStages.has(stepped.idx)) {
+                openWorldDeploy(Math.min(curStory, stepped.idx));
+              }
             }
           } else if (!stepped) {
             lastWorldNodeId = -1;

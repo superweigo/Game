@@ -2,7 +2,7 @@ import { getTerrain } from './terrain.js?v=40';
 import { UNIT_CLASSES, isInAttackRange } from './classes.js?v=40';
 import { STRATEGIES, CLASS_STRATEGY_LEVELS, canClassLearnStrategy, getLearnedStrategies, isInStrategyRange } from './strategies.js?v=38';
 import { ITEMS, DEFAULT_INVENTORY } from './items.js?v=39';
-import { RETREAT_LINES, HISTORICAL_PERSUASIONS } from './events.js?v=51';
+import { RETREAT_LINES, HISTORICAL_PERSUASIONS } from './events.js?v=59';
 
 const DIRS = [
   { dx: 1, dy: 0 },
@@ -18,6 +18,26 @@ export function manhattan(x1, y1, x2, y2) {
 /**
  * Pure-logic REKO3 tactical battle engine (completely decoupled from rendering).
  */
+/**
+ * Authentic 1995 HEXZCHR.R3 battlefield sprite row resolver.
+ * Unique general sprites in original HEXZCHR.R3 (47 rows):
+ *   - 劉備 (generalId 0): 38=短兵, 39=長兵, 40=戰車
+ *   - 呂布 (generalId 4): 45=赤兔馬專屬圖
+ *   - 曹操 (generalId 8): 46=黃馬敵主帥專屬圖
+ *   - All other generals: generic class sprite row (0..37) by faction.
+ */
+export function getUnitSpriteRow(generalId, classKey, faction) {
+  if (generalId === 0) {
+    if (classKey === 'chariot') return 40;
+    if (classKey === 'heavy_infantry' || classKey === 'guard_infantry') return 39;
+    return 38;
+  }
+  if (generalId === 4) return 45;
+  if (generalId === 8 && faction === 'enemy') return 46;
+  const cls = UNIT_CLASSES[classKey] || UNIT_CLASSES.light_infantry;
+  return cls.spriteRow[faction] ?? cls.spriteRow.player;
+}
+
 export class BattleEngine {
   constructor(map, generals, stageConfig, partyOverrides = null) {
     this.map = map;
@@ -28,6 +48,11 @@ export class BattleEngine {
     this.title = stageConfig.title;
     this.maxTurns = stageConfig.maxTurns || 30;
     this.objectiveTile = stageConfig.objectiveTile ?? null;
+    this.objectiveActorId = stageConfig.objectiveActorId !== undefined ? stageConfig.objectiveActorId : null;
+    this.objectiveAnyTiles = Array.isArray(stageConfig.objectiveAnyTiles) ? stageConfig.objectiveAnyTiles : null;
+    this.objectiveAllTiles = Array.isArray(stageConfig.objectiveAllTiles) ? stageConfig.objectiveAllTiles : null;
+    this.capturedObjectiveTiles = new Set();
+    this.surrenderObjective = Boolean(stageConfig.surrenderObjective);
 
     this.turn = 1;
     this.phase = 'PLAYER'; // 'PLAYER' | 'ALLY' | 'ENEMY'
@@ -93,12 +118,7 @@ export class BattleEngine {
         hx: u.hx,
         hy: u.hy,
         dir: u.faction === 'enemy' ? 'E' : 'W', // 4-way battlefield facing ('N'|'S'|'E'|'W') for flank/back attacks
-        spriteRow:
-          u.generalId === 0
-            ? (classKey === 'chariot' ? 40 : classKey === 'heavy_infantry' || classKey === 'guard_infantry' ? 39 : 38)
-            : u.generalId === 4
-              ? 45
-              : cls.spriteRow[u.faction],
+        spriteRow: getUnitSpriteRow(u.generalId, classKey, u.faction),
         acted: false,
         confused: false,
         paralyzed: false,
@@ -937,6 +957,12 @@ export class BattleEngine {
     unit.acted = true;
 
     if (item.category === 'promote' || item.category === 'class_change') {
+      if (item.category === 'class_change' && unit.general.id === 0) {
+        unit.bag.splice(bagIdx, 0, item.id);
+        this.inventory[item.id] = (this.inventory[item.id] || 0) + 1;
+        unit.acted = false;
+        return { item, unit, target: unit, promoted: false, msg: '玩家主將劉備不能使用跨系轉職書！' };
+      }
       const targetCls = UNIT_CLASSES[item.toClass];
       const curTerrain = this.getTerrainInfo(unit.hx, unit.hy);
       if (!targetCls || (curTerrain.cost[targetCls.moveType] ?? 99) >= 99) {
@@ -947,7 +973,7 @@ export class BattleEngine {
       }
       unit.classKey = item.toClass;
       unit.classDef = targetCls;
-      unit.spriteRow = targetCls.spriteRow[unit.faction];
+      unit.spriteRow = getUnitSpriteRow(unit.general.id, item.toClass, unit.faction);
       const newMax = targetCls.baseHp + (unit.level - 1) * targetCls.hpPerLevel;
       const diff = Math.max(0, newMax - unit.maxHp);
       unit.maxHp = Math.max(unit.maxHp, newMax);
@@ -1550,7 +1576,7 @@ export class BattleEngine {
             maxMp,
             hx: s.hx,
             hy: s.hy,
-            spriteRow: cls.spriteRow.enemy,
+            spriteRow: getUnitSpriteRow(g.id, clsKey, 'enemy'),
             acted: false,
             confused: false,
             alive: true,
@@ -1594,9 +1620,49 @@ export class BattleEngine {
       this.result = 'VICTORY';
       return this.result;
     }
+    // Authentic 1995 REKO3 Dual Victory Conditions:
+    // 1) Reach single objectiveTile (城門 / 鹿砦 / 糧倉 / 村莊)
+    const matchesActor = (u) => {
+      if (!u || u.faction !== 'player') return false;
+      if (this.objectiveActorId === null || this.objectiveActorId === undefined) return true;
+      const actorDeployed = this.units.some((x) => x.alive && x.faction === 'player' && x.general?.id === this.objectiveActorId);
+      return actorDeployed ? u.general?.id === this.objectiveActorId : u.isLeader;
+    };
     if (this.objectiveTile && (this.stageConfig?.victoryByTile || !boss)) {
       const campOccupant = this.getUnitAt(this.objectiveTile.hx, this.objectiveTile.hy);
-      if (campOccupant && campOccupant.faction === 'player') {
+      if (matchesActor(campOccupant)) {
+        this.result = 'VICTORY';
+        return this.result;
+      }
+    }
+    // 2) Reach any escape/destination tile (e.g. 長坂坡 東南村 or 西北橋)
+    if (this.objectiveAnyTiles && this.objectiveAnyTiles.length > 0) {
+      for (const ot of this.objectiveAnyTiles) {
+        const occ = this.getUnitAt(ot.hx, ot.hy);
+        if (matchesActor(occ)) {
+          this.result = 'VICTORY';
+          return this.result;
+        }
+      }
+    }
+    // 3) Capture all listed fortresses (e.g. 周瑜戰 4 鹿砦 / 徐晃戰 2 鹿砦)
+    if (this.objectiveAllTiles && this.objectiveAllTiles.length > 0) {
+      for (const ot of this.objectiveAllTiles) {
+        const occ = this.getUnitAt(ot.hx, ot.hy);
+        if (occ && occ.faction === 'player') {
+          this.capturedObjectiveTiles.add(`${ot.hx},${ot.hy}`);
+        }
+      }
+      if (this.capturedObjectiveTiles.size >= this.objectiveAllTiles.length) {
+        this.result = 'VICTORY';
+        return this.result;
+      }
+    }
+    // 4) Enemy Surrender condition (荊南四郡 / 泰山 / 夏丘 / 彭城): Boss HP <= 25% & <= 2 enemies left
+    if (this.surrenderObjective && boss && boss.alive) {
+      const livingEnemies = this.units.filter((u) => u.alive && u.faction === 'enemy');
+      if (livingEnemies.length <= 2 && boss.hp <= Math.ceil(boss.maxHp * 0.25)) {
+        for (const e of livingEnemies) e.alive = false;
         this.result = 'VICTORY';
         return this.result;
       }
@@ -1806,7 +1872,7 @@ export class BattleEngine {
         dir: r.faction === 'enemy' ? 'E' : 'W',
         lastHorizDir: r.faction === 'enemy' ? 'E' : 'W',
         facing: 'front',
-        spriteRow: cls.spriteRow[r.faction || 'ally'],
+        spriteRow: getUnitSpriteRow(g.id, clsKey, r.faction || 'ally'),
         acted: false,
         confused: false,
         paralyzed: false,
@@ -2105,19 +2171,14 @@ export class BattleEngine {
     this.units = snap.units.map((su) => {
       const general = this.generals[su.generalId] || this.generals[0];
       const classDef = UNIT_CLASSES[su.classKey] || UNIT_CLASSES.light_infantry;
-      const defaultSpriteRow =
-        su.generalId === 0
-          ? (su.classKey === 'chariot' ? 40 : su.classKey === 'heavy_infantry' || su.classKey === 'guard_infantry' ? 39 : 38)
-          : su.generalId === 4
-            ? 45
-            : classDef.spriteRow[su.faction];
+      const defaultSpriteRow = getUnitSpriteRow(su.generalId, su.classKey, su.faction);
       return {
         uid: su.uid,
         general,
         faction: su.faction,
         classKey: su.classKey,
         classDef,
-        spriteRow: su.spriteRow ?? defaultSpriteRow,
+        spriteRow: defaultSpriteRow,
         level: su.level,
         exp: su.exp,
         morale: su.morale ?? 100,

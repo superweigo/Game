@@ -408,7 +408,7 @@ export const MID_BATTLE_EVENTS = {
     text: '【關鍵分支・麥城救援關羽】\n劉備與諸葛亮火速派援軍趕到麥城！\n關羽：「多謝大哥與軍師相救，關某定斬敵將！」（援軍抵達戰場，歷史分支已記錄）',
     effect: 'save_guanyu',
     reinforcements: [
-      { generalId: 130, faction: 'ally', classKey: 'heavy_cavalry', level: 28 },
+      { generalId: 127, faction: 'ally', classKey: 'heavy_cavalry', level: 28 },
     ],
   },
   46: {
@@ -500,6 +500,12 @@ export const MID_BATTLE_EVENTS = {
     generalId: 0,
     text: '【最終決戰・漢室中興】\n劉備：「諸位將士，復興大漢就在今日！全軍奮勇向前！」（全軍士氣全滿！）',
     effect: 'ally_heal',
+  },
+  61: {
+    turn: 2,
+    generalId: 54,
+    text: '【廣川伏擊・逢紀迎戰】\n逢紀：「原來是平原的劉備軍，是去支援公孫瓚的！將士們，迎擊劉備軍！」',
+    effect: 'none',
   },
 };
 

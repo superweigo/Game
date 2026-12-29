@@ -794,8 +794,12 @@ export class Reko3Renderer {
       }
       const aliveEnemies = engine.units.filter((u) => u.alive && u.faction === 'enemy').length;
       this.drawText(`敵軍狀況：殘存 ${aliveEnemies} 隊`, r.x + 12, r.y + 126, '#ff9988', 12);
-      this.drawText(`勝利：${engine.stageConfig?.objectiveText || '擊破敵主將'}`, r.x + 12, r.y + 150, UI_COLORS.TEXT_CYAN, 11);
-      this.drawText('敗北：劉備撤退或超過限制回數', r.x + 12, r.y + 170, '#ff9988', 11);
+      const objLines = String(engine.stageConfig?.objectiveText || '一、擊破敵主將').split('\n');
+      this.drawText(`勝利：${objLines[0]}`, r.x + 12, r.y + 144, UI_COLORS.TEXT_CYAN, 11);
+      if (objLines[1]) {
+        this.drawText(`　　　${objLines[1]}`, r.x + 12, r.y + 158, UI_COLORS.TEXT_CYAN, 11);
+      }
+      this.drawText('敗北：劉備撤退或超過限制回數', r.x + 12, r.y + 174, '#ff9988', 11);
     }
   }
 

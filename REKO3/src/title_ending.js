@@ -1058,7 +1058,7 @@ export class TitleEndingController {
   startEnding(campaignFlags = {}, campaignSummary = null) {
     this.endingSlides = buildEndingSlides(campaignFlags);
     this.endingSummary = campaignSummary || {
-      endingTitle: (campaignFlags?.savedGuanYu && campaignFlags?.savedPangTong) ? '真結局・漢室中興' : '標準結局・大漢重光',
+      endingTitle: (campaignFlags?.guanYuSaved && campaignFlags?.pangTongSaved) ? '真結局・漢室中興' : '標準結局・大漢重光',
       stagesCleared: 61,
       rosterCount: 0,
       gold: 0,
