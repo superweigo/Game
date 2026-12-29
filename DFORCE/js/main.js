@@ -313,6 +313,21 @@ function getTitleItems() {
   ];
 }
 
+function showTitleNotice(talkId) {
+  const dlg = $("title-dlg");
+  $("title-dlg-face").src = loader.resolveImageUrl(loader.getPortraitRelPath(91)).url;
+  $("title-dlg-face").className = "port-img pixel-blink";
+  $("title-dlg-text").textContent = loader.getDialogueText(talkId, engine.heroName);
+  const ch = $("title-dlg-choices");
+  ch.innerHTML = "";
+  const bOk = document.createElement("button");
+  bOk.className = "dos-mini-btn gold";
+  bOk.textContent = "決定";
+  bOk.onclick = () => { audio.playSfx(0); dlg.classList.add("hidden"); };
+  ch.append(bOk);
+  dlg.classList.remove("hidden");
+}
+
 function renderTitleMenu() {
   const box = $("title-menu");
   const items = getTitleItems();
@@ -320,16 +335,24 @@ function renderTitleMenu() {
   items.forEach((it, idx) => {
     const btn = document.createElement("button");
     btn.className = `dos-item ${idx === titleCursor ? "active" : ""}`;
-    btn.disabled = !!it.disabled;
-    // Authentic 1995 DOS Title Menu: pure Chinese text + cursor arrow (no battle icons!)
+    if (it.disabled) btn.style.opacity = "0.55";
+    // Authentic 1995 DOS Title Menu: pure Chinese text + cursor arrow (clicking locked item shows TALK #1!)
     btn.innerHTML = `<span style="color:#fff2a6;width:14px;display:inline-block;">${idx === titleCursor ? "▶" : ""}</span><span>${it.label}</span>`;
     btn.onmouseenter = () => {
-      if (!it.disabled && titleCursor !== idx) {
+      if (titleCursor !== idx) {
         titleCursor = idx;
         renderTitleMenu();
       }
     };
-    btn.onclick = () => it.action();
+    btn.onclick = () => {
+      audio.unlock();
+      if (it.disabled) {
+        audio.playSfx(2);
+        showTitleNotice(1); // Authentic TALK.BLK #1: 這項功能目前沒有開放
+      } else {
+        it.action();
+      }
+    };
     box.appendChild(btn);
   });
 }
@@ -360,6 +383,7 @@ function showQuitConfirm() {
 function openCreateScreen() {
   $("create-gender-win").classList.remove("hidden");
   $("create-name-win").classList.add("hidden");
+  $("create-choices").innerHTML = "";
   $("create-spotlight-img").src = loader.resolveImageUrl("images/pcx360/pcx360_05.png").url;
   $("create-dialogue").textContent = loader.getDialogueText(3);
   audio.playBgm(10); // Original Hero Theme (英雄的主題曲)
@@ -418,17 +442,47 @@ function renderStorySlide() {
   $("story-progress").textContent = `${storyIdx + 1} / ${STORY_SLIDES.length}`;
 }
 
+function finishStoryToThroneRoom() {
+  if (worldLocations.length) {
+    worldHero.x = worldLocations[0].x;
+    worldHero.y = worldLocations[0].y;
+  }
+  // Authentic 1995 Act 1 finale: St. Cruz Castle Throne Room briefing (TALK #81..#93)!
+  openTownInterior("聖克魯茲城", 1);
+  const briefingIds = [81, 82, 83, 86, 87, 88, 89, 90, 91, 92, 93];
+  let bIdx = 0;
+  const showLine = () => {
+    const id = briefingIds[bIdx];
+    const isScout = id === 86 || id === 88;
+    const isHero = id === 90 || id === 92;
+    const cid = isHero ? engine.getHeroCharId() : isScout ? 3 : 103;
+    const port = loader.resolveImageUrl(loader.getPortraitRelPath(cid));
+    const fbg = loader.resolveImageUrl(loader.getFaceBgRelPath(cid));
+    $("town-npc-face").src = port.url;
+    $("town-npc-face").parentElement.style.backgroundImage = `url("${fbg.url}")`;
+    $("town-npc-name").textContent = isHero ? engine.heroName : isScout ? "傳令兵" : "聖克魯茲國王";
+    $("town-npc-text").textContent = `${loader.getDialogueText(id, engine.heroName)}  [點擊對話框繼續 ${bIdx + 1}/${briefingIds.length}]`;
+  };
+  showLine();
+  const bar = $("town-msg-bar");
+  const onStep = () => {
+    bIdx++;
+    audio.playSfx(0);
+    if (bIdx < briefingIds.length) {
+      showLine();
+    } else {
+      bar.removeEventListener("click", onStep);
+      $("town-npc-text").textContent = loader.getDialogueText(93, engine.heroName);
+    }
+  };
+  bar.addEventListener("click", onStep);
+}
+
 function advanceStory() {
   audio.playSfx(0);
   storyIdx++;
   if (storyIdx >= STORY_SLIDES.length) {
-    // Authentic original flow: after opening prologue, begin on the World Map at St. Cruz!
-    if (worldLocations.length) {
-      worldHero.x = worldLocations[0].x;
-      worldHero.y = worldLocations[0].y;
-    }
-    audio.playBgm(0);
-    showScreen("world");
+    finishStoryToThroneRoom();
   } else {
     renderStorySlide();
   }
@@ -1666,9 +1720,10 @@ function openSettingsModal() {
 
 function openStageSelectModal() {
   const modal = $("system-modal");
-  $("sys-modal-title").textContent = "選擇戰場（原版 31 關／設計戰場）";
+  $("sys-modal-title").textContent = "選擇戰役（原版 31 關／設計戰場）";
+  $("btn-sys-close").textContent = "離開";
   const body = $("sys-modal-body");
-  body.innerHTML = "";
+  body.innerHTML = `<div style="font-size:11px;color:#cbe8e0;padding:2px 6px 6px;border-bottom:1px solid rgba(255,255,255,0.16);margin-bottom:4px;">${loader.getDialogueText(10, engine.heroName)}</div>`;
   const edBtn = document.createElement("button");
   edBtn.className = "dos-item gold";
   edBtn.innerHTML = `${iconSpan(12)}<span>★ 設計戰場（自訂玩家01–09）</span>`;
@@ -2659,16 +2714,64 @@ function bindEvents() {
   };
   $("btn-gender-ok").onclick = () => {
     audio.playSfx(0);
-    $("create-gender-win").classList.add("hidden");
-    $("create-name-win").classList.remove("hidden");
-    $("create-dialogue").textContent = loader.getDialogueText(6);
+    // Authentic TALK.BLK #4 (male) / #5 (female) gender confirmation (是 / 否)
+    const confirmId = engine.heroGender === "female" ? 5 : 4;
+    $("create-dialogue").textContent = loader.getDialogueText(confirmId, engine.heroName);
+    const ch = $("create-choices");
+    ch.innerHTML = "";
+    const bYes = document.createElement("button");
+    bYes.className = "dos-mini-btn gold";
+    bYes.textContent = "是";
+    bYes.onclick = () => {
+      audio.playSfx(0);
+      ch.innerHTML = "";
+      $("create-gender-win").classList.add("hidden");
+      $("create-name-win").classList.remove("hidden");
+      $("create-dialogue").textContent = loader.getDialogueText(6);
+    };
+    const bNo = document.createElement("button");
+    bNo.className = "dos-mini-btn";
+    bNo.textContent = "否";
+    bNo.onclick = () => {
+      audio.playSfx(2);
+      ch.innerHTML = "";
+      $("create-dialogue").textContent = loader.getDialogueText(3);
+    };
+    ch.append(bYes, bNo);
   };
   $("btn-create-back").onclick = () => { audio.playSfx(2); showScreen("title"); };
   $("btn-name-clear").onclick = () => { $("hero-name-input").value = ""; audio.playSfx(2); };
   $("btn-name-ok").onclick = () => {
-    engine.setHeroProfile(engine.heroGender, $("hero-name-input").value);
+    const candidateName = ($("hero-name-input").value || "").trim() || "主角";
     audio.playSfx(0);
-    showStoryIntro();
+    // Authentic TALK.BLK #7 name confirmation (是 / 否) -> TALK #8 gate opens -> STORY.LZS!
+    $("create-dialogue").textContent = loader.getDialogueText(7, candidateName);
+    const ch = $("create-choices");
+    ch.innerHTML = "";
+    const bYes = document.createElement("button");
+    bYes.className = "dos-mini-btn gold";
+    bYes.textContent = "是";
+    bYes.onclick = () => {
+      engine.setHeroProfile(engine.heroGender, candidateName);
+      audio.playSfx(6);
+      $("create-name-win").classList.add("hidden");
+      $("create-dialogue").textContent = loader.getDialogueText(8, engine.heroName);
+      ch.innerHTML = "";
+      const bGo = document.createElement("button");
+      bGo.className = "dos-mini-btn gold";
+      bGo.textContent = "進入序章";
+      bGo.onclick = () => { ch.innerHTML = ""; showStoryIntro(); };
+      ch.append(bGo);
+    };
+    const bNo = document.createElement("button");
+    bNo.className = "dos-mini-btn";
+    bNo.textContent = "否";
+    bNo.onclick = () => {
+      audio.playSfx(2);
+      ch.innerHTML = "";
+      $("create-dialogue").textContent = loader.getDialogueText(6);
+    };
+    ch.append(bYes, bNo);
   };
 
   // Story
@@ -3078,7 +3181,7 @@ function bindEvents() {
     // 3. Story Opening
     if (mode === "story") {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); advanceStory(); }
-      else if (e.key === "Escape") { e.preventDefault(); startStage(0); }
+      else if (e.key === "Escape") { e.preventDefault(); finishStoryToThroneRoom(); }
       return;
     }
     // 4. World Map Free-Roam + Menu

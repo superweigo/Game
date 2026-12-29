@@ -5,9 +5,9 @@ import { UNIT_CLASSES } from './engine/classes.js?v=40';
 import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=38';
 import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=61';
 import { STAGES } from './engine/stages.js?v=69';
-import { CampController } from './camp.js?v=65';
+import { CampController } from './camp.js?v=73';
 import { WorldMapController } from './worldmap.js?v=53';
-import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=59';
+import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=74';
 import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=54';
 import { Reko3Audio } from './audio.js?v=33';
 import { saveStore } from './save_store.js?v=33';
@@ -291,6 +291,7 @@ async function main() {
     ui.cursor = engine.units[0] ? { hx: engine.units[0].hx, hy: engine.units[0].hy } : { hx: 0, hy: 0 };
     ui.mode = 'INTRO';
     ui.introIndex = 0;
+    ui.victoryConditionModal = null;
     ui.selectedUnit = null;
     ui.origPos = null;
     ui.moveRange = null;
@@ -456,9 +457,9 @@ async function main() {
       anchor = engine.units.find((u) => u.alive && u.general.id === ui.speakerGeneralId) || null;
     }
     if (!anchor) anchor = ui.selectedUnit || ui.aiActiveUnit || null;
-    if (!anchor) return 'middle';
+    if (!anchor) return 'bottom';
     const sy = anchor.hy * 32 - ui.camY;
-    if (sy < vp.h * 0.45) return 'bottom';
+    if (sy < vp.h * 0.5) return 'bottom';
     return 'top';
   }
 
@@ -1461,9 +1462,9 @@ async function main() {
       return;
     }
 
-    if (ui.mode === 'VICTORY_COND_MODAL' && ui.victoryConditionModal) {
+    if (ui.victoryConditionModal) {
       ui.victoryConditionModal = null;
-      ui.mode = 'IDLE';
+      if (ui.mode === 'VICTORY_COND_MODAL') ui.mode = 'IDLE';
       audio.sfxSelect();
       return;
     }
@@ -2170,9 +2171,9 @@ async function main() {
     }
     if (scene !== 'BATTLE') return;
     if (e.key === 'Escape') {
-      if (ui.mode === 'VICTORY_COND_MODAL' && ui.victoryConditionModal) {
+      if (ui.victoryConditionModal) {
       ui.victoryConditionModal = null;
-      ui.mode = 'IDLE';
+      if (ui.mode === 'VICTORY_COND_MODAL') ui.mode = 'IDLE';
       audio.sfxSelect();
       return;
     }
@@ -2209,9 +2210,9 @@ async function main() {
         bubbles: true,
       }));
     } else if (e.key === 'Enter' || e.key === ' ') {
-      if (ui.mode === 'VICTORY_COND_MODAL' && ui.victoryConditionModal) {
+      if (ui.victoryConditionModal) {
       ui.victoryConditionModal = null;
-      ui.mode = 'IDLE';
+      if (ui.mode === 'VICTORY_COND_MODAL') ui.mode = 'IDLE';
       audio.sfxSelect();
       return;
     }
@@ -2238,7 +2239,8 @@ async function main() {
           ui.isDemoMode = true;
           startBattle(STAGES[0], { gold: 500, inventory: {}, roster: camp.roster, campaignFlags: {} });
           ui.introIndex = (STAGES[0].introScript || []).length;
-          showIntroStep();
+          ui.victoryConditionModal = null;
+          ui.mode = 'IDLE';
           setDialogue('── 展示方式（點擊或按任意鍵離開展示方式．）──', '');
           startAiPhases();
         }

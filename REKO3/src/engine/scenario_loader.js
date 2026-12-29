@@ -170,10 +170,7 @@ export function buildStageFromExtracted(entry, maps, playerRoster, generals = nu
   } else {
     introScript.push({ generalId: 0, text: `前方正是${entry.boss}軍，全軍進擊！` });
   }
-  introScript.push({
-    generalId: null,
-    text: `勝利條件：\n${entry.objective || `一、擊破${entry.boss}．`}（上限 ${entry.maxTurns || 30} 回合）`,
-  });
+  // Authentic 1995 REKO3: Victory Conditions are shown ONCE in the dedicated Victory Condition modal (not duplicated in introScript).
 
   const duelList = (entry.duels || []).map((d) => ({
     attackerGeneralId: d.attackerGeneralId,

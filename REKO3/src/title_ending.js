@@ -1325,7 +1325,11 @@ export class TitleEndingController {
         const bx = mv.x + 36;
         const bw = mv.w - 72;
         const bh = 96;
-        const speakingActor = (step.actors || []).find((a) => a.generalId === step.generalId);
+        const liveActors = (this.cutsceneActors && this.cutsceneActors.length > 0) ? this.cutsceneActors : (step.actors || []);
+        const speakingActor =
+          step.generalId !== null && step.generalId !== undefined
+            ? liveActors.find((a) => a.generalId === step.generalId)
+            : null;
         const by =
           step.boxPos === 'top'
             ? mv.y + 12
@@ -1334,8 +1338,8 @@ export class TitleEndingController {
               : step.boxPos === 'bottom'
                 ? mv.y + 214
                 : !speakingActor
-                  ? mv.y + 12
-                  : (speakingActor.y ?? 160) < 135
+                  ? mv.y + 214
+                  : (speakingActor.y ?? 160) < 160
                     ? mv.y + 214
                     : mv.y + 12;
         renderer.drawKoeiPopup(bx, by, bw, bh);

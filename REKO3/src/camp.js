@@ -3,7 +3,7 @@ import { STAGES } from './engine/stages.js';
 import { UNIT_CLASSES } from './engine/classes.js';
 import { ITEMS, CHENLIU_SHOP_IDS, SHOP_ITEM_IDS, DEFAULT_INVENTORY } from './engine/items.js';
 import { STRATEGIES, CLASS_STRATEGY_LEVELS, getLearnedStrategies } from './engine/strategies.js';
-import { buildStageFromExtracted } from './engine/scenario_loader.js?v=65';
+import { buildStageFromExtracted } from './engine/scenario_loader.js?v=73';
 import { saveStore } from './save_store.js';
 
 // Authentic historical chapter intro CGs from PACKGRP.R3
