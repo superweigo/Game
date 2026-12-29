@@ -1,6 +1,6 @@
 import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=33';
 import { Reko3Renderer } from './renderer.js?v=65';
-import { BattleEngine } from './engine/battle.js?v=71';
+import { BattleEngine } from './engine/battle.js?v=72';
 import { UNIT_CLASSES } from './engine/classes.js?v=40';
 import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=38';
 import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=61';
@@ -410,12 +410,17 @@ async function main() {
     unit.renderX = unit.hx;
     unit.renderY = unit.hy;
     unit.isMoving = false;
-    // Route A: Execute authentic SNR0D..4D.R3 0x030B Zone-Entry bytecode triggers!
+    // Route A: Execute authentic SNR0D..4D.R3 0x030B Zone-Entry & 0x0304 Adjacent bytecode triggers!
     if (unit.faction === 'player' && engine?.snrVm) {
       const vmZone = engine.snrVm.onUnitMoved(engine, unit);
       if (vmZone.fx === 'fire' || vmZone.fx === 'water') audio.sfxFire();
-      if (vmZone.messages.length > 0) {
-        setDialogue(vmZone.messages.join('\n'), '▼ 繼續戰鬥', null);
+      else if (vmZone.fx === 'spawn') audio.sfxLevelUp();
+      const vmAdj = engine.snrVm.onCheckAdjacent(engine, unit);
+      if (vmAdj.fx === 'fire' || vmAdj.fx === 'water') audio.sfxFire();
+      else if (vmAdj.fx === 'spawn') audio.sfxLevelUp();
+      const allVmMsgs = [...vmZone.messages, ...vmAdj.messages];
+      if (allVmMsgs.length > 0) {
+        setDialogue(allVmMsgs.join('\n'), '▼ 繼續戰鬥', vmAdj.speakerGid ?? null);
       }
     }
   }
@@ -1072,9 +1077,10 @@ async function main() {
           maxTick: 60,
         };
       }
-      // Route A: Execute authentic SNR0D..4D.R3 0x0309 Turn-Start bytecode triggers (AI wakeups, terrain, verbatim dialogues)!
+      // Route A: Execute authentic SNR0D..4D.R3 0x0309 Turn-Start bytecode triggers (AI wakeups, hidden ambushes, terrain, verbatim dialogues)!
       const vmTurn = engine.snrVm ? engine.snrVm.onTurnStart(engine, engine.turn) : { messages: [], fx: null };
       if (vmTurn.fx === 'fire' || vmTurn.fx === 'water') audio.sfxFire();
+      else if (vmTurn.fx === 'spawn') audio.sfxLevelUp();
       // Check authentic mid-battle historical events & story branches
       const ev = MID_BATTLE_EVENTS[currentStage?.id];
       if (ev && ev.turn === engine.turn && !engine._triggeredTurnEvents?.has(ev.turn)) {

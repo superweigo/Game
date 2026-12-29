@@ -14,7 +14,7 @@
  */
 export class SnrScriptVM {
   constructor(battleVmData = null) {
-    this.data = battleVmData || { turnEvents: [], zoneEvents: [], specialEvents: [] };
+    this.data = battleVmData || { hiddenAmbushIds: [], turnEvents: [], zoneEvents: [], specialEvents: [], adjacentEvents: [] };
     this.triggeredIds = new Set();
   }
 
@@ -66,7 +66,33 @@ export class SnrScriptVM {
         for (const sp of act.units) {
           const existing = engine.units.find((x) => x.general?.id === sp.generalId);
           if (existing) {
-            if (existing.alive) existing.aiType = 'charge';
+            if (existing.hiddenAmbush && !existing.alive) {
+              // Route A 3A: Reveal hidden ambush unit on exact 0x1A trigger!
+              if (engine.getUnitAt(existing.hx, existing.hy)) {
+                const dirs = [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1],[2,0],[-2,0],[0,2],[0,-2]];
+                for (const [dx, dy] of dirs) {
+                  const nx = existing.hx + dx;
+                  const ny = existing.hy + dy;
+                  if (nx >= 0 && nx < engine.cols && ny >= 0 && ny < engine.rows && !engine.getUnitAt(nx, ny)) {
+                    const tInfo = engine.getTerrainInfo(nx, ny);
+                    if ((tInfo.cost[existing.classDef?.moveType || 'infantry'] ?? 99) < 99) {
+                      existing.hx = nx;
+                      existing.hy = ny;
+                      break;
+                    }
+                  }
+                }
+              }
+              existing.alive = true;
+              existing.hiddenAmbush = false;
+              existing.acted = false;
+              existing.aiType = 'charge';
+              existing.renderX = existing.hx;
+              existing.renderY = existing.hy;
+              fx = fx || 'spawn';
+            } else if (existing.alive) {
+              existing.aiType = 'charge';
+            }
             continue;
           }
           const anchor = sp.faction === 'ally' ? leader : boss;
@@ -142,5 +168,32 @@ export class SnrScriptVM {
       }
     }
     return { messages: allMsgs, fx };
+  }
+
+  // Route A 3B: Check authentic 0x0304 / 0x0404 non-duel adjacent special dialogues!
+  onCheckAdjacent(engine, movedUnit) {
+    if (!movedUnit || !movedUnit.alive) return { messages: [], fx: null, speakerGid: null };
+    const allMsgs = [];
+    let fx = null;
+    let speakerGid = null;
+    const myGid = movedUnit.general?.id;
+    for (const ev of this.data.adjacentEvents || []) {
+      if (this.triggeredIds.has(ev.id)) continue;
+      for (const other of engine.units) {
+        if (!other.alive || other === movedUnit) continue;
+        const dist = Math.abs(other.hx - movedUnit.hx) + Math.abs(other.hy - movedUnit.hy);
+        if (dist !== 1) continue;
+        const oGid = other.general?.id;
+        if ((myGid === ev.gidA && oGid === ev.gidB) || (myGid === ev.gidB && oGid === ev.gidA)) {
+          this.triggeredIds.add(ev.id);
+          const res = this.executeActions(engine, ev.actions);
+          allMsgs.push(...res.messages);
+          if (res.fx) fx = res.fx;
+          speakerGid = other.general?.id ?? myGid;
+          break;
+        }
+      }
+    }
+    return { messages: allMsgs, fx, speakerGid };
   }
 }

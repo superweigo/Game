@@ -2,7 +2,7 @@ import { getTerrain } from './terrain.js?v=40';
 import { UNIT_CLASSES, isInAttackRange } from './classes.js?v=40';
 import { STRATEGIES, CLASS_STRATEGY_LEVELS, canClassLearnStrategy, getLearnedStrategies, isInStrategyRange } from './strategies.js?v=38';
 import { ITEMS, DEFAULT_INVENTORY } from './items.js?v=68';
-import { SnrScriptVM } from './snr_vm.js?v=71';
+import { SnrScriptVM } from './snr_vm.js?v=72';
 import { RETREAT_LINES, HISTORICAL_PERSUASIONS } from './events.js?v=59';
 
 const DIRS = [
@@ -77,6 +77,7 @@ export class BattleEngine {
 
     this.superEquipCheat = Boolean(partyOverrides?.campaignFlags?.superEquipCheat);
     const flags = partyOverrides?.campaignFlags || {};
+    const hiddenAmbushSet = new Set(stageConfig.snrVmData?.hiddenAmbushIds || []);
     this.units = stageConfig.units
       .filter((u) => {
         if (u.optionalFlag && !flags[u.optionalFlag]) return false;
@@ -127,7 +128,8 @@ export class BattleEngine {
         burning: 0,
         ambushStance: false,
         bag,
-        alive: true,
+        hiddenAmbush: Boolean(!u.isBoss && u.faction === 'enemy' && hiddenAmbushSet.has(u.generalId)),
+        alive: !Boolean(!u.isBoss && u.faction === 'enemy' && hiddenAmbushSet.has(u.generalId)),
         isLeader: Boolean(u.isLeader),
         isBoss: Boolean(u.isBoss),
         aiType: u.aiType || (u.isBoss ? 'hold' : 'charge'),
@@ -2171,6 +2173,7 @@ export class BattleEngine {
         dir: u.dir || (u.faction === 'enemy' ? 'E' : 'W'),
         acted: u.acted,
         alive: u.alive,
+        hiddenAmbush: Boolean(u.hiddenAmbush),
         confused: u.confused,
         paralyzed: Boolean(u.paralyzed),
         burning: u.burning || 0,
@@ -2225,6 +2228,7 @@ export class BattleEngine {
         isMoving: false,
         acted: su.acted,
         alive: su.alive,
+        hiddenAmbush: Boolean(su.hiddenAmbush),
         confused: Boolean(su.confused),
         paralyzed: Boolean(su.paralyzed),
         burning: su.burning || 0,

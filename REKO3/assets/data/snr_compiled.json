@@ -1,10 +1,12 @@
 {
   "source": "Direct raw binary compilation from SNR0D..4D.R3 + SNR0M..4M.R3 + MAIN.EXE @ 0x3b614",
   "stats": {
-    "battlesWithVmTriggers": 47,
+    "battlesWithVmTriggers": 49,
     "turn": 67,
     "zone": 21,
     "special": 7,
+    "adjacent": 4,
+    "hidden_ambush": 129,
     "set_ai": 73,
     "set_terrain": 47,
     "spawn_units": 67,
@@ -171,6 +173,7 @@
   ],
   "battles": {
     "1": {
+      "hiddenAmbushIds": [],
       "turnEvents": [
         {
           "id": "turn_18_843",
@@ -190,9 +193,11 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "2": {
+      "hiddenAmbushIds": [],
       "turnEvents": [
         {
           "id": "turn_3_540",
@@ -238,9 +243,13 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "3": {
+      "hiddenAmbushIds": [
+        311
+      ],
       "turnEvents": [
         {
           "id": "turn_7_869",
@@ -263,9 +272,15 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "4": {
+      "hiddenAmbushIds": [
+        310,
+        311,
+        312
+      ],
       "turnEvents": [
         {
           "id": "turn_3_852",
@@ -346,9 +361,11 @@
           ]
         }
       ],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "5": {
+      "hiddenAmbushIds": [],
       "turnEvents": [],
       "zoneEvents": [
         {
@@ -497,9 +514,11 @@
           ]
         }
       ],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "6": {
+      "hiddenAmbushIds": [],
       "turnEvents": [],
       "zoneEvents": [
         {
@@ -533,9 +552,11 @@
           ]
         }
       ],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "7": {
+      "hiddenAmbushIds": [],
       "turnEvents": [
         {
           "id": "turn_5_537",
@@ -579,9 +600,11 @@
           ]
         }
       ],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "8": {
+      "hiddenAmbushIds": [],
       "turnEvents": [
         {
           "id": "turn_4_581",
@@ -689,9 +712,11 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "9": {
+      "hiddenAmbushIds": [],
       "turnEvents": [
         {
           "id": "turn_3_797",
@@ -741,9 +766,22 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "12": {
+      "hiddenAmbushIds": [
+        73,
+        74,
+        75,
+        79,
+        258,
+        294,
+        295,
+        296,
+        310,
+        337
+      ],
       "turnEvents": [
         {
           "id": "turn_6_515",
@@ -964,9 +1002,15 @@
           ]
         }
       ],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "13": {
+      "hiddenAmbushIds": [
+        259,
+        277,
+        294
+      ],
       "turnEvents": [
         {
           "id": "turn_2_515",
@@ -1059,9 +1103,11 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "14": {
+      "hiddenAmbushIds": [],
       "turnEvents": [
         {
           "id": "turn_2_562",
@@ -1142,9 +1188,11 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "15": {
+      "hiddenAmbushIds": [],
       "turnEvents": [
         {
           "id": "turn_30_569",
@@ -1268,9 +1316,11 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "17": {
+      "hiddenAmbushIds": [],
       "turnEvents": [],
       "zoneEvents": [],
       "specialEvents": [
@@ -1293,9 +1343,25 @@
             }
           ]
         }
-      ]
+      ],
+      "adjacentEvents": []
     },
     "18": {
+      "hiddenAmbushIds": [
+        50,
+        102,
+        259,
+        260,
+        276,
+        277,
+        278,
+        294,
+        295,
+        296,
+        311,
+        312,
+        329
+      ],
       "turnEvents": [
         {
           "id": "turn_5_616",
@@ -1362,9 +1428,11 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "20": {
+      "hiddenAmbushIds": [],
       "turnEvents": [
         {
           "id": "turn_8_554",
@@ -1391,9 +1459,11 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "21": {
+      "hiddenAmbushIds": [],
       "turnEvents": [
         {
           "id": "turn_3_596",
@@ -1499,9 +1569,11 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "22": {
+      "hiddenAmbushIds": [],
       "turnEvents": [
         {
           "id": "turn_4_593",
@@ -1586,9 +1658,11 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "23": {
+      "hiddenAmbushIds": [],
       "turnEvents": [],
       "zoneEvents": [],
       "specialEvents": [
@@ -1612,9 +1686,11 @@
             }
           ]
         }
-      ]
+      ],
+      "adjacentEvents": []
     },
     "24": {
+      "hiddenAmbushIds": [],
       "turnEvents": [
         {
           "id": "turn_10_571",
@@ -2109,9 +2185,16 @@
           ]
         }
       ],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "25": {
+      "hiddenAmbushIds": [
+        78,
+        280,
+        281,
+        282
+      ],
       "turnEvents": [
         {
           "id": "turn_5_579",
@@ -2286,9 +2369,11 @@
           ]
         }
       ],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "27": {
+      "hiddenAmbushIds": [],
       "turnEvents": [
         {
           "id": "turn_3_633",
@@ -2313,9 +2398,26 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "28": {
+      "hiddenAmbushIds": [
+        142,
+        147,
+        148,
+        161,
+        162,
+        164,
+        165,
+        166,
+        258,
+        259,
+        292,
+        293,
+        294,
+        295
+      ],
       "turnEvents": [
         {
           "id": "turn_8_531",
@@ -2468,9 +2570,16 @@
             }
           ]
         }
-      ]
+      ],
+      "adjacentEvents": []
     },
     "29": {
+      "hiddenAmbushIds": [
+        177,
+        332,
+        333,
+        340
+      ],
       "turnEvents": [
         {
           "id": "turn_2_853",
@@ -2532,9 +2641,11 @@
           ]
         }
       ],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "30": {
+      "hiddenAmbushIds": [],
       "turnEvents": [],
       "zoneEvents": [],
       "specialEvents": [
@@ -2630,9 +2741,15 @@
             }
           ]
         }
-      ]
+      ],
+      "adjacentEvents": []
     },
     "31": {
+      "hiddenAmbushIds": [
+        340,
+        341,
+        342
+      ],
       "turnEvents": [],
       "zoneEvents": [
         {
@@ -2688,9 +2805,11 @@
           ]
         }
       ],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "32": {
+      "hiddenAmbushIds": [],
       "turnEvents": [],
       "zoneEvents": [
         {
@@ -2928,9 +3047,21 @@
           ]
         }
       ],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "33": {
+      "hiddenAmbushIds": [
+        150,
+        166,
+        184,
+        278,
+        295,
+        296,
+        336,
+        340,
+        341
+      ],
       "turnEvents": [
         {
           "id": "turn_15_981",
@@ -3160,9 +3291,11 @@
           ]
         }
       ],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "34": {
+      "hiddenAmbushIds": [],
       "turnEvents": [],
       "zoneEvents": [],
       "specialEvents": [
@@ -3180,9 +3313,54 @@
             }
           ]
         }
+      ],
+      "adjacentEvents": []
+    },
+    "35": {
+      "hiddenAmbushIds": [],
+      "turnEvents": [],
+      "zoneEvents": [],
+      "specialEvents": [],
+      "adjacentEvents": [
+        {
+          "id": "adj_0_200_973",
+          "gidA": 0,
+          "gidB": 200,
+          "actions": [
+            {
+              "op": "dialogue",
+              "lines": [
+                "什麼？是張飛？如果我能打敗張飛，會大大提高我軍士氣．好吧，張飛．我張任來與你交手．",
+                "劉備等級上升了！"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "adj_0_253_1035",
+          "gidA": 0,
+          "gidB": 253,
+          "actions": [
+            {
+              "op": "dialogue",
+              "lines": [
+                "我是趙雲，支援您來了！諸位，跟我來！",
+                "劉備等級上升了！"
+              ]
+            }
+          ]
+        }
       ]
     },
     "36": {
+      "hiddenAmbushIds": [
+        189,
+        203,
+        294,
+        295,
+        296,
+        297
+      ],
       "turnEvents": [
         {
           "id": "turn_3_510",
@@ -3277,9 +3455,11 @@
           ]
         }
       ],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "38": {
+      "hiddenAmbushIds": [],
       "turnEvents": [
         {
           "id": "turn_3_646",
@@ -3309,9 +3489,21 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "39": {
+      "hiddenAmbushIds": [
+        332,
+        333,
+        336,
+        337,
+        338,
+        340,
+        341,
+        342,
+        343
+      ],
       "turnEvents": [
         {
           "id": "turn_5_835",
@@ -3384,9 +3576,19 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "40": {
+      "hiddenAmbushIds": [
+        78,
+        251,
+        258,
+        275,
+        296,
+        297,
+        298
+      ],
       "turnEvents": [
         {
           "id": "turn_8_859",
@@ -3524,9 +3726,19 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "42": {
+      "hiddenAmbushIds": [
+        17,
+        36,
+        102,
+        209,
+        258,
+        259,
+        299
+      ],
       "turnEvents": [
         {
           "id": "turn_8_826",
@@ -3644,9 +3856,20 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "43": {
+      "hiddenAmbushIds": [
+        211,
+        261,
+        280,
+        296,
+        297,
+        298,
+        299,
+        300
+      ],
       "turnEvents": [
         {
           "id": "turn_10_866",
@@ -3693,9 +3916,11 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "44": {
+      "hiddenAmbushIds": [],
       "turnEvents": [],
       "zoneEvents": [
         {
@@ -3864,9 +4089,11 @@
           ]
         }
       ],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "47": {
+      "hiddenAmbushIds": [],
       "turnEvents": [
         {
           "id": "turn_5_671",
@@ -3946,9 +4173,19 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "48": {
+      "hiddenAmbushIds": [
+        83,
+        170,
+        294,
+        295,
+        296,
+        297,
+        298
+      ],
       "turnEvents": [],
       "zoneEvents": [
         {
@@ -4009,9 +4246,41 @@
           ]
         }
       ],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": [
+        {
+          "id": "adj_372_18_731",
+          "gidA": 372,
+          "gidB": 18,
+          "actions": [
+            {
+              "op": "dialogue",
+              "lines": [
+                "曹仁，久違了．"
+              ]
+            },
+            {
+              "op": "exp",
+              "amount": 50
+            },
+            {
+              "op": "retreat_units",
+              "generalIds": [
+                18
+              ]
+            }
+          ]
+        }
+      ]
     },
     "49": {
+      "hiddenAmbushIds": [
+        67,
+        295,
+        296,
+        297,
+        298
+      ],
       "turnEvents": [
         {
           "id": "turn_8_520",
@@ -4054,9 +4323,16 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "50": {
+      "hiddenAmbushIds": [
+        297,
+        298,
+        299,
+        300
+      ],
       "turnEvents": [
         {
           "id": "turn_10_715",
@@ -4586,9 +4862,24 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "51": {
+      "hiddenAmbushIds": [
+        115,
+        217,
+        292,
+        293,
+        294,
+        295,
+        296,
+        297,
+        298,
+        299,
+        300,
+        301
+      ],
       "turnEvents": [
         {
           "id": "turn_8_562",
@@ -4662,9 +4953,11 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "52": {
+      "hiddenAmbushIds": [],
       "turnEvents": [],
       "zoneEvents": [
         {
@@ -4737,9 +5030,11 @@
           ]
         }
       ],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "53": {
+      "hiddenAmbushIds": [],
       "turnEvents": [
         {
           "id": "turn_30_810",
@@ -4755,9 +5050,11 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "54": {
+      "hiddenAmbushIds": [],
       "turnEvents": [
         {
           "id": "turn_60_1268",
@@ -4824,9 +5121,11 @@
           ]
         }
       ],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "56": {
+      "hiddenAmbushIds": [],
       "turnEvents": [
         {
           "id": "turn_12_688",
@@ -4861,9 +5160,38 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
+    },
+    "57": {
+      "hiddenAmbushIds": [],
+      "turnEvents": [],
+      "zoneEvents": [],
+      "specialEvents": [],
+      "adjacentEvents": [
+        {
+          "id": "adj_1_79_934",
+          "gidA": 1,
+          "gidB": 79,
+          "actions": [
+            {
+              "op": "dialogue",
+              "lines": [
+                "曹丕皇上危險！在洛陽頂住劉備軍！"
+              ]
+            },
+            {
+              "op": "retreat_units",
+              "generalIds": [
+                79
+              ]
+            }
+          ]
+        }
+      ]
     },
     "59": {
+      "hiddenAmbushIds": [],
       "turnEvents": [
         {
           "id": "turn_8_979",
@@ -5000,9 +5328,11 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     },
     "60": {
+      "hiddenAmbushIds": [],
       "turnEvents": [
         {
           "id": "turn_4_1156",
@@ -5476,7 +5806,8 @@
         }
       ],
       "zoneEvents": [],
-      "specialEvents": []
+      "specialEvents": [],
+      "adjacentEvents": []
     }
   }
 }
