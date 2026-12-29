@@ -1,5 +1,5 @@
 import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=33';
-import { Reko3Renderer } from './renderer.js?v=65';
+import { Reko3Renderer } from './renderer.js?v=78';
 import { BattleEngine } from './engine/battle.js?v=72';
 import { UNIT_CLASSES } from './engine/classes.js?v=40';
 import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=38';

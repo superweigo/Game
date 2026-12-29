@@ -394,7 +394,15 @@ export class Reko3Renderer {
       const flipWest = horizDir === 'W';
       const nsBob = u.isMoving && (u.dir === 'N' || u.dir === 'S') ? (animFrame === 0 ? -1 : 1) : 0;
       const drawY = dy + nsBob;
-      if (u.confused && specialSpritesImg) {
+      if (u.confused && unitSpriteImg) {
+        // 4x HD-2D HEXZCHR.R3 Row 43 (player/ally) & Row 44 (enemy) confused dust-cloud tumbling sprite!
+        const cRow = u.faction === 'enemy' ? 44 : 43;
+        const cFrame = Math.floor(tick / 10) % 2;
+        const cFb = cFrame * 64;
+        const cSy = cRow * 16 * uScale;
+        ctx.drawImage(unitSpriteImg, cFb * uScale, cSy, 32 * uScale, 16 * uScale, dx, drawY, 32, 16);
+        ctx.drawImage(unitSpriteImg, (cFb + 32) * uScale, cSy, 32 * uScale, 16 * uScale, dx, drawY + 16, 32, 16);
+      } else if (u.confused && specialSpritesImg) {
         const cRow = u.faction === 'enemy' ? 6 : 5;
         const cFrame = Math.floor(tick / 10) % 2;
         ctx.drawImage(specialSpritesImg, cFrame * 32, cRow * 32, 32, 32, dx, drawY, 32, 32);
@@ -413,8 +421,8 @@ export class Reko3Renderer {
       }
       ctx.restore();
 
-      // Authentic 1995 REKO3 HEXZCHR #41 roaring pixel flames + HD-2D ember glow for burning units!
-      if ((u.burning || 0) > 0 && specialSpritesImg) {
+      // Authentic 1995 REKO3 HEXZCHR #41 4x HD-2D roaring flames + ember glow for burning units!
+      if ((u.burning || 0) > 0 && (unitSpriteImg || specialSpritesImg)) {
         const fFrame = Math.floor(tick / 6) % 2;
         ctx.save();
         if (uiState.visualMode !== 'sharp') {
@@ -427,7 +435,14 @@ export class Reko3Renderer {
           ctx.globalCompositeOperation = 'source-over';
         }
         ctx.globalAlpha = 0.88;
-        ctx.drawImage(specialSpritesImg, fFrame * 32, 3 * 32, 32, 32, dx, dy, 32, 32);
+        if (unitSpriteImg) {
+          const fFb = fFrame * 64;
+          const fSy = 41 * 16 * uScale;
+          ctx.drawImage(unitSpriteImg, fFb * uScale, fSy, 32 * uScale, 16 * uScale, dx, dy, 32, 16);
+          ctx.drawImage(unitSpriteImg, (fFb + 32) * uScale, fSy, 32 * uScale, 16 * uScale, dx, dy + 16, 32, 16);
+        } else {
+          ctx.drawImage(specialSpritesImg, fFrame * 32, 3 * 32, 32, 32, dx, dy, 32, 32);
+        }
         ctx.restore();
       }
     }
@@ -1756,11 +1771,19 @@ export class Reko3Renderer {
           ctx.fillRect(ax + 1, ay + 3, 2, 2);
         }
       } else if (fx.element === 'confuse') {
-        // Authentic REKO3 假情報/偽兵/偽裝: purple/gold dizzy swirl + tumbling dust flash!
-        if (specialSpritesImg && fx.tick > fx.maxTick * 0.45) {
+        // Authentic REKO3 假情報/偽兵/偽裝: 4x HD-2D Row 44 tumbling dust flash + dizzy swirl!
+        if (fx.tick > fx.maxTick * 0.45) {
           const cFr = Math.floor(fx.tick / 5) % 2;
-          ctx.globalAlpha = 0.85;
-          ctx.drawImage(specialSpritesImg, cFr * 32, 6 * 32, 32, 32, tx, ty, 32, 32);
+          ctx.globalAlpha = 0.88;
+          if (unitSpriteImg) {
+            const uScale = unitSpriteImg.width / 128;
+            const cFb = cFr * 64;
+            const cSy = 44 * 16 * uScale;
+            ctx.drawImage(unitSpriteImg, cFb * uScale, cSy, 32 * uScale, 16 * uScale, tx, ty, 32, 16);
+            ctx.drawImage(unitSpriteImg, (cFb + 32) * uScale, cSy, 32 * uScale, 16 * uScale, tx, ty + 16, 32, 16);
+          } else if (specialSpritesImg) {
+            ctx.drawImage(specialSpritesImg, cFr * 32, 6 * 32, 32, 32, tx, ty, 32, 32);
+          }
           ctx.globalAlpha = 1;
         }
         for (let i = 0; i < 6; i++) {
