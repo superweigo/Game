@@ -5,9 +5,9 @@ import { UNIT_CLASSES } from './engine/classes.js?v=40';
 import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=38';
 import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=61';
 import { STAGES } from './engine/stages.js?v=69';
-import { CampController } from './camp.js?v=73';
+import { CampController } from './camp.js?v=76';
 import { WorldMapController } from './worldmap.js?v=53';
-import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=74';
+import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=76';
 import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=54';
 import { Reko3Audio } from './audio.js?v=33';
 import { saveStore } from './save_store.js?v=33';
@@ -458,9 +458,11 @@ async function main() {
     }
     if (!anchor) anchor = ui.selectedUnit || ui.aiActiveUnit || null;
     if (!anchor) return 'bottom';
-    const sy = anchor.hy * 32 - ui.camY;
-    if (sy < vp.h * 0.5) return 'bottom';
-    return 'top';
+    const sy = anchor.hy * 32 + 16 - ui.camY;
+    // Authentic 1995 REKO3: When unit is in upper half -> bottom box; when in lower half (or mid-lower of map) -> top box!
+    if (sy > vp.h * 0.52) return 'top';
+    if (sy < vp.h * 0.44) return 'bottom';
+    return anchor.hy >= (engine?.rows || 12) * 0.5 ? 'top' : 'bottom';
   }
 
   function openVictoryConditionModal() {

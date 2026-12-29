@@ -1770,13 +1770,19 @@ export class CampController {
         return;
       } else if (this.activeDialogue.askStoryBranch) {
         const br = this.activeDialogue.askStoryBranch;
-        if (this.hit(p, { x: 256, y: 214, w: 56, h: 24 })) {
+        const mv = CAMP_LAYOUT.MAIN_VIEW;
+        const cbx = mv.x + 56;
+        const cby = mv.y + 152;
+        const cbw = 400;
+        if (this.hit(p, { x: cbx + 14, y: cby + 16, w: cbw - 28, h: 32 })) {
           this.activeDialogue = null;
+          this.audio?.sfxSelect();
           if (br.onYes) br.onYes();
           return;
         }
-        if (this.hit(p, { x: 320, y: 214, w: 56, h: 24 })) {
+        if (this.hit(p, { x: cbx + 14, y: cby + 56, w: cbw - 28, h: 32 })) {
           this.activeDialogue = null;
+          this.audio?.sfxSelect();
           if (br.onNo) br.onNo();
           return;
         }
@@ -2883,9 +2889,12 @@ export class CampController {
       if (this.stageIndex === 2 && !this.campaignFlags?.ch1FirstRoute) {
         this.dialogueAlpha = 0;
         this.activeDialogue = {
-          generalId: null,
-          text: '簡雍：「主公，去界橋的話，從平原走有兩條路，一條經過廣川，一條經過信都城．」\n關羽：「兄長，你要走廣川這條路，還是走信都城這條路？」\n【是】走信都城（對陣淳于瓊，勝後藩宮加入、城內有道具屋）\n【否】走廣川（對陣逢紀，關羽單挑逢紀，勝後韓英・郭適加入）',
+          generalId: 1,
+          onWorldMap: true,
+          text: '兄長，從平原去界橋有廣川與信都城兩條路．\n你要走廣川這條路，還是走信都城這條路？',
           askStoryBranch: {
+            yesLabel: '走信都城（對陣淳于瓊・藩宮加入・城內有道具屋）',
+            noLabel: '走廣川（對陣逢紀・關羽單挑・韓英郭適加入）',
             onYes: () => {
               this.campaignFlags.ch1FirstRoute = 'xindu';
               this.stageIndex = 2;
@@ -2903,9 +2912,12 @@ export class CampController {
       if (this.stageIndex === 3 && !this.campaignFlags?.ch1Route) {
         this.dialogueAlpha = 0;
         this.activeDialogue = {
-          generalId: null,
-          text: '簡雍：「這裡到界橋有兩條路，一條經過清河，另一條經過巨鹿．」\n張飛：「大哥，清河和巨鹿，你選擇哪條路？快決定吧．」\n【是】通過清河（對陣麴義，趙雲援軍，突破後直抵界橋）\n【否】通過巨鹿（對陣張郃，關純・耿武加入，突破後直抵界橋）',
+          generalId: 2,
+          onWorldMap: true,
+          text: '大哥，這裡到界橋有清河與巨鹿兩條路．\n清河和巨鹿，你選擇哪條路？快決定吧．',
           askStoryBranch: {
+            yesLabel: '通過清河（對陣麴義・趙雲援軍→直抵界橋）',
+            noLabel: '通過巨鹿（對陣張郃・關純耿武→直抵界橋）',
             onYes: () => {
               this.campaignFlags.ch1Route = 'qinghe';
               this.stageIndex = 3;
@@ -3115,6 +3127,9 @@ export class CampController {
       }
 
       if (this.subView === 'MAP' && this.activeDialogue) {
+        if (this.activeDialogue.onWorldMap && worldMapImg) {
+          ctx.drawImage(worldMapImg, 0, 0, worldMapImg.width, worldMapImg.height, mv.x + 1, mv.y + 1, 512, 320);
+        }
         this.renderCampDialogue(renderer, mv, this.activeDialogue);
       } else if (this.subView === 'STORY_INFO') {
         this.renderStoryInfo(renderer, mv);
@@ -3123,6 +3138,9 @@ export class CampController {
       } else if (this.subView === 'INDOOR_ROOM') {
         this.renderIndoorRoom(renderer, mv, campNpcsImg, indoorMaps);
         if (this.activeDialogue) {
+          if (this.activeDialogue.onWorldMap && worldMapImg) {
+            ctx.drawImage(worldMapImg, 0, 0, worldMapImg.width, worldMapImg.height, mv.x + 1, mv.y + 1, 512, 320);
+          }
           this.renderCampDialogue(renderer, mv, this.activeDialogue);
         }
       } else if (this.subView === 'MUSIC_ROOM') {
@@ -3488,7 +3506,75 @@ export class CampController {
       ctx.restore();
       return;
     }
-    if (d.askCheat || d.askPreMarchSave || d.askPreBattleExchange || d.askStoryBranch) {
+    if (d.askStoryBranch) {
+      // Authentic 1995 REKO3 Named Route/Story Choice UI:
+      // Top wide dialogue box with speaker portrait + Bottom dedicated named option buttons (NO generic 是/否 clipping!)
+      const br = d.askStoryBranch;
+      const rawLines = String(d.text || '').split('\n');
+      let yesLabel = br.yesLabel || null;
+      let noLabel = br.noLabel || null;
+      const promptLines = [];
+      for (const ln of rawLines) {
+        if (ln.startsWith('【是】')) {
+          if (!yesLabel) yesLabel = ln.slice(3).trim();
+        } else if (ln.startsWith('【否】')) {
+          if (!noLabel) noLabel = ln.slice(3).trim();
+        } else {
+          promptLines.push(ln);
+        }
+      }
+      yesLabel = yesLabel || '　是　';
+      noLabel = noLabel || '　否　';
+
+      const bx = mv.x + 26;
+      const by = mv.y + 44;
+      const bw = 460;
+      const bh = 96;
+      renderer.drawKoeiPopup(bx, by, bw, bh);
+      const speaker = d.generalId !== null && d.generalId !== undefined ? this.generals[d.generalId] : null;
+      const face = speaker ? this.getFace(speaker.faceId) : null;
+      let tx = bx + 16;
+      if (face) {
+        ctx.drawImage(face, 0, 0, face.width, face.height, bx + 12, by + 12, 56, 70);
+        ctx.strokeStyle = '#88ccff';
+        ctx.strokeRect(bx + 12, by + 12, 56, 70);
+        tx = bx + 80;
+      }
+      if (speaker) {
+        renderer.drawText(speaker.name, tx, by + 12, UI_COLORS.TEXT_YELLOW, 14);
+      }
+      renderer.drawWrappedText(
+        promptLines.join('\n'),
+        tx,
+        speaker ? by + 34 : by + 16,
+        bx + bw - tx - 14,
+        19,
+        UI_COLORS.TEXT_WHITE,
+        13,
+        3
+      );
+
+      const cbx = mv.x + 56;
+      const cby = mv.y + 152;
+      const cbw = 400;
+      const cbh = 104;
+      renderer.drawKoeiPopup(cbx, cby, cbw, cbh);
+      const optBtns = [
+        { y: cby + 16, label: yesLabel },
+        { y: cby + 56, label: noLabel },
+      ];
+      for (const ob of optBtns) {
+        ctx.fillStyle = '#2d4b7a';
+        ctx.fillRect(cbx + 14, ob.y, cbw - 28, 32);
+        ctx.strokeStyle = '#d8c888';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(cbx + 14.5, ob.y + 0.5, cbw - 29, 31);
+        renderer.drawCenteredText(ob.label, cbx + cbw / 2, ob.y + 9, UI_COLORS.TEXT_YELLOW, 13);
+      }
+      ctx.restore();
+      return;
+    }
+    if (d.askCheat || d.askPreMarchSave || d.askPreBattleExchange) {
       const bx = mv.x + 128;
       const by = mv.y + 104;
       const bw = 258;

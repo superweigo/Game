@@ -1,0 +1,270 @@
+{
+  "binary": "original/DFORCE/DFORCE.ORI",
+  "size_bytes": 137792,
+  "mz_header_bytes": 32,
+  "unique_near_call_targets": 275,
+  "top_functions": [
+    {
+      "cs_offset": "0x0328",
+      "file_offset": "0x00348",
+      "call_count": 101
+    },
+    {
+      "cs_offset": "0x350a",
+      "file_offset": "0x0352a",
+      "call_count": 42
+    },
+    {
+      "cs_offset": "0x3528",
+      "file_offset": "0x03548",
+      "call_count": 36
+    },
+    {
+      "cs_offset": "0x817e",
+      "file_offset": "0x0819e",
+      "call_count": 30
+    },
+    {
+      "cs_offset": "0x31e2",
+      "file_offset": "0x03202",
+      "call_count": 28
+    },
+    {
+      "cs_offset": "0x31d8",
+      "file_offset": "0x031f8",
+      "call_count": 28
+    },
+    {
+      "cs_offset": "0x01bc",
+      "file_offset": "0x001dc",
+      "call_count": 23
+    },
+    {
+      "cs_offset": "0x82aa",
+      "file_offset": "0x082ca",
+      "call_count": 17
+    },
+    {
+      "cs_offset": "0x01e7",
+      "file_offset": "0x00207",
+      "call_count": 11
+    },
+    {
+      "cs_offset": "0x194c",
+      "file_offset": "0x0196c",
+      "call_count": 11
+    },
+    {
+      "cs_offset": "0x6f65",
+      "file_offset": "0x06f85",
+      "call_count": 11
+    },
+    {
+      "cs_offset": "0x4051",
+      "file_offset": "0x04071",
+      "call_count": 10
+    },
+    {
+      "cs_offset": "0x356e",
+      "file_offset": "0x0358e",
+      "call_count": 9
+    },
+    {
+      "cs_offset": "0x358c",
+      "file_offset": "0x035ac",
+      "call_count": 8
+    },
+    {
+      "cs_offset": "0x5e3e",
+      "file_offset": "0x05e5e",
+      "call_count": 8
+    },
+    {
+      "cs_offset": "0x5e56",
+      "file_offset": "0x05e76",
+      "call_count": 8
+    },
+    {
+      "cs_offset": "0x7dc7",
+      "file_offset": "0x07de7",
+      "call_count": 8
+    },
+    {
+      "cs_offset": "0x8376",
+      "file_offset": "0x08396",
+      "call_count": 8
+    },
+    {
+      "cs_offset": "0x1933",
+      "file_offset": "0x01953",
+      "call_count": 7
+    },
+    {
+      "cs_offset": "0x567c",
+      "file_offset": "0x0569c",
+      "call_count": 7
+    },
+    {
+      "cs_offset": "0x5692",
+      "file_offset": "0x056b2",
+      "call_count": 7
+    },
+    {
+      "cs_offset": "0x56a8",
+      "file_offset": "0x056c8",
+      "call_count": 7
+    },
+    {
+      "cs_offset": "0x56be",
+      "file_offset": "0x056de",
+      "call_count": 7
+    },
+    {
+      "cs_offset": "0x357d",
+      "file_offset": "0x0359d",
+      "call_count": 6
+    },
+    {
+      "cs_offset": "0x3f9e",
+      "file_offset": "0x03fbe",
+      "call_count": 6
+    },
+    {
+      "cs_offset": "0x6071",
+      "file_offset": "0x06091",
+      "call_count": 6
+    },
+    {
+      "cs_offset": "0x5dee",
+      "file_offset": "0x05e0e",
+      "call_count": 6
+    },
+    {
+      "cs_offset": "0x5e16",
+      "file_offset": "0x05e36",
+      "call_count": 6
+    },
+    {
+      "cs_offset": "0x8ca2",
+      "file_offset": "0x08cc2",
+      "call_count": 6
+    },
+    {
+      "cs_offset": "0x033c",
+      "file_offset": "0x0035c",
+      "call_count": 5
+    },
+    {
+      "cs_offset": "0x38f7",
+      "file_offset": "0x03917",
+      "call_count": 5
+    },
+    {
+      "cs_offset": "0x5e9a",
+      "file_offset": "0x05eba",
+      "call_count": 5
+    },
+    {
+      "cs_offset": "0x41ec",
+      "file_offset": "0x0420c",
+      "call_count": 5
+    },
+    {
+      "cs_offset": "0x6a81",
+      "file_offset": "0x06aa1",
+      "call_count": 5
+    },
+    {
+      "cs_offset": "0x8b39",
+      "file_offset": "0x08b59",
+      "call_count": 5
+    },
+    {
+      "cs_offset": "0x926b",
+      "file_offset": "0x0928b",
+      "call_count": 5
+    },
+    {
+      "cs_offset": "0x3532",
+      "file_offset": "0x03552",
+      "call_count": 4
+    },
+    {
+      "cs_offset": "0x5e65",
+      "file_offset": "0x05e85",
+      "call_count": 4
+    },
+    {
+      "cs_offset": "0x7555",
+      "file_offset": "0x07575",
+      "call_count": 4
+    },
+    {
+      "cs_offset": "0x7a53",
+      "file_offset": "0x07a73",
+      "call_count": 4
+    }
+  ],
+  "verified_data_tables": {
+    "item_prices_71x4": {
+      "file_offset": "0x057ea",
+      "entries": 71,
+      "entry_bytes": 4,
+      "desc": "71 items (u16 buy_price, u16 sell_price)"
+    },
+    "weapon_atk_36": {
+      "file_offset": "0x059e8",
+      "entries": 36,
+      "entry_bytes": 1,
+      "desc": "Items 0..35 ATK bonus"
+    },
+    "weapon_def_36": {
+      "file_offset": "0x05a0f",
+      "entries": 36,
+      "entry_bytes": 1,
+      "desc": "Items 0..35 DEF bonus"
+    },
+    "weapon_range_71": {
+      "file_offset": "0x05a40",
+      "entries": 71,
+      "entry_bytes": 1,
+      "desc": "Items 0..70 attack range (bows 2-3, photon/H-book 3, mg/mouse 2)"
+    },
+    "item_shops_10x6": {
+      "file_offset": "0x09f43",
+      "entries": 10,
+      "entry_bytes": 9,
+      "desc": "10 original Item Shops (CALL + 6 item IDs)"
+    },
+    "weapon_shops_10x6": {
+      "file_offset": "0x09f9d",
+      "entries": 10,
+      "entry_bytes": 9,
+      "desc": "10 original Weapon Shops (CALL + 6 weapon IDs)"
+    },
+    "spell_learn_12": {
+      "file_offset": "0x0adbb",
+      "entries": 12,
+      "entry_bytes": 23,
+      "desc": "12 ally spell learning tables"
+    },
+    "shop_event_dispatcher": {
+      "file_offset": "0x18ce6",
+      "entries": 20,
+      "entry_bytes": 12,
+      "desc": "Story-progress dispatcher for 10 weapon + 10 item shops"
+    },
+    "spell_levels_40x3": {
+      "file_offset": "0x05a94",
+      "entries": 40,
+      "entry_bytes": 3,
+      "desc": "40 spell-level structs (cast_range, aoe_radius, mp_cost)"
+    },
+    "spell_index_18x2": {
+      "file_offset": "0x05b0f",
+      "entries": 18,
+      "entry_bytes": 2,
+      "desc": "18 spells (start_record, max_level)"
+    }
+  }
+}

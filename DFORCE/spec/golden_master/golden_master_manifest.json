@@ -1,0 +1,145 @@
+{
+  "description": "1995 Dragon Force (光明戰史) Golden Master Visual & Asset Baseline",
+  "verified_checkpoints": 15,
+  "records": [
+    {
+      "path": "assets/images/pcx360/pcx360_00.png",
+      "size": [
+        360,
+        240
+      ],
+      "bytes": 63813,
+      "sha256": "7e5194395dd3a7fe"
+    },
+    {
+      "path": "assets/images/pcx360/pcx360_04.png",
+      "size": [
+        360,
+        240
+      ],
+      "bytes": 29074,
+      "sha256": "c12e0c11c0e7fb72"
+    },
+    {
+      "path": "assets/images/pcx360/pcx360_05.png",
+      "size": [
+        360,
+        240
+      ],
+      "bytes": 29559,
+      "sha256": "2d3058cd896c141b"
+    },
+    {
+      "path": "assets/images/bigmap/bigmap_640x400.png",
+      "size": [
+        640,
+        400
+      ],
+      "bytes": 176239,
+      "sha256": "43e392e915ee4423"
+    },
+    {
+      "path": "assets/images/bmap1/bmap1_01.png",
+      "size": [
+        360,
+        144
+      ],
+      "bytes": 33270,
+      "sha256": "870866da35263c79"
+    },
+    {
+      "path": "assets/images/face1/face1_01.png",
+      "size": [
+        64,
+        128
+      ],
+      "bytes": 3936,
+      "sha256": "1597b7cb39c7bbf9"
+    },
+    {
+      "path": "assets/images/face2/face2_28.png",
+      "size": [
+        64,
+        128
+      ],
+      "bytes": 3046,
+      "sha256": "a03b6f68619c0878"
+    },
+    {
+      "path": "assets/images/face2/face2_29.png",
+      "size": [
+        64,
+        128
+      ],
+      "bytes": 3526,
+      "sha256": "25349826af1e1635"
+    },
+    {
+      "path": "assets/images/face2/face2_30.png",
+      "size": [
+        64,
+        128
+      ],
+      "bytes": 3265,
+      "sha256": "4cbec9c9930dd83b"
+    },
+    {
+      "path": "assets/images/face2/face2_32.png",
+      "size": [
+        64,
+        128
+      ],
+      "bytes": 2886,
+      "sha256": "6854d36062d44565"
+    },
+    {
+      "path": "assets/images/face2/face2_33.png",
+      "size": [
+        64,
+        128
+      ],
+      "bytes": 2915,
+      "sha256": "6822dcff309e319e"
+    },
+    {
+      "path": "assets/images/face2/face2_39.png",
+      "size": [
+        64,
+        128
+      ],
+      "bytes": 4010,
+      "sha256": "0c38a5d95715c4c9"
+    },
+    {
+      "path": "assets/images/ui_raw/dos_cursor.png",
+      "size": [
+        24,
+        24
+      ],
+      "bytes": 201,
+      "sha256": "0eaaec271250b079"
+    },
+    {
+      "path": "assets/images/ui_raw/pause_sheet.png",
+      "size": [
+        64,
+        16
+      ],
+      "bytes": 588,
+      "sha256": "ad575c174fd003a7"
+    },
+    {
+      "path": "assets/images/ui_raw/staut_sheet.png",
+      "size": [
+        240,
+        16
+      ],
+      "bytes": 685,
+      "sha256": "93bdbfaf3c229202"
+    }
+  ],
+  "audio_bgm_count": 27,
+  "audio_sfx_count": 108,
+  "movie_dfmov_count": 6,
+  "hd_assets_count": 1050
+}

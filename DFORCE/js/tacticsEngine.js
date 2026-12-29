@@ -919,6 +919,27 @@ export class TacticsEngine {
       def.sleepTurns = 1;
       this.addLog(`！${att.name} 發動【${INNATE_SKILL_NAMES[sid]}】震暈了 ${def.name}！`);
     }
+    // Authentic TALK.BLK weapon special traits (#23 毒蛾小刀, #24 惡魔小刀, #28 誘惑之劍, #33 破邪之劍, #35 雙刃劍)
+    if (wAtt) {
+      if (wAtt.item_id === 23 && Math.random() < 0.4) {
+        def.poisonTurns = 3;
+        this.addLog(`！毒蛾小刀劇毒發作，${def.name} 中毒了！`);
+      } else if (wAtt.item_id === 28 && Math.random() < 0.35) {
+        def.sleepTurns = 2;
+        this.addLog(`！誘惑之劍魔力發動，${def.name} 陷入昏迷！`);
+      } else if (wAtt.item_id === 33 && Math.random() < 0.35) {
+        def.silenceTurns = 2;
+        this.addLog(`！破邪之劍封印了 ${def.name} 的法術！`);
+      } else if (wAtt.item_id === 24 && Math.random() < 0.15) {
+        def.hp = 0;
+        def.alive = false;
+        this.addLog(`！惡魔小刀凶兆降臨，${def.name} 立即死亡！`);
+      } else if (wAtt.item_id === 35 && hit.damage > 0 && att.alive) {
+        const recoil = Math.max(1, Math.floor(hit.damage * 0.2));
+        att.hp = Math.max(1, att.hp - recoil);
+        this.addLog(`！雙刃劍反傷 ${att.name} ${recoil} 點生命！`);
+      }
+    }
   }
 
   resolvePhysicalAttack(attacker, defender) {
@@ -1038,11 +1059,13 @@ export class TacticsEngine {
     // Authentic AGI-based evasion & blind accuracy check
     const agiDiff = (def.agi || 5) - (att.agi || 5);
     const evadeChance = Math.max(0.02, Math.min(0.30, 0.04 + agiDiff * 0.008));
-    if ((att.blindTurns > 0 && Math.random() < 0.45) || Math.random() < evadeChance) {
-      return { damage: 0, crit: false, miss: true };
-    }
     const wAtt = this.getEquippedWeapon(att);
     const wDef = this.getEquippedWeapon(def);
+    // Authentic TALK #22: 魔神斧 (#12) has high miss rate (+15% evade penalty)
+    const axePen = wAtt && wAtt.item_id === 12 ? 0.15 : 0;
+    if ((att.blindTurns > 0 && Math.random() < 0.45) || Math.random() < Math.min(0.5, evadeChance + axePen)) {
+      return { damage: 0, crit: false, miss: true };
+    }
     const effAtk = att.atk + (wAtt ? wAtt.atk_bonus : 0) + att.atkBuff;
     const terrainPct = this.getTerrainDefBonus(def.x, def.y, def.moveType);
     const effDef = Math.floor((def.def + (wDef ? wDef.def_bonus : 0) + def.defBuff) * (1 + terrainPct / 100));
@@ -1051,6 +1074,9 @@ export class TacticsEngine {
     const crit = Math.random() < Math.min(0.38, baseCrit + Math.max(0, -agiDiff) * 0.006);
     const variance = Math.floor(Math.random() * 5) - 2;
     let dmg = Math.max(1, effAtk - Math.floor(effDef / 2) + variance);
+    // Authentic TALK #39: 屠僵屍劍 (#29) 1.5x vs 不死族; 屠龍劍 (#30) 1.5x vs 龍族!
+    if (wAtt && wAtt.item_id === 29 && (def.className || "").includes("不死")) dmg = Math.round(dmg * 1.5);
+    if (wAtt && wAtt.item_id === 30 && ((def.name || "").includes("龍") || (def.className || "").includes("龍"))) dmg = Math.round(dmg * 1.5);
     if (crit) dmg = Math.floor(dmg * 1.5);
     return { damage: dmg, crit, miss: false };
   }
@@ -1281,36 +1307,39 @@ export class TacticsEngine {
       unit.sleepTurns = 0;
       msg = `使用鬧鐘，驅散沉睡狀態！`;
     } else if (id === 41) {
-      unit.poisonTurns = 0; unit.paralyzeTurns = 0; unit.sleepTurns = 0; unit.silenceTurns = 0; unit.blindTurns = 0;
-      const adjEnemy = this.units.find((u) => u.alive && u.faction !== unit.faction && Math.abs(u.x - unit.x) + Math.abs(u.y - unit.y) <= 2);
-      if (adjEnemy) {
-        adjEnemy.hp = Math.max(1, adjEnemy.hp - 25);
-        msg = `使用聖水驅魔！對 ${adjEnemy.name} 造成 25 點神聖傷害！`;
-      } else {
-        const heal = Math.min(unit.hpMax - unit.hp, 18);
-        unit.hp += heal;
-        msg = `使用聖水淨化全身並恢復 ${heal} HP！`;
-      }
+      // Authentic TALK #51: 聖水 cures petrify/paralyze & purifies status!
+      unit.paralyzeTurns = 0; unit.poisonTurns = 0; unit.sleepTurns = 0; unit.silenceTurns = 0; unit.blindTurns = 0;
+      msg = `使用聖水，淨化全身石化與異常狀態！`;
     } else if (id === 42) {
-      unit.defBuff += 10;
-      msg = `使用神秘守護，防禦力大幅上升 (+10)！`;
+      // Authentic TALK #52: 神秘守護 cures 封咒 (silence)!
+      unit.silenceTurns = 0;
+      msg = `使用神秘守護，解除封咒狀態！`;
     } else if (id === 43) {
       unit.inventory.splice(slotIdx, 1);
       unit.acted = true;
       msg = `使用魯拉之葉，部隊瞬間撤退回大地圖！`;
       this.addLog(`${unit.name} ${msg}`);
       return { msg, retreat: true };
-    } else if (id === 44 || id === 45) {
-      const gain = id === 45 ? unit.mpMax - unit.mp : Math.min(unit.mpMax - unit.mp, 20);
+    } else if (id === 44) {
+      const gain = Math.min(unit.mpMax - unit.mp, 20);
       unit.mp += gain;
-      msg = `恢復 ${gain} MP`;
+      msg = `使用魔力之水，恢復 ${gain} MP！`;
+    } else if (id === 45) {
+      // Authentic TALK #55: 賢者之果 restores ALL living allies' HP & MP!
+      for (const a of this.units) {
+        if (a.alive && a.faction === unit.faction) {
+          a.hp = a.hpMax;
+          a.mp = a.mpMax;
+        }
+      }
+      msg = `使用賢者之果，全體我軍 HP 與 MP 完全恢復！`;
     } else if (id >= 46 && id <= 51) {
-      if (id === 46) unit.atk += 3;
-      else if (id === 47 || id === 48) unit.agi += 3;
-      else if (id === 49) unit.def += 3;
-      else if (id === 50) { unit.hpMax += 6; unit.hp += 6; }
-      else if (id === 51) { unit.mpMax += 5; unit.mp += 5; }
-      msg = `使用 ${entry.item_name}，能力永久提升！`;
+      if (id === 46) { unit.atk += 3; msg = `使用力量種子，攻擊力永久 +3！`; }
+      else if (id === 47) { unit.move = Math.min(9, unit.move + 1); msg = `使用速度種子，移動力永久 +1！`; }
+      else if (id === 48) { unit.agi += 3; msg = `使用敏捷種子，敏捷度永久 +3！`; }
+      else if (id === 49) { unit.def += 3; msg = `使用守護種子，防禦力永久 +3！`; }
+      else if (id === 50) { unit.hpMax += 6; unit.hp += 6; msg = `使用生命樹果，生命上限永久 +6！`; }
+      else if (id === 51) { unit.mpMax += 5; unit.mp += 5; msg = `使用神秘之果，法力上限永久 +5！`; }
     } else {
       unit.sleepTurns = 0; unit.silenceTurns = 0; unit.blindTurns = 0;
       unit.poisonTurns = 0; unit.paralyzeTurns = 0;

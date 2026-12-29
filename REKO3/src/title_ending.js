@@ -51,8 +51,15 @@ const OPENING_INTRO_SLIDES = [
   },
 ];
 
-// Authentic 1995 Verbatim SNR0M.R3 Prologue Sequence (開始新遊戲 → 董卓CG → 洛陽宮殿 → 陳留會盟 → 洛陽派兵 → 陳留營帳)
+// Authentic 1995 Verbatim SNR0M.R3 Prologue Sequence (序章標題框 → 董卓CG → 洛陽宮殿 → 陳留會盟 → 洛陽派兵 → 陳留營帳)
 const PROLOGUE_STEPS = [
+  // Phase 0: Authentic SNR0D.R3 Scene 0 Chapter Title Banner Box before animation starts!
+  {
+    type: 'chapter_title',
+    location: '',
+    footer: '序章　群雄起兵討伐董卓',
+    lines: ['序章　群雄起兵討伐董卓'],
+  },
   // Phase 1: Exact match to 1995 DOS Screenshot #2 (inside frame_camp_hd.png, cg_03 top + blue lattice box bottom)
   {
     type: 'cg',
@@ -1267,7 +1274,15 @@ export class TitleEndingController {
       ctx.fillStyle = '#000000';
       ctx.fillRect(mv.x, mv.y, mv.w, mv.h);
 
-      if (step.type === 'cg') {
+      if (step.type === 'chapter_title') {
+        // Authentic 1995 REKO3 SNR0D Scene 0 Chapter Title Banner Box!
+        const bw = 276;
+        const bh = 54;
+        const bx = mv.x + Math.floor((mv.w - bw) / 2);
+        const by = mv.y + Math.floor((mv.h - bh) / 2);
+        renderer.drawKoeiPopup(bx, by, bw, bh);
+        renderer.drawCenteredText(step.lines[0] || step.footer || '序章　群雄起兵討伐董卓', bx + bw / 2, by + 19, UI_COLORS.TEXT_WHITE, 15);
+      } else if (step.type === 'cg') {
         const cgImg = storyCgs[step.cgKey];
         if (cgImg) {
           const dw = 264;
@@ -1326,10 +1341,20 @@ export class TitleEndingController {
         const bw = mv.w - 72;
         const bh = 96;
         const liveActors = (this.cutsceneActors && this.cutsceneActors.length > 0) ? this.cutsceneActors : (step.actors || []);
+        const NAME_TO_ACTOR_ID = {
+          '獻帝': 'emperor', '漢獻帝': 'emperor', '董卓': 'dongzhuo', '董承': 'dongcheng',
+          '李儒': 'liru', '胡軫': 'huzhen', '李肅': 'lisu', '李傕': 'lijue', '郭汜': 'guosi',
+          '曹操': 'caocao', '袁紹': 'yuanshao', '袁術': 'yuanshu', '陶謙': 'taoqian',
+          '孔融': 'kongrong', '公孫瓚': 'gongsun', '劉備': 'liubei', '關羽': 'guanyu',
+          '張飛': 'zhangfei', '華雄': 'huaxiong', '呂布': 'lubu',
+        };
+        const expectedId = step.speakerName ? NAME_TO_ACTOR_ID[step.speakerName] : null;
         const speakingActor =
-          step.generalId !== null && step.generalId !== undefined
+          (step.generalId !== null && step.generalId !== undefined
             ? liveActors.find((a) => a.generalId === step.generalId)
-            : null;
+            : null) ||
+          (expectedId ? liveActors.find((a) => a.id === expectedId) : null) ||
+          null;
         const by =
           step.boxPos === 'top'
             ? mv.y + 12
@@ -1339,7 +1364,7 @@ export class TitleEndingController {
                 ? mv.y + 214
                 : !speakingActor
                   ? mv.y + 214
-                  : (speakingActor.y ?? 160) < 160
+                  : (speakingActor.y ?? 160) < 155
                     ? mv.y + 214
                     : mv.y + 12;
         renderer.drawKoeiPopup(bx, by, bw, bh);

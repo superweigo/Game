@@ -2443,8 +2443,8 @@ function openItemMenu(unit) {
         },
       },
       {
-        label: `移交${adjAllies.length ? `（${adjAllies[0].name}）` : "（無鄰近隊友）"}`, icon: 15,
-        disabled: !adjAllies.length,
+        label: it.equipped ? "移交（裝備中不可移交）" : `移交${adjAllies.length ? `（${adjAllies[0].name}）` : "（無鄰近隊友）"}`, icon: 15,
+        disabled: !!it.equipped || !adjAllies.length,
         fn: () => {
           sub.classList.add("hidden");
           const res = engine.transferItemInBattle(unit, idx, adjAllies[0]);
@@ -2454,7 +2454,7 @@ function openItemMenu(unit) {
         },
       },
       {
-        label: "丟棄", icon: 16, disabled: false,
+        label: it.equipped ? "丟棄（裝備中不可丟棄）" : "丟棄", icon: 16, disabled: !!it.equipped,
         fn: () => {
           engine.discardItemInBattle(unit, idx);
           audio.playSfx(2);
