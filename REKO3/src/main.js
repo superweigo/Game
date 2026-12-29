@@ -5,7 +5,7 @@ import { UNIT_CLASSES } from './engine/classes.js?v=40';
 import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=38';
 import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=61';
 import { STAGES } from './engine/stages.js?v=69';
-import { CampController } from './camp.js?v=76';
+import { CampController } from './camp.js?v=77';
 import { WorldMapController } from './worldmap.js?v=53';
 import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=76';
 import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=54';
@@ -1417,7 +1417,7 @@ async function main() {
           scene = 'TITLE';
           return;
         }
-        // Authentic 1995 REKO3 consecutive battles (NOTE: Stage 2 信都 leads to 清河/巨鹿 route choice, so NEVER bypass branch choices!):
+        // Authentic 1995 REKO3 consecutive battles stay on 中原大地圖 (onWorldMap=true) instead of flashing back to town!
         const CONSECUTIVE_NEXT_STAGES = new Set([0, 6, 18, 28, 38]);
         if (CONSECUTIVE_NEXT_STAGES.has(wonStageId) && !camp.hasStoryBranchChoice(wonStageId)) {
           scene = 'CAMP';
@@ -1426,7 +1426,7 @@ async function main() {
             wonStageId === 0
               ? '汜水關大捷！敵軍退守虎牢關．\n現在儲存嗎？'
               : `大獲全勝！準備進軍下一戰「${camp.getNextStageTitle()}」．\n現在儲存嗎？`;
-          camp.promptPreMarchSave(msg);
+          camp.promptPreMarchSave(msg, true);
           audio.startBgm('camp');
           return;
         }

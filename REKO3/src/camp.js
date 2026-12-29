@@ -3465,10 +3465,11 @@ export class CampController {
     };
   }
 
-  promptPreMarchSave(customText = null) {
+  promptPreMarchSave(customText = null, onWorldMap = false) {
     this.dialogueAlpha = 0;
     this.activeDialogue = {
       generalId: null,
+      onWorldMap: Boolean(onWorldMap),
       text: customText || `即將出征「${this.getNextStageTitle()}」．\n${MAIN_CAMP_STRINGS.saveAsk}`,
       askPreMarchSave: true,
     };
