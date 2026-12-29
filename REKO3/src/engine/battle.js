@@ -2,7 +2,7 @@ import { getTerrain } from './terrain.js?v=40';
 import { UNIT_CLASSES, isInAttackRange } from './classes.js?v=40';
 import { STRATEGIES, CLASS_STRATEGY_LEVELS, canClassLearnStrategy, getLearnedStrategies, isInStrategyRange } from './strategies.js?v=38';
 import { ITEMS, DEFAULT_INVENTORY } from './items.js?v=68';
-import { SnrScriptVM } from './snr_vm.js?v=70';
+import { SnrScriptVM } from './snr_vm.js?v=71';
 import { RETREAT_LINES, HISTORICAL_PERSUASIONS } from './events.js?v=59';
 
 const DIRS = [

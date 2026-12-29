@@ -293,10 +293,14 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 0,
       "shopItems": [
-        "wine",
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1",
+        "fine_wine",
         "bean",
-        "fire_scroll",
-        "whirlpool_scroll"
+        "wheat",
+        "medicine"
       ]
     },
     "3": {
@@ -304,12 +308,14 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 18,
       "shopItems": [
-        "wine",
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1",
+        "fine_wine",
         "bean",
-        "medicine",
-        "fire_scroll",
-        "whirlpool_scroll",
-        "rock_scroll"
+        "wheat",
+        "medicine"
       ]
     },
     "4": {
@@ -317,8 +323,13 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 19,
       "shopItems": [
-        "wine",
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1",
+        "fine_wine",
         "bean",
+        "wheat",
         "medicine"
       ]
     },
@@ -327,9 +338,14 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 9,
       "shopItems": [
-        "wine",
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1",
+        "fine_wine",
         "bean",
-        "fog_scroll"
+        "wheat",
+        "medicine"
       ]
     },
     "6": {
@@ -339,11 +355,7 @@
       "shopItems": [
         "wine",
         "bean",
-        "medicine",
-        "fire_scroll",
-        "whirlpool_scroll",
-        "rock_scroll",
-        "bomb"
+        "fog_scroll"
       ]
     },
     "7": {
@@ -353,9 +365,7 @@
       "shopItems": [
         "wine",
         "bean",
-        "medicine",
-        "calm_scroll",
-        "aid_squad_scroll"
+        "fog_scroll"
       ]
     },
     "8": {
@@ -365,9 +375,7 @@
       "shopItems": [
         "wine",
         "bean",
-        "medicine",
-        "calm_scroll",
-        "aid_squad_scroll"
+        "fog_scroll"
       ]
     },
     "9": {
@@ -377,9 +385,7 @@
       "shopItems": [
         "wine",
         "bean",
-        "medicine",
-        "calm_scroll",
-        "aid_squad_scroll"
+        "fog_scroll"
       ]
     },
     "10": {
@@ -390,8 +396,10 @@
         "wine",
         "bean",
         "medicine",
-        "calm_scroll",
-        "aid_squad_scroll"
+        "fire_scroll",
+        "whirlpool_scroll",
+        "rock_scroll",
+        "bomb"
       ]
     },
     "11": {
@@ -402,8 +410,10 @@
         "wine",
         "bean",
         "medicine",
-        "calm_scroll",
-        "aid_squad_scroll"
+        "fire_scroll",
+        "whirlpool_scroll",
+        "rock_scroll",
+        "bomb"
       ]
     },
     "12": {
@@ -411,13 +421,13 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 12,
       "shopItems": [
-        "spear",
-        "crossbow_item",
-        "barding",
-        "bandit_cert1",
+        "wine",
+        "bean",
+        "medicine",
         "fire_scroll",
         "whirlpool_scroll",
-        "rock_scroll"
+        "rock_scroll",
+        "bomb"
       ]
     },
     "13": {
@@ -425,13 +435,13 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 12,
       "shopItems": [
-        "spear",
-        "crossbow_item",
-        "barding",
-        "bandit_cert1",
+        "wine",
+        "bean",
+        "medicine",
         "fire_scroll",
         "whirlpool_scroll",
-        "rock_scroll"
+        "rock_scroll",
+        "bomb"
       ]
     },
     "14": {
@@ -439,13 +449,11 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 12,
       "shopItems": [
-        "spear",
-        "crossbow_item",
-        "barding",
-        "bandit_cert1",
-        "fire_scroll",
-        "whirlpool_scroll",
-        "rock_scroll"
+        "wine",
+        "bean",
+        "medicine",
+        "calm_scroll",
+        "aid_squad_scroll"
       ]
     },
     "15": {
@@ -453,14 +461,11 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 14,
       "shopItems": [
-        "spear",
-        "crossbow_item",
-        "barding",
-        "bandit_cert1",
         "wine",
-        "fine_wine",
         "bean",
-        "medicine"
+        "medicine",
+        "calm_scroll",
+        "aid_squad_scroll"
       ]
     },
     "16": {
@@ -468,11 +473,11 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 17,
       "shopItems": [
+        "wine",
         "bean",
-        "wheat",
+        "medicine",
         "calm_scroll",
-        "aid_squad_scroll",
-        "bomb"
+        "aid_squad_scroll"
       ]
     },
     "17": {
@@ -480,11 +485,13 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 17,
       "shopItems": [
-        "bean",
-        "wheat",
-        "calm_scroll",
-        "aid_squad_scroll",
-        "bomb"
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1",
+        "fire_scroll",
+        "whirlpool_scroll",
+        "rock_scroll"
       ]
     },
     "18": {
@@ -496,10 +503,9 @@
         "crossbow_item",
         "barding",
         "bandit_cert1",
-        "fine_wine",
-        "bean",
-        "wheat",
-        "medicine"
+        "fire_scroll",
+        "whirlpool_scroll",
+        "rock_scroll"
       ]
     },
     "19": {
@@ -511,10 +517,9 @@
         "crossbow_item",
         "barding",
         "bandit_cert1",
-        "fine_wine",
-        "bean",
-        "wheat",
-        "medicine"
+        "fire_scroll",
+        "whirlpool_scroll",
+        "rock_scroll"
       ]
     },
     "20": {
@@ -526,10 +531,9 @@
         "crossbow_item",
         "barding",
         "bandit_cert1",
-        "fine_wine",
-        "bean",
-        "wheat",
-        "medicine"
+        "fire_scroll",
+        "whirlpool_scroll",
+        "rock_scroll"
       ]
     },
     "21": {
@@ -541,9 +545,9 @@
         "crossbow_item",
         "barding",
         "bandit_cert1",
+        "wine",
         "fine_wine",
         "bean",
-        "wheat",
         "medicine"
       ]
     },
@@ -552,12 +556,14 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 22,
       "shopItems": [
-        "fire_scroll",
-        "fire_dragon_scroll",
-        "whirlpool_scroll",
-        "torrent_scroll",
-        "rock_scroll",
-        "landslide_scroll"
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1",
+        "wine",
+        "fine_wine",
+        "bean",
+        "medicine"
       ]
     },
     "23": {
@@ -565,12 +571,14 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 22,
       "shopItems": [
-        "fire_scroll",
-        "fire_dragon_scroll",
-        "whirlpool_scroll",
-        "torrent_scroll",
-        "rock_scroll",
-        "landslide_scroll"
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1",
+        "wine",
+        "fine_wine",
+        "bean",
+        "medicine"
       ]
     },
     "24": {
@@ -582,9 +590,9 @@
         "crossbow_item",
         "barding",
         "bandit_cert1",
+        "wine",
         "fine_wine",
         "bean",
-        "wheat",
         "medicine"
       ]
     },
@@ -593,14 +601,11 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 23,
       "shopItems": [
-        "spear",
-        "crossbow_item",
-        "barding",
-        "bandit_cert1",
-        "fine_wine",
         "bean",
         "wheat",
-        "medicine"
+        "calm_scroll",
+        "aid_squad_scroll",
+        "bomb"
       ]
     },
     "26": {
@@ -608,11 +613,11 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 24,
       "shopItems": [
-        "fire_scroll",
-        "whirlpool_scroll",
-        "torrent_scroll",
-        "rock_scroll",
-        "fog_scroll"
+        "bean",
+        "wheat",
+        "calm_scroll",
+        "aid_squad_scroll",
+        "bomb"
       ]
     },
     "27": {
@@ -620,13 +625,10 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 25,
       "shopItems": [
-        "spear",
-        "crossbow_item",
-        "barding",
-        "bandit_cert1",
-        "fine_wine",
+        "bean",
         "wheat",
-        "medicine",
+        "calm_scroll",
+        "aid_squad_scroll",
         "bomb"
       ]
     },
@@ -635,12 +637,12 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 26,
       "shopItems": [
-        "fine_wine",
-        "wheat",
+        "wine",
+        "bean",
         "medicine",
-        "herb",
-        "calm_scroll",
-        "aid_squad_scroll"
+        "fire_scroll",
+        "whirlpool_scroll",
+        "rock_scroll"
       ]
     },
     "29": {
@@ -648,11 +650,12 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 31,
       "shopItems": [
-        "fire_dragon_scroll",
-        "torrent_scroll",
-        "landslide_scroll",
-        "fog_scroll",
-        "shower_scroll"
+        "wine",
+        "bean",
+        "medicine",
+        "fire_scroll",
+        "whirlpool_scroll",
+        "rock_scroll"
       ]
     },
     "30": {
@@ -660,11 +663,12 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 31,
       "shopItems": [
-        "fire_dragon_scroll",
-        "torrent_scroll",
-        "landslide_scroll",
-        "fog_scroll",
-        "shower_scroll"
+        "wine",
+        "bean",
+        "medicine",
+        "fire_scroll",
+        "whirlpool_scroll",
+        "rock_scroll"
       ]
     },
     "31": {
@@ -672,11 +676,12 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 31,
       "shopItems": [
-        "fire_dragon_scroll",
-        "torrent_scroll",
-        "landslide_scroll",
-        "fog_scroll",
-        "shower_scroll"
+        "wine",
+        "bean",
+        "medicine",
+        "fire_scroll",
+        "whirlpool_scroll",
+        "rock_scroll"
       ]
     },
     "32": {
@@ -684,11 +689,9 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 31,
       "shopItems": [
-        "fire_dragon_scroll",
-        "torrent_scroll",
-        "landslide_scroll",
-        "fog_scroll",
-        "shower_scroll"
+        "wine",
+        "bean",
+        "medicine"
       ]
     },
     "33": {
@@ -696,14 +699,9 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 38,
       "shopItems": [
-        "chariot_cert",
-        "catapult_cert",
-        "guard_cert",
-        "bandit_cert2",
-        "fire_dragon_scroll",
-        "torrent_scroll",
-        "landslide_scroll",
-        "bomb"
+        "wine",
+        "bean",
+        "medicine"
       ]
     },
     "34": {
@@ -711,12 +709,9 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 40,
       "shopItems": [
-        "fine_wine",
-        "wheat",
-        "herb",
-        "calm_scroll",
-        "vital_scroll",
-        "aid_squad_scroll"
+        "wine",
+        "bean",
+        "medicine"
       ]
     },
     "35": {
@@ -724,12 +719,9 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 40,
       "shopItems": [
-        "fine_wine",
-        "wheat",
-        "herb",
-        "calm_scroll",
-        "vital_scroll",
-        "aid_squad_scroll"
+        "wine",
+        "bean",
+        "medicine"
       ]
     },
     "36": {
@@ -737,12 +729,12 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 44,
       "shopItems": [
-        "calm_scroll",
-        "vital_scroll",
-        "aid_squad_scroll",
-        "aid_unit_scroll",
+        "fire_scroll",
+        "fire_dragon_scroll",
         "whirlpool_scroll",
-        "torrent_scroll"
+        "torrent_scroll",
+        "rock_scroll",
+        "landslide_scroll"
       ]
     },
     "37": {
@@ -750,14 +742,12 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 45,
       "shopItems": [
+        "fire_scroll",
         "fire_dragon_scroll",
+        "whirlpool_scroll",
         "torrent_scroll",
-        "landslide_scroll",
-        "fog_scroll",
-        "shower_scroll",
-        "spear",
-        "crossbow_item",
-        "barding"
+        "rock_scroll",
+        "landslide_scroll"
       ]
     },
     "38": {
@@ -765,11 +755,12 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 47,
       "shopItems": [
+        "fire_scroll",
         "fire_dragon_scroll",
+        "whirlpool_scroll",
+        "torrent_scroll",
         "rock_scroll",
-        "landslide_scroll",
-        "vital_scroll",
-        "aid_unit_scroll"
+        "landslide_scroll"
       ]
     },
     "39": {
@@ -777,11 +768,19 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 47,
       "shopItems": [
-        "fire_dragon_scroll",
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1",
+        "fine_wine",
+        "bean",
+        "wheat",
+        "medicine",
+        "fire_scroll",
+        "whirlpool_scroll",
+        "torrent_scroll",
         "rock_scroll",
-        "landslide_scroll",
-        "vital_scroll",
-        "aid_unit_scroll"
+        "fog_scroll"
       ]
     },
     "40": {
@@ -789,11 +788,19 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 47,
       "shopItems": [
-        "fire_dragon_scroll",
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1",
+        "fine_wine",
+        "bean",
+        "wheat",
+        "medicine",
+        "fire_scroll",
+        "whirlpool_scroll",
+        "torrent_scroll",
         "rock_scroll",
-        "landslide_scroll",
-        "vital_scroll",
-        "aid_unit_scroll"
+        "fog_scroll"
       ]
     },
     "41": {
@@ -801,14 +808,19 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 48,
       "shopItems": [
-        "fine_wine",
-        "wheat",
-        "herb",
-        "fire_dragon_scroll",
         "spear",
         "crossbow_item",
         "barding",
-        "bomb"
+        "bandit_cert1",
+        "fine_wine",
+        "bean",
+        "wheat",
+        "medicine",
+        "fire_scroll",
+        "whirlpool_scroll",
+        "torrent_scroll",
+        "rock_scroll",
+        "fog_scroll"
       ]
     },
     "42": {
@@ -816,14 +828,19 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 48,
       "shopItems": [
-        "fine_wine",
-        "wheat",
-        "herb",
-        "fire_dragon_scroll",
         "spear",
         "crossbow_item",
         "barding",
-        "bomb"
+        "bandit_cert1",
+        "fine_wine",
+        "bean",
+        "wheat",
+        "medicine",
+        "fire_scroll",
+        "whirlpool_scroll",
+        "torrent_scroll",
+        "rock_scroll",
+        "fog_scroll"
       ]
     },
     "43": {
@@ -831,14 +848,17 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 48,
       "shopItems": [
-        "fine_wine",
-        "wheat",
-        "herb",
-        "fire_dragon_scroll",
         "spear",
         "crossbow_item",
         "barding",
-        "bomb"
+        "bandit_cert1",
+        "fine_wine",
+        "wheat",
+        "medicine",
+        "bomb",
+        "herb",
+        "calm_scroll",
+        "aid_squad_scroll"
       ]
     },
     "44": {
@@ -846,14 +866,17 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 48,
       "shopItems": [
-        "fine_wine",
-        "wheat",
-        "herb",
-        "fire_dragon_scroll",
         "spear",
         "crossbow_item",
         "barding",
-        "bomb"
+        "bandit_cert1",
+        "fine_wine",
+        "wheat",
+        "medicine",
+        "bomb",
+        "herb",
+        "calm_scroll",
+        "aid_squad_scroll"
       ]
     },
     "45": {
@@ -861,14 +884,17 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 50,
       "shopItems": [
-        "chariot_cert",
-        "catapult_cert",
-        "guard_cert",
-        "bandit_cert2",
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1",
         "fine_wine",
-        "old_wine",
         "wheat",
-        "herb"
+        "medicine",
+        "bomb",
+        "herb",
+        "calm_scroll",
+        "aid_squad_scroll"
       ]
     },
     "46": {
@@ -876,14 +902,17 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 50,
       "shopItems": [
-        "chariot_cert",
-        "catapult_cert",
-        "guard_cert",
-        "bandit_cert2",
+        "spear",
+        "crossbow_item",
+        "barding",
+        "bandit_cert1",
         "fine_wine",
-        "old_wine",
         "wheat",
-        "herb"
+        "medicine",
+        "bomb",
+        "herb",
+        "calm_scroll",
+        "aid_squad_scroll"
       ]
     },
     "47": {
@@ -891,14 +920,11 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 50,
       "shopItems": [
-        "chariot_cert",
-        "catapult_cert",
-        "guard_cert",
-        "bandit_cert2",
-        "fine_wine",
-        "old_wine",
-        "wheat",
-        "herb"
+        "fire_dragon_scroll",
+        "torrent_scroll",
+        "landslide_scroll",
+        "fog_scroll",
+        "shower_scroll"
       ]
     },
     "48": {
@@ -909,11 +935,8 @@
         "fire_dragon_scroll",
         "torrent_scroll",
         "landslide_scroll",
-        "fine_wine",
-        "wheat",
-        "herb",
-        "aid_unit_scroll",
-        "vital_scroll"
+        "fog_scroll",
+        "shower_scroll"
       ]
     },
     "49": {
@@ -924,11 +947,8 @@
         "fire_dragon_scroll",
         "torrent_scroll",
         "landslide_scroll",
-        "fine_wine",
-        "wheat",
-        "herb",
-        "aid_unit_scroll",
-        "vital_scroll"
+        "fog_scroll",
+        "shower_scroll"
       ]
     },
     "50": {
@@ -936,14 +956,14 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 61,
       "shopItems": [
+        "chariot_cert",
+        "catapult_cert",
+        "guard_cert",
+        "bandit_cert2",
         "fire_dragon_scroll",
         "torrent_scroll",
         "landslide_scroll",
-        "fine_wine",
-        "wheat",
-        "herb",
-        "aid_unit_scroll",
-        "vital_scroll"
+        "bomb"
       ]
     },
     "51": {
@@ -955,10 +975,10 @@
         "catapult_cert",
         "guard_cert",
         "bandit_cert2",
-        "fine_wine",
-        "old_wine",
-        "wheat",
-        "rice"
+        "fire_dragon_scroll",
+        "torrent_scroll",
+        "landslide_scroll",
+        "bomb"
       ]
     },
     "52": {
@@ -970,10 +990,10 @@
         "catapult_cert",
         "guard_cert",
         "bandit_cert2",
-        "fine_wine",
-        "old_wine",
-        "wheat",
-        "rice"
+        "fire_dragon_scroll",
+        "torrent_scroll",
+        "landslide_scroll",
+        "bomb"
       ]
     },
     "53": {
@@ -981,14 +1001,14 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 66,
       "shopItems": [
+        "chariot_cert",
+        "catapult_cert",
+        "guard_cert",
+        "bandit_cert2",
         "fire_dragon_scroll",
         "torrent_scroll",
-        "tsunami_scroll",
         "landslide_scroll",
-        "flash_flood_scroll",
-        "aid_unit_scroll",
-        "vital_scroll",
-        "courage_scroll"
+        "bomb"
       ]
     },
     "54": {
@@ -996,14 +1016,12 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 66,
       "shopItems": [
-        "fire_dragon_scroll",
-        "torrent_scroll",
-        "tsunami_scroll",
-        "landslide_scroll",
-        "flash_flood_scroll",
-        "aid_unit_scroll",
+        "fine_wine",
+        "wheat",
+        "herb",
+        "calm_scroll",
         "vital_scroll",
-        "courage_scroll"
+        "aid_squad_scroll"
       ]
     },
     "55": {
@@ -1011,14 +1029,12 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 66,
       "shopItems": [
-        "fire_dragon_scroll",
-        "torrent_scroll",
-        "tsunami_scroll",
-        "landslide_scroll",
-        "flash_flood_scroll",
-        "aid_unit_scroll",
+        "fine_wine",
+        "wheat",
+        "herb",
+        "calm_scroll",
         "vital_scroll",
-        "courage_scroll"
+        "aid_squad_scroll"
       ]
     },
     "56": {
@@ -1026,14 +1042,12 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 67,
       "shopItems": [
-        "chariot_cert",
-        "catapult_cert",
-        "guard_cert",
-        "bandit_cert2",
-        "fierce_fire_scroll",
-        "old_wine",
-        "rice",
-        "tea"
+        "fine_wine",
+        "wheat",
+        "herb",
+        "calm_scroll",
+        "vital_scroll",
+        "aid_squad_scroll"
       ]
     },
     "57": {
@@ -1041,14 +1055,12 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 67,
       "shopItems": [
-        "chariot_cert",
-        "catapult_cert",
-        "guard_cert",
-        "bandit_cert2",
-        "fierce_fire_scroll",
-        "old_wine",
-        "rice",
-        "tea"
+        "fine_wine",
+        "wheat",
+        "herb",
+        "calm_scroll",
+        "vital_scroll",
+        "aid_squad_scroll"
       ]
     },
     "58": {
@@ -1056,14 +1068,12 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 71,
       "shopItems": [
-        "old_wine",
-        "rice",
-        "tea",
-        "fierce_fire_scroll",
-        "tsunami_scroll",
-        "flash_flood_scroll",
-        "shower_scroll",
-        "storm_scroll"
+        "calm_scroll",
+        "vital_scroll",
+        "aid_squad_scroll",
+        "aid_unit_scroll",
+        "whirlpool_scroll",
+        "torrent_scroll"
       ]
     },
     "59": {
@@ -1071,14 +1081,12 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 71,
       "shopItems": [
-        "old_wine",
-        "rice",
-        "tea",
-        "fierce_fire_scroll",
-        "tsunami_scroll",
-        "flash_flood_scroll",
-        "shower_scroll",
-        "storm_scroll"
+        "calm_scroll",
+        "vital_scroll",
+        "aid_squad_scroll",
+        "aid_unit_scroll",
+        "whirlpool_scroll",
+        "torrent_scroll"
       ]
     },
     "60": {
@@ -1086,14 +1094,22 @@
       "shopPmapId": 11,
       "mainExeShopSlot": 72,
       "shopItems": [
-        "old_wine",
-        "rice",
-        "tea",
-        "aid_army_scroll",
-        "spear",
-        "crossbow_item",
-        "barding",
-        "bandit_cert1"
+        "calm_scroll",
+        "vital_scroll",
+        "aid_squad_scroll",
+        "aid_unit_scroll",
+        "whirlpool_scroll",
+        "torrent_scroll"
+      ]
+    },
+    "61": {
+      "townName": "廣川營帳",
+      "shopPmapId": 11,
+      "shopItems": [
+        "wine",
+        "bean",
+        "fire_scroll",
+        "whirlpool_scroll"
       ]
     }
   },

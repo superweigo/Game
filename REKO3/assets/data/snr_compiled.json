@@ -1,13 +1,14 @@
 {
   "source": "Direct raw binary compilation from SNR0D..4D.R3 + SNR0M..4M.R3 + MAIN.EXE @ 0x3b614",
   "stats": {
-    "battlesWithVmTriggers": 41,
-    "turn": 55,
-    "zone": 19,
+    "battlesWithVmTriggers": 47,
+    "turn": 67,
+    "zone": 21,
     "special": 7,
     "set_ai": 73,
     "set_terrain": 47,
-    "dialogue": 151,
+    "spawn_units": 67,
+    "dialogue": 150,
     "mainExeShopCatalogs": 19
   },
   "shopCatalogs": [
@@ -248,6 +249,15 @@
             {
               "op": "item",
               "itemId": "bandit_cert2"
+            },
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 311,
+                  "faction": "enemy"
+                }
+              ]
             }
           ]
         }
@@ -256,7 +266,39 @@
       "specialEvents": []
     },
     "4": {
-      "turnEvents": [],
+      "turnEvents": [
+        {
+          "id": "turn_3_852",
+          "turn": 3,
+          "actions": [
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 310,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 311,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 312,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 58,
+                  "faction": "ally"
+                },
+                {
+                  "generalId": 57,
+                  "faction": "ally"
+                }
+              ]
+            }
+          ]
+        }
+      ],
       "zoneEvents": [
         {
           "id": "zone_909",
@@ -508,6 +550,15 @@
                   "aiType": "charge"
                 }
               ]
+            },
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 149,
+                  "faction": "ally"
+                }
+              ]
             }
           ]
         }
@@ -742,6 +793,51 @@
                   "aiType": "charge"
                 }
               ]
+            },
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 75,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 79,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 73,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 74,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 294,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 295,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 296,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 337,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 258,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 310,
+                  "faction": "enemy"
+                }
+              ]
             }
           ]
         }
@@ -941,6 +1037,23 @@
                   "aiType": "charge"
                 }
               ]
+            },
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 259,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 277,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 294,
+                  "faction": "enemy"
+                }
+              ]
             }
           ]
         }
@@ -1081,6 +1194,39 @@
                   "aiType": "charge"
                 }
               ]
+            },
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 8,
+                  "faction": "ally"
+                },
+                {
+                  "generalId": 68,
+                  "faction": "ally"
+                },
+                {
+                  "generalId": 61,
+                  "faction": "ally"
+                },
+                {
+                  "generalId": 16,
+                  "faction": "ally"
+                },
+                {
+                  "generalId": 17,
+                  "faction": "ally"
+                },
+                {
+                  "generalId": 18,
+                  "faction": "ally"
+                },
+                {
+                  "generalId": 19,
+                  "faction": "ally"
+                }
+              ]
             }
           ]
         },
@@ -1149,6 +1295,104 @@
         }
       ]
     },
+    "18": {
+      "turnEvents": [
+        {
+          "id": "turn_5_616",
+          "turn": 5,
+          "actions": [
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 102,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 50,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 294,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 295,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 296,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 259,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 260,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 276,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 277,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 278,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 311,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 312,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 329,
+                  "faction": "enemy"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "20": {
+      "turnEvents": [
+        {
+          "id": "turn_8_554",
+          "turn": 8,
+          "actions": [
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 1,
+                  "faction": "ally"
+                },
+                {
+                  "generalId": 127,
+                  "faction": "ally"
+                },
+                {
+                  "generalId": 154,
+                  "faction": "ally"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
     "21": {
       "turnEvents": [
         {
@@ -1159,6 +1403,15 @@
               "op": "dialogue",
               "lines": [
                 "孫乾出現！"
+              ]
+            },
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 63,
+                  "faction": "ally"
+                }
               ]
             }
           ]
@@ -1469,6 +1722,27 @@
                   "generalId": 328,
                   "aiCode": 1,
                   "aiType": "charge"
+                }
+              ]
+            },
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 1,
+                  "faction": "ally"
+                },
+                {
+                  "generalId": 154,
+                  "faction": "ally"
+                },
+                {
+                  "generalId": 82,
+                  "faction": "ally"
+                },
+                {
+                  "generalId": 2,
+                  "faction": "ally"
                 }
               ]
             }
@@ -1802,6 +2076,35 @@
                   "attr": 0
                 }
               ]
+            },
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 127,
+                  "faction": "ally"
+                },
+                {
+                  "generalId": 116,
+                  "faction": "ally"
+                },
+                {
+                  "generalId": 154,
+                  "faction": "ally"
+                },
+                {
+                  "generalId": 1,
+                  "faction": "ally"
+                },
+                {
+                  "generalId": 82,
+                  "faction": "ally"
+                },
+                {
+                  "generalId": 2,
+                  "faction": "ally"
+                }
+              ]
             }
           ]
         }
@@ -1902,6 +2205,33 @@
           ]
         },
         {
+          "id": "turn_8_676",
+          "turn": 8,
+          "actions": [
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 78,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 280,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 281,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 282,
+                  "faction": "enemy"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "id": "turn_30_698",
           "turn": 30,
           "actions": [
@@ -1986,7 +2316,75 @@
       "specialEvents": []
     },
     "28": {
-      "turnEvents": [],
+      "turnEvents": [
+        {
+          "id": "turn_8_531",
+          "turn": 8,
+          "actions": [
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 142,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 161,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 165,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 164,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 147,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 162,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 148,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 166,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 258,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 259,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 292,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 293,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 294,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 295,
+                  "faction": "enemy"
+                }
+              ]
+            }
+          ]
+        }
+      ],
       "zoneEvents": [],
       "specialEvents": [
         {
@@ -2006,6 +2404,67 @@
             {
               "op": "gold",
               "amount": 1000
+            },
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 142,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 161,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 165,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 164,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 147,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 162,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 148,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 166,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 258,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 259,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 292,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 293,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 294,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 295,
+                  "faction": "enemy"
+                }
+              ]
             }
           ]
         }
@@ -2040,7 +2499,39 @@
           ]
         }
       ],
-      "zoneEvents": [],
+      "zoneEvents": [
+        {
+          "id": "zone_883",
+          "actorId": null,
+          "x1": 0,
+          "y1": 5,
+          "x2": 12,
+          "y2": 10,
+          "actions": [
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 177,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 332,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 333,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 340,
+                  "faction": "enemy"
+                }
+              ]
+            }
+          ]
+        }
+      ],
       "specialEvents": []
     },
     "30": {
@@ -2174,6 +2665,23 @@
                   "generalId": 257,
                   "aiCode": 1,
                   "aiType": "charge"
+                }
+              ]
+            },
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 340,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 341,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 342,
+                  "faction": "enemy"
                 }
               ]
             }
@@ -2482,6 +2990,47 @@
                   "aiType": "charge"
                 }
               ]
+            },
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 184,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 166,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 150,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 295,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 296,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 336,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 278,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 340,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 341,
+                  "faction": "enemy"
+                }
+              ]
             }
           ]
         }
@@ -2570,6 +3119,43 @@
                   "aiType": "charge"
                 }
               ]
+            },
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 166,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 150,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 295,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 296,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 336,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 278,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 340,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 341,
+                  "faction": "enemy"
+                }
+              ]
             }
           ]
         }
@@ -2650,7 +3236,47 @@
           ]
         }
       ],
-      "zoneEvents": [],
+      "zoneEvents": [
+        {
+          "id": "zone_559",
+          "actorId": null,
+          "x1": 14,
+          "y1": 1,
+          "x2": 17,
+          "y2": 17,
+          "actions": [
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 189,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 203,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 294,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 295,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 296,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 297,
+                  "faction": "enemy"
+                }
+              ]
+            }
+          ]
+        }
+      ],
       "specialEvents": []
     },
     "38": {
@@ -2676,6 +3302,81 @@
                   "generalId": 276,
                   "aiCode": 1,
                   "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "39": {
+      "turnEvents": [
+        {
+          "id": "turn_5_835",
+          "turn": 5,
+          "actions": [
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 340,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 341,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 336,
+                  "faction": "enemy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_10_851",
+          "turn": 10,
+          "actions": [
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 342,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 343,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 337,
+                  "faction": "enemy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_15_867",
+          "turn": 15,
+          "actions": [
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 332,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 333,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 338,
+                  "faction": "enemy"
                 }
               ]
             }
@@ -2785,6 +3486,39 @@
                   "aiType": "charge"
                 }
               ]
+            },
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 78,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 251,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 296,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 297,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 298,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 258,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 275,
+                  "faction": "enemy"
+                }
+              ]
             }
           ]
         }
@@ -2870,6 +3604,88 @@
                   "generalId": 257,
                   "aiCode": 1,
                   "aiType": "charge"
+                }
+              ]
+            },
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 17,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 102,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 209,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 36,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 258,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 259,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 299,
+                  "faction": "enemy"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "43": {
+      "turnEvents": [
+        {
+          "id": "turn_10_866",
+          "turn": 10,
+          "actions": [
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 211,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 261,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 280,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 296,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 297,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 298,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 299,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 300,
+                  "faction": "enemy"
                 }
               ]
             }
@@ -3152,6 +3968,43 @@
                   "aiType": "passive"
                 }
               ]
+            },
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 83,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 170,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 294,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 295,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 296,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 297,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 298,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 372,
+                  "faction": "ally"
+                }
+              ]
             }
           ]
         }
@@ -3171,6 +4024,31 @@
             {
               "op": "item",
               "itemId": "reinforce_report"
+            },
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 67,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 295,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 296,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 297,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 298,
+                  "faction": "enemy"
+                }
+              ]
             }
           ]
         }
@@ -3454,6 +4332,27 @@
                   "attr": 1
                 }
               ]
+            },
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 297,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 298,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 299,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 300,
+                  "faction": "enemy"
+                }
+              ]
             }
           ]
         },
@@ -3689,6 +4588,82 @@
       "zoneEvents": [],
       "specialEvents": []
     },
+    "51": {
+      "turnEvents": [
+        {
+          "id": "turn_8_562",
+          "turn": 8,
+          "actions": [
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 217,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 292,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 293,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 294,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 295,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 296,
+                  "faction": "enemy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_10_591",
+          "turn": 10,
+          "actions": [
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 115,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 297,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 298,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 299,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 300,
+                  "faction": "enemy"
+                },
+                {
+                  "generalId": 301,
+                  "faction": "enemy"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
     "52": {
       "turnEvents": [],
       "zoneEvents": [
@@ -3743,6 +4718,15 @@
             {
               "op": "item",
               "itemId": "storm_scroll"
+            },
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 1,
+                  "faction": "ally"
+                }
+              ]
             },
             {
               "op": "retreat_units",
@@ -3840,6 +4824,43 @@
           ]
         }
       ],
+      "specialEvents": []
+    },
+    "56": {
+      "turnEvents": [
+        {
+          "id": "turn_12_688",
+          "turn": 12,
+          "actions": [
+            {
+              "op": "spawn_units",
+              "units": [
+                {
+                  "generalId": 132,
+                  "faction": "ally"
+                },
+                {
+                  "generalId": 53,
+                  "faction": "ally"
+                },
+                {
+                  "generalId": 189,
+                  "faction": "ally"
+                },
+                {
+                  "generalId": 126,
+                  "faction": "ally"
+                },
+                {
+                  "generalId": 243,
+                  "faction": "ally"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
       "specialEvents": []
     },
     "59": {

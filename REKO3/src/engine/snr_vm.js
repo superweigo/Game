@@ -58,6 +58,33 @@ export class SnrScriptVM {
         engine.inventory[act.itemId] = (engine.inventory[act.itemId] || 0) + 1;
         const leader = engine.units.find((x) => x.alive && x.isLeader);
         if (leader && leader.bag && leader.bag.length < 8) leader.bag.push(act.itemId);
+      } else if (act.op === 'spawn_units' && Array.isArray(act.units)) {
+        const leader = engine.units.find((x) => x.alive && x.isLeader) || engine.units[0];
+        const boss = engine.units.find((x) => x.alive && x.isBoss) || engine.units[0];
+        const avgLv = Math.max(2, boss?.level || leader?.level || 4);
+        const toSpawn = [];
+        for (const sp of act.units) {
+          const existing = engine.units.find((x) => x.general?.id === sp.generalId);
+          if (existing) {
+            if (existing.alive) existing.aiType = 'charge';
+            continue;
+          }
+          const anchor = sp.faction === 'ally' ? leader : boss;
+          const gen = engine.generals?.[sp.generalId];
+          const clsKey = gen && gen.intel > gen.war + 12 ? 'mystic' : gen && gen.war >= 75 ? 'light_cavalry' : 'light_infantry';
+          toSpawn.push({
+            generalId: sp.generalId,
+            faction: sp.faction || 'ally',
+            classKey: clsKey,
+            level: Math.max(2, avgLv - 1),
+            hx: Math.max(0, Math.min(engine.cols - 1, (anchor?.hx ?? 2) + (sp.faction === 'ally' ? -2 : 2))),
+            hy: Math.max(0, Math.min(engine.rows - 1, (anchor?.hy ?? 2))),
+          });
+        }
+        if (toSpawn.length > 0 && typeof engine.spawnReinforcements === 'function') {
+          engine.spawnReinforcements(toSpawn);
+          fx = fx || 'spawn';
+        }
       } else if (act.op === 'retreat_units' && Array.isArray(act.generalIds)) {
         for (const gid of act.generalIds) {
           if (gid === 0) continue; // Never auto-retreat player leader Liu Bei

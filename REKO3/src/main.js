@@ -1,6 +1,6 @@
 import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=33';
 import { Reko3Renderer } from './renderer.js?v=65';
-import { BattleEngine } from './engine/battle.js?v=70';
+import { BattleEngine } from './engine/battle.js?v=71';
 import { UNIT_CLASSES } from './engine/classes.js?v=40';
 import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=38';
 import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=61';
