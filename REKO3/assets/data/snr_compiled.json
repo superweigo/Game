@@ -1,0 +1,4461 @@
+{
+  "source": "Direct raw binary compilation from SNR0D..4D.R3 + SNR0M..4M.R3 + MAIN.EXE @ 0x3b614",
+  "stats": {
+    "battlesWithVmTriggers": 41,
+    "turn": 55,
+    "zone": 19,
+    "special": 7,
+    "set_ai": 73,
+    "set_terrain": 47,
+    "dialogue": 151,
+    "mainExeShopCatalogs": 19
+  },
+  "shopCatalogs": [
+    [
+      "wine",
+      "bean",
+      "fire_scroll",
+      "whirlpool_scroll"
+    ],
+    [
+      "fire_scroll",
+      "wine",
+      "bean"
+    ],
+    [
+      "spear",
+      "crossbow_item",
+      "barding",
+      "bandit_cert1",
+      "fine_wine",
+      "bean",
+      "wheat",
+      "medicine"
+    ],
+    [
+      "wine",
+      "bean",
+      "fog_scroll"
+    ],
+    [
+      "wine",
+      "bean",
+      "medicine",
+      "fire_scroll",
+      "whirlpool_scroll",
+      "rock_scroll",
+      "bomb"
+    ],
+    [
+      "wine",
+      "bean",
+      "medicine",
+      "calm_scroll",
+      "aid_squad_scroll"
+    ],
+    [
+      "spear",
+      "crossbow_item",
+      "barding",
+      "bandit_cert1",
+      "fire_scroll",
+      "whirlpool_scroll",
+      "rock_scroll"
+    ],
+    [
+      "spear",
+      "crossbow_item",
+      "barding",
+      "bandit_cert1",
+      "wine",
+      "fine_wine",
+      "bean",
+      "medicine"
+    ],
+    [
+      "bean",
+      "wheat",
+      "calm_scroll",
+      "aid_squad_scroll",
+      "bomb"
+    ],
+    [
+      "wine",
+      "bean",
+      "medicine",
+      "fire_scroll",
+      "whirlpool_scroll",
+      "rock_scroll"
+    ],
+    [
+      "wine",
+      "bean",
+      "medicine"
+    ],
+    [
+      "fire_scroll",
+      "fire_dragon_scroll",
+      "whirlpool_scroll",
+      "torrent_scroll",
+      "rock_scroll",
+      "landslide_scroll"
+    ],
+    [
+      "spear",
+      "crossbow_item",
+      "barding",
+      "bandit_cert1",
+      "fine_wine",
+      "bean",
+      "wheat",
+      "medicine",
+      "fire_scroll",
+      "whirlpool_scroll",
+      "torrent_scroll",
+      "rock_scroll",
+      "fog_scroll"
+    ],
+    [
+      "spear",
+      "crossbow_item",
+      "barding",
+      "bandit_cert1",
+      "fine_wine",
+      "wheat",
+      "medicine",
+      "bomb",
+      "herb",
+      "calm_scroll",
+      "aid_squad_scroll"
+    ],
+    [
+      "fire_dragon_scroll",
+      "torrent_scroll",
+      "landslide_scroll",
+      "fog_scroll",
+      "shower_scroll"
+    ],
+    [
+      "chariot_cert",
+      "catapult_cert",
+      "guard_cert",
+      "bandit_cert2",
+      "fire_dragon_scroll",
+      "torrent_scroll",
+      "landslide_scroll",
+      "bomb"
+    ],
+    [
+      "fine_wine",
+      "wheat",
+      "herb",
+      "calm_scroll",
+      "vital_scroll",
+      "aid_squad_scroll"
+    ],
+    [
+      "calm_scroll",
+      "vital_scroll",
+      "aid_squad_scroll",
+      "aid_unit_scroll",
+      "whirlpool_scroll",
+      "torrent_scroll"
+    ],
+    [
+      "fire_dragon_scroll",
+      "torrent_scroll",
+      "landslide_scroll",
+      "fog_scroll"
+    ]
+  ],
+  "battles": {
+    "1": {
+      "turnEvents": [
+        {
+          "id": "turn_18_843",
+          "turn": 18,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 4,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "2": {
+      "turnEvents": [
+        {
+          "id": "turn_3_540",
+          "turn": 3,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 105,
+                  "aiCode": 2,
+                  "aiType": "hold"
+                },
+                {
+                  "generalId": 257,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 310,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_14_559",
+          "turn": 14,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 105,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "3": {
+      "turnEvents": [
+        {
+          "id": "turn_7_869",
+          "turn": 7,
+          "actions": [
+            {
+              "op": "item",
+              "itemId": "bandit_cert2"
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "4": {
+      "turnEvents": [],
+      "zoneEvents": [
+        {
+          "id": "zone_909",
+          "actorId": 0,
+          "x1": 4,
+          "y1": 8,
+          "x2": 10,
+          "y2": 13,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 102,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 51,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 103,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 257,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 274,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 348,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "specialEvents": []
+    },
+    "5": {
+      "turnEvents": [],
+      "zoneEvents": [
+        {
+          "id": "zone_1383",
+          "actorId": null,
+          "x1": 10,
+          "y1": 17,
+          "x2": 15,
+          "y2": 23,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 9,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 91,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 49,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 51,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 102,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 98,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 138,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 329,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 56,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 55,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 60,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "zone_1530",
+          "actorId": 0,
+          "x1": 23,
+          "y1": 6,
+          "x2": 29,
+          "y2": 9,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 9,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 91,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 49,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 138,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 51,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 102,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 60,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 56,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 55,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "specialEvents": []
+    },
+    "6": {
+      "turnEvents": [],
+      "zoneEvents": [
+        {
+          "id": "zone_592",
+          "actorId": null,
+          "x1": 9,
+          "y1": 7,
+          "x2": 14,
+          "y2": 19,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 7,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 149,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 233,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "specialEvents": []
+    },
+    "7": {
+      "turnEvents": [
+        {
+          "id": "turn_5_537",
+          "turn": 5,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 149,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [
+        {
+          "id": "zone_557",
+          "actorId": 0,
+          "x1": 28,
+          "y1": 10,
+          "x2": 29,
+          "y2": 14,
+          "actions": [
+            {
+              "op": "exp",
+              "amount": 50
+            }
+          ]
+        }
+      ],
+      "specialEvents": []
+    },
+    "8": {
+      "turnEvents": [
+        {
+          "id": "turn_4_581",
+          "turn": 4,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 61,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 115,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 19,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 258,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 276,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_8_625",
+          "turn": 8,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 8,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 68,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 16,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 17,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 294,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 329,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 348,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 349,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_10_681",
+          "turn": 10,
+          "actions": [
+            {
+              "op": "retreat_units",
+              "generalIds": [
+                8
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "9": {
+      "turnEvents": [
+        {
+          "id": "turn_3_797",
+          "turn": 3,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 310,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 313,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 314,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 332,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 333,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 336,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 337,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "12": {
+      "turnEvents": [
+        {
+          "id": "turn_6_515",
+          "turn": 6,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 69,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 71,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 257,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 328,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 336,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 276,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [
+        {
+          "id": "zone_627",
+          "actorId": 0,
+          "x1": 3,
+          "y1": 10,
+          "x2": 9,
+          "y2": 13,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 69,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 66,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 71,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 75,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 79,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 73,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 74,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 256,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 257,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 258,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 294,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 295,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 274,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 275,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 276,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 328,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 310,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 336,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 337,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "specialEvents": []
+    },
+    "13": {
+      "turnEvents": [
+        {
+          "id": "turn_2_515",
+          "turn": 2,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 256,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 257,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 274,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 275,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_5_552",
+          "turn": 5,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 328,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 276,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 258,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 79,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "14": {
+      "turnEvents": [
+        {
+          "id": "turn_2_562",
+          "turn": 2,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 256,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 294,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 311,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 274,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 310,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_3_605",
+          "turn": 3,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 274,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 310,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "15": {
+      "turnEvents": [
+        {
+          "id": "turn_30_569",
+          "turn": 30,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 84,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 257,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 294,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 277,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 79,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 258,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 259,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 260,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_3_767",
+          "turn": 3,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 256,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 274,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 275,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 310,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "17": {
+      "turnEvents": [],
+      "zoneEvents": [],
+      "specialEvents": [
+        {
+          "id": "spec_89_499",
+          "generalId": 89,
+          "actions": [
+            {
+              "op": "retreat_units",
+              "generalIds": [
+                256,
+                257,
+                258,
+                274,
+                275,
+                276,
+                292,
+                293
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "21": {
+      "turnEvents": [
+        {
+          "id": "turn_3_596",
+          "turn": 3,
+          "actions": [
+            {
+              "op": "dialogue",
+              "lines": [
+                "孫乾出現！"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_4_613",
+          "turn": 4,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 18,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 93,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 77,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 103,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 17,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 172,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 170,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 276,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 311,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 328,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 336,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 337,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "22": {
+      "turnEvents": [
+        {
+          "id": "turn_4_593",
+          "turn": 4,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 311,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 312,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 313,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 314,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 275,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 332,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 333,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 336,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 337,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 340,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 341,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 342,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "23": {
+      "turnEvents": [],
+      "zoneEvents": [],
+      "specialEvents": [
+        {
+          "id": "spec_262_684",
+          "generalId": 262,
+          "actions": [
+            {
+              "op": "exp",
+              "amount": 50
+            }
+          ]
+        },
+        {
+          "id": "spec_263_693",
+          "generalId": 263,
+          "actions": [
+            {
+              "op": "exp",
+              "amount": 50
+            }
+          ]
+        }
+      ]
+    },
+    "24": {
+      "turnEvents": [
+        {
+          "id": "turn_10_571",
+          "turn": 10,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 16,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 129,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 115,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 62,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 128,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 294,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 295,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 296,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 274,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 275,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 276,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 277,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 278,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 279,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 256,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 257,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 336,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 328,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [
+        {
+          "id": "zone_718",
+          "actorId": null,
+          "x1": 26,
+          "y1": 9,
+          "x2": 31,
+          "y2": 12,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 16,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 129,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 62,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 115,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 128,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 294,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 295,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 296,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 274,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 275,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 276,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 277,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 278,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 279,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 256,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 257,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 336,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 328,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "zone_850",
+          "actorId": 16,
+          "x1": 17,
+          "y1": 8,
+          "x2": 21,
+          "y2": 10,
+          "actions": [
+            {
+              "op": "exp",
+              "amount": 50
+            },
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 16,
+                  "aiCode": 2,
+                  "aiType": "hold"
+                },
+                {
+                  "generalId": 129,
+                  "aiCode": 2,
+                  "aiType": "hold"
+                },
+                {
+                  "generalId": 62,
+                  "aiCode": 2,
+                  "aiType": "hold"
+                },
+                {
+                  "generalId": 115,
+                  "aiCode": 2,
+                  "aiType": "hold"
+                },
+                {
+                  "generalId": 128,
+                  "aiCode": 2,
+                  "aiType": "hold"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 2,
+                  "aiType": "hold"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 2,
+                  "aiType": "hold"
+                },
+                {
+                  "generalId": 294,
+                  "aiCode": 2,
+                  "aiType": "hold"
+                },
+                {
+                  "generalId": 295,
+                  "aiCode": 2,
+                  "aiType": "hold"
+                },
+                {
+                  "generalId": 296,
+                  "aiCode": 2,
+                  "aiType": "hold"
+                },
+                {
+                  "generalId": 274,
+                  "aiCode": 2,
+                  "aiType": "hold"
+                },
+                {
+                  "generalId": 275,
+                  "aiCode": 2,
+                  "aiType": "hold"
+                },
+                {
+                  "generalId": 276,
+                  "aiCode": 2,
+                  "aiType": "hold"
+                },
+                {
+                  "generalId": 277,
+                  "aiCode": 2,
+                  "aiType": "hold"
+                },
+                {
+                  "generalId": 278,
+                  "aiCode": 2,
+                  "aiType": "hold"
+                },
+                {
+                  "generalId": 279,
+                  "aiCode": 2,
+                  "aiType": "hold"
+                },
+                {
+                  "generalId": 256,
+                  "aiCode": 2,
+                  "aiType": "hold"
+                },
+                {
+                  "generalId": 257,
+                  "aiCode": 2,
+                  "aiType": "hold"
+                },
+                {
+                  "generalId": 328,
+                  "aiCode": 2,
+                  "aiType": "hold"
+                },
+                {
+                  "generalId": 336,
+                  "aiCode": 2,
+                  "aiType": "hold"
+                }
+              ]
+            },
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 11,
+                  "hy": 8,
+                  "attr": 0
+                },
+                {
+                  "hx": 11,
+                  "hy": 10,
+                  "attr": 0
+                },
+                {
+                  "hx": 12,
+                  "hy": 10,
+                  "attr": 0
+                },
+                {
+                  "hx": 12,
+                  "hy": 11,
+                  "attr": 0
+                },
+                {
+                  "hx": 13,
+                  "hy": 7,
+                  "attr": 0
+                },
+                {
+                  "hx": 14,
+                  "hy": 7,
+                  "attr": 0
+                },
+                {
+                  "hx": 15,
+                  "hy": 7,
+                  "attr": 0
+                },
+                {
+                  "hx": 16,
+                  "hy": 7,
+                  "attr": 0
+                },
+                {
+                  "hx": 17,
+                  "hy": 8,
+                  "attr": 0
+                },
+                {
+                  "hx": 18,
+                  "hy": 8,
+                  "attr": 0
+                },
+                {
+                  "hx": 19,
+                  "hy": 8,
+                  "attr": 0
+                },
+                {
+                  "hx": 15,
+                  "hy": 11,
+                  "attr": 0
+                },
+                {
+                  "hx": 16,
+                  "hy": 11,
+                  "attr": 0
+                },
+                {
+                  "hx": 17,
+                  "hy": 11,
+                  "attr": 0
+                },
+                {
+                  "hx": 18,
+                  "hy": 11,
+                  "attr": 0
+                },
+                {
+                  "hx": 19,
+                  "hy": 11,
+                  "attr": 0
+                },
+                {
+                  "hx": 20,
+                  "hy": 11,
+                  "attr": 0
+                },
+                {
+                  "hx": 21,
+                  "hy": 11,
+                  "attr": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "specialEvents": []
+    },
+    "25": {
+      "turnEvents": [
+        {
+          "id": "turn_5_579",
+          "turn": 5,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 16,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 129,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 62,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 128,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 79,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 102,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 257,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 275,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 276,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 278,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 279,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 348,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 328,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 329,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_30_698",
+          "turn": 30,
+          "actions": [
+            {
+              "op": "retreat_units",
+              "generalIds": [
+                16
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [
+        {
+          "id": "zone_706",
+          "actorId": 125,
+          "x1": 22,
+          "y1": 0,
+          "x2": 31,
+          "y2": 6,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 274,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 277,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 294,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 256,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 115,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "specialEvents": []
+    },
+    "27": {
+      "turnEvents": [
+        {
+          "id": "turn_3_633",
+          "turn": 3,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 8,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "28": {
+      "turnEvents": [],
+      "zoneEvents": [],
+      "specialEvents": [
+        {
+          "id": "spec_171_592",
+          "generalId": 171,
+          "actions": [
+            {
+              "op": "dialogue",
+              "lines": [
+                "周瑜出現！"
+              ]
+            },
+            {
+              "op": "exp",
+              "amount": 50
+            },
+            {
+              "op": "gold",
+              "amount": 1000
+            }
+          ]
+        }
+      ]
+    },
+    "29": {
+      "turnEvents": [
+        {
+          "id": "turn_2_853",
+          "turn": 2,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 293,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 275,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 336,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "30": {
+      "turnEvents": [],
+      "zoneEvents": [],
+      "specialEvents": [
+        {
+          "id": "spec_224_1003",
+          "generalId": 224,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 232,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 274,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 310,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 311,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 256,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "spec_232_1065",
+          "generalId": 232,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 224,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 274,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 310,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 311,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 256,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "31": {
+      "turnEvents": [],
+      "zoneEvents": [
+        {
+          "id": "zone_879",
+          "actorId": null,
+          "x1": 8,
+          "y1": 4,
+          "x2": 16,
+          "y2": 9,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 333,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 275,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 256,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 257,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "specialEvents": []
+    },
+    "32": {
+      "turnEvents": [],
+      "zoneEvents": [
+        {
+          "id": "zone_551",
+          "actorId": null,
+          "x1": 12,
+          "y1": 5,
+          "x2": 18,
+          "y2": 9,
+          "actions": [
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 10,
+                  "hy": 4,
+                  "attr": 1
+                },
+                {
+                  "hx": 12,
+                  "hy": 4,
+                  "attr": 1
+                },
+                {
+                  "hx": 8,
+                  "hy": 5,
+                  "attr": 1
+                },
+                {
+                  "hx": 10,
+                  "hy": 5,
+                  "attr": 1
+                },
+                {
+                  "hx": 9,
+                  "hy": 6,
+                  "attr": 1
+                },
+                {
+                  "hx": 9,
+                  "hy": 7,
+                  "attr": 1
+                },
+                {
+                  "hx": 6,
+                  "hy": 8,
+                  "attr": 1
+                },
+                {
+                  "hx": 8,
+                  "hy": 8,
+                  "attr": 1
+                },
+                {
+                  "hx": 7,
+                  "hy": 9,
+                  "attr": 1
+                },
+                {
+                  "hx": 8,
+                  "hy": 9,
+                  "attr": 1
+                },
+                {
+                  "hx": 6,
+                  "hy": 10,
+                  "attr": 1
+                },
+                {
+                  "hx": 5,
+                  "hy": 11,
+                  "attr": 1
+                },
+                {
+                  "hx": 5,
+                  "hy": 12,
+                  "attr": 1
+                },
+                {
+                  "hx": 10,
+                  "hy": 7,
+                  "attr": 1
+                },
+                {
+                  "hx": 11,
+                  "hy": 7,
+                  "attr": 1
+                },
+                {
+                  "hx": 12,
+                  "hy": 7,
+                  "attr": 1
+                },
+                {
+                  "hx": 13,
+                  "hy": 7,
+                  "attr": 1
+                },
+                {
+                  "hx": 14,
+                  "hy": 7,
+                  "attr": 1
+                },
+                {
+                  "hx": 15,
+                  "hy": 7,
+                  "attr": 1
+                },
+                {
+                  "hx": 16,
+                  "hy": 7,
+                  "attr": 1
+                },
+                {
+                  "hx": 15,
+                  "hy": 6,
+                  "attr": 1
+                },
+                {
+                  "hx": 17,
+                  "hy": 6,
+                  "attr": 1
+                },
+                {
+                  "hx": 16,
+                  "hy": 5,
+                  "attr": 1
+                },
+                {
+                  "hx": 17,
+                  "hy": 5,
+                  "attr": 1
+                },
+                {
+                  "hx": 18,
+                  "hy": 4,
+                  "attr": 1
+                },
+                {
+                  "hx": 15,
+                  "hy": 8,
+                  "attr": 1
+                },
+                {
+                  "hx": 18,
+                  "hy": 8,
+                  "attr": 1
+                },
+                {
+                  "hx": 17,
+                  "hy": 9,
+                  "attr": 1
+                },
+                {
+                  "hx": 16,
+                  "hy": 10,
+                  "attr": 1
+                },
+                {
+                  "hx": 15,
+                  "hy": 11,
+                  "attr": 1
+                },
+                {
+                  "hx": 16,
+                  "hy": 12,
+                  "attr": 1
+                }
+              ]
+            },
+            {
+              "op": "retreat_units",
+              "generalIds": [
+                183,
+                256,
+                274,
+                332
+              ]
+            }
+          ]
+        },
+        {
+          "id": "zone_838",
+          "actorId": null,
+          "x1": 24,
+          "y1": 9,
+          "x2": 32,
+          "y2": 15,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 336,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 294,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 275,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 276,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 277,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 310,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "specialEvents": []
+    },
+    "33": {
+      "turnEvents": [
+        {
+          "id": "turn_15_981",
+          "turn": 15,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 161,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 165,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 148,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 173,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 328,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 275,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 276,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 348,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [
+        {
+          "id": "zone_819",
+          "actorId": null,
+          "x1": 21,
+          "y1": 8,
+          "x2": 39,
+          "y2": 17,
+          "actions": [
+            {
+              "op": "dialogue",
+              "lines": [
+                "我想起來了，耒陽縣的縣令有個空缺．"
+              ]
+            },
+            {
+              "op": "item",
+              "itemId": "bandit_cert2"
+            },
+            {
+              "op": "item",
+              "itemId": "dunjia_book"
+            },
+            {
+              "op": "item",
+              "itemId": "qixing_sword"
+            },
+            {
+              "op": "item",
+              "itemId": "reinforce_report"
+            },
+            {
+              "op": "item",
+              "itemId": "spear"
+            },
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 161,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 165,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 148,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 173,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 275,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 276,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 332,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "specialEvents": []
+    },
+    "34": {
+      "turnEvents": [],
+      "zoneEvents": [],
+      "specialEvents": [
+        {
+          "id": "spec_132_519",
+          "generalId": 132,
+          "actions": [
+            {
+              "op": "exp",
+              "amount": 50
+            },
+            {
+              "op": "item",
+              "itemId": "qixing_sword"
+            }
+          ]
+        }
+      ]
+    },
+    "36": {
+      "turnEvents": [
+        {
+          "id": "turn_3_510",
+          "turn": 3,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 22,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 24,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 257,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 258,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 259,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 274,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "38": {
+      "turnEvents": [
+        {
+          "id": "turn_3_646",
+          "turn": 3,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 102,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 258,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 276,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "40": {
+      "turnEvents": [
+        {
+          "id": "turn_8_859",
+          "turn": 8,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 17,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 102,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 209,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 36,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 294,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 295,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 274,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 340,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 341,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 342,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 256,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 257,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 336,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 299,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 300,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 301,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "42": {
+      "turnEvents": [
+        {
+          "id": "turn_8_826",
+          "turn": 8,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 78,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 251,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 295,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 296,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 310,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 311,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 336,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 337,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 332,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 274,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 275,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 257,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "44": {
+      "turnEvents": [],
+      "zoneEvents": [
+        {
+          "id": "zone_693",
+          "actorId": null,
+          "x1": 20,
+          "y1": 6,
+          "x2": 25,
+          "y2": 15,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 78,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 16,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 19,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 250,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 256,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 258,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 277,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 278,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 102,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 211,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 215,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 259,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 260,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 279,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 280,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 281,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "zone_813",
+          "actorId": null,
+          "x1": 3,
+          "y1": 6,
+          "x2": 8,
+          "y2": 11,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 67,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 213,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 257,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 276,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 274,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 275,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 294,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 348,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 336,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "specialEvents": []
+    },
+    "47": {
+      "turnEvents": [
+        {
+          "id": "turn_5_671",
+          "turn": 5,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 150,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 44,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 162,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 147,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 166,
+                  "aiCode": 3,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 164,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 107,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 45,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 155,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 156,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 294,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 311,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 341,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "48": {
+      "turnEvents": [],
+      "zoneEvents": [
+        {
+          "id": "zone_592",
+          "actorId": null,
+          "x1": 4,
+          "y1": 7,
+          "x2": 14,
+          "y2": 12,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 372,
+                  "aiCode": 5,
+                  "aiType": "passive"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "specialEvents": []
+    },
+    "49": {
+      "turnEvents": [
+        {
+          "id": "turn_8_520",
+          "turn": 8,
+          "actions": [
+            {
+              "op": "item",
+              "itemId": "dunjia_book"
+            },
+            {
+              "op": "item",
+              "itemId": "reinforce_report"
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "50": {
+      "turnEvents": [
+        {
+          "id": "turn_10_715",
+          "turn": 10,
+          "actions": [
+            {
+              "op": "dialogue",
+              "lines": [
+                "主公，請讓我出征吧．"
+              ]
+            },
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 256,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 257,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 258,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 292,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 294,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 295,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 296,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 275,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 276,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 310,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 311,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            },
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 14,
+                  "hy": 15,
+                  "attr": 1
+                },
+                {
+                  "hx": 13,
+                  "hy": 14,
+                  "attr": 1
+                },
+                {
+                  "hx": 12,
+                  "hy": 14,
+                  "attr": 1
+                },
+                {
+                  "hx": 11,
+                  "hy": 14,
+                  "attr": 1
+                },
+                {
+                  "hx": 6,
+                  "hy": 13,
+                  "attr": 1
+                },
+                {
+                  "hx": 5,
+                  "hy": 12,
+                  "attr": 1
+                },
+                {
+                  "hx": 4,
+                  "hy": 12,
+                  "attr": 1
+                },
+                {
+                  "hx": 3,
+                  "hy": 12,
+                  "attr": 1
+                },
+                {
+                  "hx": 2,
+                  "hy": 11,
+                  "attr": 1
+                },
+                {
+                  "hx": 1,
+                  "hy": 11,
+                  "attr": 1
+                },
+                {
+                  "hx": 0,
+                  "hy": 11,
+                  "attr": 1
+                },
+                {
+                  "hx": 12,
+                  "hy": 12,
+                  "attr": 1
+                },
+                {
+                  "hx": 5,
+                  "hy": 10,
+                  "attr": 1
+                },
+                {
+                  "hx": 4,
+                  "hy": 10,
+                  "attr": 1
+                },
+                {
+                  "hx": 3,
+                  "hy": 9,
+                  "attr": 1
+                },
+                {
+                  "hx": 2,
+                  "hy": 9,
+                  "attr": 1
+                },
+                {
+                  "hx": 1,
+                  "hy": 9,
+                  "attr": 1
+                },
+                {
+                  "hx": 0,
+                  "hy": 8,
+                  "attr": 1
+                },
+                {
+                  "hx": 6,
+                  "hy": 7,
+                  "attr": 1
+                },
+                {
+                  "hx": 5,
+                  "hy": 7,
+                  "attr": 1
+                },
+                {
+                  "hx": 4,
+                  "hy": 6,
+                  "attr": 1
+                },
+                {
+                  "hx": 3,
+                  "hy": 6,
+                  "attr": 1
+                },
+                {
+                  "hx": 12,
+                  "hy": 11,
+                  "attr": 1
+                },
+                {
+                  "hx": 17,
+                  "hy": 13,
+                  "attr": 1
+                },
+                {
+                  "hx": 17,
+                  "hy": 12,
+                  "attr": 1
+                },
+                {
+                  "hx": 15,
+                  "hy": 10,
+                  "attr": 1
+                },
+                {
+                  "hx": 14,
+                  "hy": 9,
+                  "attr": 1
+                },
+                {
+                  "hx": 14,
+                  "hy": 8,
+                  "attr": 1
+                },
+                {
+                  "hx": 14,
+                  "hy": 6,
+                  "attr": 1
+                },
+                {
+                  "hx": 13,
+                  "hy": 5,
+                  "attr": 1
+                },
+                {
+                  "hx": 10,
+                  "hy": 8,
+                  "attr": 1
+                },
+                {
+                  "hx": 10,
+                  "hy": 7,
+                  "attr": 1
+                },
+                {
+                  "hx": 12,
+                  "hy": 3,
+                  "attr": 1
+                },
+                {
+                  "hx": 11,
+                  "hy": 5,
+                  "attr": 1
+                },
+                {
+                  "hx": 11,
+                  "hy": 4,
+                  "attr": 1
+                },
+                {
+                  "hx": 10,
+                  "hy": 4,
+                  "attr": 1
+                },
+                {
+                  "hx": 9,
+                  "hy": 3,
+                  "attr": 1
+                },
+                {
+                  "hx": 7,
+                  "hy": 4,
+                  "attr": 1
+                },
+                {
+                  "hx": 6,
+                  "hy": 4,
+                  "attr": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_11_984",
+          "turn": 11,
+          "actions": [
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 3,
+                  "hy": 6,
+                  "attr": 2
+                },
+                {
+                  "hx": 5,
+                  "hy": 7,
+                  "attr": 2
+                },
+                {
+                  "hx": 6,
+                  "hy": 7,
+                  "attr": 2
+                },
+                {
+                  "hx": 1,
+                  "hy": 9,
+                  "attr": 2
+                },
+                {
+                  "hx": 4,
+                  "hy": 10,
+                  "attr": 2
+                },
+                {
+                  "hx": 5,
+                  "hy": 10,
+                  "attr": 2
+                },
+                {
+                  "hx": 12,
+                  "hy": 12,
+                  "attr": 2
+                },
+                {
+                  "hx": 3,
+                  "hy": 12,
+                  "attr": 2
+                },
+                {
+                  "hx": 0,
+                  "hy": 11,
+                  "attr": 2
+                },
+                {
+                  "hx": 12,
+                  "hy": 11,
+                  "attr": 2
+                },
+                {
+                  "hx": 14,
+                  "hy": 8,
+                  "attr": 2
+                },
+                {
+                  "hx": 10,
+                  "hy": 8,
+                  "attr": 2
+                },
+                {
+                  "hx": 10,
+                  "hy": 7,
+                  "attr": 2
+                },
+                {
+                  "hx": 9,
+                  "hy": 3,
+                  "attr": 2
+                },
+                {
+                  "hx": 6,
+                  "hy": 4,
+                  "attr": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_12_1045",
+          "turn": 12,
+          "actions": [
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 4,
+                  "hy": 6,
+                  "attr": 2
+                },
+                {
+                  "hx": 0,
+                  "hy": 8,
+                  "attr": 2
+                },
+                {
+                  "hx": 3,
+                  "hy": 9,
+                  "attr": 2
+                },
+                {
+                  "hx": 11,
+                  "hy": 14,
+                  "attr": 2
+                },
+                {
+                  "hx": 13,
+                  "hy": 14,
+                  "attr": 2
+                },
+                {
+                  "hx": 1,
+                  "hy": 11,
+                  "attr": 2
+                },
+                {
+                  "hx": 4,
+                  "hy": 12,
+                  "attr": 2
+                },
+                {
+                  "hx": 17,
+                  "hy": 13,
+                  "attr": 2
+                },
+                {
+                  "hx": 13,
+                  "hy": 5,
+                  "attr": 2
+                },
+                {
+                  "hx": 11,
+                  "hy": 5,
+                  "attr": 2
+                },
+                {
+                  "hx": 10,
+                  "hy": 4,
+                  "attr": 2
+                },
+                {
+                  "hx": 7,
+                  "hy": 4,
+                  "attr": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_13_1094",
+          "turn": 13,
+          "actions": [
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 2,
+                  "hy": 9,
+                  "attr": 2
+                },
+                {
+                  "hx": 2,
+                  "hy": 11,
+                  "attr": 2
+                },
+                {
+                  "hx": 5,
+                  "hy": 12,
+                  "attr": 2
+                },
+                {
+                  "hx": 6,
+                  "hy": 13,
+                  "attr": 2
+                },
+                {
+                  "hx": 12,
+                  "hy": 14,
+                  "attr": 2
+                },
+                {
+                  "hx": 14,
+                  "hy": 15,
+                  "attr": 2
+                },
+                {
+                  "hx": 17,
+                  "hy": 12,
+                  "attr": 2
+                },
+                {
+                  "hx": 15,
+                  "hy": 10,
+                  "attr": 2
+                },
+                {
+                  "hx": 14,
+                  "hy": 9,
+                  "attr": 2
+                },
+                {
+                  "hx": 14,
+                  "hy": 6,
+                  "attr": 2
+                },
+                {
+                  "hx": 12,
+                  "hy": 3,
+                  "attr": 2
+                },
+                {
+                  "hx": 11,
+                  "hy": 4,
+                  "attr": 2
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "52": {
+      "turnEvents": [],
+      "zoneEvents": [
+        {
+          "id": "zone_685",
+          "actorId": null,
+          "x1": 4,
+          "y1": 11,
+          "x2": 15,
+          "y2": 13,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 258,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 261,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 275,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 276,
+                  "aiCode": 4,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "zone_727",
+          "actorId": null,
+          "x1": 9,
+          "y1": 3,
+          "x2": 14,
+          "y2": 5,
+          "actions": [
+            {
+              "op": "item",
+              "itemId": "storm_scroll"
+            },
+            {
+              "op": "retreat_units",
+              "generalIds": [
+                16
+              ]
+            }
+          ]
+        }
+      ],
+      "specialEvents": []
+    },
+    "53": {
+      "turnEvents": [
+        {
+          "id": "turn_30_810",
+          "turn": 30,
+          "actions": [
+            {
+              "op": "dialogue",
+              "lines": [
+                "此戰關係到魏國的命運，決不能輸！"
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "54": {
+      "turnEvents": [
+        {
+          "id": "turn_60_1268",
+          "turn": 60,
+          "actions": [
+            {
+              "op": "dialogue",
+              "lines": [
+                "此戰關係到魏國的命運，決不能輸！"
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [
+        {
+          "id": "zone_1153",
+          "actorId": null,
+          "x1": 10,
+          "y1": 2,
+          "x2": 14,
+          "y2": 13,
+          "actions": [
+            {
+              "op": "set_ai",
+              "targets": [
+                {
+                  "generalId": 275,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 276,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 277,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 261,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 293,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 294,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                },
+                {
+                  "generalId": 332,
+                  "aiCode": 1,
+                  "aiType": "charge"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "specialEvents": []
+    },
+    "59": {
+      "turnEvents": [
+        {
+          "id": "turn_8_979",
+          "turn": 8,
+          "actions": [
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 0,
+                  "hy": 11,
+                  "attr": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_16_991",
+          "turn": 16,
+          "actions": [
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 23,
+                  "hy": 13,
+                  "attr": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_20_1003",
+          "turn": 20,
+          "actions": [
+            {
+              "op": "item",
+              "itemId": "sanjian_blade"
+            },
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 11,
+                  "hy": 10,
+                  "attr": 0
+                },
+                {
+                  "hx": 6,
+                  "hy": 5,
+                  "attr": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_24_1019",
+          "turn": 24,
+          "actions": [
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 5,
+                  "hy": 9,
+                  "attr": 0
+                },
+                {
+                  "hx": 6,
+                  "hy": 9,
+                  "attr": 0
+                },
+                {
+                  "hx": 7,
+                  "hy": 9,
+                  "attr": 0
+                },
+                {
+                  "hx": 8,
+                  "hy": 9,
+                  "attr": 0
+                },
+                {
+                  "hx": 9,
+                  "hy": 9,
+                  "attr": 0
+                },
+                {
+                  "hx": 13,
+                  "hy": 10,
+                  "attr": 0
+                },
+                {
+                  "hx": 14,
+                  "hy": 10,
+                  "attr": 0
+                },
+                {
+                  "hx": 15,
+                  "hy": 10,
+                  "attr": 0
+                },
+                {
+                  "hx": 19,
+                  "hy": 7,
+                  "attr": 0
+                },
+                {
+                  "hx": 20,
+                  "hy": 7,
+                  "attr": 0
+                },
+                {
+                  "hx": 21,
+                  "hy": 7,
+                  "attr": 0
+                },
+                {
+                  "hx": 22,
+                  "hy": 7,
+                  "attr": 0
+                },
+                {
+                  "hx": 23,
+                  "hy": 7,
+                  "attr": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    },
+    "60": {
+      "turnEvents": [
+        {
+          "id": "turn_4_1156",
+          "turn": 4,
+          "actions": [
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 0,
+                  "hy": 17,
+                  "attr": 0
+                },
+                {
+                  "hx": 0,
+                  "hy": 18,
+                  "attr": 0
+                }
+              ]
+            },
+            {
+              "op": "retreat_units",
+              "generalIds": [
+                39
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_6_1182",
+          "turn": 6,
+          "actions": [
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 1,
+                  "hy": 18,
+                  "attr": 0
+                },
+                {
+                  "hx": 2,
+                  "hy": 18,
+                  "attr": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_8_1191",
+          "turn": 8,
+          "actions": [
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 2,
+                  "hy": 17,
+                  "attr": 0
+                },
+                {
+                  "hx": 3,
+                  "hy": 17,
+                  "attr": 0
+                },
+                {
+                  "hx": 4,
+                  "hy": 17,
+                  "attr": 0
+                },
+                {
+                  "hx": 3,
+                  "hy": 18,
+                  "attr": 0
+                },
+                {
+                  "hx": 3,
+                  "hy": 19,
+                  "attr": 0
+                },
+                {
+                  "hx": 2,
+                  "hy": 20,
+                  "attr": 0
+                },
+                {
+                  "hx": 3,
+                  "hy": 20,
+                  "attr": 0
+                },
+                {
+                  "hx": 4,
+                  "hy": 20,
+                  "attr": 0
+                },
+                {
+                  "hx": 4,
+                  "hy": 18,
+                  "attr": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_10_1235",
+          "turn": 10,
+          "actions": [
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 6,
+                  "hy": 18,
+                  "attr": 0
+                },
+                {
+                  "hx": 8,
+                  "hy": 18,
+                  "attr": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_12_1244",
+          "turn": 12,
+          "actions": [
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 10,
+                  "hy": 18,
+                  "attr": 0
+                },
+                {
+                  "hx": 12,
+                  "hy": 18,
+                  "attr": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_14_1253",
+          "turn": 14,
+          "actions": [
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 14,
+                  "hy": 18,
+                  "attr": 0
+                },
+                {
+                  "hx": 16,
+                  "hy": 18,
+                  "attr": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_16_1262",
+          "turn": 16,
+          "actions": [
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 18,
+                  "hy": 18,
+                  "attr": 0
+                },
+                {
+                  "hx": 19,
+                  "hy": 17,
+                  "attr": 0
+                },
+                {
+                  "hx": 20,
+                  "hy": 18,
+                  "attr": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_18_1275",
+          "turn": 18,
+          "actions": [
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 18,
+                  "hy": 15,
+                  "attr": 0
+                },
+                {
+                  "hx": 18,
+                  "hy": 16,
+                  "attr": 0
+                },
+                {
+                  "hx": 18,
+                  "hy": 17,
+                  "attr": 0
+                },
+                {
+                  "hx": 19,
+                  "hy": 16,
+                  "attr": 0
+                },
+                {
+                  "hx": 20,
+                  "hy": 15,
+                  "attr": 0
+                },
+                {
+                  "hx": 20,
+                  "hy": 16,
+                  "attr": 0
+                },
+                {
+                  "hx": 20,
+                  "hy": 17,
+                  "attr": 0
+                },
+                {
+                  "hx": 19,
+                  "hy": 15,
+                  "attr": 0
+                },
+                {
+                  "hx": 22,
+                  "hy": 18,
+                  "attr": 0
+                },
+                {
+                  "hx": 24,
+                  "hy": 18,
+                  "attr": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_20_1323",
+          "turn": 20,
+          "actions": [
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 19,
+                  "hy": 14,
+                  "attr": 0
+                },
+                {
+                  "hx": 19,
+                  "hy": 12,
+                  "attr": 0
+                },
+                {
+                  "hx": 25,
+                  "hy": 17,
+                  "attr": 0
+                },
+                {
+                  "hx": 25,
+                  "hy": 15,
+                  "attr": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_22_1340",
+          "turn": 22,
+          "actions": [
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 17,
+                  "hy": 12,
+                  "attr": 0
+                },
+                {
+                  "hx": 15,
+                  "hy": 12,
+                  "attr": 0
+                },
+                {
+                  "hx": 25,
+                  "hy": 13,
+                  "attr": 0
+                },
+                {
+                  "hx": 25,
+                  "hy": 11,
+                  "attr": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_24_1357",
+          "turn": 24,
+          "actions": [
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 13,
+                  "hy": 12,
+                  "attr": 0
+                },
+                {
+                  "hx": 11,
+                  "hy": 12,
+                  "attr": 0
+                },
+                {
+                  "hx": 25,
+                  "hy": 9,
+                  "attr": 0
+                },
+                {
+                  "hx": 26,
+                  "hy": 10,
+                  "attr": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_26_1374",
+          "turn": 26,
+          "actions": [
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 9,
+                  "hy": 12,
+                  "attr": 0
+                },
+                {
+                  "hx": 7,
+                  "hy": 12,
+                  "attr": 0
+                },
+                {
+                  "hx": 25,
+                  "hy": 7,
+                  "attr": 0
+                },
+                {
+                  "hx": 28,
+                  "hy": 10,
+                  "attr": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_28_1391",
+          "turn": 28,
+          "actions": [
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 6,
+                  "hy": 10,
+                  "attr": 0
+                },
+                {
+                  "hx": 6,
+                  "hy": 11,
+                  "attr": 0
+                },
+                {
+                  "hx": 7,
+                  "hy": 11,
+                  "attr": 0
+                },
+                {
+                  "hx": 8,
+                  "hy": 10,
+                  "attr": 0
+                },
+                {
+                  "hx": 8,
+                  "hy": 11,
+                  "attr": 0
+                },
+                {
+                  "hx": 7,
+                  "hy": 9,
+                  "attr": 0
+                },
+                {
+                  "hx": 28,
+                  "hy": 9,
+                  "attr": 0
+                },
+                {
+                  "hx": 28,
+                  "hy": 8,
+                  "attr": 0
+                },
+                {
+                  "hx": 29,
+                  "hy": 7,
+                  "attr": 0
+                },
+                {
+                  "hx": 30,
+                  "hy": 7,
+                  "attr": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_34_1439",
+          "turn": 34,
+          "actions": [
+            {
+              "op": "set_terrain",
+              "tiles": [
+                {
+                  "hx": 25,
+                  "hy": 6,
+                  "attr": 0
+                },
+                {
+                  "hx": 25,
+                  "hy": 5,
+                  "attr": 0
+                },
+                {
+                  "hx": 30,
+                  "hy": 6,
+                  "attr": 0
+                },
+                {
+                  "hx": 30,
+                  "hy": 5,
+                  "attr": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "zoneEvents": [],
+      "specialEvents": []
+    }
+  }
+}

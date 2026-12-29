@@ -28,6 +28,7 @@ export class AudioEngine {
     this.ctx = null;
     this.sfxEnabled = true;
     this.bgmEnabled = true;
+    this.soundMode = "orchestral"; // "orchestral" | "opl2_fm" (1995 Sound Blaster 16 OPL2 2-op FM)
     this.sfxCache = new Map();
     this.midiCache = new Map();
     this.currentBgmId = null;
@@ -378,34 +379,54 @@ export class AudioEngine {
     const freq = baseFreq * bendMult;
 
     const car = this.ctx.createOscillator();
-    if (this.waves[patch.wave]) car.setPeriodicWave(this.waves[patch.wave]);
-    else car.type = "triangle";
-    car.frequency.setValueAtTime(freq, time);
-
-    // Dual-oscillator stereo chorus for orchestral fullness
     let car2 = null;
-    if (patch.detune > 0) {
-      car2 = this.ctx.createOscillator();
-      if (this.waves[patch.wave]) car2.setPeriodicWave(this.waves[patch.wave]);
-      else car2.type = "triangle";
-      car2.frequency.setValueAtTime(freq, time);
-      car2.detune.setValueAtTime(patch.detune, time);
-    }
-
-    // Expressive Vibrato LFO (driven by patch musical vibrato + MIDI CC#1 Modulation)
     let lfo = null;
-    const vibAmt = (patch.vib || 0) * 6 + (this.chMod[ch] || 0) * 24;
-    if (vibAmt > 0.5) {
-      lfo = this.ctx.createOscillator();
-      const lfoGain = this.ctx.createGain();
-      lfo.type = "sine";
-      lfo.frequency.setValueAtTime(5.4, time);
-      lfoGain.gain.setValueAtTime(0.001, time);
-      lfoGain.gain.linearRampToValueAtTime(vibAmt, time + 0.22);
-      lfo.connect(lfoGain);
-      lfoGain.connect(car.detune);
-      if (car2) lfoGain.connect(car2.detune);
-      lfo.start(time);
+
+    if (this.soundMode === "opl2_fm") {
+      // Authentic 1995 Sound Blaster 16 / AdLib OPL2 2-Operator FM Synthesis!
+      const prog = this.chProgram[ch] || 0;
+      const ratio = prog <= 15 ? 2.0 : prog <= 23 ? 3.0 : prog <= 39 ? 1.0 : prog <= 63 ? 1.0 : 2.0;
+      const modIdx = prog <= 39 ? 1.6 : prog <= 63 ? 2.4 : 1.3;
+      car.type = "sine";
+      car.frequency.setValueAtTime(freq, time);
+      const mod = this.ctx.createOscillator();
+      const modGain = this.ctx.createGain();
+      mod.type = "sine";
+      mod.frequency.setValueAtTime(freq * ratio, time);
+      modGain.gain.setValueAtTime(freq * modIdx, time);
+      modGain.gain.exponentialRampToValueAtTime(Math.max(1, freq * modIdx * 0.22), time + 0.28);
+      mod.connect(modGain);
+      modGain.connect(car.frequency);
+      mod.start(time);
+      car2 = mod; // tracked for clean stop on noteOff/stopBgm
+    } else {
+      if (this.waves[patch.wave]) car.setPeriodicWave(this.waves[patch.wave]);
+      else car.type = "triangle";
+      car.frequency.setValueAtTime(freq, time);
+
+      // Dual-oscillator stereo chorus for orchestral fullness
+      if (patch.detune > 0) {
+        car2 = this.ctx.createOscillator();
+        if (this.waves[patch.wave]) car2.setPeriodicWave(this.waves[patch.wave]);
+        else car2.type = "triangle";
+        car2.frequency.setValueAtTime(freq, time);
+        car2.detune.setValueAtTime(patch.detune, time);
+      }
+
+      // Expressive Vibrato LFO (driven by patch musical vibrato + MIDI CC#1 Modulation)
+      const vibAmt = (patch.vib || 0) * 6 + (this.chMod[ch] || 0) * 24;
+      if (vibAmt > 0.5) {
+        lfo = this.ctx.createOscillator();
+        const lfoGain = this.ctx.createGain();
+        lfo.type = "sine";
+        lfo.frequency.setValueAtTime(5.4, time);
+        lfoGain.gain.setValueAtTime(0.001, time);
+        lfoGain.gain.linearRampToValueAtTime(vibAmt, time + 0.22);
+        lfo.connect(lfoGain);
+        lfoGain.connect(car.detune);
+        if (car2) lfoGain.connect(car2.detune);
+        lfo.start(time);
+      }
     }
 
     // Velocity-sensitive Lowpass Filter Envelope

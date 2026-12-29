@@ -60,6 +60,7 @@ export const STAGES = [
     startCam: { x: 80, y: 400 },
     objectiveTile: null,
     objectiveText: '一、擊破呂布．',
+    victoryGold: 100,
     hiddenTreasures: [
       // 100% 原版 SNR0D.R3 Scene 7 0x0306 精確隱藏寶物座標與獎勵!
       { hx: 13, hy: 10, itemId: 'fire_scroll', msg: '在鹿砦發現隱藏寶物「焦熱書」！' },

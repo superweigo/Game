@@ -73,7 +73,7 @@
     },
     {
       "item_id": 7,
-      "name": "小斧頤",
+      "name": "小斧頭",
       "category": "axe",
       "atk_bonus": 5,
       "def_bonus": 2,
@@ -113,7 +113,7 @@
     },
     {
       "item_id": 11,
-      "name": "旦斧",
+      "name": "巨斧",
       "category": "axe",
       "atk_bonus": 22,
       "def_bonus": 4,
@@ -253,7 +253,7 @@
     },
     {
       "item_id": 25,
-      "name": "短劊",
+      "name": "短劍",
       "category": "sword",
       "atk_bonus": 3,
       "def_bonus": 0,
@@ -263,7 +263,7 @@
     },
     {
       "item_id": 26,
-      "name": "銅劊",
+      "name": "銅劍",
       "category": "sword",
       "atk_bonus": 5,
       "def_bonus": 2,
@@ -273,7 +273,7 @@
     },
     {
       "item_id": 27,
-      "name": "鋼鐵劊",
+      "name": "鋼鐵劍",
       "category": "sword",
       "atk_bonus": 8,
       "def_bonus": 2,
@@ -283,7 +283,7 @@
     },
     {
       "item_id": 28,
-      "name": "誘惑之劊",
+      "name": "誘惑之劍",
       "category": "sword",
       "atk_bonus": 12,
       "def_bonus": 4,
@@ -293,7 +293,7 @@
     },
     {
       "item_id": 29,
-      "name": "屠僵屍劊",
+      "name": "屠僵屍劍",
       "category": "sword",
       "atk_bonus": 16,
       "def_bonus": 7,
@@ -303,7 +303,7 @@
     },
     {
       "item_id": 30,
-      "name": "屠龍劊",
+      "name": "屠龍劍",
       "category": "sword",
       "atk_bonus": 20,
       "def_bonus": 8,
@@ -313,7 +313,7 @@
     },
     {
       "item_id": 31,
-      "name": "蛇劊",
+      "name": "蛇劍",
       "category": "sword",
       "atk_bonus": 25,
       "def_bonus": 8,
@@ -323,7 +323,7 @@
     },
     {
       "item_id": 32,
-      "name": "隼劊",
+      "name": "隼劍",
       "category": "sword",
       "atk_bonus": 30,
       "def_bonus": 10,
@@ -333,7 +333,7 @@
     },
     {
       "item_id": 33,
-      "name": "破邪之劊",
+      "name": "破邪之劍",
       "category": "sword",
       "atk_bonus": 36,
       "def_bonus": 12,
@@ -343,7 +343,7 @@
     },
     {
       "item_id": 34,
-      "name": "混沌之劊",
+      "name": "混沌之劍",
       "category": "sword",
       "atk_bonus": 42,
       "def_bonus": 14,
@@ -353,7 +353,7 @@
     },
     {
       "item_id": 35,
-      "name": "雙刃劊",
+      "name": "雙刃劍",
       "category": "sword",
       "atk_bonus": 50,
       "def_bonus": 18,
@@ -543,7 +543,7 @@
     },
     {
       "item_id": 54,
-      "name": "光子砸",
+      "name": "光子砲",
       "category": "monster_or_special_weapon",
       "atk_bonus": 0,
       "def_bonus": 0,
@@ -573,7 +573,7 @@
     },
     {
       "item_id": 57,
-      "name": "章魚髑手",
+      "name": "章魚觸手",
       "category": "monster_or_special_weapon",
       "atk_bonus": 0,
       "def_bonus": 0,
@@ -613,7 +613,7 @@
     },
     {
       "item_id": 61,
-      "name": "機闢砸",
+      "name": "機關砲",
       "category": "monster_or_special_weapon",
       "atk_bonus": 0,
       "def_bonus": 0,
@@ -1895,7 +1895,7 @@
     {
       "map_id": 3,
       "bgm_track_id": 16,
-      "bgm_title": "兩吹攻擊"
+      "bgm_title": "兩次攻擊"
     },
     {
       "map_id": 4,
@@ -1930,7 +1930,7 @@
     {
       "map_id": 10,
       "bgm_track_id": 16,
-      "bgm_title": "兩吹攻擊"
+      "bgm_title": "兩次攻擊"
     },
     {
       "map_id": 11,
@@ -1950,7 +1950,7 @@
     {
       "map_id": 14,
       "bgm_track_id": 21,
-      "bgm_title": "麻庳攻擊"
+      "bgm_title": "麻痺攻擊"
     },
     {
       "map_id": 15,
@@ -1960,7 +1960,7 @@
     {
       "map_id": 16,
       "bgm_track_id": 21,
-      "bgm_title": "麻庳攻擊"
+      "bgm_title": "麻痺攻擊"
     },
     {
       "map_id": 17,

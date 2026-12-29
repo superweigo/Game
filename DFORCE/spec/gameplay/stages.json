@@ -1040,7 +1040,7 @@
           "x": 27,
           "y": 12,
           "drop_item_id": 26,
-          "drop_item_name": "銅劊",
+          "drop_item_name": "銅劍",
           "param_5": 30,
           "param_6": 10,
           "flags": 0
@@ -1068,7 +1068,7 @@
           "x": 9,
           "y": 14,
           "drop_item_id": 26,
-          "drop_item_name": "銅劊",
+          "drop_item_name": "銅劍",
           "param_5": 30,
           "param_6": 3,
           "flags": 0
@@ -1870,7 +1870,7 @@
           "x": 27,
           "y": 9,
           "drop_item_id": 27,
-          "drop_item_name": "鋼鐵劊",
+          "drop_item_name": "鋼鐵劍",
           "param_5": 50,
           "param_6": 7,
           "flags": 0
@@ -2686,7 +2686,7 @@
           "x": 17,
           "y": 13,
           "drop_item_id": 27,
-          "drop_item_name": "鋼鐵劊",
+          "drop_item_name": "鋼鐵劍",
           "param_5": 30,
           "param_6": 2,
           "flags": 0
@@ -3600,7 +3600,7 @@
           "x": 13,
           "y": 15,
           "drop_item_id": 27,
-          "drop_item_name": "鋼鐵劊",
+          "drop_item_name": "鋼鐵劍",
           "param_5": 20,
           "param_6": 4,
           "flags": 0
@@ -3628,7 +3628,7 @@
           "x": 11,
           "y": 15,
           "drop_item_id": 27,
-          "drop_item_name": "鋼鐵劊",
+          "drop_item_name": "鋼鐵劍",
           "param_5": 20,
           "param_6": 4,
           "flags": 0
@@ -4360,7 +4360,7 @@
           "x": 5,
           "y": 4,
           "drop_item_id": 28,
-          "drop_item_name": "誘惑之劊",
+          "drop_item_name": "誘惑之劍",
           "param_5": 100,
           "param_6": 9,
           "flags": 0
@@ -4416,7 +4416,7 @@
           "x": 4,
           "y": 5,
           "drop_item_id": 27,
-          "drop_item_name": "鋼鐵劊",
+          "drop_item_name": "鋼鐵劍",
           "param_5": 30,
           "param_6": 9,
           "flags": 0
@@ -4430,7 +4430,7 @@
           "x": 7,
           "y": 5,
           "drop_item_id": 27,
-          "drop_item_name": "鋼鐵劊",
+          "drop_item_name": "鋼鐵劍",
           "param_5": 30,
           "param_6": 9,
           "flags": 0
@@ -5274,7 +5274,7 @@
     },
     {
       "stage_id": 13,
-      "title": "突破港ㄇ",
+      "title": "突破港口",
       "header_flags_3_7": [
         51,
         53,
@@ -5372,7 +5372,7 @@
           "x": 16,
           "y": 7,
           "drop_item_id": 31,
-          "drop_item_name": "蛇劊",
+          "drop_item_name": "蛇劍",
           "param_5": 100,
           "param_6": 10,
           "flags": 0
@@ -7774,7 +7774,7 @@
           "x": 4,
           "y": 8,
           "drop_item_id": 34,
-          "drop_item_name": "混沌之劊",
+          "drop_item_name": "混沌之劍",
           "param_5": 10,
           "param_6": 10,
           "flags": 0
@@ -8273,7 +8273,7 @@
           "x": 15,
           "y": 12,
           "drop_item_id": 33,
-          "drop_item_name": "破邪之劊",
+          "drop_item_name": "破邪之劍",
           "param_5": 100,
           "param_6": 8,
           "flags": 0
@@ -9980,7 +9980,7 @@
           "x": 16,
           "y": 15,
           "drop_item_id": 27,
-          "drop_item_name": "鋼鐵劊",
+          "drop_item_name": "鋼鐵劍",
           "param_5": 20,
           "param_6": 1,
           "flags": 0
@@ -10670,7 +10670,7 @@
           "x": 17,
           "y": 8,
           "drop_item_id": 35,
-          "drop_item_name": "雙刃劊",
+          "drop_item_name": "雙刃劍",
           "param_5": 50,
           "param_6": 10,
           "flags": 0
@@ -10684,7 +10684,7 @@
           "x": 17,
           "y": 12,
           "drop_item_id": 11,
-          "drop_item_name": "旦斧",
+          "drop_item_name": "巨斧",
           "param_5": 30,
           "param_6": 8,
           "flags": 0
@@ -10698,7 +10698,7 @@
           "x": 18,
           "y": 12,
           "drop_item_id": 11,
-          "drop_item_name": "旦斧",
+          "drop_item_name": "巨斧",
           "param_5": 30,
           "param_6": 8,
           "flags": 0
@@ -11099,7 +11099,7 @@
           "x": 18,
           "y": 21,
           "drop_item_id": 11,
-          "drop_item_name": "旦斧",
+          "drop_item_name": "巨斧",
           "param_5": 10,
           "param_6": 1,
           "flags": 0
@@ -11881,7 +11881,7 @@
         {
           "slot": 2,
           "char_id": 79,
-          "name": "五頤龍"
+          "name": "五頭龍"
         }
       ],
       "player_spawns": [
@@ -11953,7 +11953,7 @@
           "roster_index": 2,
           "special_char_id": 0,
           "resolved_char_id": 79,
-          "resolved_name": "五頤龍",
+          "resolved_name": "五頭龍",
           "x": 15,
           "y": 11,
           "drop_item_id": 0,
@@ -12149,7 +12149,7 @@
           "roster_index": 2,
           "special_char_id": 0,
           "resolved_char_id": 79,
-          "resolved_name": "五頤龍",
+          "resolved_name": "五頭龍",
           "x": 16,
           "y": 9,
           "drop_item_id": 50,
@@ -12163,7 +12163,7 @@
           "roster_index": 2,
           "special_char_id": 0,
           "resolved_char_id": 79,
-          "resolved_name": "五頤龍",
+          "resolved_name": "五頭龍",
           "x": 19,
           "y": 9,
           "drop_item_id": 0,
@@ -12177,7 +12177,7 @@
           "roster_index": 2,
           "special_char_id": 0,
           "resolved_char_id": 79,
-          "resolved_name": "五頤龍",
+          "resolved_name": "五頭龍",
           "x": 20,
           "y": 11,
           "drop_item_id": 0,
@@ -12191,7 +12191,7 @@
           "roster_index": 2,
           "special_char_id": 0,
           "resolved_char_id": 79,
-          "resolved_name": "五頤龍",
+          "resolved_name": "五頭龍",
           "x": 16,
           "y": 13,
           "drop_item_id": 0,
@@ -12205,7 +12205,7 @@
           "roster_index": 2,
           "special_char_id": 0,
           "resolved_char_id": 79,
-          "resolved_name": "五頤龍",
+          "resolved_name": "五頭龍",
           "x": 19,
           "y": 13,
           "drop_item_id": 45,
@@ -12268,7 +12268,7 @@
         {
           "slot": 2,
           "char_id": 77,
-          "name": "骷髏劊士"
+          "name": "骷髏劍士"
         }
       ],
       "player_spawns": [
@@ -12452,7 +12452,7 @@
           "roster_index": 2,
           "special_char_id": 0,
           "resolved_char_id": 77,
-          "resolved_name": "骷髏劊士",
+          "resolved_name": "骷髏劍士",
           "x": 4,
           "y": 15,
           "drop_item_id": 0,
@@ -12466,7 +12466,7 @@
           "roster_index": 2,
           "special_char_id": 0,
           "resolved_char_id": 77,
-          "resolved_name": "骷髏劊士",
+          "resolved_name": "骷髏劍士",
           "x": 6,
           "y": 15,
           "drop_item_id": 0,
@@ -12480,7 +12480,7 @@
           "roster_index": 2,
           "special_char_id": 0,
           "resolved_char_id": 77,
-          "resolved_name": "骷髏劊士",
+          "resolved_name": "骷髏劍士",
           "x": 5,
           "y": 14,
           "drop_item_id": 12,
@@ -12717,7 +12717,7 @@
           "x": 18,
           "y": 11,
           "drop_item_id": 34,
-          "drop_item_name": "混沌之劊",
+          "drop_item_name": "混沌之劍",
           "param_5": 30,
           "param_6": 10,
           "flags": 0
@@ -13687,7 +13687,7 @@
     },
     {
       "stage_id": 30,
-      "title": "工作小蛆的出擊",
+      "title": "工作小組的出擊",
       "header_flags_3_7": [
         86,
         87,
@@ -13704,7 +13704,7 @@
         {
           "slot": 1,
           "char_id": 84,
-          "name": "大頤目老李"
+          "name": "大頭目老李"
         },
         {
           "slot": 2,
@@ -13781,7 +13781,7 @@
           "roster_index": 1,
           "special_char_id": null,
           "resolved_char_id": 84,
-          "resolved_name": "大頤目老李",
+          "resolved_name": "大頭目老李",
           "x": 10,
           "y": 17,
           "drop_item_id": 0,
@@ -16862,7 +16862,7 @@
           "roster_index": 39,
           "special_char_id": 77,
           "resolved_char_id": 77,
-          "resolved_name": "骷髏劊士",
+          "resolved_name": "骷髏劍士",
           "x": 194,
           "y": 255,
           "drop_item_id": 140,
@@ -17253,7 +17253,7 @@
           "x": 32,
           "y": 0,
           "drop_item_id": 32,
-          "drop_item_name": "隼劊",
+          "drop_item_name": "隼劍",
           "param_5": 6,
           "param_6": 64,
           "flags": 0
@@ -18214,7 +18214,7 @@
           "x": 152,
           "y": 132,
           "drop_item_id": 32,
-          "drop_item_name": "隼劊",
+          "drop_item_name": "隼劍",
           "param_5": 0,
           "param_6": 88,
           "flags": 194
@@ -18811,7 +18811,7 @@
           "x": 1,
           "y": 194,
           "drop_item_id": 32,
-          "drop_item_name": "隼劊",
+          "drop_item_name": "隼劍",
           "param_5": 193,
           "param_6": 217,
           "flags": 48
@@ -19254,7 +19254,7 @@
           "x": 193,
           "y": 231,
           "drop_item_id": 27,
-          "drop_item_name": "鋼鐵劊",
+          "drop_item_name": "鋼鐵劍",
           "param_5": 193,
           "param_6": 255,
           "flags": 193
@@ -19408,7 +19408,7 @@
           "x": 193,
           "y": 250,
           "drop_item_id": 32,
-          "drop_item_name": "隼劊",
+          "drop_item_name": "隼劍",
           "param_5": 204,
           "param_6": 0,
           "flags": 92
@@ -19506,7 +19506,7 @@
           "x": 127,
           "y": 120,
           "drop_item_id": 29,
-          "drop_item_name": "屠僵屍劊",
+          "drop_item_name": "屠僵屍劍",
           "param_5": 9,
           "param_6": 132,
           "flags": 56
@@ -19907,7 +19907,7 @@
           "x": 63,
           "y": 61,
           "drop_item_id": 32,
-          "drop_item_name": "隼劊",
+          "drop_item_name": "隼劍",
           "param_5": 81,
           "param_6": 193,
           "flags": 224
@@ -20560,7 +20560,7 @@
           "x": 40,
           "y": 1,
           "drop_item_id": 7,
-          "drop_item_name": "小斧頤",
+          "drop_item_name": "小斧頭",
           "param_5": 128,
           "param_6": 33,
           "flags": 132
@@ -20672,7 +20672,7 @@
           "x": 24,
           "y": 0,
           "drop_item_id": 27,
-          "drop_item_name": "鋼鐵劊",
+          "drop_item_name": "鋼鐵劍",
           "param_5": 24,
           "param_6": 26,
           "flags": 27
@@ -20686,7 +20686,7 @@
           "x": 24,
           "y": 28,
           "drop_item_id": 28,
-          "drop_item_name": "誘惑之劊",
+          "drop_item_name": "誘惑之劍",
           "param_5": 27,
           "param_6": 24,
           "flags": 27
@@ -20728,7 +20728,7 @@
           "x": 0,
           "y": 24,
           "drop_item_id": 27,
-          "drop_item_name": "鋼鐵劊",
+          "drop_item_name": "鋼鐵劍",
           "param_5": 24,
           "param_6": 24,
           "flags": 0
@@ -20756,7 +20756,7 @@
           "x": 24,
           "y": 0,
           "drop_item_id": 29,
-          "drop_item_name": "屠僵屍劊",
+          "drop_item_name": "屠僵屍劍",
           "param_5": 0,
           "param_6": 24,
           "flags": 24
@@ -20891,7 +20891,7 @@
           "x": 0,
           "y": 24,
           "drop_item_id": 28,
-          "drop_item_name": "誘惑之劊",
+          "drop_item_name": "誘惑之劍",
           "param_5": 26,
           "param_6": 0,
           "flags": 0
@@ -21488,7 +21488,7 @@
           "x": 15,
           "y": 12,
           "drop_item_id": 33,
-          "drop_item_name": "破邪之劊",
+          "drop_item_name": "破邪之劍",
           "param_5": 100,
           "param_6": 8,
           "flags": 0

@@ -25,6 +25,7 @@ let battleAnim = null;
 let moviePlayer = null;
 let useBitmapFont = false;
 let msgSpeed = "fast"; // "fast" (18ms/char) | "slow" (50ms/char)
+let copyProtectEnabled = false; // Optional authentic 1995 DOS SYS.TAB[31..32] graphic password screen
 let winRgb = [27, 120, 103]; // Original SYS.TAB RGB window background color
 
 function applyWinRgb() {
@@ -281,7 +282,15 @@ async function boot() {
  * ------------------------------------------------------------------------ */
 function getTitleItems() {
   return [
-    { label: "開始遊戲", icon: 1,  action: () => { audio.unlock(); audio.playSfx(0); openCreateScreen(); } },
+    {
+      label: "開始遊戲",
+      icon: 1,
+      action: () => {
+        audio.unlock(); audio.playSfx(0);
+        if (copyProtectEnabled) openCopyProtectModal(() => openCreateScreen());
+        else openCreateScreen();
+      },
+    },
     { label: "繼續遊戲", icon: 4,  disabled: !engine.hasSave(), action: () => { audio.unlock(); audio.playSfx(0); openSaveModal("load"); } },
     { label: "系統設定", icon: 5,  action: () => { audio.unlock(); audio.playSfx(0); openSettingsModal(); } },
     { label: "離開遊戲", icon: 6,  action: () => { audio.unlock(); audio.playSfx(2); showQuitConfirm(); } },
@@ -706,14 +715,79 @@ function interactTownNpc(specificNpc = null) {
     openTownShopModal("item");
   } else {
     audio.playSfx(0);
-    // Cycle authentic TALK.BLK dialogues mapped to current building/town region across all 1,290 lines!
-    const allDlgs = loader.specs.dialogues.dialogues || [];
-    const baseOffset = ((townState.buildingIdx || 0) * 28 + 112) % Math.max(1, allDlgs.length - 10);
-    townState.talkCursor = ((townState.talkCursor || 0) + 1) % 28;
-    const picked = allDlgs[(baseOffset + townState.talkCursor) % allDlgs.length];
+    // Exact 43-building x story-chapter TALK.BLK dialogue lookup!
+    const picked = getBuildingDialogue(townState.buildingIdx, townState.name);
     $("town-npc-text").textContent = picked ? cleanText(picked.text, engine.heroName) : "歡迎來到聖克魯茲大陸！";
   }
   $("town-gold-bar").textContent = `金錢：${engine.gold} G`;
+}
+
+// Exact 1995 TALK.BLK chapter-aligned dialogue ranges for all 43 town buildings (building_locations[0..42])
+function getBuildingTalkRange(buildingIdx, townName = "") {
+  const chapter = engine && engine.clearedStages ? engine.clearedStages.size : 0;
+  if (buildingIdx === 42 || townName.includes("工作室")) return [1260, 1289]; // 精訊工作室
+  if (buildingIdx >= 34 && buildingIdx <= 40) return [1041, 1140]; // 遺忘之城
+  if (buildingIdx >= 30 && buildingIdx <= 33) return [930, 1040];  // 安遜城 (含十兵衛小屋)
+  if (buildingIdx >= 26 && buildingIdx <= 29) return [835, 929];   // 多拉肯村 (含珍的家/村長屋)
+  if (buildingIdx >= 22 && buildingIdx <= 25) return [756, 834];   // 華特爾城
+  if (buildingIdx >= 18 && buildingIdx <= 21) return [646, 755];   // 吉普賽小村莊
+  if (buildingIdx >= 14 && buildingIdx <= 17) return [556, 645];   // 吉普賽營地 (含法蘭西斯家)
+  if (buildingIdx >= 10 && buildingIdx <= 13) return [456, 555];   // 艾隆鎮 (含工廠)
+  if (buildingIdx >= 6 && buildingIdx <= 9)   return [399, 455];   // 丹托鎮 (含凱莉的家)
+  if (buildingIdx >= 2 && buildingIdx <= 5)   return [325, 398];   // 巴魯薩城
+  if (buildingIdx === 0 || buildingIdx === 1) return [286, 324];   // 馬蘭村
+  // Town square / palace fallback: advance by story chapter!
+  if (chapter >= 24) return [930, 1040];
+  if (chapter >= 18) return [756, 834];
+  if (chapter >= 12) return [456, 555];
+  if (chapter >= 6)  return [325, 398];
+  if (chapter >= 3)  return [286, 324];
+  return [81, 285]; // 聖克魯茲城初期
+}
+
+function getBuildingDialogue(buildingIdx, townName = "") {
+  const allDlgs = loader.specs.dialogues.dialogues || [];
+  const [lo, hi] = getBuildingTalkRange(buildingIdx, townName);
+  const span = Math.max(1, hi - lo + 1);
+  townState.talkCursor = ((townState.talkCursor || 0) + 1) % span;
+  const targetId = lo + townState.talkCursor;
+  return allDlgs.find((d) => d.id === targetId) || allDlgs[targetId % Math.max(1, allDlgs.length)];
+}
+
+function openCopyProtectModal(onPass) {
+  const modal = $("system-modal");
+  const codeIcons = [17, 11, 12, 18, 10, 14]; // 戰鬥/魔法/道具/休息/狀況/裝備
+  const answer = codeIcons[Math.floor(Math.random() * codeIcons.length)];
+  const groupNum = 1 + Math.floor(Math.random() * 6);
+  $("sys-modal-title").textContent = `請輸入第 ${groupNum} 組之圖形密碼••`;
+  $("btn-sys-close").textContent = "取消";
+  const body = $("sys-modal-body");
+  body.innerHTML = `<div style="padding:8px 10px;text-align:center;">
+    <div style="font-size:12px;color:#cbe8e0;margin-bottom:8px;">1995 原版說明書圖形密碼驗證（點選下方與提示相符之圖示）</div>
+    <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid #fff2a6;margin-bottom:10px;color:#fff2a6;">
+      <span>說明書第 ${groupNum} 組提示：</span>${iconSpan(answer)}
+    </div>
+    <div id="cp-grid" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"></div>
+    <div id="cp-msg" style="min-height:18px;margin-top:8px;font-size:12px;color:#f87171;"></div>
+  </div>`;
+  const grid = $("cp-grid");
+  for (const ic of codeIcons) {
+    const b = document.createElement("button");
+    b.className = "dos-cross-btn";
+    b.innerHTML = iconSpan(ic);
+    b.onclick = () => {
+      if (ic === answer) {
+        audio.playSfx(6);
+        modal.classList.add("hidden");
+        onPass();
+      } else {
+        audio.playSfx(2);
+        $("cp-msg").textContent = "密碼錯誤，請再試一次！";
+      }
+    };
+    grid.appendChild(b);
+  }
+  modal.classList.remove("hidden");
 }
 
 function openTownBuildingsModal() {
@@ -743,8 +817,7 @@ function openTownBuildingsModal() {
       townState.bgId = (b.idx + 2) % 32;
       $("town-name-bar").textContent = b.name;
       $("town-npc-name").textContent = `${b.name}內`;
-      const allDlgs = loader.specs.dialogues.dialogues || [];
-      const picked = allDlgs[(b.idx * 28 + 112) % Math.max(1, allDlgs.length)];
+      const picked = getBuildingDialogue(b.idx, b.name);
       $("town-npc-text").textContent = picked ? cleanText(picked.text, engine.heroName) : `進入了「${b.name}」。`;
       win.classList.add("hidden");
       renderTownInterior();
@@ -1548,17 +1621,26 @@ function openSettingsModal() {
     };
     body.appendChild(rgbBox);
 
-    // Compact remake display extension row (1995 Pixel default vs HD Style C / Bitmap Font)
+    // Compact remake / 1995 hardware toggles (1995 OPL2 FM synth, Pixel vs HD, Bitmap Font, Graphic Password)
     const extRow = document.createElement("div");
     extRow.className = "dos-setting-row";
     extRow.style.borderBottom = "none";
     extRow.style.fontSize = "11px";
     extRow.style.color = "#cbe8e0";
-    extRow.innerHTML = `<span>顯示延伸</span>
-      <div class="dos-setting-btns">
+    extRow.style.flexWrap = "wrap";
+    extRow.style.gap = "4px";
+    extRow.innerHTML = `<span>音源／延伸</span>
+      <div class="dos-setting-btns" style="flex-wrap:wrap;">
+        <button class="dos-mini-btn ${audio.soundMode === "opl2_fm" ? "gold" : ""}" id="btn-ext-synth">${audio.soundMode === "opl2_fm" ? "原版OPL2" : "管弦樂"}</button>
         <button class="dos-mini-btn ${!loader.useHdArt ? "gold" : ""}" id="btn-ext-art">${loader.useHdArt ? "風格C HD" : "原版像素"}</button>
         <button class="dos-mini-btn ${useBitmapFont ? "gold" : ""}" id="btn-ext-font">${useBitmapFont ? "點陣字型" : "清晰明體"}</button>
+        <button class="dos-mini-btn ${copyProtectEnabled ? "gold" : ""}" id="btn-ext-cp">密碼:${copyProtectEnabled ? "開" : "關"}</button>
       </div>`;
+    extRow.querySelector("#btn-ext-synth").onclick = () => {
+      audio.soundMode = audio.soundMode === "opl2_fm" ? "orchestral" : "opl2_fm";
+      audio.playSfx(0);
+      render();
+    };
     extRow.querySelector("#btn-ext-art").onclick = () => {
       audio.playSfx(0);
       loader.setUseHdArt(!loader.useHdArt);
@@ -1569,6 +1651,11 @@ function openSettingsModal() {
       audio.playSfx(0);
       useBitmapFont = !useBitmapFont;
       document.body.classList.toggle("bitmap-font-mode", useBitmapFont);
+      render();
+    };
+    extRow.querySelector("#btn-ext-cp").onclick = () => {
+      copyProtectEnabled = !copyProtectEnabled;
+      audio.playSfx(0);
       render();
     };
     body.appendChild(extRow);
@@ -1938,6 +2025,21 @@ function openUnitCommandMenu(unit) {
   win.classList.remove("hidden");
 }
 
+function stautIconSpan(idx) {
+  const i = Math.max(0, Math.min(10, idx || 0));
+  return `<span class="df-staut-icon" style="background-position:${-i * 16}px 0px;"></span>`;
+}
+
+function getUnitStautIdx(u) {
+  if (!u || !u.alive) return 10; // 墓碑
+  if (u.sleepTurns > 0) return 5; // ZzZ
+  if (u.silenceTurns > 0) return 6; // X
+  if (u.blindTurns > 0) return 7; // 致盲
+  if (u.paralyzeTurns > 0) return 8; // 麻痺
+  if (u.poisonTurns > 0) return 9; // 中毒
+  return 4; // ok!
+}
+
 function openUnitDetailModal(unit) {
   const modal = $("system-modal");
   const w = engine.getEquippedWeapon(unit);
@@ -1969,7 +2071,7 @@ function openUnitDetailModal(unit) {
           <img src="${port.url}" class="${port.isHD ? "port-img" : "port-img pixel-blink"}" alt="" />
         </div>
         <div style="color:#fff2a6;font-weight:700;font-size:13px;">Lv.${unit.level}</div>
-        <div style="font-size:11px;color:#cbe8e0;">${stText}</div>
+        <div style="font-size:11px;color:#cbe8e0;display:flex;align-items:center;justify-content:center;gap:4px;">${stautIconSpan(getUnitStautIdx(unit))}<span>${stText}</span></div>
       </div>
       <div style="flex:1;font-size:12px;line-height:1.6;">
         <div><b>生命：</b>${unit.hp} / ${unit.hpMax}
@@ -2006,7 +2108,7 @@ function openRosterOverviewModal() {
     btn.className = `dos-item ${u.faction === "ally" ? "" : "gold"}`;
     btn.style.justifyContent = "space-between";
     const st = u.acted ? "待機" : u.poisonTurns ? "中毒" : u.paralyzeTurns ? "麻痺" : "正常";
-    btn.innerHTML = `<span>${u.faction === "ally" ? "[我]" : "[敵]"} ${u.name} Lv.${u.level}</span>
+    btn.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;">${stautIconSpan(getUnitStautIdx(u))}${u.faction === "ally" ? "[我]" : "[敵]"} ${u.name} Lv.${u.level}</span>
       <span style="font-size:12px;">HP ${u.hp}/${u.hpMax} MP ${u.mp} 移${u.move} ${st}</span>`;
     btn.onclick = () => {
       audio.playSfx(0);
@@ -2133,7 +2235,7 @@ function openSpellMenu(unit) {
       btn.className = "dos-item";
       btn.style.justifyContent = "space-between";
       btn.disabled = lacksMp;
-      btn.innerHTML = `<span style="display:flex;align-items:center;gap:5px;">${iconSpan(26 + sp.spell_id)}<span>${sp.spell_name}　${rankLabels[lv - 1] || "法術" + lv + "級"}</span></span><span style="color:${lacksMp ? "#f87171" : "#cbe8e0"};font-size:11px;">${lacksMp ? "法力不足" : "MP " + info.info.mp_cost}</span>`;
+      btn.innerHTML = `<span style="display:flex;align-items:center;gap:5px;">${iconSpan(26 + sp.spell_id)}${stautIconSpan(lv - 1)}<span>${sp.spell_name}　${rankLabels[lv - 1] || "法術" + lv + "級"}</span></span><span style="color:${lacksMp ? "#f87171" : "#cbe8e0"};font-size:11px;">${lacksMp ? "法力不足" : "MP " + info.info.mp_cost}</span>`;
       btn.onclick = () => {
         sub.classList.add("hidden");
         actionState = "spell";

@@ -1,7 +1,8 @@
 import { getTerrain } from './terrain.js?v=40';
 import { UNIT_CLASSES, isInAttackRange } from './classes.js?v=40';
 import { STRATEGIES, CLASS_STRATEGY_LEVELS, canClassLearnStrategy, getLearnedStrategies, isInStrategyRange } from './strategies.js?v=38';
-import { ITEMS, DEFAULT_INVENTORY } from './items.js?v=39';
+import { ITEMS, DEFAULT_INVENTORY } from './items.js?v=68';
+import { SnrScriptVM } from './snr_vm.js?v=70';
 import { RETREAT_LINES, HISTORICAL_PERSUASIONS } from './events.js?v=59';
 
 const DIRS = [
@@ -53,6 +54,7 @@ export class BattleEngine {
     this.objectiveAllTiles = Array.isArray(stageConfig.objectiveAllTiles) ? stageConfig.objectiveAllTiles : null;
     this.capturedObjectiveTiles = new Set();
     this.surrenderObjective = Boolean(stageConfig.surrenderObjective);
+    this.snrVm = new SnrScriptVM(stageConfig.snrVmData || null);
 
     this.turn = 1;
     this.phase = 'PLAYER'; // 'PLAYER' | 'ALLY' | 'ENEMY'
@@ -963,6 +965,26 @@ export class BattleEngine {
         unit.acted = false;
         return { item, unit, target: unit, promoted: false, msg: '玩家主將劉備不能使用跨系轉職書！' };
       }
+      if (item.category === 'promote') {
+        if (item.fromClass && unit.classKey !== item.fromClass) {
+          unit.bag.splice(bagIdx, 0, item.id);
+          this.inventory[item.id] = (this.inventory[item.id] || 0) + 1;
+          unit.acted = false;
+          return { item, unit, target: unit, promoted: false, msg: '此部隊屬性無法使用該轉職道具．' };
+        }
+        if (item.minLevel && unit.level < item.minLevel) {
+          unit.bag.splice(bagIdx, 0, item.id);
+          this.inventory[item.id] = (this.inventory[item.id] || 0) + 1;
+          unit.acted = false;
+          return { item, unit, target: unit, promoted: false, msg: `等級需達 ${item.minLevel} 以上才能變換級別．` };
+        }
+      }
+      if (unit.classKey === item.toClass) {
+        unit.bag.splice(bagIdx, 0, item.id);
+        this.inventory[item.id] = (this.inventory[item.id] || 0) + 1;
+        unit.acted = false;
+        return { item, unit, target: unit, promoted: false, msg: '不能變換成相同屬性．' };
+      }
       const targetCls = UNIT_CLASSES[item.toClass];
       const curTerrain = this.getTerrainInfo(unit.hx, unit.hy);
       if (!targetCls || (curTerrain.cost[targetCls.moveType] ?? 99) >= 99) {
@@ -984,9 +1006,15 @@ export class BattleEngine {
     if (item.category === 'heal') {
       const actual = Math.min(unit.maxHp - unit.hp, item.healAmount);
       unit.hp += actual;
+      let moraleRestored = 0;
+      if (item.moraleAmount) {
+        const beforeM = unit.morale ?? 100;
+        unit.morale = Math.min(100, beforeM + item.moraleAmount);
+        moraleRestored = unit.morale - beforeM;
+      }
       if (item.curesConfuse) unit.confused = false;
       const leveled = this.grantExp(unit, unit.classKey === 'supply_wagon' ? 16 : 12);
-      return { item, unit, target: unit, amount: actual, defeated: false, leveled };
+      return { item, unit, target: unit, amount: actual, moraleRestored, defeated: false, leveled };
     }
 
     if (item.category === 'morale') {
@@ -2124,6 +2152,7 @@ export class BattleEngine {
       lootedTiles: Array.from(this.lootedTiles || []),
       retreatedPlayerIds: Array.from(this.retreatedPlayerIds || []),
       dynamicTerrains: Array.from((this.dynamicTerrains || new Map()).entries()),
+      snrVmTriggered: this.snrVm ? this.snrVm.serialize() : [],
       units: this.units.map((u) => ({
         uid: u.uid,
         generalId: u.general.id,
@@ -2167,6 +2196,7 @@ export class BattleEngine {
     this.lootedTiles = new Set(Array.isArray(snap.lootedTiles) ? snap.lootedTiles : []);
     this.retreatedPlayerIds = new Set(Array.isArray(snap.retreatedPlayerIds) ? snap.retreatedPlayerIds : []);
     this.dynamicTerrains = new Map(Array.isArray(snap.dynamicTerrains) ? snap.dynamicTerrains : []);
+    if (this.snrVm) this.snrVm.restore(snap.snrVmTriggered);
     this.result = null;
     this.units = snap.units.map((su) => {
       const general = this.generals[su.generalId] || this.generals[0];

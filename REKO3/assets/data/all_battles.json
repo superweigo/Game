@@ -669,7 +669,8 @@
       "hy": 2
     },
     "objectiveActorId": 0,
-    "victoryByTile": true
+    "victoryByTile": true,
+    "victoryGold": 200
   },
   {
     "battleIndex": 3,
@@ -5839,7 +5840,7 @@
     "mapId": 16,
     "maxTurns": 30,
     "boss": "郭圖",
-    "objective": "一、擊破郭圖．",
+    "objective": "一、郭圖的敗退．\n二、劉備到達西南的鹿砦．",
     "introLines": [
       "第二章　官渡之戰",
       "去白馬城見袁紹．"
@@ -5996,6 +5997,12 @@
         "hy": 11,
         "itemId": "tea",
         "bakdataId": 54
+      },
+      {
+        "hx": 20,
+        "hy": 7,
+        "itemId": "bomb",
+        "bakdataId": 33
       }
     ],
     "units": [
@@ -6303,7 +6310,13 @@
     "turnEvents": [],
     "retreatLines": {
       "0": "繳獲黃金７００．"
-    }
+    },
+    "objectiveTile": {
+      "hx": 3,
+      "hy": 19
+    },
+    "objectiveActorId": 0,
+    "victoryByTile": true
   },
   {
     "battleIndex": 19,
@@ -6313,7 +6326,7 @@
     "mapId": 17,
     "maxTurns": 40,
     "boss": "？？？",
-    "objective": "一、郭圖敗退．\n二、劉備奪取糧倉．",
+    "objective": "一、擊破？？？．\n二、劉備奪取糧倉．",
     "introLines": [
       "第二章　官渡之戰"
     ],
@@ -25738,6 +25751,7 @@
         "classId": 9,
         "level": 2
       }
-    ]
+    ],
+    "victoryGold": 200
   }
 ]

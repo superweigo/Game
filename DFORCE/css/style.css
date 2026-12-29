@@ -34,7 +34,34 @@ html, body {
   overflow: hidden;
   box-shadow: 0 0 0 2px #3b2d2d;
   font-size: 14px;
-  cursor: url("../assets/images/sheets/mouse_cursor.png") 0 0, auto;
+  cursor: url("../assets/images/ui_raw/dos_cursor.png") 0 0, auto;
+}
+.dos-pause-hand {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  background-image: url("../assets/images/ui_raw/pause_sheet.png");
+  background-repeat: no-repeat;
+  background-size: 64px 16px;
+  image-rendering: pixelated;
+  vertical-align: middle;
+  margin-left: 6px;
+  animation: dos-pause-anim 0.55s steps(2) infinite;
+}
+@keyframes dos-pause-anim {
+  from { background-position: 0px 0px; }
+  to   { background-position: -32px 0px; }
+}
+.df-staut-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  background-image: url("../assets/images/ui_raw/staut_sheet.png");
+  background-repeat: no-repeat;
+  background-size: 240px 16px;
+  image-rendering: pixelated;
+  vertical-align: middle;
+  flex-shrink: 0;
 }
 
 .screen {

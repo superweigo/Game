@@ -31,21 +31,46 @@ export const INNATE_SKILL_NAMES = {
   12: "語言攻擊",
 };
 
-// Map ally charId -> spell_learning_tables index from DFORCE.ORI (0..11)
+// Exact DFORCE.ORI ally charId -> spell_learning_tables index (0..11)
+// Verified against CHARACTE.TAB starting spells & mp_max!
 const CHAR_SPELL_TABLE_MAP = {
-  1: 0, // 男勇者
-  2: 0, // 女勇者
-  5: 1, // 羅伊 (僧侶)
-  6: 2,
-  7: 3,
-  8: 4,
-  9: 5,
-  10: 6,
-  11: 7,
-  12: 8,
-  13: 9,
-  14: 10,
-  25: 11, // 史拉米
+  1: 0,  // 男勇者 (萊丁/荷伊米/拉里荷/魯拉)
+  2: 0,  // 女勇者 (萊丁/荷伊米/拉里荷/魯拉)
+  5: 1,  // 羅伊 (僧侶: 荷伊米/基亞里拉/皮歐拉/努卡尼)
+  6: 2,  // 琪琪 (僧侶: 荷伊米/基亞里拉/拉里荷/努卡尼)
+  7: 3,  // 拜倫 (魔法師: 希亞多/拜基魯特/斯卡拉/帕米拉)
+  8: 4,  // 索菲亞 (魔法師: 美拉/拜基魯特/斯卡拉/帕米拉)
+  9: 5,  // 艾魯 (賢者: 查奇/伯荷米/馬努沙/努卡尼)
+  10: 6, // 娜塔夏 (賢者: 查奇/伯荷米/馬努沙/拉里荷)
+  20: 7, // 蕾娜 (精靈: 荷伊米/基亞里拉/馬努沙/拉里荷)
+  22: 8, // 涼子 (忍者: 拜基魯特/馬努沙/馬荷東/多拉哥蘭)
+  23: 9, // 卡拉哈德 (魔劍士: 美拉/希亞多/皮歐拉/斯卡拉)
+  24: 10,// 耐特 (史萊姆: 荷伊米/基亞里拉/帕米拉/努卡尼)
+  25: 11,// 史拉米 (史萊姆: 萊丁/伯荷米/多拉哥蘭/帕爾奔得)
+};
+
+// Authentic 1995 class weapon equip permissions (by CHARACTE.TAB class & starting weapon)
+const CLASS_WEAPON_CATEGORIES = {
+  "勇者":   ["sword", "knife"],
+  "戰士":   ["axe", "sword"],
+  "矮人":   ["axe", "sword"],
+  "僧侶":   ["staff"],
+  "魔法師": ["staff"],
+  "賢者":   ["staff"],
+  "獵人":   ["bow"],
+  "盜賊":   ["knife"],
+  "忍者":   ["knife", "sword"],
+  "傭兵":   ["sword"],
+  "狂戰士": ["sword", "axe"],
+  "精靈":   ["sword", "staff"],
+  "魔劍士": ["sword"],
+  "武鬥家": ["monster_or_special_weapon"],
+  "史萊姆": ["monster_or_special_weapon"],
+  "怪物":   ["monster_or_special_weapon"],
+  "管理員": ["monster_or_special_weapon"],
+  "機器人": ["monster_or_special_weapon"],
+  "美少女": ["monster_or_special_weapon"],
+  "女明星": ["monster_or_special_weapon"],
 };
 
 // Authentic SYS.TAB[40..49] terrain names
@@ -53,18 +78,23 @@ export const TERRAIN_NAMES = [
   "道路", "草地", "沙地", "森林", "山丘", "山脈", "淺灘", "海洋", "建築", "禁止",
 ];
 
-// Authentic Class Promotion table (Lv.10+ at Town Church)
+// Authentic Class Promotion table (Lv.10+ at Town Church, matching all 1995 CHARACTE.TAB ally classes)
 const PROMOTION_MAP = {
   "勇者": "聖勇者",
-  "劍士": "聖劍士",
-  "騎士": "聖騎士",
-  "弓箭手": "神射手",
-  "魔法師": "大魔導師",
-  "僧侶": "大祭司",
   "戰士": "狂戰士",
-  "鳥人": "天馬騎士",
+  "僧侶": "大祭司",
+  "魔法師": "大魔導師",
+  "賢者": "大賢者",
+  "武鬥家": "拳聖",
+  "獵人": "神射手",
+  "盜賊": "暗影俠盜",
+  "傭兵": "劍聖",
+  "狂戰士": "破壞神",
+  "精靈": "大精靈",
+  "矮人": "矮人王",
   "忍者": "影武者",
-  "龍人": "龍騎士",
+  "魔劍士": "魔導劍聖",
+  "史萊姆": "史萊姆王",
 };
 
 // Authentic SYS.TAB special_attacks for the 5 secret companions (Hero uses authentic spells only!)
@@ -283,13 +313,13 @@ export class TacticsEngine {
 
   canEquipWeapon(charId, itemId) {
     const item = this.loader.itemById.get(itemId);
-    if (!item) return false;
+    if (!item || !item.category || item.category === "none" || item.category === "consumable" || item.category === "stat_seed") return false;
     const base = this.loader.charById.get(charId);
     if (!base) return true;
-    const flags = base.equip_flags || [1, 1, 1, 1, 1, 1];
-    const catIdx = { staff: 0, axe: 1, bow: 2, knife: 3, sword: 4, monster_or_special_weapon: 5 }[item.category];
-    if (catIdx == null) return false;
-    return flags[catIdx] === 1 || flags.every((f) => f === 0);
+    const rawCls = (base.class_name || "").replace(/\s+/g, "");
+    const allowed = CLASS_WEAPON_CATEGORIES[rawCls];
+    if (allowed) return allowed.includes(item.category);
+    return item.item_id >= 1 && item.item_id <= 35;
   }
 
   equipItemOnAlly(charId, invIdx) {
@@ -531,7 +561,9 @@ export class TacticsEngine {
       critRate: Math.max(3, Math.min(35, base.crit_or_action_rate || 6)),
       baseRange: 1,
       specialSkillId: base.attack_type_or_range || 1,
-      magicResist: base.extra_bytes_58_67 ? Math.min(30, (base.extra_bytes_58_67[0] || 0) * 3) : 0,
+      magicResist: base.extra_bytes_58_67
+        ? Math.min(45, (base.extra_bytes_58_67.slice(2, 8).reduce((a, b) => a + b, 0)) * 5)
+        : 0,
       specialUsed: false,
       atkBuff: 0,
       defBuff: 0,
@@ -546,8 +578,8 @@ export class TacticsEngine {
       inventory: saved ? JSON.parse(JSON.stringify(saved.inventory)) : base.inventory.map((it) => ({ ...it })),
       spells: saved ? JSON.parse(JSON.stringify(saved.spells)) : base.spells.map((sp) => ({ ...sp })),
       dropItemId,
-      rewardExp: faction === "enemy" ? Math.max(22, Math.min(120, Math.floor((base.exp_next_or_reward || 50) / 2) + base.level * 5)) : 0,
-      rewardGold: faction === "enemy" ? Math.max(20, base.exp_next_or_reward || 35) : 0,
+      rewardExp: faction === "enemy" ? Math.max(10, base.exp || 18) : 0,
+      rewardGold: faction === "enemy" ? (base.exp_next_or_reward || 0) : 0,
       acted: false,
       moved: false,
       alive: true,
@@ -660,8 +692,18 @@ export class TacticsEngine {
   }
 
   _handleEnemyDrop(killer, defender, events) {
-    if (!killer || killer.faction !== "ally" || !defender || !defender.dropItemId) return;
-    const dropItem = this.loader.itemById.get(defender.dropItemId);
+    if (!killer || killer.faction !== "ally" || !defender) return;
+    let resolvedDropId = defender.dropItemId || 0;
+    // Also check authentic CHARACTE.TAB native drop [item_id, drop_rate_%] in extra_bytes_58_67!
+    if (!resolvedDropId) {
+      const base = this.loader.charById.get(defender.charId);
+      const ex = base && base.extra_bytes_58_67;
+      if (ex && ex[0] > 0 && ex[1] > 0 && Math.random() * 100 < ex[1]) {
+        resolvedDropId = ex[0];
+      }
+    }
+    if (!resolvedDropId) return;
+    const dropItem = this.loader.itemById.get(resolvedDropId);
     if (!dropItem) return;
     if (killer.inventory.length < 4) {
       killer.inventory.push({ slot: killer.inventory.length, item_id: dropItem.item_id, item_name: dropItem.name, equipped: false });

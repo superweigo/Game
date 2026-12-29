@@ -1,10 +1,10 @@
 import { LOGICAL_W, LOGICAL_H, LAYOUT } from './constants.js?v=33';
 import { Reko3Renderer } from './renderer.js?v=65';
-import { BattleEngine } from './engine/battle.js?v=65';
+import { BattleEngine } from './engine/battle.js?v=70';
 import { UNIT_CLASSES } from './engine/classes.js?v=40';
 import { STRATEGIES, getLearnedStrategies } from './engine/strategies.js?v=38';
 import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=61';
-import { STAGES } from './engine/stages.js?v=33';
+import { STAGES } from './engine/stages.js?v=69';
 import { CampController } from './camp.js?v=65';
 import { WorldMapController } from './worldmap.js?v=53';
 import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=59';
@@ -74,7 +74,7 @@ async function main() {
   const renderer = new Reko3Renderer(canvas);
 
   const [
-    maps, generals, allBattles, townData, storyCutscenes, musicTracks, opEdMusic,
+    maps, generals, allBattles, townData, storyCutscenes, musicTracks, opEdMusic, snrCompiled,
     tileset1, tileset2, unitSprites, specialSprites, battleFrame, campFrame,
     campMap0, campMap1, campMap2, campMap3, campMap4,
     campNpcs, worldMapImg, pmapLuoyang, pmapChenliuHall, pmapTavern, pmapAcademy, pmapAssembly, pmapGarden,
@@ -90,6 +90,7 @@ async function main() {
     fetch('./assets/data/story_cutscenes.json').then((r) => r.json()).catch(() => null),
     fetch('./assets/data/music_tracks.json').then((r) => r.json()).catch(() => null),
     fetch('./assets/data/op_ed_music.json').then((r) => r.json()).catch(() => null),
+    fetch('./assets/data/snr_compiled.json').then((r) => r.json()).catch(() => null),
     loadImage('./assets/tiles/hexzchp_set1_hd.png?v=7').catch(() => loadImage('./assets/tiles/hexzchp_set1.png')),
     loadImage('./assets/tiles/hexzchp_set2_hd.png?v=7'),
     loadImage('./assets/sprites/units_hexzchr_hd.png?v=16').catch(() => loadImage('./assets/sprites/units_hexzchr.png')),
@@ -278,6 +279,7 @@ async function main() {
 
   function startBattle(stageConfig, partyOverrides) {
     currentStage = stageConfig;
+    stageConfig.snrVmData = snrCompiled?.battles?.[String(stageConfig.id)] || null;
     const map = maps[stageConfig.mapIndex] || maps[0];
     engine = new BattleEngine(map, generals, stageConfig, partyOverrides);
     for (const u of engine.units) {
@@ -408,6 +410,14 @@ async function main() {
     unit.renderX = unit.hx;
     unit.renderY = unit.hy;
     unit.isMoving = false;
+    // Route A: Execute authentic SNR0D..4D.R3 0x030B Zone-Entry bytecode triggers!
+    if (unit.faction === 'player' && engine?.snrVm) {
+      const vmZone = engine.snrVm.onUnitMoved(engine, unit);
+      if (vmZone.fx === 'fire' || vmZone.fx === 'water') audio.sfxFire();
+      if (vmZone.messages.length > 0) {
+        setDialogue(vmZone.messages.join('\n'), '▼ 繼續戰鬥', null);
+      }
+    }
   }
 
   function setDialogue(text, hint = '', generalId = null) {
@@ -1062,6 +1072,9 @@ async function main() {
           maxTick: 60,
         };
       }
+      // Route A: Execute authentic SNR0D..4D.R3 0x0309 Turn-Start bytecode triggers (AI wakeups, terrain, verbatim dialogues)!
+      const vmTurn = engine.snrVm ? engine.snrVm.onTurnStart(engine, engine.turn) : { messages: [], fx: null };
+      if (vmTurn.fx === 'fire' || vmTurn.fx === 'water') audio.sfxFire();
       // Check authentic mid-battle historical events & story branches
       const ev = MID_BATTLE_EVENTS[currentStage?.id];
       if (ev && ev.turn === engine.turn && !engine._triggeredTurnEvents?.has(ev.turn)) {
@@ -1098,6 +1111,8 @@ async function main() {
         const speakerPresent = engine.units.some((u) => u.alive && u.general?.id === ev.generalId);
         const safeSpeakerId = speakerPresent ? ev.generalId : 0;
         setDialogue(ev.text, '▼ 繼續戰鬥', safeSpeakerId);
+      } else if (vmTurn.messages.length > 0) {
+        setDialogue(vmTurn.messages.join('\n'), '▼ 繼續戰鬥', null);
       } else if (engine.pendingTurnEventMsg) {
         const tev = engine.pendingTurnEventMsg;
         engine.pendingTurnEventMsg = null;
