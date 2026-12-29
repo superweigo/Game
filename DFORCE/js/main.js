@@ -566,6 +566,37 @@ function updateWorldTop() {
   $("world-gold").textContent = `金錢：${engine.gold} G　已破關：${engine.clearedStages.size}/31`;
 }
 
+// Exact mapping from BIGMAP.TAB worldLocations index -> Stage ID (0..29) for all non-town battlefields!
+function getStageIdForWorldLoc(loc, idx) {
+  if (!loc) return -1;
+  const n = loc.name || "";
+  if (n.includes("瀑布") || n.includes("城") && !n.includes("遺忘之城") && !n.includes("～") && !n.includes("∼")) return -1;
+  if (n.includes("村") || n.includes("鎮") && !n.includes("洞穴") && !n.includes("礦場")) return -1;
+  if (n === "吉普塞人的營地" || n === "吉普塞的小村莊") return -1;
+  // Count how many non-town battle nodes precede idx in worldLocations (matches 1:1 with stages 0..29!)
+  let stg = 0;
+  for (let i = 0; i < worldLocations.length; i++) {
+    const ln = worldLocations[i].name || "";
+    const isTownOrSpecial =
+      ln.includes("瀑布") ||
+      (ln.includes("城") && !ln.includes("遺忘之城") && !ln.includes("～") && !ln.includes("∼")) ||
+      ln.includes("村") ||
+      (ln.includes("鎮") && !ln.includes("洞穴") && !ln.includes("礦場")) ||
+      ln === "吉普塞人的營地" || ln === "吉普塞的小村莊";
+    if (isTownOrSpecial) continue;
+    if (i === idx) return Math.min(29, stg);
+    stg++;
+  }
+  return -1;
+}
+
+function getWorldLocIndexForStage(stageId) {
+  for (let i = 0; i < worldLocations.length; i++) {
+    if (getStageIdForWorldLoc(worldLocations[i], i) === stageId) return i;
+  }
+  return 0;
+}
+
 async function drawWorldMap() {
   const canvas = $("world-canvas");
   const ctx = canvas.getContext("2d");
@@ -595,22 +626,24 @@ async function drawWorldMap() {
     ctx.drawImage(bmFull.img, 0, 0, mapW, mapH);
   }
 
-  // Draw clean location labels near the hero (leave original hand-drawn castles/towns 100% unmarred!)
+  // Draw clean location labels near the hero & highlight exact next story battlefield node!
+  const curStory = engine.getCurrentStoryStage();
+  const targetLocIdx = getWorldLocIndexForStage(curStory);
   ctx.font = "bold 12px PMingLiU, serif";
   worldLocations.forEach((loc, idx) => {
     const px = toPxX(loc.x), py = toPxY(loc.y);
     if (px < worldCam.x - 80 || px > worldCam.x + W + 80 || py < worldCam.y - 40 || py > worldCam.y + H + 40) return;
     const isNear = Math.hypot(loc.x - worldHero.x, loc.y - worldHero.y) < 10;
-    if (idx === engine.stageId || isNear) {
-      // Subtle pulsing gold corner brackets on the active/nearby location (no ugly neon squares!)
-      if (idx === engine.stageId) {
+    const isNextTarget = idx === targetLocIdx;
+    if (isNextTarget || isNear) {
+      if (isNextTarget) {
         ctx.strokeStyle = "#fff2a6";
         ctx.lineWidth = 2;
         ctx.strokeRect(px - 10, py - 10, 20, 20);
       }
       ctx.fillStyle = "#000";
       ctx.fillText(loc.name, px + 13, py + 5);
-      ctx.fillStyle = idx === engine.stageId ? "#fff2a6" : "#ffffff";
+      ctx.fillStyle = isNextTarget ? "#fff2a6" : "#ffffff";
       ctx.fillText(loc.name, px + 12, py + 4);
     }
   });
@@ -669,19 +702,20 @@ function enterWorldLocationAtHero() {
     return;
   }
   const { loc, idx } = near;
+  const mappedStage = getStageIdForWorldLoc(loc, idx);
   if (loc.name.includes("瀑布")) {
     enterTrainingWaterfall();
-  } else if (loc.name.includes("城") || loc.name.includes("村") || loc.name.includes("鎮")) {
+  } else if (mappedStage < 0) {
     openTownInterior(loc.name, 1 + (idx % 6));
   } else {
-    // Authentic linear story progression: only current story stage (or already-cleared stages) can be entered!
-    if (idx > curStory && !engine.clearedStages.has(idx)) {
+    // Authentic linear story progression using exact node->stage mapping (0..29)!
+    if (mappedStage > curStory && !engine.clearedStages.has(mappedStage)) {
       audio.playSfx(2);
       const st = loader.specs.stages.stages[curStory];
       $("world-hint").textContent = `尚未推進至此劇情！請先出征第 ${curStory + 1} 關【${st ? st.title : ""}】`;
       return;
     }
-    openWorldDeploy(Math.min(curStory, idx));
+    openWorldDeploy(mappedStage);
   }
 }
 
@@ -707,13 +741,15 @@ function openTownInterior(name = "聖克魯茲城", bgId = 1) {
   $("town-name-bar").textContent = name;
   $("town-gold-bar").textContent = `金錢：${engine.gold} G`;
   $("town-shop-win").classList.add("hidden");
-  $("town-npc-face").src = loader.resolveImageUrl(loader.getPortraitRelPath(103)).url;
-  $("town-npc-face").parentElement.style.backgroundImage = `url("${loader.resolveImageUrl(loader.getFaceBgRelPath(103)).url}")`;
+  const isCastle = name.includes("城");
+  const initFaceId = isCastle ? 103 : 97; // King in Castles, Town Greeter in Villages/Towns
+  $("town-npc-face").src = loader.resolveImageUrl(loader.getPortraitRelPath(initFaceId)).url;
+  $("town-npc-face").parentElement.style.backgroundImage = `url("${loader.resolveImageUrl(loader.getFaceBgRelPath(initFaceId)).url}")`;
   $("town-npc-face").parentElement.style.backgroundSize = "100% 200%";
   $("town-npc-face").parentElement.style.backgroundPosition = "top";
-  $("town-npc-name").textContent = name.includes("城") ? "聖克魯茲國王" : `${name}廣場`;
-  $("town-npc-text").textContent = name.includes("城")
-    ? loader.getDialogueText(81, engine.heroName)
+  $("town-npc-name").textContent = isCastle ? "聖克魯茲國王" : `${name}廣場`;
+  $("town-npc-text").textContent = isCastle
+    ? loader.getDialogueText(engine.clearedStages.size >= 2 ? 95 : 81, engine.heroName)
     : `歡迎來到${name}！請由下方圖示選單選擇設施，或按 ESC 返回大地圖。`;
   audio.playBgm(getTownBgmId(name));
   showScreen("town");
@@ -753,7 +789,13 @@ function interactTownNpc(specificNpc = null) {
   if (npc.id === "inn") {
     engine.restAtInn();
     audio.playSfx(4);
-    $("town-npc-text").textContent = "歡迎光臨旅店！好好休息一晚，全體夥伴的 HP 與 MP 已完全恢復！";
+    const innTalkId = townState.name.includes("安遜") ? 993
+      : townState.name.includes("吉普") ? 713
+      : townState.name.includes("丹托") || townState.name.includes("艾隆") ? 428
+      : townState.name.includes("華特爾") ? 776
+      : 153;
+    const innLine = loader.getDialogueText(innTalkId, engine.heroName) || "歡迎光臨旅店！請好好休息。";
+    $("town-npc-text").textContent = `${innLine}（全員 HP／MP 已完全恢復！）`;
   } else if (npc.id === "church") {
     engine.restAtInn();
     audio.playSfx(6);
@@ -865,6 +907,12 @@ function openTownBuildingsModal() {
     btn.textContent = `${String(b.idx + 1).padStart(2, "0")}. ${b.name}`;
     btn.onclick = () => {
       audio.playSfx(0);
+      if (b.idx === 41 || b.name.includes("回到主選單")) {
+        townState.buildingIdx = -1;
+        win.classList.add("hidden");
+        renderTownInterior();
+        return;
+      }
       townState.buildingIdx = b.idx;
       townState.talkCursor = 0;
       townState.name = b.name;
@@ -926,7 +974,11 @@ function openTownShopModal(shopType = "weapon") {
     <div id="ts-recipient-bar" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;align-items:center;font-size:11px;color:#cbe8e0;"></div>
     <div id="ts-rows" class="dos-list" style="max-height:195px;"></div>
   `;
-  $("btn-ts-close").onclick = () => { win.classList.add("hidden"); audio.playBgm(getTownBgmId(townState.name)); };
+  $("btn-ts-close").onclick = () => {
+    win.classList.add("hidden");
+    $("town-npc-text").textContent = loader.getDialogueText(isWeapon ? 1180 : 1190, engine.heroName) || "謝謝您的光顧！";
+    audio.playBgm(getTownBgmId(townState.name));
+  };
 
   const setActiveTab = (activeId) => {
     ["btn-ts-buy", "btn-ts-sell", "btn-ts-info"].forEach((id) => {
@@ -1077,8 +1129,16 @@ function openTownChurchModal() {
       </div>
       <div id="ch-rows" class="dos-list" style="max-height:220px;"></div>
     `;
-    $("btn-ch-close").onclick = () => { win.classList.add("hidden"); audio.playBgm(townState.name.includes("村") ? 13 : 11); };
-    $("btn-ch-save").onclick = () => { audio.playSfx(0); openSaveModal("save"); };
+    $("btn-ch-close").onclick = () => {
+      win.classList.add("hidden");
+      $("town-npc-text").textContent = loader.getDialogueText(1170, engine.heroName) || "願天神守護著您。";
+      audio.playBgm(getTownBgmId(townState.name));
+    };
+    $("btn-ch-save").onclick = () => {
+      audio.playSfx(0);
+      $("town-npc-text").textContent = loader.getDialogueText(1170, engine.heroName);
+      openSaveModal("save");
+    };
     const box = $("ch-rows");
     // 1. Fallen Allies Revival section
     if (engine.fallenAllies.size > 0) {
@@ -1354,9 +1414,8 @@ function openWorldParty() {
   const win = $("world-sub-win");
   win.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;" class="dos-win-title">
-      <span>部隊裝備（${engine.rosterIds.length}/30 人）</span>
+      <span>部隊裝備（${engine.rosterIds.length} 人）</span>
       <div>
-        <button id="btn-all-allies" class="dos-mini-btn">全員集結</button>
         <button id="btn-wsub-close" class="dos-mini-btn">關閉</button>
       </div>
     </div>
@@ -1365,7 +1424,6 @@ function openWorldParty() {
     <div id="convoy-rows" class="bpm-grid" style="max-height:80px;overflow-y:auto;"></div>
   `;
   $("btn-wsub-close").onclick = () => win.classList.add("hidden");
-  $("btn-all-allies").onclick = () => { engine.unlockAllAllies(); audio.playSfx(6); openWorldParty(); };
   const cBox = $("convoy-rows");
   if (!engine.convoy.length) {
     cBox.innerHTML = `<span style="font-size:12px;color:#cbe8e0;">倉庫目前為空</span>`;
@@ -1389,7 +1447,7 @@ function openWorldParty() {
   for (const cid of engine.rosterIds) {
     const st = engine.getOrInitAllyState(cid);
     const div = document.createElement("div");
-    div.style.cssText = "border:1px solid #365296;padding:6px;margin-bottom:4px;background:#091438;font-size:12px;";
+    div.style.cssText = "border:1px solid rgba(255,255,255,0.22);padding:6px;margin-bottom:4px;background:rgba(10,48,40,0.68);font-size:12px;";
     const eqBtns = st.inventory.map((it, i) =>
       `<span style="display:inline-flex;gap:2px;margin:1px 3px 1px 0;">
         <button class="bpm-cell ${it.equipped ? "active" : ""}" data-act="eq" data-c="${cid}" data-i="${i}">${it.equipped ? "★" : ""}${it.item_name}</button>
@@ -1432,16 +1490,19 @@ function openWorldDeploy(stageId = engine.getCurrentStoryStage()) {
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;">
       <span id="dep-cnt" style="color:#ffe878;"></span>
-      <span style="color:#cbe8e0;">主線進度：第 ${curStage + 1} / 30 關</span>
+      <span id="dep-rem" style="color:#cbe8e0;"></span>
     </div>
-    <div id="dep-list" class="dos-list" style="max-height:280px;"></div>
-    <div style="margin-top:8px;display:flex;justify-content:flex-end;">
-      <button id="btn-dep-go" class="dos-mini-btn gold">確認出征</button>
+    <div id="dep-list" class="dos-list" style="max-height:260px;"></div>
+    <div id="dep-confirm-bar" style="margin-top:8px;display:flex;justify-content:flex-end;align-items:center;gap:8px;">
+      <button id="btn-dep-go" class="dos-mini-btn gold">派出</button>
     </div>
   `;
   $("btn-wsub-close").onclick = () => win.classList.add("hidden");
 
-  const upd = () => { $("dep-cnt").textContent = `已經派出：${selected.size} ／ 上限：${maxDeploy}`; };
+  const upd = () => {
+    $("dep-cnt").textContent = `已經派出人數：${selected.size}`;
+    $("dep-rem").textContent = `尚可派出人數：${Math.max(0, maxDeploy - selected.size)}`;
+  };
   upd();
 
   const list = $("dep-list");
@@ -1463,9 +1524,21 @@ function openWorldDeploy(stageId = engine.getCurrentStoryStage()) {
     list.appendChild(btn);
   }
   $("btn-dep-go").onclick = () => {
-    engine.selectedDeployIds = Array.from(selected);
-    win.classList.add("hidden");
-    startStage(curStage);
+    audio.playSfx(0);
+    // Authentic SYS.TAB[23]: 您確定派出這些人嗎？ (是 / 否)
+    const bar = $("dep-confirm-bar");
+    bar.innerHTML = `<span style="color:#fff2a6;font-size:13px;">您確定派出這些人嗎？</span>
+      <button id="btn-dep-yes" class="dos-mini-btn gold">是</button>
+      <button id="btn-dep-no" class="dos-mini-btn">否</button>`;
+    $("btn-dep-yes").onclick = () => {
+      engine.selectedDeployIds = Array.from(selected);
+      win.classList.add("hidden");
+      startStage(curStage);
+    };
+    $("btn-dep-no").onclick = () => {
+      audio.playSfx(2);
+      openWorldDeploy(curStage);
+    };
   };
   win.classList.remove("hidden");
 }
@@ -2187,7 +2260,7 @@ function openBattleConditionModal() {
     <div><b>目前回合：</b>第 ${engine.turn} 回合</div>
     <div><b>兵力對比：</b>我軍 ${allies} 人　VS　敵軍 ${enemies} 人</div>
     <div><b>勝利條件：</b>擊敗戰場上所有敵軍</div>
-    <div><b>敗北條件：</b>我方部隊全員陣亡</div>
+    <div><b>敗北條件：</b>主角陣亡或我軍全滅</div>
     <div><b>持有金錢：</b>${engine.gold} G</div>
   </div>`;
   modal.classList.remove("hidden");

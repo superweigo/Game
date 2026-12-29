@@ -945,7 +945,8 @@ export class TacticsEngine {
       if (defender.hp <= 0) {
         defender.alive = false;
         if (defender.faction === "ally") this.fallenAllies.add(defender.charId);
-        this.addLog(`${attacker.name}${sid === 4 && h === 1 ? "【兩次攻擊】" : " 攻擊"} ${defender.name} 造成 ${hit1.damage} 傷害並擊倒！`);
+        // Authentic TALK.BLK #1351 wording
+        this.addLog(`${attacker.name}${sid === 4 && h === 1 ? "【兩次攻擊】" : "•發動攻擊"}•造成 ${defender.name} ${hit1.damage} 點的傷害立即死亡。`);
         if (attacker.faction === "ally") {
           this._handleEnemyDrop(attacker, defender, events);
           const lvUp = this.grantExp(attacker, defender.rewardExp, defender.rewardGold);
@@ -953,7 +954,8 @@ export class TacticsEngine {
         }
         break;
       } else {
-        this.addLog(hit1.miss ? `${attacker.name} 攻擊落空！` : `${attacker.name}${sid === 4 && h === 1 ? "【兩次攻擊】" : " 攻擊"} ${defender.name} 造成 ${hit1.damage}${hit1.crit ? " (會心!)" : ""} 傷害。`);
+        // Authentic TALK.BLK #1350 wording
+        this.addLog(hit1.miss ? `${attacker.name}•發動攻擊•但被閃避了！` : `${attacker.name}${sid === 4 && h === 1 ? "【兩次攻擊】" : "•發動攻擊"}•造成 ${defender.name} ${hit1.damage} 點的傷害${hit1.crit ? "（會心一擊！）" : "。"}`);
         // Authentic TALK.BLK #1324: sleeping target immediately wakes up when hit!
         if (!hit1.miss && defender.sleepTurns > 0) {
           defender.sleepTurns = 0;
@@ -979,9 +981,11 @@ export class TacticsEngine {
             const lvUp = this.grantExp(defender, attacker.rewardExp, attacker.rewardGold);
             if (lvUp) events.push({ type: "levelup", unit: defender, gains: lvUp });
           }
-          this.addLog(`${defender.name} 反擊 ${attacker.name} 造成 ${hit2.damage} 傷害並擊倒！`);
+          // Authentic TALK.BLK #1355 wording
+          this.addLog(`${defender.name}•回擊•造成 ${attacker.name} ${hit2.damage} 點的傷害立即死亡。`);
         } else {
-          this.addLog(hit2.miss ? `${defender.name} 反擊落空！` : `${defender.name} 反擊 ${attacker.name} 造成 ${hit2.damage} 傷害。`);
+          // Authentic TALK.BLK #1354 wording
+          this.addLog(hit2.miss ? `${defender.name}•回擊•但落空了！` : `${defender.name}•回擊•造成 ${attacker.name} ${hit2.damage} 點的傷害。`);
           this._applyInnateSkillEffect(defender, attacker, hit2);
           if (defender.faction === "ally") {
             const lvUp = this.grantExp(defender, Math.max(6, Math.floor(attacker.rewardExp / 4)), 0);
@@ -1329,6 +1333,8 @@ export class TacticsEngine {
     const scaleFactor = curve[Math.min(curve.length - 1, unit.level)] || 10;
     const adjustedExp = Math.max(8, Math.round(expGain * (1 + Math.max(0, 12 - scaleFactor * 0.15) * 0.04)));
     unit.exp += adjustedExp;
+    // Authentic TALK.BLK #1352 wording
+    this.addLog(`${unit.name}•得到 ${adjustedExp} 點的經驗。`);
     const baseChar = this.loader.charById.get(unit.charId);
     const gTraits = baseChar && baseChar.growth_or_traits ? baseChar.growth_or_traits : [2, 2, 2, 2, 2];
     let gains = null;
@@ -1575,6 +1581,8 @@ export class TacticsEngine {
   }
 
   _checkBattleEnd() {
+    const heroId = this.getHeroCharId();
+    const heroAlive = this.units.some((u) => u.faction === "ally" && u.charId === heroId && u.alive);
     const alliesAlive = this.units.some((u) => u.faction === "ally" && u.alive);
     const enemiesAlive = this.units.some((u) => u.faction === "enemy" && u.alive);
     if (!enemiesAlive) {
@@ -1591,9 +1599,9 @@ export class TacticsEngine {
       }
       this.syncPartyFromBattle(true);
       this.addLog("★ 勝利！所有敵軍已被擊退！");
-    } else if (!alliesAlive) {
+    } else if (!heroAlive || !alliesAlive) {
       this.phase = "defeat";
-      this.addLog("✖ 我方全滅……戰敗！");
+      this.addLog(!heroAlive ? "✖ 主角陣亡……戰敗！" : "✖ 我方全滅……戰敗！");
     }
   }
 
