@@ -20,7 +20,7 @@ export const CAMP_DIALOGUES = {
 
 export const STAGE_1_INTRO_SCRIPT = [
   { generalId: 0, text: '敵人在汜水關，火速進軍．' },
-  { generalId: null, text: '勝利條件：\n一、擊破華雄．' },
+  { generalId: null, text: '勝利條件：\n一、殲滅華雄．' },
   { generalId: 5, text: '吃一次虧也不長一智，聯軍還來自找麻煩，是誰的部隊？' },
   { generalId: 20, text: '主將好像是個叫劉備的人．' },
   { generalId: 5, text: '劉備？這個名字沒聽說過，為何叫這種無名鼠輩來．看不起我嗎？' },

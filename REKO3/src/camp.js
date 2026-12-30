@@ -1089,7 +1089,7 @@ export class CampController {
 
   getNpcLine(npcId) {
     if (npcId === 'guanyu' || npcId === 'city_gate') {
-      return { generalId: 1, text: `準備好了嗎？即將從城門出發前往「${this.getNextStageTitle()}」．`, askMarch: true };
+      return { generalId: 1, text: '準備好了嗎？', askMarch: true };
     }
     if (npcId.startsWith('roster_')) {
       const gid = Number(npcId.slice(7));
@@ -1751,22 +1751,41 @@ export class CampController {
           return;
         }
         return;
+      } else if (this.activeDialogue.shopIntroNext) {
+        const next = this.activeDialogue.shopIntroNext;
+        this.activeDialogue = {
+          generalId: null,
+          speakerName: next.isApoth ? '藥舖' : '道具屋',
+          text: '有什麼事情？',
+          askShopGreeting: { openMode: next.openMode, isApoth: next.isApoth },
+        };
+        return;
       } else if (this.activeDialogue.askShopGreeting) {
         const sg = this.activeDialogue.askShopGreeting;
-        if (this.hit(p, { x: 204, y: 214, w: 60, h: 24 })) {
+        const mv = CAMP_LAYOUT.MAIN_VIEW;
+        const menuX = mv.x + 220;
+        const menuY = mv.y + 124;
+        if (this.hit(p, { x: menuX + 6, y: menuY + 6, w: 60, h: 24 })) {
           this.activeDialogue = null;
           sg.openMode('BUY');
           return;
         }
-        if (this.hit(p, { x: 274, y: 214, w: 60, h: 24 })) {
+        if (this.hit(p, { x: menuX + 6, y: menuY + 34, w: 60, h: 24 })) {
           this.activeDialogue = null;
           sg.openMode('SELL');
           return;
         }
-        if (this.hit(p, { x: 344, y: 214, w: 60, h: 24 })) {
-          this.activeDialogue = null;
-          return;
-        }
+        // Clicking outside (or right-clicking) exits with authentic "歡迎再來．"
+        this.activeDialogue = {
+          generalId: null,
+          speakerName: sg.isApoth ? '藥舖' : '道具屋',
+          text: MAIN_CAMP_STRINGS.shopWelcomeAgain,
+          anchorY: 240,
+        };
+        return;
+      } else if (this.activeDialogue.afterMarchShout) {
+        this.activeDialogue = null;
+        this.launchSelectedBattle();
         return;
       } else if (this.activeDialogue.askStoryBranch) {
         const br = this.activeDialogue.askStoryBranch;
@@ -1812,9 +1831,21 @@ export class CampController {
           return;
         }
         if (this.hit(p, { x: 320, y: 214, w: 56, h: 24 })) {
+          const onWorldMap = Boolean(this.activeDialogue.onWorldMap);
           this.activeDialogue = null;
           this.pendingLaunchAfterSave = false;
-          this.launchSelectedBattle();
+          if (!onWorldMap) {
+            // Authentic 1995 DOS: Guan Yu shouts 「出征！」 before marching out!
+            this.dialogueAlpha = 0;
+            this.activeDialogue = {
+              generalId: 1,
+              text: '出征！',
+              anchorY: 240,
+              afterMarchShout: true,
+            };
+          } else {
+            this.launchSelectedBattle();
+          }
           return;
         }
         return;
@@ -2722,10 +2753,10 @@ export class CampController {
                 this.dialogueAlpha = 0;
                 this.activeDialogue = {
                   generalId: null,
-                  text: isApoth
-                    ? '藥舖老闆：「歡迎光臨藥舖！需要買藥還是賣出？」'
-                    : '道具屋老闆：「歡迎光臨！今天需要買什麼道具嗎？」',
-                  askShopGreeting: { openMode },
+                  speakerName: isApoth ? '藥舖' : '道具屋',
+                  text: isApoth ? '我是藥舖老闆．' : '我是商人．',
+                  anchorY: 240,
+                  shopIntroNext: { openMode, isApoth },
                 };
                 return;
               }
@@ -2796,10 +2827,10 @@ export class CampController {
           this.dialogueAlpha = 0;
           this.activeDialogue = {
             generalId: null,
-            text: isApoth
-              ? '藥舖老闆：「歡迎光臨藥舖！需要買藥還是賣出？」'
-              : '道具屋老闆：「歡迎光臨！請問需要買什麼還是賣東西？」',
-            askShopGreeting: { openMode },
+            speakerName: isApoth ? '藥舖' : '道具屋',
+            text: isApoth ? '我是藥舖老闆．' : '我是商人．',
+            anchorY: 240,
+            shopIntroNext: { openMode, isApoth },
           };
         } else if (
           locId === 'hall' ||
@@ -2941,7 +2972,8 @@ export class CampController {
       }
     }
     if (this.getCurrentChapter() === 0 && Object.keys(this.roster).length <= 8) {
-      this.promptPreBattleExchange();
+      // Authentic 1995 DOS Prologue: clicking Guan Yu "是" goes directly to 「現在儲存嗎？」 (no exchange prompt)
+      this.promptPreMarchSave(MAIN_CAMP_STRINGS.saveAsk);
     } else {
       this.subView = 'DEPLOY';
       this.statusMsg = '讓哪名武將參加戰鬥？';
@@ -3555,23 +3587,29 @@ export class CampController {
     ctx.save();
     ctx.globalAlpha = this.dialogueAlpha;
     if (d.askShopGreeting) {
-      const bx = mv.x + 114;
-      const by = mv.y + 104;
-      const bw = 286;
-      const bh = 128;
+      // Authentic 1995 DOS Shopkeeper: TOP dialogue 「有什麼事情？」 + stacked 2-button 「買／賣」 wooden menu!
+      const bx = mv.x + 48;
+      const by = mv.y + 12;
+      const bw = 416;
+      const bh = 96;
       renderer.drawKoeiPopup(bx, by, bw, bh);
-      renderer.drawWrappedText(d.text, bx + 16, by + 16, bw - 32, 20, UI_COLORS.TEXT_WHITE, 13, 3);
+      if (d.speakerName) {
+        renderer.drawText(d.speakerName, bx + 18, by + 14, UI_COLORS.TEXT_YELLOW, 14);
+      }
+      renderer.drawWrappedText(d.text, bx + 18, by + 38, bw - 36, 20, UI_COLORS.TEXT_WHITE, 14, 2);
+      const menuX = mv.x + 220;
+      const menuY = mv.y + 124;
+      renderer.drawKoeiPopup(menuX, menuY, 72, 64);
       const btns = [
-        { x: 204, label: '買　入' },
-        { x: 274, label: '賣　出' },
-        { x: 344, label: '算　了' },
+        { y: menuY + 6, label: '　買　' },
+        { y: menuY + 34, label: '　賣　' },
       ];
       for (const b of btns) {
         ctx.fillStyle = '#5c7c78';
-        ctx.fillRect(b.x, 214, 60, 24);
+        ctx.fillRect(menuX + 6, b.y, 60, 24);
         ctx.strokeStyle = '#c8c090';
-        ctx.strokeRect(b.x + 0.5, 214.5, 59, 23);
-        renderer.drawCenteredText(b.label, b.x + 30, 219, UI_COLORS.TEXT_WHITE, 12);
+        ctx.strokeRect(menuX + 6.5, b.y + 0.5, 59, 23);
+        renderer.drawCenteredText(b.label, menuX + 36, b.y + 5, UI_COLORS.TEXT_WHITE, 13);
       }
       ctx.restore();
       return;
@@ -3679,13 +3717,14 @@ export class CampController {
     if (face) {
       ctx.drawImage(face, 0, 0, face.width, face.height, bx + 10, by + 10, 56, 70);
     }
-    if (speaker) {
-      renderer.drawText(speaker.name, bx + 78, by + 10, UI_COLORS.TEXT_YELLOW, 14);
+    const displaySpeaker = speaker ? speaker.name : (d.speakerName || null);
+    if (displaySpeaker) {
+      renderer.drawText(displaySpeaker, bx + (face ? 78 : 18), by + 10, UI_COLORS.TEXT_YELLOW, 14);
     }
     renderer.drawWrappedText(
       d.text,
       bx + (face ? 78 : 18),
-      by + (speaker ? 30 : 18),
+      by + (displaySpeaker ? 30 : 18),
       bw - (face ? 92 : 36),
       18,
       UI_COLORS.TEXT_WHITE,

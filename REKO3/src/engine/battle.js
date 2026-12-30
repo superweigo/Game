@@ -1370,8 +1370,10 @@ export class BattleEngine {
       }
     }
 
-    const atkLeveled = this.grantExp(attacker, this.calcCombatExp(attacker, defender, defenderDefeated, false));
-    const defLeveled = !defenderDefeated && counterDmg > 0 ? this.grantExp(defender, this.calcCombatExp(defender, attacker, attackerDefeated, false)) : false;
+    const atkExpGain = this.calcCombatExp(attacker, defender, defenderDefeated, false);
+    const defExpGain = !defenderDefeated && counterDmg > 0 ? this.calcCombatExp(defender, attacker, attackerDefeated, false) : 0;
+    const atkLeveled = this.grantExp(attacker, atkExpGain);
+    const defLeveled = defExpGain > 0 ? this.grantExp(defender, defExpGain) : false;
 
     attacker.acted = true;
     this.checkVictoryOrDefeat();
@@ -1390,6 +1392,8 @@ export class BattleEngine {
       atkMoraleCollapsed,
       defenderDefeated,
       attackerDefeated,
+      atkExpGain,
+      defExpGain,
       atkLeveled,
       defLeveled,
       defenderRetreatLine: defenderDefeated ? RETREAT_LINES[defender.general.id] || null : null,

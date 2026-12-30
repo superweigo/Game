@@ -18,7 +18,7 @@ export const STAGES = [
     maxTurns: 30,
     startCam: { x: 340, y: 140 },
     objectiveTile: null,
-    objectiveText: '一、擊破華雄．',
+    objectiveText: '一、殲滅華雄．',
     hiddenTreasures: [
       // 100% 原版 SNR0D.R3 Scene 5 0x0306 精確隱藏寶物座標與獎勵!
       { hx: 6, hy: 7, gold: 100, msg: '在鹿砦發現隱藏軍資黃金 100！' },

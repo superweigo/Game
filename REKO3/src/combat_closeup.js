@@ -66,6 +66,12 @@ export class CombatCloseupController {
     const hasCounter = res.counterDmg > 0;
     const defMorLoss = res.defMoraleLoss || 0;
     const atkMorLoss = res.atkMoraleLoss || 0;
+    const expUnit = attacker.faction === 'player' ? attacker : (defender.faction === 'player' && hasCounter ? defender : null);
+    const expGain = expUnit === attacker ? (res.atkExpGain || 0) : (expUnit === defender ? (res.defExpGain || 0) : 0);
+    const expAfter = expUnit ? (expUnit.exp ?? 0) : 0;
+    const expBefore = expUnit ? Math.max(0, expAfter - expGain) : 0;
+    const baseMaxTicks = hasCounter ? (atkRanged ? 226 : 234) : (atkRanged ? 140 : 148);
+    const expStartTick = expGain > 0 ? baseMaxTicks : 99999;
     this.active = {
       attacker,
       defender,
@@ -79,7 +85,12 @@ export class CombatCloseupController {
       hasCounter,
       hitTick: atkRanged ? 56 : 64,
       counterHitTick: atkRanged ? 148 : 154,
-      maxTicks: hasCounter ? (atkRanged ? 226 : 234) : (atkRanged ? 140 : 148),
+      expStartTick,
+      expUnit,
+      expGain,
+      expBefore,
+      expAfter,
+      maxTicks: expGain > 0 ? baseMaxTicks + 46 : baseMaxTicks,
       slashPlayed: false,
       counterPlayed: false,
       defHpBefore: Math.min(defender.maxHp, defender.hp + res.dmg),
@@ -590,8 +601,12 @@ export class CombatCloseupController {
       ctx.restore();
     }
 
-    // Authentic 1995 DOSBox Center Semi-Transparent Damage & Morale Popup Overlay!
-    if (a.hasCounter && a.tick >= a.counterHitTick + 4) {
+    // Authentic 1995 DOSBox Center Semi-Transparent Damage / Morale / EXP Gain Popup Overlay!
+    if (a.expUnit && a.expGain > 0 && a.tick >= a.expStartTick) {
+      const expT = Math.min(1, (a.tick - a.expStartTick) / 22);
+      const expShown = Math.round(a.expBefore + (a.expAfter - a.expBefore) * expT);
+      this.drawCenterExpOverlay(renderer, viewX, viewY, viewW, viewH, a.expUnit, a.expGain, expShown);
+    } else if (a.hasCounter && a.tick >= a.counterHitTick + 4) {
       this.drawCenterDamageOverlay(
         renderer, viewX, viewY, viewW, viewH,
         a.attacker, a.res.counterDmg || 0, atkHpShown,
@@ -653,6 +668,37 @@ export class CombatCloseupController {
       ctx.fillRect(barX, by + 63, Math.round(barW * morRatio), 11);
       renderer.drawCenteredText(String(morShown), barX + barW / 2, by + 62, '#ffffff', 12);
     }
+    ctx.restore();
+  }
+
+  /**
+   * Authentic 1995 DOS REKO3 Center Semi-Transparent EXP Gain Overlay inside Combat Close-Up
+   * (e.g. "關羽得到 6點經驗值。" + filling EXP bar, matching live DOSBox step_272_shot_7!).
+   */
+  drawCenterExpOverlay(renderer, viewX, viewY, viewW, viewH, unit, expGain, expShown) {
+    if (!unit || expGain <= 0) return;
+    const { ctx } = renderer;
+    const bw = 256;
+    const bh = 48;
+    const bx = viewX + Math.floor((viewW - bw) / 2);
+    const by = viewY + Math.floor((viewH - bh) / 2) + 8;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(14, 24, 18, 0.72)';
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeStyle = 'rgba(180, 210, 170, 0.25)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+
+    renderer.drawText(`${unit.general.name}得到 ${expGain}點經驗值。`, bx + 16, by + 6, '#ffffff', 12);
+    const barX = bx + 28;
+    const barW = bw - 56;
+    const expPct = Math.max(0, Math.min(1, (expShown % 100) / 100));
+    ctx.fillStyle = '#080e14';
+    ctx.fillRect(barX, by + 26, barW, 11);
+    ctx.fillStyle = '#e86828';
+    ctx.fillRect(barX, by + 26, Math.round(barW * expPct), 11);
+    renderer.drawCenteredText(String(expShown % 100), barX + barW / 2, by + 25, '#ffffff', 12);
     ctx.restore();
   }
 
@@ -789,8 +835,8 @@ export class CombatCloseupController {
       drawMiniBar(barX, y0 + rStep * 3 + 3, barW, morVal / 100, '#28cc78');
       renderer.drawCenteredText(String(morVal), barX + barW / 2, y0 + rStep * 3, '#ffffff', 11);
 
-      // Row 5: Defender -> 地形 +XX% (right-aligned); Player Attacker -> 經驗 (short orange bar + right-aligned); Enemy Attacker -> blank!
-      if (!isAttacker) {
+      // Row 5 (100% live DOSBox match): LEFT (Player/Ally) ALWAYS shows 經驗; RIGHT (Enemy) ALWAYS shows 地形 +XX%!
+      if (!isPlayerSide) {
         renderer.drawText('地形', tx, y0 + rStep * 4, '#ffffff', 11);
         const sign = defTerrainPct >= 0 ? '+' : '';
         drawRightVal(`${sign}${defTerrainPct}%`, y0 + rStep * 4);

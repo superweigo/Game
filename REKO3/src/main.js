@@ -7,8 +7,8 @@ import { MID_BATTLE_EVENTS, RETREAT_ALLOWED_STAGES } from './engine/events.js?v=
 import { STAGES } from './engine/stages.js?v=69';
 import { CampController } from './camp.js?v=80';
 import { WorldMapController } from './worldmap.js?v=53';
-import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=76';
-import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=54';
+import { TitleEndingController, POST_HULAO_SCENES } from './title_ending.js?v=81';
+import { CombatCloseupController, terrainToBgIndex } from './combat_closeup.js?v=83';
 import { Reko3Audio } from './audio.js?v=33';
 import { saveStore } from './save_store.js?v=33';
 
@@ -927,7 +927,7 @@ async function main() {
       ui.aiActiveUnit = null;
       setDialogue('', '');
       ui.phaseBanner = {
-        text: faction === 'ally' ? '友軍行動' : '敵軍行動',
+        text: faction === 'ally' ? '友軍狀況' : '敵軍狀況',
         color: faction === 'ally' ? '#88ffaa' : '#ff9988',
         tick: 0,
         maxTick: 60,

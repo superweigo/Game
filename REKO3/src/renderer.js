@@ -632,8 +632,9 @@ export class Reko3Renderer {
   drawTopTitle(engine, weatherIconsImg = null) {
     const { ctx } = this;
     const t = LAYOUT.TITLE_BAR;
-    // Exact 1995 centered stage title (e.g. "汜水關之戰")
-    const titleStr = engine.title || '';
+    // Exact 1995 centered stage title (e.g. "汜水關之戰" — without chapter prefix, matching live DOSBox!)
+    const rawTitle = engine.title || '';
+    const titleStr = rawTitle.replace(/^(?:序章|第[一二三四\d]+章)[\s　]+/, '');
     const tx = t.x + Math.max(6, Math.floor((t.w - titleStr.length * 13) / 2));
     this.drawText(titleStr, tx, t.y + 3, '#ffffff', 13);
 
@@ -796,25 +797,15 @@ export class Reko3Renderer {
       this._drawStatBar(bx, y, bw, bh, inspectedUnit.mp / Math.max(1, inspectedUnit.maxMp), '#28cc78', `${inspectedUnit.mp}/${inspectedUnit.maxMp}`);
       y += 23;
 
-      this.drawText('經驗值', lx, y, '#ffffff', 13);
-      this._drawShortStatBar(bx, y, bw, bh, (inspectedUnit.exp % 100) / 100, '#e85a18', String(inspectedUnit.exp));
+      // Authentic 1995 DOS: only player/ally units show 經驗值 (enemy units show 5 stat bars only!)
+      if (inspectedUnit.faction !== 'enemy') {
+        this.drawText('經驗值', lx, y, '#ffffff', 13);
+        this._drawShortStatBar(bx, y, bw, bh, (inspectedUnit.exp % 100) / 100, '#e85a18', String(inspectedUnit.exp));
+      }
     } else {
-      const defPct = Math.round(terrain.defBonus * 100);
-      this.drawText(`現在回數 ${engine.turn}／${engine.maxTurns || 30}`, r.x + 12, r.y + 12, UI_COLORS.TEXT_CYAN, 13);
-      this.drawText(`限制回數 ${engine.maxTurns || 30}　${engine.weather || '晴'}`, r.x + 12, r.y + 34, '#aaccff', 12);
-      this.drawText(`地形：${isSpecialTile ? '★' : ''}${terrain.name}`, r.x + 12, r.y + 56, isSpecialTile ? '#ffee66' : UI_COLORS.TEXT_YELLOW, 14);
-      this.drawText(`防禦效果：${defTotalPct}% (+${defPct}%)`, r.x + 12, r.y + 80, UI_COLORS.TEXT_WHITE, 12);
-      if (terrain.healRate > 0) {
-        this.drawText(`有恢復：+${Math.round(terrain.healRate * 100)}%`, r.x + 12, r.y + 102, UI_COLORS.TEXT_GREEN, 13);
-      }
-      const aliveEnemies = engine.units.filter((u) => u.alive && u.faction === 'enemy').length;
-      this.drawText(`敵軍狀況：殘存 ${aliveEnemies} 隊`, r.x + 12, r.y + 126, '#ff9988', 12);
-      const objLines = String(engine.stageConfig?.objectiveText || '一、擊破敵主將').split('\n');
-      this.drawText(`勝利：${objLines[0]}`, r.x + 12, r.y + 144, UI_COLORS.TEXT_CYAN, 11);
-      if (objLines[1]) {
-        this.drawText(`　　　${objLines[1]}`, r.x + 12, r.y + 158, UI_COLORS.TEXT_CYAN, 11);
-      }
-      this.drawText('敗北：劉備撤退或超過限制回數', r.x + 12, r.y + 174, '#ff9988', 11);
+      // Authentic 1995 DOSBox live capture (final_step_98.png): when cursor is on empty terrain and no unit is selected,
+      // the right sidebar defaults directly to the 「我軍」 Army Unit HP List (click top-right terrain box for Terrain Info)!
+      this.drawRightPanelList(engine, 'ALLY_LIST', 0);
     }
   }
 
@@ -2073,11 +2064,9 @@ export class Reko3Renderer {
         continue;
       }
       const baseNameCol = u.faction === 'player' ? '#ffffff' : u.faction === 'ally' ? '#88ffaa' : '#99ccff';
-      const nameColor = u.acted ? '#7d8fa8' : baseNameCol;
+      // Authentic 1995 DOSBox live capture (final_step_280.png): acted player units turn light sky-blue with NO extra 「完」 tag!
+      const nameColor = u.acted ? '#77b8ff' : baseNameCol;
       this.drawText(u.general.name, r.x + 8, y, nameColor, 13);
-      if (u.acted) {
-        this.drawText('完', r.x + 54, y + 2, '#99a8be', 10);
-      }
       const barX = r.x + 68;
       const barW = 92;
       const ratio = Math.max(0, Math.min(1, u.hp / u.maxHp));

@@ -112,7 +112,7 @@ const PROLOGUE_STEPS = [
     location: '洛陽',
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '獻帝',
-    generalId: null,
+    generalId: 382,
     lines: ['……'],
   },
   {
@@ -148,7 +148,7 @@ const PROLOGUE_STEPS = [
     location: '洛陽',
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '董承',
-    generalId: null,
+    generalId: 383,
     removeActors: ['liru', 'huzhen', 'lisu', 'lijue', 'guosi'],
     lines: ['陛下，為了您著想，請不要頂撞董卓．'],
   },
@@ -158,7 +158,7 @@ const PROLOGUE_STEPS = [
     location: '洛陽',
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '獻帝',
-    generalId: null,
+    generalId: 382,
     lines: [
       '……嗯，朕絕不饒恕董卓．可是他大軍在握，朕無力抗拒他，',
       '難道國家就沒人能討伐董卓，重振漢室聲威？',
@@ -170,7 +170,7 @@ const PROLOGUE_STEPS = [
     location: '洛陽',
     footer: '序章　群雄起兵討伐董卓',
     speakerName: '董承',
-    generalId: null,
+    generalId: 383,
     lines: ['陛下，臣體諒陛下的心情，只是臣等力量不夠．'],
   },
   // Phase 2.5: 中原大地圖行軍過場 (洛陽 → 陳留，100% 還原原版黃土路 4 人行軍!)
@@ -755,7 +755,7 @@ export const POST_HULAO_SCENES = [
   },
   {
     type: 'indoor', pmapId: 0, mapKey: 'luoyang', location: '洛陽', footer: '序章　群雄起兵討伐董卓',
-    speakerName: '獻帝', generalId: null,
+    speakerName: '獻帝', generalId: 382,
     lines: ['什麼？洛陽是以前就作為帝都才得以繁榮的．你是說要捨棄它？'],
   },
   {
@@ -765,7 +765,7 @@ export const POST_HULAO_SCENES = [
   },
   {
     type: 'indoor', pmapId: 0, mapKey: 'luoyang', location: '洛陽', footer: '序章　群雄起兵討伐董卓',
-    speakerName: '獻帝', generalId: null,
+    speakerName: '獻帝', generalId: 382,
     lines: ['這，朕知道了，就照你說的辦吧！'],
   },
   {
@@ -783,7 +783,7 @@ export const POST_HULAO_SCENES = [
   },
   {
     type: 'indoor', pmapId: 0, mapKey: 'luoyang', location: '洛陽', footer: '序章　群雄起兵討伐董卓',
-    speakerName: '獻帝', generalId: null,
+    speakerName: '獻帝', generalId: 382,
     removeActors: ['liru', 'lijue', 'guosi', 'lisu', 'huzhen'],
     lines: ['先帝呀！寬恕我的無能吧！我沒能守住先祖傳下來的這塊土地，難道漢室基業要毀在我手裡？'],
   },
@@ -1275,13 +1275,14 @@ export class TitleEndingController {
       ctx.fillRect(mv.x, mv.y, mv.w, mv.h);
 
       if (step.type === 'chapter_title') {
-        // Authentic 1995 REKO3 SNR0D Scene 0 Chapter Title Banner Box!
-        const bw = 276;
+        // Authentic 1995 SNR0D.R3 opcode 0x0D (0D 17 00): centered blue lattice chapter title box on black viewport!
+        const titleText = (step.lines && step.lines[0]) || step.footer || '序章　群雄起兵討伐董卓';
+        const bw = Math.max(256, titleText.length * 16 + 48);
         const bh = 54;
         const bx = mv.x + Math.floor((mv.w - bw) / 2);
         const by = mv.y + Math.floor((mv.h - bh) / 2);
         renderer.drawKoeiPopup(bx, by, bw, bh);
-        renderer.drawCenteredText(step.lines[0] || step.footer || '序章　群雄起兵討伐董卓', bx + bw / 2, by + 19, UI_COLORS.TEXT_WHITE, 15);
+        renderer.drawCenteredText(titleText, bx + bw / 2, by + 18, UI_COLORS.TEXT_WHITE, 16);
       } else if (step.type === 'cg') {
         const cgImg = storyCgs[step.cgKey];
         if (cgImg) {
@@ -1336,11 +1337,11 @@ export class TitleEndingController {
             ctx.restore();
           }
         }
-        // Authentic 1995 REKO3 dynamic TOP / MIDDLE / BOTTOM dialogue box in indoor cutscenes!
-        const bx = mv.x + 36;
-        const bw = mv.w - 72;
-        const bh = 96;
-        const liveActors = (this.cutsceneActors && this.cutsceneActors.length > 0) ? this.cutsceneActors : (step.actors || []);
+        // Authentic 1995 REKO3 dynamic TOP / MIDDLE / BOTTOM dialogue box in indoor cutscenes (matches live DOSBox final_step_32.png!)
+        const bx = mv.x + 48;
+        const bw = 416;
+        const bh = 104;
+        const liveActors = (this.actors && this.actors.length > 0) ? this.actors : (step.actors || []);
         const NAME_TO_ACTOR_ID = {
           '獻帝': 'emperor', '漢獻帝': 'emperor', '董卓': 'dongzhuo', '董承': 'dongcheng',
           '李儒': 'liru', '胡軫': 'huzhen', '李肅': 'lisu', '李傕': 'lijue', '郭汜': 'guosi',
@@ -1359,27 +1360,25 @@ export class TitleEndingController {
           step.boxPos === 'top'
             ? mv.y + 12
             : step.boxPos === 'middle'
-              ? mv.y + 112
+              ? mv.y + 108
               : step.boxPos === 'bottom'
-                ? mv.y + 214
+                ? mv.y + 204
                 : !speakingActor
-                  ? mv.y + 214
+                  ? mv.y + 204
                   : (speakingActor.y ?? 160) < 155
-                    ? mv.y + 214
+                    ? mv.y + 204
                     : mv.y + 12;
         renderer.drawKoeiPopup(bx, by, bw, bh);
         const face = step.generalId !== null && step.generalId !== undefined ? this.getFace(this.generals[step.generalId]?.faceId) : null;
-        const textX = face ? bx + 84 : bx + 18;
+        const textX = face ? bx + 88 : bx + 18;
         if (face) {
-          ctx.drawImage(face, 0, 0, face.width, face.height, bx + 14, by + 12, 58, 72);
-          ctx.strokeStyle = '#88ccff';
-          ctx.strokeRect(bx + 14, by + 12, 58, 72);
+          ctx.drawImage(face, 0, 0, face.width, face.height, bx + 12, by + 12, 64, 80);
         }
         if (step.speakerName) {
-          renderer.drawText(step.speakerName, textX, by + 14, UI_COLORS.TEXT_WHITE, 14);
+          renderer.drawText(step.speakerName, textX, by + 14, UI_COLORS.TEXT_YELLOW, 14);
         }
         const textMaxW = bx + bw - textX - 16;
-        renderer.drawWrappedText(step.lines.join('\n'), textX, by + 36, textMaxW, 19, UI_COLORS.TEXT_WHITE, 13, 3);
+        renderer.drawWrappedText(step.lines.join('\n'), textX, by + 36, textMaxW, 20, UI_COLORS.TEXT_WHITE, 14, 3);
       } else if (step.type === 'worldmap_cut') {
         const pts = step.waypoints || [LUOYANG_PT, LUOYANG_PT];
         // Constant-speed tile-by-tile marching along MMAP.R3 road (distance-based, like original)
