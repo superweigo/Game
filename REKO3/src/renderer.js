@@ -982,12 +982,12 @@ export class Reko3Renderer {
 
     let textX = r.x + 14;
     if (speakerPortrait) {
-      // Classic REKO3 portrait inside dialogue box (56x70)
-      this.ctx.drawImage(speakerPortrait, 0, 0, speakerPortrait.width, speakerPortrait.height, r.x + 8, r.y + 8, 56, 70);
-      this.ctx.strokeStyle = UI_COLORS.FRAME_MID;
-      this.ctx.lineWidth = 1;
-      this.ctx.strokeRect(r.x + 8, r.y + 8, 56, 70);
-      textX = r.x + 74;
+      // Authentic 1995 DOSBox battlefield dialogue portrait (64x80, no extra inner stroke — matches final_step_1443.png!)
+      const ph = Math.min(80, r.h - 12);
+      const pw = Math.round(ph * 0.8);
+      const py = r.y + Math.floor((r.h - ph) / 2);
+      this.ctx.drawImage(speakerPortrait, 0, 0, speakerPortrait.width, speakerPortrait.height, r.x + 10, py, pw, ph);
+      textX = r.x + 10 + pw + 10;
     }
 
     let y = r.y + (isShortPrompt && shownLines.length === 1 ? 10 : 8);
@@ -1027,11 +1027,11 @@ export class Reko3Renderer {
     ctx.clip();
     ctx.translate(shakeX, shakeY);
 
-    // Pure 1995 REKO3 duel frame strictly aligned inside LAYOUT.MAP_VIEW (NO modern HP% header bar!)
+    // Pure 1995 REKO3 duel frame strictly aligned inside LAYOUT.MAP_VIEW (~62% upper arena + ~38% lower dual stat cards!)
     const bw = vp.w - 4;
-    const bh = 204;
+    const bh = 212;
     const bx = vp.x + 2;
-    const by = vp.y + 18;
+    const by = vp.y + 4;
     this.drawKoeiPopup(bx, by, bw, bh);
 
     // Pure 1995 wide horseback duel arena filling the upper duel window (dialogue box sits cleanly below!)
@@ -1267,6 +1267,82 @@ export class Reko3Renderer {
     ctx.restore();
     ctx.strokeStyle = '#c8a454';
     ctx.strokeRect(ax, ay, aw, ah);
+
+    // Authentic 1995 DOSBox Duel Lower Dual Stat Cards (matches live DOS step_1400_shot_3.png!):
+    // Left Card = Player (tan/rose border), Right Card = Enemy (silver/ice-blue border)
+    const panelY = by + bh + 4;
+    const panelH = Math.max(88, vp.y + vp.h - panelY - 4);
+    const gap = 4;
+    const halfW = Math.floor((vp.w - 4 - gap) / 2);
+    const leftX = vp.x + 2;
+    const rightX = leftX + halfW + gap;
+    const drawDuelCard = (cx, unit, portrait, fallbackName, isLeft) => {
+      this.drawKoeiPopup(cx, panelY, halfW, panelH);
+      // Distinctive 1995 duel card inner border tint (tan/rose for left player, ice-blue for right enemy)
+      ctx.strokeStyle = isLeft ? '#e0a888' : '#a8d0f0';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(cx + 2.5, panelY + 2.5, halfW - 5, panelH - 5);
+
+      const nh = 16;
+      const fh = Math.min(72, Math.max(54, panelH - nh - 12));
+      const fw = Math.round(fh * 0.8);
+      const fy = panelY + Math.floor((panelH - (fh + nh + 2)) / 2);
+      const fx = isLeft ? cx + 6 : cx + halfW - 6 - fw;
+      if (portrait) {
+        ctx.drawImage(portrait, 0, 0, portrait.width, portrait.height, fx, fy, fw, fh);
+      } else {
+        ctx.fillStyle = '#142654';
+        ctx.fillRect(fx, fy, fw, fh);
+      }
+      ctx.strokeStyle = isLeft ? '#d8b454' : '#88b4e8';
+      ctx.strokeRect(fx + 0.5, fy + 0.5, fw - 1, fh - 1);
+      const ny = fy + fh + 2;
+      ctx.fillStyle = '#0e2258';
+      ctx.fillRect(fx, ny, fw, nh);
+      ctx.strokeStyle = '#88b4e8';
+      ctx.strokeRect(fx + 0.5, ny + 0.5, fw - 1, nh - 1);
+      const uName = unit?.general?.name || fallbackName || '';
+      this.drawCenteredText(uName, fx + fw / 2, ny + 2, '#ffffff', 11);
+
+      const tx = isLeft ? cx + 6 + fw + 6 : cx + 8;
+      const barX = tx + 32;
+      const barW = Math.max(70, halfW - fw - 54);
+      const rStep = Math.floor((panelH - 14) / 4);
+      const y0 = panelY + Math.floor((panelH - rStep * 4) / 2) + 2;
+      const lv = unit?.level || 1;
+      const clsName = unit?.classDef?.name || '';
+      const war = unit?.general?.war ?? 80;
+      const hp = unit?.hp ?? 500;
+      const maxHp = Math.max(1, unit?.maxHp ?? 500);
+      const exp = isLeft ? (unit?.exp ?? 0) % 100 : 0;
+
+      const drawBar = (by2, ratio, col) => {
+        ctx.fillStyle = '#0c1838';
+        ctx.fillRect(barX, by2, barW, 8);
+        const fillW = Math.max(0, Math.min(barW, Math.round(barW * Math.max(0, Math.min(1, ratio)))));
+        if (fillW > 0) {
+          ctx.fillStyle = col;
+          ctx.fillRect(barX, by2, fillW, 8);
+        }
+      };
+
+      this.drawText(`等級 ${String(lv).padStart(2, ' ')}${clsName}`, tx, y0, '#ffffff', 11);
+
+      this.drawText('武力', tx, y0 + rStep, '#ffffff', 11);
+      drawBar(y0 + rStep + 3, war / 100, '#28cc78');
+      this.drawCenteredText(String(war), barX + barW / 2, y0 + rStep, '#ffffff', 11);
+
+      this.drawText('兵力', tx, y0 + rStep * 2, '#ffffff', 11);
+      drawBar(y0 + rStep * 2 + 3, hp / maxHp, '#28cc78');
+      this.drawCenteredText(`${hp}/${maxHp}`, barX + barW / 2, y0 + rStep * 2, '#ffffff', 11);
+
+      this.drawText('經驗', tx, y0 + rStep * 3, '#ffffff', 11);
+      drawBar(y0 + rStep * 3 + 3, exp / 100, '#e86820');
+      this.drawCenteredText(String(exp), barX + barW / 2, y0 + rStep * 3, '#ffffff', 11);
+    };
+
+    drawDuelCard(leftX, duelState.challenger, leftPortrait, duelState.leftName, true);
+    drawDuelCard(rightX, duelState.boss, rightPortrait, duelState.rightName, false);
     ctx.restore();
   }
 

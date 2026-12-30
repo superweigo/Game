@@ -240,15 +240,15 @@ export class WorldMapController {
     let stage15Phase = 0;
     if (this.stageIndex === 1) {
       if (this.progress < 1 / 3) {
-        stage1Phase = 0; // Phase 1: Enemy flees back into Hulao Pass
+        stage1Phase = 0; // Phase 1: Zhang Fei rushes ahead alone toward Hulao Pass!
         activePos = samplePolyline(this.route.waypoints, Math.min(1, this.progress * 3));
-        activeRow = 1;
+        activeRow = 0;
       } else if (this.progress < 2 / 3) {
-        stage1Phase = 1; // Phase 2: Zhang Fei charges ahead alone to Hulao Pass
+        stage1Phase = 1; // Phase 2: Guan Yu chases after Zhang Fei!
         activePos = samplePolyline(this.route.waypoints, Math.min(1, (this.progress - 1 / 3) * 3));
         activeRow = 0;
       } else {
-        stage1Phase = 2; // Phase 3: Liu Bei's main army follows to Hulao Pass
+        stage1Phase = 2; // Phase 3: Liu Bei follows last to Hulao Pass!
         activePos = samplePolyline(this.route.waypoints, Math.min(1, (this.progress - 2 / 3) * 3));
         activeRow = 0;
       }
@@ -313,28 +313,26 @@ export class WorldMapController {
 
     ctx.restore();
 
-    // Verbatim SNR0M.R3 Scene 6 pursuit dialogue banner synchronized to the 3 sequential phases
+    // Verbatim 1995 DOSBox live capture (step_1435..1439) 3-brother sequential pursuit to Hulao Pass!
     if (this.stageIndex === 1) {
       const beat =
         stage1Phase === 0
-          ? { gid: 1, name: '關羽', text: '敵人好像逃到了前面的虎牢關．大哥，該怎麼辦？' }
+          ? { gid: 2, name: '張飛', text: '追擊！繼續追擊！' }
           : stage1Phase === 1
-            ? { gid: 2, name: '張飛', text: '說什麼呀？現在當然是乘勝追擊了，我去！' }
-            : { gid: 0, name: '劉備', text: '沒辦法，好！跟上張飛！' };
-      const bx = mv.x + 36;
+            ? { gid: 1, name: '關羽', text: '唉！追上去了，還是那麼魯莽。' }
+            : { gid: 0, name: '劉備', text: '沒辦法，好！跟上張飛！進軍虎牢關！' };
+      const bx = mv.x + 48;
       const by = mv.y + 12;
-      const bw = mv.w - 72;
-      const bh = 86;
+      const bw = 416;
+      const bh = 104;
       renderer.drawKoeiPopup(bx, by, bw, bh);
       const face = this.getFace(this.generals[beat.gid]?.faceId);
-      const textX = face ? bx + 80 : bx + 16;
+      const textX = face ? bx + 88 : bx + 18;
       if (face) {
-        ctx.drawImage(face, 0, 0, face.width, face.height, bx + 12, by + 10, 54, 66);
-        ctx.strokeStyle = '#88ccff';
-        ctx.strokeRect(bx + 12, by + 10, 54, 66);
+        ctx.drawImage(face, 0, 0, face.width, face.height, bx + 12, by + 12, 64, 80);
       }
-      renderer.drawText(beat.name, textX, by + 14, UI_COLORS.TEXT_WHITE, 14);
-      renderer.drawWrappedText(beat.text, textX, by + 36, bx + bw - textX - 14, 19, UI_COLORS.TEXT_WHITE, 13, 2);
+      renderer.drawText(beat.name, textX, by + 14, UI_COLORS.TEXT_YELLOW, 14);
+      renderer.drawWrappedText(beat.text, textX, by + 36, bx + bw - textX - 16, 20, UI_COLORS.TEXT_WHITE, 14, 2);
     }
 
     // Top-right Liu Bei portrait + authentic golden dragon camp frame (exact match to Screenshot #1!)
