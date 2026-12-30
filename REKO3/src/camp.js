@@ -1814,10 +1814,25 @@ export class CampController {
           return;
         }
         return;
+      } else if (this.activeDialogue.askDeployConfirm) {
+        if (this.hit(p, { x: 256, y: 214, w: 56, h: 24 })) {
+          this.activeDialogue = null;
+          this.subView = 'MAP';
+          this.promptPreMarchSave(MAIN_CAMP_STRINGS.saveAsk);
+          return;
+        }
+        if (this.hit(p, { x: 320, y: 214, w: 56, h: 24 })) {
+          this.activeDialogue = null;
+          this.subView = 'DEPLOY';
+          return;
+        }
+        return;
       } else if (this.activeDialogue.askPreBattleExchange) {
+        const goDeployAfter = Boolean(this.activeDialogue.goDeployAfter);
         if (this.hit(p, { x: 256, y: 214, w: 56, h: 24 })) {
           this.activeDialogue = null;
           this.pendingMarchAfterExchange = true;
+          this.pendingDeployAfterExchange = goDeployAfter;
           this.exchangePending = null;
           this.subView = 'EXCHANGE';
           this.statusMsg = '交換道具．';
@@ -1825,7 +1840,12 @@ export class CampController {
         }
         if (this.hit(p, { x: 320, y: 214, w: 56, h: 24 })) {
           this.activeDialogue = null;
-          this.promptPreMarchSave();
+          if (goDeployAfter) {
+            this.subView = 'DEPLOY';
+            this.statusMsg = '讓哪名武將參加戰鬥？';
+          } else {
+            this.promptPreMarchSave();
+          }
           return;
         }
         return;
@@ -1958,8 +1978,13 @@ export class CampController {
       const maxDeploy = this.getMaxDeployCount();
       // Bottom-left 「結束」 button aligned to PACKGRP #02 (mv.x+240, mv.y+271, 48x34)
       if (this.hit(p, { x: mv.x + 238, y: mv.y + 269, w: 54, h: 38 })) {
-        this.subView = 'MAP';
-        this.promptPreBattleExchange();
+        // Authentic 1995 DOS: clicking 結束 asks 「編組完畢，可以嗎？」 (是/否)
+        this.dialogueAlpha = 0;
+        this.activeDialogue = {
+          generalId: null,
+          text: '編組完畢，可以嗎？',
+          askDeployConfirm: true,
+        };
         return;
       }
       // Page up / down arrows aligned to PACKGRP #02 (mv.x+96, mv.y+271/288, 32x17)
@@ -2256,15 +2281,29 @@ export class CampController {
         return;
       }
       if (this.pendingMarchAfterExchange && this.hit(p, { x: mv.x + mv.w - 86, y: mv.y + mv.h - 32, w: 72, h: 22 })) {
+        const goDeploy = Boolean(this.pendingDeployAfterExchange);
         this.pendingMarchAfterExchange = false;
-        this.subView = 'MAP';
-        this.promptPreMarchSave();
+        this.pendingDeployAfterExchange = false;
+        if (goDeploy) {
+          this.subView = 'DEPLOY';
+          this.statusMsg = '讓哪名武將參加戰鬥？';
+        } else {
+          this.subView = 'MAP';
+          this.promptPreMarchSave();
+        }
         return;
       }
       const wasPreBattle = !!this.pendingMarchAfterExchange;
+      const goDeploy = Boolean(this.pendingDeployAfterExchange);
       this.pendingMarchAfterExchange = false;
-      this.subView = 'MAP';
-      if (wasPreBattle) this.promptPreMarchSave();
+      this.pendingDeployAfterExchange = false;
+      if (wasPreBattle && goDeploy) {
+        this.subView = 'DEPLOY';
+        this.statusMsg = '讓哪名武將參加戰鬥？';
+      } else {
+        this.subView = 'MAP';
+        if (wasPreBattle) this.promptPreMarchSave();
+      }
       return;
     }
 
@@ -2955,16 +2994,17 @@ export class CampController {
           onWorldMap: true,
           text: '有就有吧．我來解決他們．大哥，清河和巨鹿，你選擇哪條路？快決定吧．',
           askStoryBranch: {
-            yesLabel: '通過清河',
-            noLabel: '通過巨鹿',
+            // Exact 1995 DOSBox live capture (step_2275.png): Top = 通過巨鹿, Bottom = 通過清河!
+            yesLabel: '通過巨鹿',
+            noLabel: '通過清河',
             onYes: () => {
-              this.campaignFlags.ch1Route = 'qinghe';
-              this.stageIndex = 3;
+              this.campaignFlags.ch1Route = 'julu';
+              this.stageIndex = 4;
               this.openDeployPicker(true);
             },
             onNo: () => {
-              this.campaignFlags.ch1Route = 'julu';
-              this.stageIndex = 4;
+              this.campaignFlags.ch1Route = 'qinghe';
+              this.stageIndex = 3;
               this.openDeployPicker(true);
             },
           },
@@ -2983,8 +3023,8 @@ export class CampController {
       // Authentic 1995 DOS Prologue: clicking Guan Yu "是" goes directly to 「現在儲存嗎？」 (no exchange prompt)
       this.promptPreMarchSave(MAIN_CAMP_STRINGS.saveAsk);
     } else {
-      this.subView = 'DEPLOY';
-      this.statusMsg = '讓哪名武將參加戰鬥？';
+      // Authentic 1995 DOS Ch.1+: 「交換道具嗎？」 -> 「讓哪名武將參加戰鬥？」 -> 「編組完畢，可以嗎？」
+      this.promptPreBattleExchange(true);
     }
   }
 
@@ -3565,12 +3605,13 @@ export class CampController {
     return true;
   }
 
-  promptPreBattleExchange() {
+  promptPreBattleExchange(goDeployAfter = false) {
     this.dialogueAlpha = 0;
     this.activeDialogue = {
       generalId: null,
-      text: `即將進軍「${this.getNextStageTitle()}」．\n要交換道具嗎？`,
+      text: MAIN_CAMP_STRINGS.exAsk,
       askPreBattleExchange: true,
+      goDeployAfter: Boolean(goDeployAfter),
     };
   }
 
@@ -3703,7 +3744,7 @@ export class CampController {
       ctx.restore();
       return;
     }
-    if (d.askCheat || d.askPreMarchSave || d.askPreBattleExchange) {
+    if (d.askCheat || d.askPreMarchSave || d.askPreBattleExchange || d.askDeployConfirm) {
       const bx = mv.x + 128;
       const by = mv.y + 104;
       const bw = 258;

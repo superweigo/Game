@@ -2153,11 +2153,12 @@ export class Reko3Renderer {
     for (const u of shown) {
       if (!u.alive) {
         this.drawText(u.general.name, r.x + 8, y, '#e86030', 13);
-        this.drawText('-撤離戰場-', r.x + 74, y + 1, '#998888', 11);
+        this.drawText('-撤離戰場-', r.x + 74, y + 1, '#e86030', 11);
         y += 20;
         continue;
       }
-      const baseNameCol = u.faction === 'player' ? '#ffffff' : u.faction === 'ally' ? '#88ffaa' : '#99ccff';
+      // Authentic 1995 DOSBox live capture (final_step_2702.png): Player=white, Ally=bright yellow (#ffee44), Enemy=sky-blue!
+      const baseNameCol = u.faction === 'player' ? '#ffffff' : u.faction === 'ally' ? '#ffee44' : '#99ccff';
       // Authentic 1995 DOSBox live capture (final_step_280.png): acted player units turn light sky-blue with NO extra 「完」 tag!
       const nameColor = u.acted ? '#77b8ff' : baseNameCol;
       this.drawText(u.general.name, r.x + 8, y, nameColor, 13);
