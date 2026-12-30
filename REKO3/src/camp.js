@@ -3239,6 +3239,9 @@ export class CampController {
         this.renderShop(renderer, mv, campNpcsImg);
       } else if (this.subView === 'DEPLOY') {
         this.renderDeployPicker(renderer, mv, unitSpritesImg, worldMapImg, storyCgs?.deploy_bg || null);
+        if (this.activeDialogue) {
+          this.renderCampDialogue(renderer, mv, this.activeDialogue);
+        }
       } else if (this.subView === 'PRE_BATTLE_EXCHANGE') {
         this.renderPreBattleExchange(renderer, mv);
       } else if (this.subView === 'SAVE_MENU') {
