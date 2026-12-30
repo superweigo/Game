@@ -10,7 +10,7 @@ import { saveStore } from './save_store.js';
 const CHAPTER_INTROS = {
   0: {
     cgKey: 'cg_03',
-    title: '序章　董卓亂政・群雄會盟',
+    title: '序章　群雄起兵討伐董卓',
     lines: [
       '西元一八九年，董卓專權亂政，曹操發矯詔召集天下群雄討伐董卓。',
       '劉備率領關羽、張飛趕赴陳留會盟，一場波瀾壯闊的征戰就此揭幕……',
@@ -18,7 +18,7 @@ const CHAPTER_INTROS = {
   },
   1: {
     cgKey: 'cg_04',
-    title: '第一章　群雄割據・轉戰中原',
+    title: '第一章界橋之戰',
     lines: [
       '董卓敗退長安，中原進入群雄割據之局。',
       '劉備奔走公孫瓚、陶謙帳下，常山趙雲（子龍）亦前來相投！',
@@ -26,7 +26,7 @@ const CHAPTER_INTROS = {
   },
   2: {
     cgKey: 'cg_06',
-    title: '第二章　三顧茅廬・臥龍出世',
+    title: '第二章　官渡之戰',
     lines: [
       '劉備屯兵新野，三顧茅廬請出臥龍諸葛亮與鳳雛龐統。',
       '面對曹操南下大軍，劉備軍以奇謀迎戰博望坡與長坂坡！',
@@ -34,7 +34,7 @@ const CHAPTER_INTROS = {
   },
   3: {
     cgKey: 'cg_08',
-    title: '第三章　入主西川・漢室中興',
+    title: '第三章　荊州南部征服戰',
     lines: [
       '赤壁戰後，劉備收服荊南四郡，老將黃忠、猛將魏延相繼歸降。',
       '大軍西進益州、進取漢中，與曹操分庭抗禮！',
@@ -42,7 +42,7 @@ const CHAPTER_INTROS = {
   },
   4: {
     cgKey: 'cg_10',
-    title: '第四章　北伐中原・決戰鄴城',
+    title: '第四章　奪回荊州',
     lines: [
       '漢中既定，劉備親率蜀漢精銳北伐許昌、洛陽、鄴城。',
       '歷經數十載征戰，復興漢室的最終決戰即將展開！',
@@ -1114,7 +1114,7 @@ export class CampController {
       hist_garden_3:   { gid: 169, level: 35, classKey: 'crossbow',      msg: '黃忠：「老夫願隨玄德公征戰四方！」\n（黃忠［連弩兵 Lv.35］加入了我軍！）' },
       hist_weiyan:     { gid: 126, level: 34, classKey: 'heavy_cavalry', msg: '魏延：「主公儘管吩咐，延願為先鋒！」\n（魏延［重騎兵 Lv.34］加入了我軍！）' },
       hist_machao:     { gid: 189, level: 38, classKey: 'heavy_cavalry', msg: '馬超：「西涼馬孟起願助皇叔討伐曹賊！」\n（馬超［重騎兵 Lv.38］加入了我軍！）' },
-      hist_jiangwei:   { gid: 243, level: 40, classKey: 'royal_cavalry', msg: '姜維：「伯約願承丞相遺志，北伐中原！」\n（姜維［親衛隊 Lv.40］加入了我軍！）' },
+      hist_jiangwei:   { gid: 243, level: 40, classKey: 'royal_cavalry', msg: '姜維：「伯約願承丞相遺志，北伐中原！」\n（姜維［近衛隊 Lv.40］加入了我軍！）' },
     };
     const tr = TOWN_RECRUIT_NPCS[npcId];
     if (tr && !this.roster[tr.gid]) {
@@ -1441,7 +1441,7 @@ export class CampController {
       const d = JSON.parse(raw);
       const stIdx = d.stageIndex ?? 0;
       const ch = stIdx <= 1 ? 0 : stIdx <= 17 ? 1 : stIdx <= 27 ? 2 : stIdx <= 47 ? 3 : 4;
-      const chNames = ['序章　群雄起兵討伐董卓', '第一章界橋之戰', '第二章臥龍出世', '第三章赤壁入蜀', '第四章漢室中興'];
+      const chNames = ['序章　群雄起兵討伐董卓', '第一章界橋之戰', '第二章　官渡之戰', '第三章　荊州南部征服戰', '第四章　奪回荊州'];
       const locs = ['陳留', '平原', '新野', '江陵', '許昌'];
       const b = this.allBattles?.[stIdx];
       const stageTitle = b?.title || `第${stIdx + 1}戰`;
@@ -1789,17 +1789,25 @@ export class CampController {
         return;
       } else if (this.activeDialogue.askStoryBranch) {
         const br = this.activeDialogue.askStoryBranch;
+        if (!br.showOptions) {
+          // Authentic 1995 DOSBox (step_1946 -> step_1951): click speaker prompt first, then show compact olive-tan choice box!
+          br.showOptions = true;
+          this.audio?.sfxSelect();
+          return;
+        }
         const mv = CAMP_LAYOUT.MAIN_VIEW;
-        const cbx = mv.x + 56;
-        const cby = mv.y + 152;
-        const cbw = 400;
-        if (this.hit(p, { x: cbx + 14, y: cby + 16, w: cbw - 28, h: 32 })) {
+        const maxLen = Math.max((br.yesLabel || '是').length, (br.noLabel || '否').length, 4);
+        const cbw = Math.min(360, Math.max(120, maxLen * 16 + 36));
+        const cbh = 68;
+        const cbx = mv.x + Math.floor((mv.w - cbw) / 2);
+        const cby = mv.y + Math.floor((mv.h - cbh) / 2) - 18;
+        if (this.hit(p, { x: cbx + 6, y: cby + 6, w: cbw - 12, h: 26 })) {
           this.activeDialogue = null;
           this.audio?.sfxSelect();
           if (br.onYes) br.onYes();
           return;
         }
-        if (this.hit(p, { x: cbx + 14, y: cby + 56, w: cbw - 28, h: 32 })) {
+        if (this.hit(p, { x: cbx + 6, y: cby + 36, w: cbw - 12, h: 26 })) {
           this.activeDialogue = null;
           this.audio?.sfxSelect();
           if (br.onNo) br.onNo();
@@ -3220,13 +3228,13 @@ export class CampController {
     renderer.drawCenteredText(String(this.roster[0].level), 600, 162, UI_COLORS.TEXT_WHITE, 11);
     renderer.drawCenteredText(this.getLocationName(), 592, 201, '#ffffff', 12);
 
-    // Exact 1995 DOSBox bottom-left box: ALWAYS shows Chapter Title (e.g., 序章　群雄起兵討伐董卓)!
+    // Exact 1995 DOSBox bottom-left box: verbatim SNR0M..4M.R3 Chapter Titles!
     const chTitles = [
       '序章　群雄起兵討伐董卓',
-      '第一章　群雄割據',
-      '第二章　臥龍出世',
-      '第三章　赤壁入蜀',
-      '第四章　漢室中興',
+      '第一章界橋之戰',
+      '第二章　官渡之戰',
+      '第三章　荊州南部征服戰',
+      '第四章　奪回荊州',
     ];
     const chTitle = chTitles[this.getCurrentChapter()] || chTitles[0];
     renderer.drawText(chTitle, 24, 360, UI_COLORS.TEXT_WHITE, 12);
@@ -3634,50 +3642,63 @@ export class CampController {
       yesLabel = yesLabel || '　是　';
       noLabel = noLabel || '　否　';
 
-      const bx = mv.x + 26;
-      const by = mv.y + 44;
-      const bw = 460;
-      const bh = 96;
-      renderer.drawKoeiPopup(bx, by, bw, bh);
-      const speaker = d.generalId !== null && d.generalId !== undefined ? this.generals[d.generalId] : null;
-      const face = speaker ? this.getFace(speaker.faceId) : null;
-      let tx = bx + 16;
-      if (face) {
-        ctx.drawImage(face, 0, 0, face.width, face.height, bx + 12, by + 12, 56, 70);
-        ctx.strokeStyle = '#88ccff';
-        ctx.strokeRect(bx + 12, by + 12, 56, 70);
-        tx = bx + 80;
+      if (!br.showOptions) {
+        // Step 1 (live DOSBox step_1946): Lower-center speaker dialogue box over the Worldmap!
+        const bx = mv.x + 48;
+        const by = mv.y + 204;
+        const bw = 416;
+        const bh = 104;
+        renderer.drawKoeiPopup(bx, by, bw, bh);
+        const speaker = d.generalId !== null && d.generalId !== undefined ? this.generals[d.generalId] : null;
+        const face = speaker ? this.getFace(speaker.faceId) : null;
+        const tx = face ? bx + 88 : bx + 18;
+        if (face) {
+          ctx.drawImage(face, 0, 0, face.width, face.height, bx + 12, by + 12, 64, 80);
+        }
+        if (speaker) {
+          renderer.drawText(speaker.name, tx, by + 14, UI_COLORS.TEXT_YELLOW, 14);
+        }
+        renderer.drawWrappedText(
+          promptLines.join('\n'),
+          tx,
+          speaker ? by + 36 : by + 18,
+          bx + bw - tx - 16,
+          20,
+          UI_COLORS.TEXT_WHITE,
+          14,
+          3
+        );
+        renderer.drawMousePromptIcon(bx + bw - 20, by + bh - 21, this.tick || 0);
+        ctx.restore();
+        return;
       }
-      if (speaker) {
-        renderer.drawText(speaker.name, tx, by + 12, UI_COLORS.TEXT_YELLOW, 14);
-      }
-      renderer.drawWrappedText(
-        promptLines.join('\n'),
-        tx,
-        speaker ? by + 34 : by + 16,
-        bx + bw - tx - 14,
-        19,
-        UI_COLORS.TEXT_WHITE,
-        13,
-        3
-      );
 
-      const cbx = mv.x + 56;
-      const cby = mv.y + 152;
-      const cbw = 400;
-      const cbh = 104;
-      renderer.drawKoeiPopup(cbx, cby, cbw, cbh);
+      // Step 2 (live DOSBox final_step_1951.png): Compact ornate gold/blue dotted frame with 2 olive-tan option bars!
+      const maxLen = Math.max(yesLabel.length, noLabel.length, 4);
+      const cbw = Math.min(360, Math.max(120, maxLen * 16 + 36));
+      const cbh = 68;
+      const cbx = mv.x + Math.floor((mv.w - cbw) / 2);
+      const cby = mv.y + Math.floor((mv.h - cbh) / 2) - 18;
+      ctx.fillStyle = '#2a2210';
+      ctx.fillRect(cbx, cby, cbw, cbh);
+      ctx.strokeStyle = '#d8b454';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cbx, cby, cbw, cbh);
+      ctx.strokeStyle = '#4a88c8';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(cbx + 3, cby + 3, cbw - 6, cbh - 6);
+      const olivePat = renderer._getKoeiOlivePattern ? renderer._getKoeiOlivePattern() : '#7a7846';
       const optBtns = [
-        { y: cby + 16, label: yesLabel },
-        { y: cby + 56, label: noLabel },
+        { y: cby + 6, label: yesLabel },
+        { y: cby + 36, label: noLabel },
       ];
       for (const ob of optBtns) {
-        ctx.fillStyle = '#2d4b7a';
-        ctx.fillRect(cbx + 14, ob.y, cbw - 28, 32);
-        ctx.strokeStyle = '#d8c888';
-        ctx.lineWidth = 1.2;
-        ctx.strokeRect(cbx + 14.5, ob.y + 0.5, cbw - 29, 31);
-        renderer.drawCenteredText(ob.label, cbx + cbw / 2, ob.y + 9, UI_COLORS.TEXT_YELLOW, 13);
+        ctx.fillStyle = olivePat;
+        ctx.fillRect(cbx + 6, ob.y, cbw - 12, 26);
+        ctx.strokeStyle = '#d8d4a8';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(cbx + 6.5, ob.y + 0.5, cbw - 13, 25);
+        renderer.drawCenteredText(ob.label, cbx + cbw / 2, ob.y + 6, UI_COLORS.TEXT_WHITE, 14);
       }
       ctx.restore();
       return;

@@ -217,7 +217,7 @@
     "mapId": 1,
     "maxTurns": 15,
     "boss": "呂布",
-    "objective": "一、擊破呂布．",
+    "objective": "一、呂布敗退。",
     "introLines": [
       "序章　群雄起兵討伐董卓"
     ],
@@ -4591,7 +4591,7 @@
     "mapId": 14,
     "maxTurns": 30,
     "boss": "呂布",
-    "objective": "一、擊破呂布．",
+    "objective": "一、呂布敗退。",
     "introLines": [
       "第一章　討伐呂布之戰",
       "徐州議事廳",

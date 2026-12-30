@@ -124,7 +124,7 @@ export const UNIT_CLASSES = {
     spriteRow: { player: 14, ally: 14, enemy: 15 },
   },
   royal_cavalry: {
-    name: '親衛隊',
+    name: '近衛隊',
     moveType: 'cavalry',
     move: 6,
     rangeCode: 0,

@@ -59,7 +59,7 @@ export const STAGES = [
     maxTurns: 30,
     startCam: { x: 80, y: 400 },
     objectiveTile: null,
-    objectiveText: '一、擊破呂布．',
+    objectiveText: '一、呂布敗退。',
     victoryGold: 100,
     hiddenTreasures: [
       // 100% 原版 SNR0D.R3 Scene 7 0x0306 精確隱藏寶物座標與獎勵!
