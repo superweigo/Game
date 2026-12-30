@@ -23,10 +23,13 @@
         <div style="position:absolute;right:10px;bottom:8px;font-size:12px;color:#fff2a6;text-shadow:1px 1px 0 #000;">[點擊 / Enter / ESC 略過動畫]</div>
       </div>
 
-      <!-- 1. Title Screen (PCX360_00 + Classic DOS Floating Menu) -->
+      <!-- 1. Title Screen (PCX360_00 + Authentic 1995 Left-Center FRAME.BLK 主選單) -->
       <div id="title-screen" class="screen hidden">
         <img id="title-bg-img" class="full-art" alt="光明戰史" />
-        <div id="title-menu" class="dos-win title-cmd-win"></div>
+        <div id="title-menu-wrap" class="dos-win title-cmd-win">
+          <div class="title-cmd-hdr">主選單</div>
+          <div id="title-menu" class="title-cmd-list"></div>
+        </div>
         <div id="title-dlg" class="dos-win dos-dlg-box hidden">
           <div class="dlg-port"><img id="title-dlg-face" class="port-img" alt="" /></div>
           <div class="dlg-body">
@@ -36,31 +39,35 @@
         </div>
       </div>
 
-      <!-- 2. New Game: Gender & Naming (Authentic PCX360_05/04 Spotlight + TALK.BLK + NAME.TAB) -->
+      <!-- 2. New Game: Gender & Naming (1:1 Original 1995 PC Mascot + PCX360_04/05 Spotlight + ICON #1/#2 Confirm + NAME.TAB) -->
       <div id="create-screen" class="screen hidden">
         <img id="create-spotlight-img" class="full-art" style="cursor:pointer;" alt="選擇主角性別" />
-        <div id="create-gender-win" class="dos-win floating-cmd" style="top:12px;left:50%;transform:translateX(-50%);flex-direction:row;min-width:auto;gap:6px;padding:4px 10px;">
-          <button id="btn-gender-female" class="dos-mini-btn">◀ 女勇者</button>
-          <button id="btn-gender-male" class="dos-mini-btn gold">男勇者 ▶</button>
-          <button id="btn-gender-ok" class="dos-mini-btn gold">決定 [Enter]</button>
-          <button id="btn-create-back" class="dos-mini-btn">返回 [ESC]</button>
+        <!-- Top-Left Separate PC Computer Mascot Portrait Box (FACE2 #91) -->
+        <div id="create-port-win" class="dos-win create-port-box">
+          <div class="dlg-port" style="width:100%;height:100%;border:none;"><img id="create-guide-face" class="port-img pixel-blink" alt="" /></div>
         </div>
-        <div id="create-name-win" class="dos-win name-overlay hidden">
-          <div class="dos-win-title">請輸入勇者姓名（最多 5 字）</div>
-          <div class="name-input-bar">
-            <input id="hero-name-input" type="text" maxlength="5" value="光明" class="dos-input" />
+        <!-- Top-Right Name Prompt Bar (visible during Naming) -->
+        <div id="create-name-header" class="dos-win create-name-hdr hidden">
+          <span style="color:#fff2a6;font-weight:700;">請輸入這名角色的姓名？</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <input id="hero-name-input" type="text" maxlength="5" value="光明" class="dos-input" style="width:110px;text-align:center;color:#fff2a6;font-weight:700;" />
             <button id="btn-name-clear" class="dos-mini-btn">清除</button>
             <button id="btn-name-ok" class="dos-mini-btn gold">決定</button>
           </div>
-          <div id="bopomofo-keys" class="bpm-row"></div>
-          <div id="bopomofo-chars" class="bpm-grid"></div>
         </div>
-        <div class="dos-win dos-dlg-box">
-          <div class="dlg-port"><img id="create-guide-face" class="port-img pixel-blink" alt="" /></div>
-          <div class="dlg-body">
-            <div class="dlg-spk">聖域引導者</div>
-            <div id="create-dialogue"></div>
-            <div id="create-choices" class="dlg-choices"></div>
+        <!-- Middle Full-Width Authentic 1995 Bopomofo + A-Z Naming Table -->
+        <div id="create-name-win" class="dos-win create-name-body hidden">
+          <div id="bopomofo-keys" class="bpm-row"></div>
+          <div id="alpha-keys" class="bpm-row" style="margin-top:4px;border-top:1px solid rgba(255,255,255,0.18);padding-top:4px;"></div>
+          <div id="bopomofo-chars" class="bpm-grid" style="margin-top:6px;"></div>
+        </div>
+        <!-- Floating ICON.BLK #1 (是) & #2 (否) Confirm Buttons right above Dialogue Box -->
+        <div id="create-confirm-icons" class="create-confirm-icons hidden"></div>
+        <!-- Bottom Full-Width Pure-Text Dialogue Box (matches 1995 screenshot!) -->
+        <div class="dos-win dos-dlg-box create-dlg-full">
+          <div class="dlg-body" style="width:100%;position:relative;">
+            <div id="create-dialogue" style="font-size:15px;line-height:1.65;color:#fff2a6;"></div>
+            <span class="dos-pause-hand" style="position:absolute;right:2px;bottom:0;"></span>
           </div>
         </div>
       </div>
@@ -81,14 +88,10 @@
         </div>
       </div>
 
-      <!-- 4. World Map & Town Screen (BIGMAP / BG.LZS inside 360x240 frame) -->
+      <!-- 4. World Map Screen (1:1 Clean BIGMAP.LZS Continent + Clouds + Golden Location Label) -->
       <div id="world-screen" class="screen hidden">
         <canvas id="world-canvas" width="720" height="480"></canvas>
-        <div class="dos-win world-top-bar">
-          <span id="world-loc-name">聖克魯茲城</span>
-          <span id="world-gold">金錢：500 G</span>
-        </div>
-        <div id="world-cmd-win" class="dos-win floating-cmd hidden" style="top:50px;left:12px;">
+        <div id="world-cmd-win" class="dos-win floating-cmd hidden" style="top:12px;left:12px;">
           <button id="btn-w-town" class="dos-item active"><span class="df-icon" style="background-position:-96px -24px;"></span>進入城鎮</button>
           <button id="btn-w-waterfall" class="dos-item"><span class="df-icon" style="background-position:-288px -24px;"></span>修行瀑布</button>
           <button id="btn-w-party" class="dos-item"><span class="df-icon" style="background-position:-336px 0px;"></span>部隊裝備</button>
@@ -98,33 +101,32 @@
           <button id="btn-w-load" class="dos-item"><span class="df-icon" style="background-position:-96px 0px;"></span>載入資料</button>
           <button id="btn-w-title" class="dos-item"><span class="df-icon" style="background-position:-144px 0px;"></span>回到標題</button>
         </div>
-        <div id="world-hint" class="dos-win world-hint-bar">方向鍵 / 點擊移動　[Enter 進入據點]　[ESC / 右鍵 選單]</div>
         <div id="world-sub-win" class="dos-win world-sub-win hidden"></div>
       </div>
 
-      <!-- 4B. Authentic Castle / Town Screen (Full BG.LZS Scene + Original FRAME.BLK Town Command Menu) -->
+      <!-- 4B. Authentic 1995 Town & Room Scene Switching (BMAP1/2 Panorama + Top-Right Facility List + Top-Left NPC Portrait) -->
       <div id="town-screen" class="screen hidden">
         <canvas id="town-canvas" width="720" height="480"></canvas>
-        <div class="dos-win world-top-bar">
-          <span id="town-name-bar">聖克魯茲城</span>
-          <span id="town-gold-bar">金錢：500 G</span>
+        <!-- Top-Left Separate NPC Portrait Box (visible inside rooms/shops, matches Screenshot 2!) -->
+        <div id="town-port-win" class="dos-win create-port-box hidden">
+          <div class="dlg-port" style="width:100%;height:100%;border:none;"><img id="town-npc-face" class="port-img pixel-blink" alt="" /></div>
         </div>
-        <div id="town-cmd-win" class="dos-win town-icon-bar">
-          <button id="btn-town-palace" class="dos-icon-cmd active"><span class="df-icon" style="background-position:-216px 0px;"></span><span>王宮打聽</span></button>
-          <button id="btn-town-weapon" class="dos-icon-cmd"><span class="df-icon" style="background-position:-336px 0px;"></span><span>武器屋</span></button>
-          <button id="btn-town-shop" class="dos-icon-cmd"><span class="df-icon" style="background-position:-168px 0px;"></span><span>道具店</span></button>
-          <button id="btn-town-inn" class="dos-icon-cmd"><span class="df-icon" style="background-position:-48px -24px;"></span><span>旅店休息</span></button>
-          <button id="btn-town-church" class="dos-icon-cmd"><span class="df-icon" style="background-position:-360px -24px;"></span><span>聖域教會</span></button>
-          <button id="btn-town-tea" class="dos-icon-cmd"><span class="df-icon" style="background-position:-144px -24px;"></span><span>酒館喝茶</span></button>
-          <button id="btn-town-buildings" class="dos-icon-cmd"><span class="df-icon" style="background-position:-96px -24px;"></span><span>民家建築</span></button>
-          <button id="btn-town-exit" class="dos-icon-cmd"><span class="df-icon" style="background-position:-144px 0px;"></span><span>離開城鎮</span></button>
+        <!-- Top-Right Authentic 1995 Town Facility List (matches Screenshot 1!) -->
+        <div id="town-cmd-win" class="dos-win town-menu-win">
+          <div id="town-name-bar" class="title-cmd-hdr">聖克魯茲城</div>
+          <div id="town-menu-list" class="town-menu-list"></div>
+          <div id="town-gold-bar" style="font-size:11px;color:#fff2a6;padding:3px 8px;border-top:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.22);">金錢：500 G</div>
         </div>
-        <div id="town-shop-win" class="dos-win world-sub-win hidden"></div>
-        <div id="town-msg-bar" class="dos-win dos-dlg-box">
-          <div class="dlg-port"><img id="town-npc-face" class="port-img pixel-blink" alt="" /></div>
-          <div class="dlg-body">
-            <div id="town-npc-name" class="dlg-spk">聖克魯茲城</div>
-            <div id="town-npc-text">歡迎來到聖克魯茲城！請選擇左側城鎮設施或按 ESC 返回大地圖。</div>
+        <div id="town-shop-win" class="dos-win world-sub-win hidden" style="top:12px;right:12px;left:auto;width:360px;"></div>
+        <!-- Bottom Full-Width Pure-Text Dialogue Box (visible inside rooms/shops, matches Screenshot 2!) -->
+        <div id="town-msg-bar" class="dos-win dos-dlg-box create-dlg-full hidden">
+          <div class="dlg-body" style="width:100%;position:relative;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
+              <span id="town-npc-name" class="dlg-spk" style="margin:0;"></span>
+              <button id="btn-town-room-back" class="dos-mini-btn" style="padding:1px 8px;font-size:11px;">返回城鎮 [ESC]</button>
+            </div>
+            <div id="town-npc-text" style="font-size:15px;line-height:1.65;color:#fff2a6;"></div>
+            <span class="dos-pause-hand" style="position:absolute;right:2px;bottom:0;"></span>
           </div>
         </div>
       </div>

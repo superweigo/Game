@@ -185,7 +185,7 @@ html, body {
   cursor: not-allowed;
 }
 
-/* Authentic 1995 DFORCE / Shining Force 4-Way Cross Battle Command Ring (Fixed Bottom-Center!) */
+/* Authentic 1995 DFORCE 4-Way Cross + Right-Side Command Label Box (matches Screenshot 3!) */
 .dos-cross-wrap {
   background: transparent !important;
   border: none !important;
@@ -196,25 +196,53 @@ html, body {
   top: auto !important;
   bottom: 12px !important;
   transform: translateX(-50%);
-  filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.85));
-}
-
-/* Authentic Unobstructed Horizontal Town Icon Bar (sits cleanly above bottom dialogue box) */
-.town-icon-bar {
-  position: absolute;
-  left: 50%;
-  bottom: 112px;
-  transform: translateX(-50%);
   display: flex;
   flex-direction: row;
-  gap: 4px;
-  padding: 4px 6px;
-  z-index: 20;
+  align-items: center;
+  gap: 10px;
+  filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.85));
 }
-.town-icon-bar .dos-icon-cmd {
-  min-width: 60px;
-  padding: 4px 4px;
-  font-size: 11px;
+.dos-cross-label {
+  min-width: 118px;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff2a6;
+  padding: 8px 14px !important;
+  letter-spacing: 2px;
+}
+
+/* 1:1 Original 1995 Top-Right Town Facility Menu (matches real DOS screenshot!) */
+.town-menu-win {
+  position: absolute;
+  right: 16px;
+  top: 8px;
+  width: 186px;
+  padding: 0 !important;
+  z-index: 20;
+  overflow: hidden;
+}
+.town-menu-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 270px;
+  overflow-y: auto;
+}
+.town-menu-win .dos-item {
+  padding: 3px 10px;
+  font-size: 15px;
+  letter-spacing: 1px;
+  justify-content: flex-start;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: #e6f7f2;
+  text-shadow: 1px 1px 0 #0a1f1c;
+}
+.town-menu-win .dos-item.active,
+.town-menu-win .dos-item:hover {
+  background: #3a8c9e;
+  color: #fff2a6;
 }
 .dos-cross-grid {
   display: grid;
@@ -288,24 +316,94 @@ html, body {
 .dos-mini-btn:hover { background: linear-gradient(180deg, #c9a46a 0%, #9b7440 100%); border-color: #fff2a6; }
 .dos-mini-btn.gold { color: #fff2a6; font-weight: 700; }
 
-/* Title Menu (Original 1995 DOS pure-text 2-column FRAME.BLK box: Left 0..3, Right 4..7) */
+/* Title Menu (1:1 Original 1995 DOS Left-Center FRAME.BLK 主選單 — matches real DOS screenshot!) */
 .title-cmd-win {
   position: absolute;
-  right: 16px;
-  bottom: 14px;
-  width: 244px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-auto-flow: column;
-  grid-template-rows: repeat(4, auto);
-  gap: 2px 8px;
+  left: 162px;
+  top: 132px;
+  width: 122px;
+  padding: 0 !important;
   z-index: 5;
+  overflow: hidden;
 }
+.title-cmd-hdr {
+  background: #8e8682;
+  color: #fff2a6;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  padding: 3px 8px;
+  border-bottom: 2px solid #483636;
+  text-shadow: 1px 1px 0 #1b1212;
+}
+.title-cmd-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 112px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.title-cmd-list::-webkit-scrollbar { display: none; }
 .title-cmd-win .dos-item {
-  padding: 3px 6px;
-  font-size: 14px;
+  padding: 3px 8px;
+  font-size: 15px;
   letter-spacing: 1px;
   justify-content: flex-start;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: #e6f7f2;
+  text-shadow: 1px 1px 0 #0a1f1c;
+}
+.title-cmd-win .dos-item.active,
+.title-cmd-win .dos-item:hover {
+  background: #3a8c9e;
+  color: #fff2a6;
+}
+/* 1:1 Original 1995 Gender & Naming Screen Layout */
+.create-port-box {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  width: 90px;
+  height: 90px;
+  padding: 2px !important;
+  z-index: 15;
+}
+.create-name-hdr {
+  position: absolute;
+  left: 106px;
+  right: 10px;
+  top: 8px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px !important;
+  z-index: 15;
+}
+.create-name-body {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 58px;
+  bottom: 116px;
+  padding: 8px 10px 8px 106px !important;
+  overflow-y: auto;
+  z-index: 12;
+}
+.create-confirm-icons {
+  position: absolute;
+  left: 50%;
+  bottom: 120px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 26px;
+  z-index: 25;
+}
+.create-dlg-full {
+  min-height: 98px;
+  padding: 10px 14px !important;
 }
 .dos-setting-row {
   display: flex;

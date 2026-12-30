@@ -34,6 +34,7 @@ export class MapRenderer {
     this.dangerTiles = new Set();
     this.previewPath = [];
     this.floatTexts = [];
+    this.spawnSparkles = [];
     this.animTime = 0;
     this.walkingAnim = null;
     this.edgeScrollDir = { x: 0, y: 0 }; // continuous mouse edge-scroll vector (-1..1)
@@ -133,8 +134,16 @@ export class MapRenderer {
     });
   }
 
+  addSpawnSparkle(x, y) {
+    this.spawnSparkles.push({ x, y, life: 0.42, maxLife: 0.42 });
+  }
+
   update(dt) {
     this.animTime += dt;
+    this.spawnSparkles = this.spawnSparkles.filter((sp) => {
+      sp.life -= dt;
+      return sp.life > 0;
+    });
 
     // Continuous smooth camera edge-scrolling when mouse is near canvas border!
     if ((this.edgeScrollDir.x !== 0 || this.edgeScrollDir.y !== 0) && this.engine.map) {
@@ -290,8 +299,8 @@ export class MapRenderer {
       ctx.drawImage(this.fireImg, (3 + ((fCol + 2) % 5)) * 24, 24, 24, 24, bx2 + 3, by + 2, 18, 18);
     }
 
-    // 4. Units (sorted by Y for clean overlap)
-    const aliveUnits = this.engine.units.filter((u) => u.alive).sort((a, b) => a.y - b.y);
+    // 4. Units (sorted by Y for clean overlap; skip unspawned units during 1-by-1 opening placement!)
+    const aliveUnits = this.engine.units.filter((u) => u.alive && !u.hidden).sort((a, b) => a.y - b.y);
     const frameToggle = Math.floor(this.animTime * 3.5) % 2;
 
     for (const u of aliveUnits) {
@@ -356,6 +365,33 @@ export class MapRenderer {
         ctx.lineWidth = 1.5;
         ctx.strokeRect(drawX + 0.5, drawY + 0.5, TILE_PX - 1, TILE_PX - 1);
       }
+    }
+
+    // 4B. Authentic 1995 Golden 4-Point Star Spawn Flash (matches Screenshot 1!)
+    for (const sp of this.spawnSparkles) {
+      const t = sp.life / sp.maxLife;
+      const cx = sp.x * TILE_PX + 12;
+      const cy = sp.y * TILE_PX + 12;
+      const rOuter = 6 + (1 - t) * 10;
+      const rInner = Math.max(2, rOuter * 0.34);
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, t * 1.4);
+      ctx.fillStyle = "#fff4a8";
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const ang = (i * Math.PI) / 4;
+        const rad = i % 2 === 0 ? rOuter : rInner;
+        const px = cx + Math.cos(ang) * rad;
+        const py = cy + Math.sin(ang) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
     }
 
     // 5. Authentic pulsing DOS corner-bracket tactical cursor

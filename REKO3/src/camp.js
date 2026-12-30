@@ -3,7 +3,7 @@ import { STAGES } from './engine/stages.js';
 import { UNIT_CLASSES } from './engine/classes.js';
 import { ITEMS, CHENLIU_SHOP_IDS, SHOP_ITEM_IDS, DEFAULT_INVENTORY } from './engine/items.js';
 import { STRATEGIES, CLASS_STRATEGY_LEVELS, getLearnedStrategies } from './engine/strategies.js';
-import { buildStageFromExtracted } from './engine/scenario_loader.js?v=73';
+import { buildStageFromExtracted } from './engine/scenario_loader.js?v=79';
 import { saveStore } from './save_store.js';
 
 // Authentic historical chapter intro CGs from PACKGRP.R3
@@ -2891,10 +2891,10 @@ export class CampController {
         this.activeDialogue = {
           generalId: 1,
           onWorldMap: true,
-          text: '兄長，從平原去界橋有廣川與信都城兩條路．\n你要走廣川這條路，還是走信都城這條路？',
+          text: '兄長，你要走廣川這條路，還是走信都城這條路？',
           askStoryBranch: {
-            yesLabel: '走信都城（對陣淳于瓊・藩宮加入・城內有道具屋）',
-            noLabel: '走廣川（對陣逢紀・關羽單挑・韓英郭適加入）',
+            yesLabel: '走信都城',
+            noLabel: '走廣川',
             onYes: () => {
               this.campaignFlags.ch1FirstRoute = 'xindu';
               this.stageIndex = 2;
@@ -2914,10 +2914,10 @@ export class CampController {
         this.activeDialogue = {
           generalId: 2,
           onWorldMap: true,
-          text: '大哥，這裡到界橋有清河與巨鹿兩條路．\n清河和巨鹿，你選擇哪條路？快決定吧．',
+          text: '有就有吧．我來解決他們．大哥，清河和巨鹿，你選擇哪條路？快決定吧．',
           askStoryBranch: {
-            yesLabel: '通過清河（對陣麴義・趙雲援軍→直抵界橋）',
-            noLabel: '通過巨鹿（對陣張郃・關純耿武→直抵界橋）',
+            yesLabel: '通過清河',
+            noLabel: '通過巨鹿',
             onYes: () => {
               this.campaignFlags.ch1Route = 'qinghe';
               this.stageIndex = 3;
@@ -3217,7 +3217,10 @@ export class CampController {
   checkStoryBranchChoice(wonStageId) {
     const BRANCHES = {
       7: {
-        text: '關羽：「兄長，是與曹操作戰，還是派張飛前去曹操營帳求和？請兄長決定！」\n【是】與曹操作戰（正面迎戰曹操軍）\n【否】派張飛求和（說服曹操退兵，直接駐守小沛）',
+        generalId: 1,
+        text: '兄長，是與曹操作戰，還是派張飛前去求和？',
+        yesLabel: '與曹操作戰',
+        noLabel: '派張飛求和',
         onYes: () => {
           this.stageIndex = 8;
           this.campaignFlags.reputation = (this.campaignFlags.reputation || 0) + 10;
@@ -3228,37 +3231,47 @@ export class CampController {
           this.campaignFlags.peaceWithCao = true;
           const recs = this.checkStoryRecruits();
           const recNote = recs.length ? `\n${recs.join('\n')}` : '';
-          this.activeDialogue = { generalId: 0, text: `曹操軍非常強大，還是派張飛去求和吧．\n（曹操因後院起火同意退兵，徐州得救！陶謙將小沛託付給劉備治理）${recNote}` };
+          this.activeDialogue = { generalId: 0, text: `曹操軍非常強大，還是派張飛去求和吧．${recNote}` };
         },
       },
       12: {
-        text: '曹操：「此次進攻徐州，我想與你分路進軍。攻夏丘就帶荀彧，攻彭城就帶郭嘉。」\n【是】進攻夏丘（對陣張遼，突破後直攻下邳）\n【否】進攻彭城（對陣高順，突破後直攻下邳）',
+        generalId: 2,
+        onWorldMap: true,
+        text: '大哥，去哪裡？',
+        yesLabel: '去夏丘',
+        noLabel: '去彭城',
         onYes: () => {
           this.stageIndex = 13;
           this.campaignFlags.ch1LuBuRoute = 'xiaqiu';
           this.gold += 300;
-          this.activeDialogue = { generalId: 8, text: '那麼我們就向彭城進軍吧，劉備，夏丘方面就交給你了．（獲得曹操軍資 300）' };
+          this.activeDialogue = { generalId: 8, text: '那麼我們就向彭城進軍吧，劉備，夏丘方面就交給你了．' };
         },
         onNo: () => {
           this.stageIndex = 14;
           this.campaignFlags.ch1LuBuRoute = 'pengcheng';
           this.gold += 300;
-          this.activeDialogue = { generalId: 8, text: '那麼我們就向夏丘進軍，劉備，彭城方面就交給你了．（獲得曹操軍資 300）' };
+          this.activeDialogue = { generalId: 8, text: '那麼我們就向夏丘進軍，劉備，彭城方面就交給你了．' };
         },
       },
       15: {
-        text: '曹操：「劉備，現在正要決定對呂布如何處置，把你的看法講給我聽。」\n【是】寬恕呂布（人望＋）\n【否】不寬恕呂布（野心＋）',
+        generalId: 8,
+        text: '劉備，你看怎麼辦？把你的看法講給我聽．',
+        yesLabel: '寬恕呂布',
+        noLabel: '不寬恕呂布',
         onYes: () => {
           this.campaignFlags.reputation = (this.campaignFlags.reputation || 0) + 15;
-          this.activeDialogue = { generalId: 0, text: '呂布雖勇猛，若能收服必是一大助力……（曹操終究下令處斬呂布，並邀劉備同赴許昌；劉備隨後請命討伐廣陵袁術！）' };
+          this.activeDialogue = { generalId: 0, text: '呂布雖勇猛，若能收服必是一大助力……' };
         },
         onNo: () => {
           this.campaignFlags.ambition = (this.campaignFlags.ambition || 0) + 15;
-          this.activeDialogue = { generalId: 0, text: '明公不見丁建陽、董太師之事乎？（曹操下令處斬呂布，並邀劉備同赴許昌；劉備隨後請命討伐廣陵袁術！）' };
+          this.activeDialogue = { generalId: 0, text: '明公不見丁建陽、董太師之事乎？' };
         },
       },
       8: {
-        text: '陶謙三讓徐州牧之位予玄德公．\n是否答應接掌徐州？（是：野心＋、獲孫子兵法）',
+        generalId: 15,
+        text: '老夫年邁體衰，懇請玄德公接掌徐州牧之位！',
+        yesLabel: '接受徐州',
+        noLabel: '推辭不受',
         onYes: () => {
           this.campaignFlags.ambition = (this.campaignFlags.ambition || 0) + 15;
           this.campaignFlags.acceptedXuzhou = true;
@@ -3268,111 +3281,140 @@ export class CampController {
         onNo: () => {
           this.campaignFlags.reputation = (this.campaignFlags.reputation || 0) + 15;
           this.gold += 500;
-          this.activeDialogue = { generalId: 0, text: '備豈敢乘人之危！陶公既苦勸，唯有勉力協守徐州！（人望提升、獲黃金 500）' };
+          this.activeDialogue = { generalId: 0, text: '備豈敢乘人之危！陶公既苦勸，唯有勉力協守徐州！' };
         },
       },
       18: {
-        text: '袁紹怒問白馬陣前斬殺顏良者是否正是關羽！\n【是】這實際是曹操的計謀（安撫袁紹，獲軍資 300）\n【否】這不妙，快逃吧（連夜奔赴古城會合關羽）',
+        generalId: 9,
+        text: '劉備，你到底還是私通曹操啊！連文醜也給殺了，招認吧，那員武將是不是關羽．',
+        yesLabel: '這實際是曹操的計謀．',
+        noLabel: '這不妙，快逃吧．',
         onYes: () => {
           this.campaignFlags.reputation = (this.campaignFlags.reputation || 0) + 10;
           this.gold += 300;
-          this.activeDialogue = { generalId: 0, text: '這實際是曹操的離間計謀！待備親赴汝南聯絡劉辟以破曹軍！（安撫袁紹、獲軍資 300）' };
+          this.activeDialogue = { generalId: 0, text: '這實際是曹操的計謀．' };
         },
         onNo: () => {
           this.campaignFlags.ambition = (this.campaignFlags.ambition || 0) + 10;
-          this.activeDialogue = { generalId: 0, text: '此地不宜久留！即刻突圍南下，前往古城與二弟三弟會合！' };
+          this.activeDialogue = { generalId: 0, text: '這不妙，快逃吧．' };
         },
       },
       20: {
-        text: '古城既會，曹操親率大軍壓境汝南！\n【是】在汝南戰曹操（正面迎戰 B21 曹仁）\n【否】逃到襄陽投靠劉表（免戰 B21，直赴荊州新野）',
+        generalId: 1,
+        onWorldMap: true,
+        text: '主公，去哪裡呢？您想好了嗎？',
+        yesLabel: '在汝南戰曹操',
+        noLabel: '逃到襄陽',
         onYes: () => {
           this.stageIndex = 21;
           this.campaignFlags.reputation = (this.campaignFlags.reputation || 0) + 10;
-          this.activeDialogue = { generalId: 0, text: '兄弟既已重逢，便在汝南與曹軍決一死戰！' };
+          this.activeDialogue = { generalId: 0, text: '就在汝南與曹軍決一勝負！' };
         },
         onNo: () => {
           this.stageIndex = 22;
           this.campaignFlags.fledToXiangyang = true;
-          this.activeDialogue = { generalId: 0, text: '曹軍勢大，暫且撤往襄陽投奔景升兄，再圖大業！' };
+          this.activeDialogue = { generalId: 0, text: '先撤往襄陽投奔景升兄吧．' };
         },
       },
       21: {
-        text: '汝南戰後劉備南下荊州投奔同宗劉表，景升兄盛情款待並請劉備駐守新野防備曹操！\n【是】欣然接受駐守新野（獲劉表軍資 400、人望＋10）\n【否】謙辭再三後方勉力受命（人望＋15）',
+        generalId: null,
+        text: '以前我一直聽從袁紹的擺佈，但現在不了．請帶我走吧．',
+        yesLabel: '帶上劉辟',
+        noLabel: '不帶劉辟去',
         onYes: () => {
           this.gold += 400;
           this.campaignFlags.reputation = (this.campaignFlags.reputation || 0) + 10;
-          this.activeDialogue = { generalId: 0, text: '承蒙景升兄厚愛，備定竭力鎮守新野以保荊州北境！（獲得軍資 400）' };
+          this.activeDialogue = { generalId: 0, text: '好，就一起走吧．' };
         },
         onNo: () => {
           this.campaignFlags.reputation = (this.campaignFlags.reputation || 0) + 15;
-          this.activeDialogue = { generalId: 0, text: '備乃敗軍之將，何敢當此重任……既承兄長相託，定當盡忠職守！（人望＋15）' };
+          this.activeDialogue = { generalId: 0, text: '此行凶險，還是別連累你了．' };
         },
       },
       23: {
-        text: '三顧茅廬終見臥龍諸葛亮！如何請孔明出山相助？\n【是】誠心說服（論天下三分大計，獲贈「孫子兵法」）\n【否】泣淚懇求（赤誠感動孔明，人望大幅提升）',
+        generalId: 125,
+        text: '啊，劉皇叔，雖說是不知大駕光臨．但剛才午睡實在失禮，對不起．啊，請進！',
+        yesLabel: '說服',
+        noLabel: '哭泣',
         onYes: () => {
           this.addItemToArmy('sunzi_book', 1);
-          this.activeDialogue = { generalId: 125, text: '將軍既不棄鄙賤，亮願效犬馬之勞！（諸葛亮出山相助，獲贈「孫子兵法」）' };
+          this.activeDialogue = { generalId: 125, text: '是的．要三分天下，需讓曹操和孫權對抗．這就是三分天下之計謀．（獲得「孫子兵法」）' };
         },
         onNo: () => {
           this.campaignFlags.reputation = (this.campaignFlags.reputation || 0) + 15;
-          this.activeDialogue = { generalId: 125, text: '見將軍為天下蒼生落淚，亮豈敢再辭！願隨主公復興漢室！（人望＋15）' };
+          this.activeDialogue = { generalId: 125, text: '劉皇叔，為何突然哭了．無論如何請你抬起頭來．亮願效犬馬之勞！' };
         },
       },
       24: {
-        text: '博望坡大勝後傳來劉表病危消息，荊州群龍無首，眾將勸諫順勢接管荊州．\n是否趁機奪取荊州？（是：野心＋、獲軍資 600 / 否：人望＋、獲恢復米）',
+        generalId: 125,
+        text: '劉表病危，荊州無人統領，主公意下如何？',
+        yesLabel: '趁機奪取荊州',
+        noLabel: '堅守仁義不奪',
         onYes: () => {
           this.campaignFlags.ambition = (this.campaignFlags.ambition || 0) + 20;
           this.gold += 600;
-          this.activeDialogue = { generalId: 0, text: '亂世之中唯有先據險要，方能匡扶漢室！（野心提升、獲軍資 600）' };
+          this.activeDialogue = { generalId: 0, text: '亂世之中唯有先據險要，方能匡扶漢室！' };
         },
         onNo: () => {
           this.campaignFlags.reputation = (this.campaignFlags.reputation || 0) + 20;
           this.addItemToArmy('rice', 1);
-          this.activeDialogue = { generalId: 0, text: '景升兄臨終託孤，備寧死不為不義之事！（人望大幅提升、百姓獻上「恢復米」）' };
+          this.activeDialogue = { generalId: 0, text: '景升兄臨終託孤，備寧死不為不義之事！' };
         },
       },
       25: {
-        text: '曹操大軍南征逼近新野，百姓隨行難以久守！\n【是】前往襄陽（迎戰 B26 蔡瑁水軍）\n【否】直奔江夏會合劉琦（繞開蔡瑁，直抵長坂坡迎戰曹操）',
+        generalId: 125,
+        onWorldMap: true,
+        text: '我們進軍襄陽還是江夏，請主公決定．',
+        yesLabel: '去襄陽',
+        noLabel: '去江夏',
         onYes: () => {
           this.stageIndex = 26;
-          this.activeDialogue = { generalId: 0, text: '先赴襄陽探明荊州情勢，切莫辜負景升兄重託！' };
+          this.activeDialogue = { generalId: 0, text: '先去襄陽吧．' };
         },
         onNo: () => {
           this.stageIndex = 27;
           this.campaignFlags.skippedXiangyang = true;
-          this.activeDialogue = { generalId: 0, text: '蔡瑁既已降曹，速護百姓直奔江夏與劉琦會合！' };
+          this.activeDialogue = { generalId: 0, text: '往江夏進軍吧．' };
         },
       },
       28: {
-        text: '江陵議事廳準備攻略荊州南部四郡（武陵・零陵・桂陽・長沙）。\n【是】帶馬謖隨軍（獲軍資 400、人望＋10）\n【否】不帶馬謖（命馬謖留守江陵）',
+        generalId: 174,
+        text: '馬謖也想為您效力，不知尊意如何？',
+        yesLabel: '帶馬謖走',
+        noLabel: '不帶馬謖走',
         onYes: () => {
           this.campaignFlags.reputation = (this.campaignFlags.reputation || 0) + 10;
           this.gold += 400;
-          this.activeDialogue = { generalId: 0, text: '幼常熟讀兵書，就隨我軍一同出征荊南四郡吧！（獲得軍資 400）' };
+          this.activeDialogue = { generalId: 0, text: '好，帶馬謖一起出征荊南四郡吧．' };
         },
         onNo: () => {
-          this.activeDialogue = { generalId: 0, text: '江陵重地不可有失，馬謖便留下協助鎮守城池吧。' };
+          this.activeDialogue = { generalId: 0, text: '江陵重地不可有失，馬謖就留守城池吧．' };
         },
       },
       32: {
-        text: '東吳魯肅前來江陵討還荊州！\n【是】哭泣推託（以漢室宗親大義打動魯肅，人望＋15）\n【否】假裝不知（強硬拒還，野心＋15）',
+        generalId: null,
+        text: '噢，這次來是受我主孫權的吩咐，專為荊州之事．出借荊州已經這麼長時間了，該還給我們了吧．',
+        yesLabel: '哭',
+        noLabel: '假裝不知',
         onYes: () => {
           this.campaignFlags.reputation = (this.campaignFlags.reputation || 0) + 15;
-          this.activeDialogue = { generalId: 0, text: '待備取下西川之後，定當奉還荊州……（魯肅感念仁義暫緩討還，人望＋15）' };
+          this.activeDialogue = { generalId: 0, text: '嗚嗚嗚……待備取下西川之後，定當奉還荊州……' };
         },
         onNo: () => {
           this.campaignFlags.ambition = (this.campaignFlags.ambition || 0) + 15;
-          this.activeDialogue = { generalId: 0, text: '荊州本係劉表基業，與東吳何干！（周瑜聞訊震怒，戰端一觸即發！）' };
+          this.activeDialogue = { generalId: 0, text: '荊州本係劉表基業，與東吳何干！' };
         },
       },
       36: {
-        text: '益州門戶已開，馬超請纓赴成都城下勸降劉璋！\n【是】交給馬超辦（劉璋聞馬超威名開城投降，直進漢中攻防戰）\n【否】不交給馬超辦（親率大軍攻打成都 B37 劉璋）',
+        generalId: 189,
+        text: '下決心了嗎？是否交給馬超前去勸降劉璋？',
+        yesLabel: '交給馬超辦',
+        noLabel: '不交給馬超辦',
         onYes: () => {
           this.stageIndex = 38;
           this.campaignFlags.machaoSurrenderedChengdu = true;
           this.campaignFlags.reputation = (this.campaignFlags.reputation || 0) + 20;
-          this.activeDialogue = { generalId: 0, text: '孟起威震西涼，劉璋果然開城歸降！益州既定，整軍北上漢中！（免戰成都、人望＋20）' };
+          this.activeDialogue = { generalId: 0, text: '孟起威震西涼，劉璋果然開城歸降！' };
         },
         onNo: () => {
           this.stageIndex = 37;
@@ -3380,79 +3422,106 @@ export class CampController {
         },
       },
       37: {
-        text: '漢中攻防戰展開！曹軍分路壓境：\n【是】增援葭萌關（迎戰 B38 張郃）\n【否】直攻定軍山（跳過葭萌關，直取 B40 夏侯淵）',
+        generalId: 125,
+        onWorldMap: true,
+        text: '夏侯德在葭萌關前布下了幾道複雜的陣勢．決定了嗎？',
+        yesLabel: '增援葭萌關',
+        noLabel: '進攻定軍山',
         onYes: () => {
           this.stageIndex = 38;
-          this.activeDialogue = { generalId: 0, text: '葭萌關危急，速派大軍增援擊退張郃！' };
+          this.activeDialogue = { generalId: 0, text: '速派大軍增援葭萌關！' };
         },
         onNo: () => {
           this.stageIndex = 40;
-          this.activeDialogue = { generalId: 0, text: '擒賊先擒王！全軍直撲定軍山斬殺夏侯淵！' };
+          this.activeDialogue = { generalId: 0, text: '全軍進攻定軍山！' };
         },
       },
       40: {
-        text: '定軍山大捷！接下來往哪一路進軍？\n【是】進攻天蕩山（迎戰 B41 夏侯德）\n【否】進攻漢水（跳過天蕩山，直戰 B42 徐晃）',
+        generalId: 125,
+        onWorldMap: true,
+        text: '究竟進攻那裡，請選擇．',
+        yesLabel: '進攻天蕩山',
+        noLabel: '進攻漢水',
         onYes: () => {
           this.stageIndex = 41;
-          this.activeDialogue = { generalId: 0, text: '乘勝追擊，攻克天蕩山奪取魏軍糧草！' };
+          this.activeDialogue = { generalId: 0, text: '全軍進攻天蕩山！' };
         },
         onNo: () => {
           this.stageIndex = 42;
-          this.activeDialogue = { generalId: 0, text: '直取漢水正面擊破徐晃，奠定漢中大勝！' };
+          this.activeDialogue = { generalId: 0, text: '全軍進攻漢水！' };
         },
       },
       44: {
-        text: '漢中既定、蜀漢建國！東吳孫權遣使商議盟約：\n【是】與孫權結盟（聯吳抗魏，跳過夷陵之戰直入第四章北伐！）\n【否】不結盟（荊州告急，起兵東征伐吳 B45 呂蒙～B47 陸遜）',
+        generalId: null,
+        text: '劉備大人，您決定了嗎？您將做何答覆？',
+        yesLabel: '結盟',
+        noLabel: '不結盟',
         onYes: () => {
           this.stageIndex = 48;
           this.campaignFlags.alliedWu = true;
           this.campaignFlags.reputation = (this.campaignFlags.reputation || 0) + 20;
-          this.activeDialogue = { generalId: 0, text: '聯吳抗魏乃孔明隆中對之策！兩家重修盟好，合兵北伐曹魏！' };
+          this.activeDialogue = { generalId: 0, text: '聯吳抗魏，合兵北伐曹魏！' };
         },
         onNo: () => {
           this.stageIndex = 45;
-          this.activeDialogue = { generalId: 0, text: '孫權背盟奪我荊州，誓必率軍東征討回公道！' };
+          this.activeDialogue = { generalId: 0, text: '你馬上回去傳話吧，蜀選擇戰爭．' };
         },
       },
       47: {
-        text: '第四章北伐大幕揭開！出師奪回荊州前：\n【是】派遣奇襲隊（先聲奪人，獲軍資 500）\n【否】不派遣奇襲隊（主力正面穩健推進，人望＋15）',
+        generalId: 125,
+        text: '關中嗎？關中是漢中以北一帶的總稱，陳倉和長安等處也屬關中．主公，下決定了嗎？',
+        yesLabel: '派遣奇襲隊',
+        noLabel: '不派遣奇襲隊',
         onYes: () => {
           this.gold += 500;
-          this.activeDialogue = { generalId: 0, text: '即刻派出奇襲隊斷敵糧道，全軍隨後強攻！（獲軍資 500）' };
+          this.activeDialogue = { generalId: 0, text: '即刻派遣奇襲隊斷敵糧道！' };
         },
         onNo: () => {
           this.campaignFlags.reputation = (this.campaignFlags.reputation || 0) + 15;
-          this.activeDialogue = { generalId: 0, text: '堂堂正正以仁義之師正面破敵！（人望＋15）' };
+          this.activeDialogue = { generalId: 0, text: '主力正面穩健推進！' };
         },
       },
       49: {
-        text: '北伐推進順利，是否遣使請東吳孫權發兵攻打合淝？\n【是】請孫權攻合淝（牽制東線，跳過 B50 徐晃直攻 B51 張遼）\n【否】不邀請（蜀軍獨力強攻 B50 徐晃）',
+        generalId: 125,
+        onWorldMap: true,
+        text: '一同伐魏吧．主公，考慮得如何了？',
+        yesLabel: '請孫權攻合淝',
+        noLabel: '不邀請',
         onYes: () => {
           this.stageIndex = 51;
           this.campaignFlags.wuAttackHefei = true;
-          this.activeDialogue = { generalId: 0, text: '孫權發兵合淝牽制魏軍東線！我軍趁隙長驅直入迎戰張遼！' };
+          this.activeDialogue = { generalId: 0, text: '遣使請孫權發兵攻打合淝！' };
         },
         onNo: () => {
           this.stageIndex = 50;
-          this.activeDialogue = { generalId: 0, text: '不必假手於人，蜀漢精銳足以正面擊破徐晃！' };
+          this.activeDialogue = { generalId: 0, text: '蜀軍獨力強攻即可！' };
         },
       },
       51: {
-        text: '陸遜願率吳軍配合分兵進擊：\n【是】請陸遜去攻打南郡（蜀軍主攻宛城 B52 夏侯惇）\n【否】請陸遜去攻打新野（蜀軍直取陳倉 B53 郝昭，免戰 B52）',
+        generalId: 125,
+        onWorldMap: true,
+        text: '如果拿下新野和南郡，後面就只剩下宛城了．考慮的如何了？',
+        yesLabel: '請陸遜去攻打南郡',
+        noLabel: '請陸遜去攻打新野',
         onYes: () => {
           this.stageIndex = 52;
-          this.activeDialogue = { generalId: 0, text: '有勞陸都督牽制南郡，我軍正面強攻宛城夏侯惇！' };
+          this.activeDialogue = { generalId: 0, text: '請陸遜去攻打南郡！' };
         },
         onNo: () => {
           this.stageIndex = 53;
-          this.activeDialogue = { generalId: 0, text: '新野交由陸都督進擊，蜀軍全速挺進陳倉直逼中原！' };
+          this.activeDialogue = { generalId: 0, text: '請陸遜去攻打新野！' };
         },
       },
     };
     const br = BRANCHES[wonStageId];
     if (!br) return false;
     this.dialogueAlpha = 0;
-    this.activeDialogue = { generalId: null, text: br.text, askStoryBranch: br };
+    this.activeDialogue = {
+      generalId: br.generalId !== undefined ? br.generalId : null,
+      onWorldMap: Boolean(br.onWorldMap),
+      text: br.text,
+      askStoryBranch: br,
+    };
     return true;
   }
 

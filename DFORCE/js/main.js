@@ -255,10 +255,18 @@ async function boot() {
     bindEvents();
 
     showScreen("title");
-    // Authentic 1995 DOS boot: play OPEN.LZS opening animation immediately on boot (click/Enter/ESC skips to Title!)
-    playMovie("assets/movies/open.dfmov", null, 12).then(() => {
+    // Authentic 1995 DOS multi-segment opening boot sequence: OPEN.LZS -> DF_0E.LZS -> DF_0D.LZS (click/Enter/ESC skips to Title!)
+    (async () => {
+      for (const [mv, fps] of [
+        ["assets/movies/open.dfmov", 12],
+        ["assets/movies/df_0e.dfmov", 12],
+        ["assets/movies/df_0d.dfmov", 12],
+      ]) {
+        await playMovie(mv, null, fps);
+        if (mode !== "movie") return; // skipped by user
+      }
       if (mode === "movie") showScreen("title");
-    });
+    })();
 
     let lastTs = performance.now();
     function frame(ts) {
@@ -335,9 +343,9 @@ function renderTitleMenu() {
   items.forEach((it, idx) => {
     const btn = document.createElement("button");
     btn.className = `dos-item ${idx === titleCursor ? "active" : ""}`;
-    if (it.disabled) btn.style.opacity = "0.55";
-    // Authentic 1995 DOS Title Menu: pure Chinese text + cursor arrow (clicking locked item shows TALK #1!)
-    btn.innerHTML = `<span style="color:#fff2a6;width:14px;display:inline-block;">${idx === titleCursor ? "▶" : ""}</span><span>${it.label}</span>`;
+    if (it.disabled) btn.style.opacity = "0.62";
+    // 1:1 Original 1995 Left-Center 主選單: pure Chinese text, active row highlighted in cyan (#3a8c9e), no icons or arrows!
+    btn.textContent = it.label;
     btn.onmouseenter = () => {
       if (titleCursor !== idx) {
         titleCursor = idx;
@@ -354,6 +362,9 @@ function renderTitleMenu() {
       }
     };
     box.appendChild(btn);
+    if (idx === titleCursor) {
+      btn.scrollIntoView({ block: "nearest" });
+    }
   });
 }
 
@@ -380,12 +391,50 @@ function showQuitConfirm() {
 /* --------------------------------------------------------------------------
  * 2. Character Creation (PCX360_05/04 + NAME.TAB Bopomofo + TALK.BLK)
  * ------------------------------------------------------------------------ */
+let createStage = "gender"; // "gender" | "gender_confirm" | "name" | "name_confirm" | "gate"
+
+function setCreateTalk(talkId, nameOverride = null) {
+  const raw = loader.getDialogueText(talkId, nameOverride || engine.heroName);
+  $("create-dialogue").textContent = raw ? `※${raw}` : "";
+}
+
+function setCreateGenderSpotlight(gender) {
+  engine.setHeroProfile(gender, $("hero-name-input").value || "光明");
+  const imgRel = gender === "female" ? "images/pcx360/pcx360_04.png" : "images/pcx360/pcx360_05.png";
+  $("create-spotlight-img").src = loader.resolveImageUrl(imgRel).url;
+}
+
+function showCreateYesNoIcons(onYes, onNo) {
+  const box = $("create-confirm-icons");
+  box.innerHTML = "";
+  const bYes = document.createElement("button");
+  bYes.className = "dos-cross-btn active";
+  bYes.title = "是";
+  bYes.innerHTML = iconSpan(1); // Authentic ICON.BLK #1 (是 / nodding person)
+  bYes.onclick = () => { audio.playSfx(0); box.classList.add("hidden"); onYes(); };
+  const bNo = document.createElement("button");
+  bNo.className = "dos-cross-btn";
+  bNo.title = "否";
+  bNo.innerHTML = iconSpan(2); // Authentic ICON.BLK #2 (否 / shaking-head person)
+  bNo.onclick = () => { audio.playSfx(2); box.classList.add("hidden"); onNo(); };
+  box.append(bYes, bNo);
+  box.classList.remove("hidden");
+}
+
 function openCreateScreen() {
-  $("create-gender-win").classList.remove("hidden");
+  createStage = "gender";
+  $("create-name-header").classList.add("hidden");
   $("create-name-win").classList.add("hidden");
-  $("create-choices").innerHTML = "";
-  $("create-spotlight-img").src = loader.resolveImageUrl("images/pcx360/pcx360_05.png").url;
-  $("create-dialogue").textContent = loader.getDialogueText(3);
+  $("create-confirm-icons").classList.add("hidden");
+  // Set authentic green-striped PC Computer Mascot portrait (FACE2 #91 = face2_27.png)
+  const port = loader.resolveImageUrl(loader.getPortraitRelPath(91));
+  const fbg = loader.resolveImageUrl(loader.getFaceBgRelPath(91));
+  $("create-guide-face").src = port.url;
+  $("create-guide-face").parentElement.style.backgroundImage = `url("${fbg.url}")`;
+  $("create-guide-face").parentElement.style.backgroundSize = "100% 200%";
+  $("create-guide-face").parentElement.style.backgroundPosition = "top";
+  setCreateGenderSpotlight("male");
+  setCreateTalk(3);
   audio.playBgm(10); // Original Hero Theme (英雄的主題曲)
   showScreen("create");
 }
@@ -393,6 +442,7 @@ function openCreateScreen() {
 function initCreateScreen() {
   $("create-guide-face").src = loader.resolveImageUrl(loader.getPortraitRelPath(91)).url;
   const keysBox = $("bopomofo-keys");
+  const alphaBox = $("alpha-keys");
   const charsBox = $("bopomofo-chars");
   const groups = loader.specs.nameInput.groups || [];
   groups.forEach((g, idx) => {
@@ -418,6 +468,20 @@ function initCreateScreen() {
     keysBox.appendChild(kb);
     if (idx === 0) kb.click();
   });
+  // Authentic 1995 Naming Table A..Z English row (matches Screenshot 3!)
+  if (alphaBox) {
+    for (const ch of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+      const ab = document.createElement("button");
+      ab.className = "bpm-cell";
+      ab.textContent = ch;
+      ab.onclick = () => {
+        const inp = $("hero-name-input");
+        if (inp.value.length < 5) inp.value += ch;
+        audio.playSfx(0);
+      };
+      alphaBox.appendChild(ab);
+    }
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -447,8 +511,14 @@ function finishStoryToThroneRoom() {
     worldHero.x = worldLocations[0].x;
     worldHero.y = worldLocations[0].y;
   }
-  // Authentic 1995 Act 1 finale: St. Cruz Castle Throne Room briefing (TALK #81..#93)!
+  // Authentic 1995 Act 1 finale: enter St. Cruz Palace Throne Room (bmap1_42.png, Screenshot 2!)
   openTownInterior("聖克魯茲城", 1);
+  townState.inRoom = true;
+  townState.sceneBmapId = 42; // bmap1_42.png = Golden Dragon Throne Room!
+  $("town-cmd-win").classList.add("hidden");
+  $("town-port-win").classList.remove("hidden");
+  $("town-msg-bar").classList.remove("hidden");
+  renderTownInterior();
   const briefingIds = [81, 82, 83, 86, 87, 88, 89, 90, 91, 92, 93];
   let bIdx = 0;
   const showLine = () => {
@@ -456,12 +526,8 @@ function finishStoryToThroneRoom() {
     const isScout = id === 86 || id === 88;
     const isHero = id === 90 || id === 92;
     const cid = isHero ? engine.getHeroCharId() : isScout ? 3 : 103;
-    const port = loader.resolveImageUrl(loader.getPortraitRelPath(cid));
-    const fbg = loader.resolveImageUrl(loader.getFaceBgRelPath(cid));
-    $("town-npc-face").src = port.url;
-    $("town-npc-face").parentElement.style.backgroundImage = `url("${fbg.url}")`;
-    $("town-npc-name").textContent = isHero ? engine.heroName : isScout ? "傳令兵" : "聖克魯茲國王";
-    $("town-npc-text").textContent = `${loader.getDialogueText(id, engine.heroName)}  [點擊對話框繼續 ${bIdx + 1}/${briefingIds.length}]`;
+    setTownPortrait(cid, isHero ? engine.heroName : isScout ? "傳令兵" : "聖克魯茲國王");
+    $("town-npc-text").textContent = `※${loader.getDialogueText(id, engine.heroName)}`;
   };
   showLine();
   const bar = $("town-msg-bar");
@@ -472,7 +538,7 @@ function finishStoryToThroneRoom() {
       showLine();
     } else {
       bar.removeEventListener("click", onStep);
-      $("town-npc-text").textContent = loader.getDialogueText(93, engine.heroName);
+      returnToTownExterior();
     }
   };
   bar.addEventListener("click", onStep);
@@ -554,16 +620,12 @@ function getNearestWorldLocation(maxDist = 3.2) {
   return best ? { loc: best, idx: bestIdx } : null;
 }
 
+let worldHoverLabel = "";
+
 function updateWorldTop() {
+  // Clean 1995 World Map renders location label directly on canvas (Screenshot 3)
   const near = getNearestWorldLocation(3.2);
-  if (near) {
-    $("world-loc-name").textContent = `${near.loc.name}（按 Enter 進入）`;
-    $("world-hint").textContent = `抵達【${near.loc.name}】　[Enter 立即進入]　[ESC / 右鍵 選單]`;
-  } else {
-    $("world-loc-name").textContent = "聖克魯茲大陸";
-    $("world-hint").textContent = "方向鍵 / 點擊移動　[Enter 進入據點]　[ESC / 右鍵 選單]";
-  }
-  $("world-gold").textContent = `金錢：${engine.gold} G　已破關：${engine.clearedStages.size}/31`;
+  worldHoverLabel = near ? near.loc.name : "";
 }
 
 // Exact mapping from BIGMAP.TAB worldLocations index -> Stage ID (0..29) for all non-town battlefields!
@@ -677,21 +739,20 @@ async function drawWorldMap() {
   }
   ctx.restore();
 
-  // Bottom-right Continent Mini-Radar (128x80 matching 640x400 aspect ratio!)
-  const rx = W - 140, ry = H - 96, rw = 128, rh = 80;
-  ctx.save();
-  ctx.fillStyle = "rgba(8, 22, 38, 0.85)";
-  ctx.fillRect(rx - 2, ry - 2, rw + 4, rh + 4);
-  if (bmFull) ctx.drawImage(bmFull.img, rx, ry, rw, rh);
-  ctx.strokeStyle = "#d8cccc";
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(rx - 2, ry - 2, rw + 4, rh + 4);
-  ctx.fillStyle = "#fff2a6";
-  ctx.fillRect(rx + (worldHero.x / 80) * rw - 2, ry + (worldHero.y / 50) * rh - 2, 5, 5);
-  ctx.strokeStyle = "rgba(255, 242, 166, 0.85)";
-  ctx.lineWidth = 1;
-  ctx.strokeRect(rx + (worldCam.x / mapW) * rw, ry + (worldCam.y / mapH) * rh, (W / mapW) * rw, (H / mapH) * rh);
-  ctx.restore();
+  // 1:1 Original 1995 World Map (Screenshot 3): crisp golden location name directly on map (no HUD bars / mini-radar!)
+  const nearLoc = getNearestWorldLocation(3.8);
+  const bannerLabel = worldHoverLabel || (nearLoc ? nearLoc.loc.name : "");
+  if (bannerLabel) {
+    ctx.save();
+    ctx.font = "bold 22px PMingLiU, serif";
+    ctx.textAlign = "center";
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#101816";
+    ctx.strokeText(bannerLabel, W * 0.56, H - 108);
+    ctx.fillStyle = "#fff2a6";
+    ctx.fillText(bannerLabel, W * 0.56, H - 108);
+    ctx.restore();
+  }
 }
 
 function enterWorldLocationAtHero() {
@@ -712,7 +773,8 @@ function enterWorldLocationAtHero() {
     if (mappedStage > curStory && !engine.clearedStages.has(mappedStage)) {
       audio.playSfx(2);
       const st = loader.specs.stages.stages[curStory];
-      $("world-hint").textContent = `尚未推進至此劇情！請先出征第 ${curStory + 1} 關【${st ? st.title : ""}】`;
+      worldHoverLabel = `請先出征第 ${curStory + 1} 關【${st ? st.title : ""}】`;
+      drawWorldMap();
       return;
     }
     openWorldDeploy(mappedStage);
@@ -720,8 +782,50 @@ function enterWorldLocationAtHero() {
 }
 
 /* --------------------------------------------------------------------------
- * 4B. Walkable Town Interior (BG.LZS + CHR.BLK Hero & 4 Interactive NPCs)
+ * 4B. 1:1 Original 1995 Town Panorama + Room-by-Room BMAP1/2 Scene Switching
  * ------------------------------------------------------------------------ */
+function getBmapRelPath(bmapId) {
+  const id = Math.max(1, Math.min(99, bmapId || 1));
+  if (id < 64) return `images/bmap1/bmap1_${String(id).padStart(2, "0")}.png`;
+  return `images/bmap2/bmap2_${String(id - 64).padStart(2, "0")}.png`;
+}
+
+function getTownExteriorBmapId(name = "") {
+  if (name.includes("馬蘭")) return 6;
+  if (name.includes("巴魯薩")) return 7;
+  if (name.includes("丹托")) return 9;
+  if (name.includes("艾隆")) return 13;
+  if (name.includes("營地")) return 17;
+  if (name.includes("小村莊")) return 19;
+  if (name.includes("華特爾")) return 23;
+  if (name.includes("多拉肯")) return 26;
+  if (name.includes("安遜")) return 31;
+  return 1; // 聖克魯茲城 (bmap1_01.png)
+}
+
+function getTownFacilities(townName = "聖克魯茲城") {
+  const isStCruz = townName.includes("聖克魯茲");
+  const isCastle = townName.includes("城");
+  const palaceLabel = isStCruz ? "聖克魯茲王城" : isCastle ? `${townName}主屋` : `${townName}村長家`;
+  const palaceBmap = isStCruz ? 42 : townName.includes("巴魯薩") ? 55 : 42;
+  const innLabel = isStCruz ? "克魯茲旅店" : `${townName.replace(/[城村鎮]/g, "")}旅店`;
+  const innBmap = isStCruz ? 46 : townName.includes("馬蘭") ? 49 : townName.includes("巴魯薩") ? 52 : townName.includes("丹托") ? 56 : townName.includes("艾隆") ? 60 : 46;
+  const tavLabel = isStCruz ? "戰士酒館" : townName.includes("巴魯薩") ? "和平酒鋪" : townName.includes("丹托") ? "山區小酒店" : townName.includes("艾隆") ? "礦山酒館" : "酒館";
+  const tavBmap = isStCruz ? 48 : townName.includes("巴魯薩") ? 53 : townName.includes("丹托") ? 57 : townName.includes("艾隆") ? 61 : 48;
+
+  return [
+    { id: "palace",  label: palaceLabel,      bmapId: palaceBmap, npcId: isCastle ? 103 : 99, npcName: isCastle ? "聖克魯茲國王" : "長老" },
+    { id: "church",  label: "教會",           bmapId: 43,         npcId: 92,  npcName: "聖域神父" },
+    { id: "weapon",  label: "武器屋",         bmapId: 44,         npcId: 93,  npcName: "武器店主" },
+    { id: "item",    label: "道具店",         bmapId: 45,         npcId: 94,  npcName: "道具店主" },
+    { id: "inn",     label: innLabel,         bmapId: innBmap,    npcId: 97,  npcName: "旅店接待員" },
+    { id: "fortune", label: "拉米亞的占卜屋", bmapId: 47,         npcId: 98,  npcName: "占卜師拉米亞" },
+    { id: "tavern",  label: tavLabel,         bmapId: tavBmap,    npcId: 96,  npcName: "酒館酒保" },
+    { id: "houses",  label: "其他民家建築",   bmapId: 50,         npcId: 99,  npcName: "鎮民" },
+    { id: "exit",    label: "離開城鎮",       bmapId: 0,          npcId: 0,   npcName: "" },
+  ];
+}
+
 function getTownBgmId(name = "") {
   if (name.includes("城") || name.includes("主屋") || name.includes("宮")) return 12; // 莊嚴的宮殿
   if (name.includes("艾隆") || name.includes("礦")) return 14; // 重工業之城
@@ -731,26 +835,125 @@ function getTownBgmId(name = "") {
   return 11; // 吵雜的小鎮
 }
 
-function openTownInterior(name = "聖克魯茲城", bgId = 1) {
-  townState.name = name;
-  townState.bgId = bgId;
-  townState.buildingIdx = -1;
-  townState.heroX = 360;
-  townState.heroY = 350;
-  townState.facing = 0;
-  $("town-name-bar").textContent = name;
-  $("town-gold-bar").textContent = `金錢：${engine.gold} G`;
-  $("town-shop-win").classList.add("hidden");
-  const isCastle = name.includes("城");
-  const initFaceId = isCastle ? 103 : 97; // King in Castles, Town Greeter in Villages/Towns
-  $("town-npc-face").src = loader.resolveImageUrl(loader.getPortraitRelPath(initFaceId)).url;
-  $("town-npc-face").parentElement.style.backgroundImage = `url("${loader.resolveImageUrl(loader.getFaceBgRelPath(initFaceId)).url}")`;
+function setTownPortrait(charId, npcName) {
+  const port = loader.resolveImageUrl(loader.getPortraitRelPath(charId));
+  const fbg = loader.resolveImageUrl(loader.getFaceBgRelPath(charId));
+  $("town-npc-face").src = port.url;
+  $("town-npc-face").className = port.isHD ? "port-img" : "port-img pixel-blink";
+  $("town-npc-face").parentElement.style.backgroundImage = `url("${fbg.url}")`;
   $("town-npc-face").parentElement.style.backgroundSize = "100% 200%";
   $("town-npc-face").parentElement.style.backgroundPosition = "top";
-  $("town-npc-name").textContent = isCastle ? "聖克魯茲國王" : `${name}廣場`;
-  $("town-npc-text").textContent = isCastle
-    ? loader.getDialogueText(engine.clearedStages.size >= 2 ? 95 : 81, engine.heroName)
-    : `歡迎來到${name}！請由下方圖示選單選擇設施，或按 ESC 返回大地圖。`;
+  $("town-npc-name").textContent = npcName;
+}
+
+function returnToTownExterior() {
+  townState.inRoom = false;
+  townState.buildingIdx = -1;
+  townState.sceneBmapId = getTownExteriorBmapId(townState.baseTownName || townState.name);
+  $("town-name-bar").textContent = townState.baseTownName || townState.name;
+  $("town-gold-bar").textContent = `金錢：${engine.gold} G`;
+  $("town-cmd-win").classList.remove("hidden");
+  $("town-port-win").classList.add("hidden");
+  $("town-msg-bar").classList.add("hidden");
+  $("town-shop-win").classList.add("hidden");
+  audio.playBgm(getTownBgmId(townState.baseTownName || townState.name));
+  renderTownInterior();
+}
+
+function enterTownRoom(fac) {
+  if (fac.id === "exit") {
+    audio.playSfx(2);
+    audio.playBgm(0);
+    showScreen("world");
+    return;
+  }
+  if (fac.id === "houses") {
+    audio.playSfx(0);
+    openTownBuildingsModal();
+    return;
+  }
+  // 1:1 Original 1995 Room Transition: switch background to exact BMAP1/2 interior + Top-Left portrait + Bottom dialogue!
+  townState.inRoom = true;
+  townState.sceneBmapId = fac.bmapId;
+  $("town-cmd-win").classList.add("hidden");
+  $("town-shop-win").classList.add("hidden");
+  $("town-port-win").classList.remove("hidden");
+  $("town-msg-bar").classList.remove("hidden");
+  setTownPortrait(fac.npcId, fac.npcName);
+  renderTownInterior();
+
+  if (fac.id === "weapon") {
+    audio.playSfx(0);
+    $("town-npc-text").textContent = `※${loader.getDialogueText(1171, engine.heroName)}`;
+    openTownShopModal("weapon");
+  } else if (fac.id === "item") {
+    audio.playSfx(0);
+    $("town-npc-text").textContent = `※${loader.getDialogueText(1181, engine.heroName)}`;
+    openTownShopModal("item");
+  } else if (fac.id === "church") {
+    engine.restAtInn();
+    audio.playSfx(6);
+    $("town-npc-text").textContent = `※${loader.getDialogueText(1169, engine.heroName)}`;
+    openTownChurchModal();
+  } else if (fac.id === "inn") {
+    engine.restAtInn();
+    audio.playSfx(4);
+    const tName = townState.baseTownName || townState.name;
+    const innTalkId = tName.includes("安遜") ? 993 : tName.includes("吉普") ? 713 : (tName.includes("丹托") || tName.includes("艾隆")) ? 428 : tName.includes("華特爾") ? 776 : 153;
+    $("town-npc-text").textContent = `※${loader.getDialogueText(innTalkId, engine.heroName)}（全員 HP／MP 已完全恢復！）`;
+  } else if (fac.id === "fortune") {
+    audio.playSfx(0);
+    const curStg = engine.getCurrentStoryStage();
+    const stObj = loader.specs.stages.stages[curStg];
+    const hint = loader.getDialogueText(158 + (curStg % 4), engine.heroName) || "星象顯示前方的道路充滿試煉。";
+    $("town-npc-text").textContent = `※${hint}（下一戰場：第 ${curStg + 1} 關【${stObj ? stObj.title : ""}】）`;
+  } else if (fac.id === "tavern") {
+    audio.playSfx(4);
+    for (const cid of engine.rosterIds) {
+      const st = engine.getOrInitAllyState(cid);
+      st.hp = Math.min(st.hpMax, st.hp + 10);
+      st.mp = Math.min(st.mpMax, st.mp + 5);
+    }
+    const picked = getBuildingDialogue(townState.buildingIdx, townState.baseTownName || townState.name);
+    $("town-npc-text").textContent = `※${picked ? cleanText(picked.text, engine.heroName) : "歡迎來到酒館，喝杯茶休息一下吧！"}（全員 HP+10 MP+5）`;
+  } else {
+    // Palace / Chief House
+    audio.playSfx(0);
+    const talkId = engine.clearedStages.size >= 2 ? 95 : 81;
+    $("town-npc-text").textContent = `※${loader.getDialogueText(talkId, engine.heroName)}`;
+  }
+  $("town-gold-bar").textContent = `金錢：${engine.gold} G`;
+}
+
+function openTownInterior(name = "聖克魯茲城", bgId = 1) {
+  townState.name = name;
+  townState.baseTownName = name;
+  townState.bgId = bgId;
+  townState.buildingIdx = -1;
+  townState.inRoom = false;
+  townState.sceneBmapId = getTownExteriorBmapId(name);
+  $("town-name-bar").textContent = name;
+  $("town-gold-bar").textContent = `金錢：${engine.gold} G`;
+
+  const list = $("town-menu-list");
+  list.innerHTML = "";
+  const facs = getTownFacilities(name);
+  facs.forEach((f, idx) => {
+    const btn = document.createElement("button");
+    btn.className = `dos-item ${idx === 0 ? "active" : ""}`;
+    btn.textContent = f.label;
+    btn.onmouseenter = () => {
+      list.querySelectorAll(".dos-item").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+    };
+    btn.onclick = () => enterTownRoom(f);
+    list.appendChild(btn);
+  });
+
+  $("town-cmd-win").classList.remove("hidden");
+  $("town-port-win").classList.add("hidden");
+  $("town-msg-bar").classList.add("hidden");
+  $("town-shop-win").classList.add("hidden");
   audio.playBgm(getTownBgmId(name));
   showScreen("town");
 }
@@ -761,16 +964,15 @@ async function renderTownInterior() {
   const ctx = canvas.getContext("2d");
   const W = canvas.width, H = canvas.height;
   ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = "#081210";
+  ctx.fillStyle = "#000000";
   ctx.fillRect(0, 0, W, H);
 
-  // Use iconic St. Cruz Castle panorama (bmap1_01.png) for Castles, and original BG.LZS scenes for Towns/Buildings!
-  const relPath = (townState.buildingIdx < 0 && townState.name.includes("城"))
-    ? "images/bmap1/bmap1_01.png"
-    : loader.getTownBgRelPath(townState.bgId);
+  // 1:1 Original 1995 360x144 (2x = 720x288) letterboxed BMAP1/2 town panorama & interior room!
+  const relPath = getBmapRelPath(townState.sceneBmapId || 1);
   const bgRes = await loader.loadImage(relPath);
   if (bgRes) {
-    ctx.drawImage(bgRes.img, 0, 42, W, 330);
+    const drawY = townState.inRoom ? 64 : 96;
+    ctx.drawImage(bgRes.img, 0, drawY, W, 288);
   }
 }
 
@@ -908,19 +1110,20 @@ function openTownBuildingsModal() {
     btn.onclick = () => {
       audio.playSfx(0);
       if (b.idx === 41 || b.name.includes("回到主選單")) {
-        townState.buildingIdx = -1;
-        win.classList.add("hidden");
-        renderTownInterior();
+        returnToTownExterior();
         return;
       }
+      // 1:1 Original BMAP1/2 interior scene for each of the 43 buildings (bmapId = 50 + b.idx)!
       townState.buildingIdx = b.idx;
       townState.talkCursor = 0;
-      townState.name = b.name;
-      townState.bgId = (b.idx + 2) % 32;
-      $("town-name-bar").textContent = b.name;
-      $("town-npc-name").textContent = `${b.name}內`;
+      townState.inRoom = true;
+      townState.sceneBmapId = Math.min(99, 50 + b.idx);
+      $("town-cmd-win").classList.add("hidden");
+      $("town-port-win").classList.remove("hidden");
+      $("town-msg-bar").classList.remove("hidden");
+      setTownPortrait(99, `${b.name}`);
       const picked = getBuildingDialogue(b.idx, b.name);
-      $("town-npc-text").textContent = picked ? cleanText(picked.text, engine.heroName) : `進入了「${b.name}」。`;
+      $("town-npc-text").textContent = `※${picked ? cleanText(picked.text, engine.heroName) : `進入了「${b.name}」。`}`;
       win.classList.add("hidden");
       renderTownInterior();
     };
@@ -1854,6 +2057,40 @@ function openStageSelectModal() {
 /* --------------------------------------------------------------------------
  * 7. Tactical Battle (Full-bleed 360x240 DOS canvas + floating command menus)
  * ------------------------------------------------------------------------ */
+async function playBattleOpeningSpawn() {
+  // Authentic 1995 1-by-1 battlefield placement (enemies first, then allies) with golden star flash!
+  const enemies = engine.units.filter((u) => u.alive && u.faction === "enemy");
+  const allies = engine.units.filter((u) => u.alive && u.faction === "ally");
+  const order = [...enemies, ...allies];
+  for (const u of order) u.hidden = true;
+
+  let skipped = false;
+  const onSkip = () => { skipped = true; };
+  const onKeySkip = (e) => {
+    if (e.key === "Escape" || e.key === "Enter" || e.key === " ") skipped = true;
+  };
+  $("battle-canvas").addEventListener("click", onSkip, { once: true });
+  window.addEventListener("keydown", onKeySkip);
+
+  try {
+    for (const u of order) {
+      u.hidden = false;
+      if (skipped) continue;
+      cursorTile = { x: u.x, y: u.y };
+      renderer.hoverTile = { ...cursorTile };
+      renderer.centerOnTile(u.x, u.y);
+      renderer.addSpawnSparkle(u.x, u.y);
+      showUnitStatus(u);
+      audio.playSfx(0);
+      await new Promise((r) => setTimeout(r, 175));
+    }
+  } finally {
+    for (const u of order) u.hidden = false;
+    $("battle-canvas").removeEventListener("click", onSkip);
+    window.removeEventListener("keydown", onKeySkip);
+  }
+}
+
 async function startStage(stageId, customDialogues = null) {
   audio.unlock();
   if (stageId === 29 && !customDialogues) {
@@ -1867,16 +2104,20 @@ async function startStage(stageId, customDialogues = null) {
   showScreen("battle");
   clearSelection();
 
+  const mapBgm = loader.specs.rules.map_bgm_mapping[engine.mapId];
+  audio.playBgm(mapBgm ? mapBgm.bgm_track_id : 14);
+  updateBattleHud();
+
+  // Authentic 1995 1-by-1 enemy & ally spawn-in sequence (Screenshots 1 & 2!)
+  await playBattleOpeningSpawn();
+
   const hero = engine.units.find((u) => u.faction === "ally" && u.alive);
   if (hero) {
     cursorTile = { x: hero.x, y: hero.y };
     renderer.hoverTile = { ...cursorTile };
     renderer.centerOnTile(hero.x, hero.y);
+    showUnitStatus(hero);
   }
-
-  const mapBgm = loader.specs.rules.map_bgm_mapping[engine.mapId];
-  audio.playBgm(mapBgm ? mapBgm.bgm_track_id : 14);
-  updateBattleHud();
 
   const dlgIds = customDialogues || STAGE_DIALOGUES[engine.stageId];
   if (dlgIds && dlgIds.length) {
@@ -2073,12 +2314,12 @@ function openUnitCommandMenu(unit) {
 
   const crossGrid = document.createElement("div");
   crossGrid.className = "dos-cross-grid";
+  // 1:1 Original 1995 4-Way Cross (Screenshot 3: empty center, right-side teal label box!)
   const slots = [
-    { dir: "up",     col: 2, row: 1, label: "戰鬥", icon: 17, disabled: !targets.length, fn: () => enterAttackMode(unit) },
-    { dir: "left",   col: 1, row: 2, label: "魔法", icon: 11, disabled: !unit.spells.length || unit.silenceTurns > 0, fn: () => openSpellMenu(unit) },
-    { dir: "center", col: 2, row: 2, label: "狀況", icon: 10, disabled: false, fn: () => openUnitDetailModal(unit) },
-    { dir: "right",  col: 3, row: 2, label: "道具", icon: 12, disabled: !unit.inventory.length, fn: () => openItemMenu(unit) },
-    { dir: "down",   col: 2, row: 3, label: "休息", icon: 18, disabled: false, fn: () => { unit.acted = true; clearSelection(); updateBattleHud(); checkPhaseOver(); } },
+    { dir: "up",    col: 2, row: 1, label: "戰鬥", icon: 17, disabled: !targets.length, fn: () => enterAttackMode(unit) },
+    { dir: "left",  col: 1, row: 2, label: "魔法", icon: 11, disabled: !unit.spells.length || unit.silenceTurns > 0, fn: () => openSpellMenu(unit) },
+    { dir: "right", col: 3, row: 2, label: "道具", icon: 12, disabled: !unit.inventory.length, fn: () => openItemMenu(unit) },
+    { dir: "down",  col: 2, row: 3, label: "休息", icon: 18, disabled: false, fn: () => { unit.acted = true; clearSelection(); updateBattleHud(); checkPhaseOver(); } },
   ];
 
   let firstActive = false;
@@ -2093,13 +2334,13 @@ function openUnitCommandMenu(unit) {
     b.innerHTML = iconSpan(s.icon);
     if (!s.disabled && !firstActive) {
       firstActive = true;
-      labelEl.textContent = `${unit.name}：${s.label}`;
+      labelEl.textContent = s.label;
     }
     b.onmouseenter = () => {
       if (b.disabled) return;
       win.querySelectorAll(".dos-cross-btn").forEach((x) => x.classList.remove("active"));
       b.classList.add("active");
-      labelEl.textContent = `${unit.name}：${s.label}`;
+      labelEl.textContent = s.label;
     };
     b.onclick = () => { audio.playSfx(0); win.classList.add("hidden"); s.fn(); };
     crossGrid.appendChild(b);
@@ -2761,97 +3002,76 @@ async function runEnemyPhase() {
  * Input Bindings (Authentic Keyboard + Mouse)
  * ------------------------------------------------------------------------ */
 function bindEvents() {
-  // Clicking directly on the PCX360_05/04 left/right spotlight characters selects gender!
-  $("create-spotlight-img").onclick = (e) => {
-    if ($("create-gender-win").classList.contains("hidden")) return;
+  // 1:1 Original 1995 Gender Spotlight: hover switches left(女)/right(男), click opens ICON #1/#2 confirm!
+  const triggerGenderConfirm = () => {
+    createStage = "gender_confirm";
+    audio.playSfx(0);
+    setCreateTalk(engine.heroGender === "female" ? 5 : 4);
+    showCreateYesNoIcons(
+      () => {
+        createStage = "name";
+        $("create-name-header").classList.remove("hidden");
+        $("create-name-win").classList.remove("hidden");
+        setCreateTalk(6);
+      },
+      () => {
+        createStage = "gender";
+        setCreateTalk(3);
+      }
+    );
+  };
+  $("create-spotlight-img").onmousemove = (e) => {
+    if (createStage !== "gender") return;
     const r = e.target.getBoundingClientRect();
-    if (e.clientX - r.left < r.width / 2) $("btn-gender-female").click();
-    else $("btn-gender-male").click();
-  };
-  // Character Creation
-  $("btn-gender-male").onclick = () => {
-    engine.setHeroProfile("male", $("hero-name-input").value);
-    $("btn-gender-male").classList.add("gold");
-    $("btn-gender-female").classList.remove("gold");
-    $("create-spotlight-img").src = loader.resolveImageUrl("images/pcx360/pcx360_05.png").url;
-    $("create-dialogue").textContent = loader.getDialogueText(4);
-    audio.playSfx(0);
-  };
-  $("btn-gender-female").onclick = () => {
-    engine.setHeroProfile("female", $("hero-name-input").value);
-    $("btn-gender-female").classList.add("gold");
-    $("btn-gender-male").classList.remove("gold");
-    $("create-spotlight-img").src = loader.resolveImageUrl("images/pcx360/pcx360_04.png").url;
-    $("create-dialogue").textContent = loader.getDialogueText(5);
-    audio.playSfx(0);
-  };
-  $("btn-gender-ok").onclick = () => {
-    audio.playSfx(0);
-    // Authentic TALK.BLK #4 (male) / #5 (female) gender confirmation (是 / 否)
-    const confirmId = engine.heroGender === "female" ? 5 : 4;
-    $("create-dialogue").textContent = loader.getDialogueText(confirmId, engine.heroName);
-    const ch = $("create-choices");
-    ch.innerHTML = "";
-    const bYes = document.createElement("button");
-    bYes.className = "dos-mini-btn gold";
-    bYes.textContent = "是";
-    bYes.onclick = () => {
+    const g = (e.clientX - r.left < r.width / 2) ? "female" : "male";
+    if (engine.heroGender !== g) {
+      setCreateGenderSpotlight(g);
       audio.playSfx(0);
-      ch.innerHTML = "";
-      $("create-gender-win").classList.add("hidden");
-      $("create-name-win").classList.remove("hidden");
-      $("create-dialogue").textContent = loader.getDialogueText(6);
-    };
-    const bNo = document.createElement("button");
-    bNo.className = "dos-mini-btn";
-    bNo.textContent = "否";
-    bNo.onclick = () => {
-      audio.playSfx(2);
-      ch.innerHTML = "";
-      $("create-dialogue").textContent = loader.getDialogueText(3);
-    };
-    ch.append(bYes, bNo);
+    }
   };
-  $("btn-create-back").onclick = () => { audio.playSfx(2); showScreen("title"); };
+  $("create-spotlight-img").onclick = (e) => {
+    if (createStage !== "gender") return;
+    const r = e.target.getBoundingClientRect();
+    const g = (e.clientX - r.left < r.width / 2) ? "female" : "male";
+    setCreateGenderSpotlight(g);
+    triggerGenderConfirm();
+  };
   $("btn-name-clear").onclick = () => { $("hero-name-input").value = ""; audio.playSfx(2); };
   $("btn-name-ok").onclick = () => {
     const candidateName = ($("hero-name-input").value || "").trim() || "主角";
+    createStage = "name_confirm";
     audio.playSfx(0);
-    // Authentic TALK.BLK #7 name confirmation (是 / 否) -> TALK #8 gate opens -> STORY.LZS!
-    $("create-dialogue").textContent = loader.getDialogueText(7, candidateName);
-    const ch = $("create-choices");
-    ch.innerHTML = "";
-    const bYes = document.createElement("button");
-    bYes.className = "dos-mini-btn gold";
-    bYes.textContent = "是";
-    bYes.onclick = () => {
-      engine.setHeroProfile(engine.heroGender, candidateName);
-      audio.playSfx(6);
-      $("create-name-win").classList.add("hidden");
-      $("create-dialogue").textContent = loader.getDialogueText(8, engine.heroName);
-      ch.innerHTML = "";
-      const bGo = document.createElement("button");
-      bGo.className = "dos-mini-btn gold";
-      bGo.textContent = "進入序章";
-      bGo.onclick = () => { ch.innerHTML = ""; showStoryIntro(); };
-      ch.append(bGo);
-    };
-    const bNo = document.createElement("button");
-    bNo.className = "dos-mini-btn";
-    bNo.textContent = "否";
-    bNo.onclick = () => {
-      audio.playSfx(2);
-      ch.innerHTML = "";
-      $("create-dialogue").textContent = loader.getDialogueText(6);
-    };
-    ch.append(bYes, bNo);
+    setCreateTalk(7, candidateName);
+    showCreateYesNoIcons(
+      () => {
+        engine.setHeroProfile(engine.heroGender, candidateName);
+        createStage = "gate";
+        audio.playSfx(6);
+        $("create-name-header").classList.add("hidden");
+        $("create-name-win").classList.add("hidden");
+        setCreateTalk(8, engine.heroName);
+        const onAdvanceGate = () => {
+          $("create-screen").removeEventListener("click", onAdvanceGate);
+          showStoryIntro();
+        };
+        setTimeout(() => $("create-screen").addEventListener("click", onAdvanceGate), 80);
+      },
+      () => {
+        createStage = "name";
+        setCreateTalk(6);
+      }
+    );
   };
 
   // Story
   $("story-box").onclick = () => advanceStory();
 
   // World
-  $("btn-w-town").onclick = () => { audio.playSfx(0); openTownInterior($("world-loc-name").textContent || "聖克魯茲城", 1); };
+  $("btn-w-town").onclick = () => {
+    audio.playSfx(0);
+    const near = getNearestWorldLocation(4.0);
+    openTownInterior(near ? near.loc.name : "聖克魯茲城", 1);
+  };
   $("btn-w-waterfall").onclick = () => { audio.playSfx(0); enterTrainingWaterfall(); };
   $("btn-w-party").onclick = () => { audio.playSfx(0); openWorldParty(); };
   $("btn-w-deploy").onclick = () => { audio.playSfx(0); openWorldDeploy(engine.getCurrentStoryStage()); };
@@ -2874,22 +3094,18 @@ function bindEvents() {
     const mx = ((sx + worldCam.x) / 1280) * 80;
     const my = ((sy + worldCam.y) / 800) * 50;
     const near = worldLocations.find((l) => Math.hypot(l.x - mx, l.y - my) < 2.5);
-    if (near) $("world-loc-name").textContent = near.name;
+    const nextLbl = near ? near.name : "";
+    if (nextLbl !== worldHoverLabel) {
+      worldHoverLabel = nextLbl;
+      drawWorldMap();
+    }
   });
   wCanvas.addEventListener("click", (e) => {
     const r = wCanvas.getBoundingClientRect();
     const sx = ((e.clientX - r.left) / r.width) * wCanvas.width;
     const sy = ((e.clientY - r.top) / r.height) * wCanvas.height;
-    // Click on bottom-right 128x80 mini-radar teleports hero to that land area
-    const rx = wCanvas.width - 140, ry = wCanvas.height - 96;
-    let mx, my;
-    if (sx >= rx && sx <= rx + 128 && sy >= ry && sy <= ry + 80) {
-      mx = ((sx - rx) / 128) * 80;
-      my = ((sy - ry) / 80) * 50;
-    } else {
-      mx = ((sx + worldCam.x) / 1280) * 80;
-      my = ((sy + worldCam.y) / 800) * 50;
-    }
+    const mx = ((sx + worldCam.x) / 1280) * 80;
+    const my = ((sy + worldCam.y) / 800) * 50;
     if (tryMoveWorldHero(mx, my)) {
       worldHero.step++;
       drawWorldMap();
@@ -2904,32 +3120,8 @@ function bindEvents() {
     }
   });
 
-  // Authentic Castle / Town Command Menu Controls
-  $("btn-town-palace").onclick = () => interactTownNpc(townState.npcs[3]);
-  $("btn-town-weapon").onclick = () => interactTownNpc(townState.npcs[2]);
-  $("btn-town-shop").onclick = () => interactTownNpc(townState.npcs[4]);
-  $("btn-town-inn").onclick = () => interactTownNpc(townState.npcs[0]);
-  $("btn-town-church").onclick = () => interactTownNpc(townState.npcs[1]);
-  $("btn-town-tea").onclick = () => {
-    audio.playSfx(4);
-    for (const cid of engine.rosterIds) {
-      const st = engine.getOrInitAllyState(cid);
-      st.hp = Math.min(st.hpMax, st.hp + 10);
-      st.mp = Math.min(st.mpMax, st.mp + 5);
-    }
-    const allDlgs = loader.specs.dialogues.dialogues || [];
-    const pick = allDlgs[Math.floor(Math.random() * allDlgs.length)];
-    const port = loader.resolveImageUrl(loader.getPortraitRelPath(96)); // 96 = 紅領結酒館酒保
-    const fbg = loader.resolveImageUrl(loader.getFaceBgRelPath(96));
-    $("town-npc-face").src = port.url;
-    $("town-npc-face").parentElement.style.backgroundImage = `url("${fbg.url}")`;
-    $("town-npc-face").parentElement.style.backgroundSize = "100% 200%";
-    $("town-npc-face").parentElement.style.backgroundPosition = "top";
-    $("town-npc-name").textContent = "酒館酒保";
-    $("town-npc-text").textContent = `喝了杯熱茶稍作歇息（全員 HP+10 MP+5）！酒保說：「${pick ? cleanText(pick.text, engine.heroName) : "旅途保重！"}」`;
-  };
-  $("btn-town-buildings").onclick = () => { audio.playSfx(0); openTownBuildingsModal(); };
-  $("btn-town-exit").onclick = () => { audio.playSfx(2); audio.playBgm(0); showScreen("world"); };
+  // 1:1 Original Town Room Back Button
+  $("btn-town-room-back").onclick = () => { audio.playSfx(2); returnToTownExterior(); };
 
   // Scenario Editor Controls
   $("btn-ed-slot-prev").onclick = () => { audio.playSfx(0); loadEditorSlot(editorState.slot > 1 ? editorState.slot - 1 : 9); };
@@ -3214,40 +3406,64 @@ function bindEvents() {
         return;
       }
       const items = getTitleItems();
-      // Column-major 2x4 navigation: Left col 0..3, Right col 4..7 (Up/Down = ±1, Left/Right = ±4)
-      if (e.key === "ArrowDown" || e.key === "s" || e.key === "ArrowRight" || e.key === "d") {
+      // Authentic 1995 single-column 主選單 vertical navigation (↑/↓ moves smoothly through all 8 items)
+      if (e.key === "ArrowDown" || e.key === "s") {
         e.preventDefault();
-        const step = (e.key === "ArrowRight" || e.key === "d") ? 4 : 1;
-        do { titleCursor = (titleCursor + step) % items.length; } while (items[titleCursor].disabled);
+        titleCursor = (titleCursor + 1) % items.length;
         audio.playSfx(0); renderTitleMenu();
-      } else if (e.key === "ArrowUp" || e.key === "w" || e.key === "ArrowLeft" || e.key === "a") {
+      } else if (e.key === "ArrowUp" || e.key === "w") {
         e.preventDefault();
-        const step = (e.key === "ArrowLeft" || e.key === "a") ? 4 : 1;
-        do { titleCursor = (titleCursor - step + items.length) % items.length; } while (items[titleCursor].disabled);
+        titleCursor = (titleCursor - 1 + items.length) % items.length;
         audio.playSfx(0); renderTitleMenu();
       } else if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        if (!items[titleCursor].disabled) items[titleCursor].action();
+        if (items[titleCursor].disabled) { audio.playSfx(2); showTitleNotice(1); }
+        else items[titleCursor].action();
       }
       return;
     }
-    // 2B. Character Creation Screen (Left/Right spotlight switch + Enter/ESC)
+    // 2B. Character Creation Screen (Left/Right spotlight switch + ICON #1/#2 confirm + Enter/ESC)
     if (mode === "create") {
       if (e.key === "Escape") {
         e.preventDefault();
         audio.playSfx(2);
-        if (!$("create-name-win").classList.contains("hidden")) {
+        if (createStage === "name" || createStage === "name_confirm") {
+          createStage = "gender";
+          $("create-name-header").classList.add("hidden");
           $("create-name-win").classList.add("hidden");
-          $("create-gender-win").classList.remove("hidden");
+          $("create-confirm-icons").classList.add("hidden");
+          setCreateTalk(3);
+        } else if (createStage === "gender_confirm") {
+          createStage = "gender";
+          $("create-confirm-icons").classList.add("hidden");
+          setCreateTalk(3);
         } else {
           showScreen("title");
         }
         return;
       }
-      if (!$("create-gender-win").classList.contains("hidden")) {
-        if (e.key === "ArrowLeft" || e.key === "a") { e.preventDefault(); $("btn-gender-female").click(); return; }
-        if (e.key === "ArrowRight" || e.key === "d") { e.preventDefault(); $("btn-gender-male").click(); return; }
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("btn-gender-ok").click(); return; }
+      if (createStage === "gender") {
+        if (e.key === "ArrowLeft" || e.key === "a") { e.preventDefault(); setCreateGenderSpotlight("female"); audio.playSfx(0); return; }
+        if (e.key === "ArrowRight" || e.key === "d") { e.preventDefault(); setCreateGenderSpotlight("male"); audio.playSfx(0); return; }
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("create-spotlight-img").click(); return; }
+      } else if (createStage === "gender_confirm" || createStage === "name_confirm") {
+        const btns = $("create-confirm-icons").querySelectorAll("button");
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "a" || e.key === "d") {
+          e.preventDefault();
+          const idx = btns[0] && btns[0].classList.contains("active") ? 1 : 0;
+          btns.forEach((b, i) => b.classList.toggle("active", i === idx));
+          audio.playSfx(0);
+          return;
+        }
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          const act = $("create-confirm-icons").querySelector("button.active") || btns[0];
+          if (act) act.click();
+          return;
+        }
+      } else if (createStage === "gate" && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        showStoryIntro();
       }
       return;
     }
@@ -3306,19 +3522,24 @@ function bindEvents() {
       }
       return;
     }
-    // 4B. Authentic Castle / Town Command Menu
+    // 4B. Authentic Castle / Town Facility Menu & Room Scene Switching
     if (mode === "town") {
       if (!$("town-shop-win").classList.contains("hidden")) {
         const closeTownSub = () => {
           $("town-shop-win").classList.add("hidden");
           audio.playSfx(2);
-          audio.playBgm(getTownBgmId(townState.name));
+          if (townState.inRoom) returnToTownExterior();
+          else audio.playBgm(getTownBgmId(townState.baseTownName || townState.name));
         };
         if (handleDosMenuKey("town-shop-win", e, closeTownSub)) return;
         if (e.key === "Escape") closeTownSub();
         return;
       }
-      if (handleDosMenuKey("town-cmd-win", e, () => { audio.playSfx(2); audio.playBgm(0); showScreen("world"); })) return;
+      if (townState.inRoom) {
+        if (e.key === "Escape") { e.preventDefault(); audio.playSfx(2); returnToTownExterior(); }
+        return;
+      }
+      if (handleDosMenuKey("town-menu-list", e, () => { audio.playSfx(2); audio.playBgm(0); showScreen("world"); })) return;
       if (e.key === "Escape") { e.preventDefault(); audio.playSfx(2); audio.playBgm(0); showScreen("world"); return; }
       return;
     }

@@ -1,4 +1,6 @@
-import { ITEMS } from './items.js';
+import { ITEMS } from './items.js?v=68';
+import { UNIT_CLASSES } from './classes.js?v=40';
+import { getTerrain } from './terrain.js';
 
 /**
  * Universal data-driven loader converting any of the 61 battles in all_battles.json
@@ -40,8 +42,15 @@ export function buildStageFromExtracted(entry, maps, playerRoster, generals = nu
   const units = [];
   const occupied = new Set();
 
-  function findNearestPassable(cx, cy) {
-    for (let r = 0; r < 12; r++) {
+  const canStand = (attr, classKey) => {
+    if (impassable.has(attr)) return false;
+    const moveType = UNIT_CLASSES[classKey]?.moveType || 'infantry';
+    const cost = getTerrain(attr)?.cost?.[moveType] ?? 99;
+    return cost < 99;
+  };
+
+  function findNearestPassable(cx, cy, classKey = 'light_infantry') {
+    for (let r = 0; r < 14; r++) {
       for (let dy = -r; dy <= r; dy++) {
         for (let dx = -r; dx <= r; dx++) {
           const x = cx + dx;
@@ -49,7 +58,7 @@ export function buildStageFromExtracted(entry, maps, playerRoster, generals = nu
           if (x < 0 || x >= cols || y < 0 || y >= rows) continue;
           if (occupied.has(`${x},${y}`)) continue;
           const a = attrs[y * cols + x] ?? 0x00;
-          if (!impassable.has(a)) {
+          if (canStand(a, classKey)) {
             occupied.add(`${x},${y}`);
             return { hx: x, hy: y };
           }
@@ -62,17 +71,18 @@ export function buildStageFromExtracted(entry, maps, playerRoster, generals = nu
   // 1. Place original enemy/ally units from SNR*D.R3
   entry.units.forEach((u, idx) => {
     const faction = u.factionCode === 1 ? 'enemy' : u.factionCode === 2 ? 'ally' : 'enemy';
+    const clsKey = mapReko3ClassId(u.classId);
     const rawX = Math.max(0, Math.min(cols - 1, u.hx));
     const rawY = Math.max(0, Math.min(rows - 1, u.hy));
     const a = attrs[rawY * cols + rawX] ?? 0x00;
-    const pos = !impassable.has(a) && !occupied.has(`${rawX},${rawY}`)
+    const pos = canStand(a, clsKey) && !occupied.has(`${rawX},${rawY}`)
       ? (occupied.add(`${rawX},${rawY}`), { hx: rawX, hy: rawY })
-      : findNearestPassable(rawX, rawY);
+      : findNearestPassable(rawX, rawY, clsKey);
 
     units.push({
       generalId: u.generalId,
       faction,
-      classKey: mapReko3ClassId(u.classId),
+      classKey: clsKey,
       level: u.level,
       hx: pos.hx,
       hy: pos.hy,
@@ -100,15 +110,15 @@ export function buildStageFromExtracted(entry, maps, playerRoster, generals = nu
     }
   }
 
-  const claimSpawn = (hx, hy) => {
+  const claimSpawn = (hx, hy, classKey = 'light_infantry') => {
     const cx = Math.max(0, Math.min(cols - 1, hx));
     const cy = Math.max(0, Math.min(rows - 1, hy));
     const a = attrs[cy * cols + cx] ?? 0x00;
-    if (!impassable.has(a) && !occupied.has(`${cx},${cy}`)) {
+    if (canStand(a, classKey) && !occupied.has(`${cx},${cy}`)) {
       occupied.add(`${cx},${cy}`);
       return { hx: cx, hy: cy };
     }
-    return findNearestPassable(cx, cy);
+    return findNearestPassable(cx, cy, classKey);
   };
 
   let flexIdx = 0;
@@ -117,17 +127,18 @@ export function buildStageFromExtracted(entry, maps, playerRoster, generals = nu
   const placedPlayerIds = new Set();
   for (const gid of playerIds) {
     const st = playerRoster[gid];
+    const pClsKey = st.classKey || 'light_infantry';
     let sp = fixedSpawnByGid.get(gid) || null;
     if (!sp && flexIdx < flexSpawns.length) {
       sp = flexSpawns[flexIdx++];
     }
-    const pos = sp ? claimSpawn(sp.hx, sp.hy) : findNearestPassable(fallbackX, fallbackY);
+    const pos = sp ? claimSpawn(sp.hx, sp.hy, pClsKey) : findNearestPassable(fallbackX, fallbackY, pClsKey);
     if (gid === 0) leaderPos = pos;
     placedPlayerIds.add(gid);
     units.unshift({
       generalId: gid,
       faction: 'player',
-      classKey: st.classKey || 'light_infantry',
+      classKey: pClsKey,
       level: st.level || 1,
       hx: pos.hx,
       hy: pos.hy,

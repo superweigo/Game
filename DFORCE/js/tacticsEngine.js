@@ -513,8 +513,9 @@ export class TacticsEngine {
       const pos = this._findFreePassableTile(eu.x, eu.y, 1);
       const u = this._createUnit(cid, "enemy", pos.x, pos.y, eu.drop_item_id || 0);
       u.aiFlags = eu.flags || 0;
-      u.param5 = eu.param_5 || 0;
-      u.isGuard = ((u.aiFlags & 1) !== 0) || u.param5 >= 2;
+      u.param5 = eu.param_5 || 20;
+      u.activateTurn = Math.max(1, eu.param_6 || 1); // Authentic CHR_TYPE.TAB wave activation turn!
+      u.isGuard = u.activateTurn >= 2 || ((u.aiFlags & 1) !== 0);
       this.units.push(u);
     }
     // Mark the highest-level enemy as Stage Boss (holds ground until approached)
@@ -1498,10 +1499,16 @@ export class TacticsEngine {
     if (!allies.length) return { action: "wait" };
 
     const atkRange = this.getAttackRange(enemy);
-    // Authentic STG.TAB Guard AI: stationary guards & Bosses hold ground until player enters perimeter!
-    if (enemy.isGuard) {
-      const closest = Math.min(...allies.map((a) => Math.abs(a.x - enemy.x) + Math.abs(a.y - enemy.y)));
-      if (closest > enemy.move + atkRange + 2) {
+    const closest = Math.min(...allies.map((a) => Math.abs(a.x - enemy.x) + Math.abs(a.y - enemy.y)));
+    const wounded = enemy.hp < enemy.hpMax;
+    const aggroRange = enemy.move + atkRange + 1;
+    // Authentic 1995 CHR_TYPE.TAB Wave/Guard AI:
+    // Enemies hold formation until their activation wave (param_6) AND player enters aggro perimeter (or unit is wounded)!
+    if (!wounded) {
+      if (this.turn < (enemy.activateTurn || 1) && closest > enemy.move + atkRange) {
+        return { action: "wait", dest: { x: enemy.x, y: enemy.y }, path: [{ x: enemy.x, y: enemy.y }] };
+      }
+      if (closest > aggroRange) {
         return { action: "wait", dest: { x: enemy.x, y: enemy.y }, path: [{ x: enemy.x, y: enemy.y }] };
       }
     }

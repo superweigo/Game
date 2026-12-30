@@ -450,32 +450,48 @@
         "slot": 0,
         "generalId": 0,
         "name": "劉備",
-        "hx": 18,
-        "hy": 0,
+        "hx": 20,
+        "hy": 6,
         "isAlly": false
       },
       {
         "slot": 1,
         "generalId": null,
         "name": null,
-        "hx": 17,
-        "hy": 0,
+        "hx": 20,
+        "hy": 7,
         "isAlly": false
       },
       {
         "slot": 2,
         "generalId": null,
         "name": null,
-        "hx": 19,
-        "hy": 0,
+        "hx": 21,
+        "hy": 6,
         "isAlly": false
       },
       {
         "slot": 3,
         "generalId": null,
         "name": null,
+        "hx": 21,
+        "hy": 7,
+        "isAlly": false
+      },
+      {
+        "slot": 4,
+        "generalId": null,
+        "name": null,
         "hx": 19,
-        "hy": 1,
+        "hy": 6,
+        "isAlly": false
+      },
+      {
+        "slot": 5,
+        "generalId": null,
+        "name": null,
+        "hx": 19,
+        "hy": 7,
         "isAlly": false
       }
     ],
