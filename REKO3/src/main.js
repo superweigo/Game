@@ -867,8 +867,9 @@ async function main() {
       stepIdx: 0,
       introTick: 0,
       clashTick: 0,
-      clashMax: 38,
+      clashMax: 76,
       flashFrames: 0,
+      autoAdvanceTick: 0,
       rightDefeated: false,
       pendingDefeatRight: false,
     };
@@ -887,11 +888,12 @@ async function main() {
     const step = ui.duel.script[ui.duel.stepIdx];
     if (step.flash) {
       ui.duel.clashTick = 1;
-      ui.duel.flashFrames = 38;
+      ui.duel.flashFrames = 24;
       ui.duel.pendingDefeatRight = Boolean(step.defeatRight);
     } else if (step.defeatRight) {
       ui.duel.rightDefeated = true;
     }
+    ui.duel.autoAdvanceTick = 0;
     setDialogue(step.text, `▼ (${ui.duel.stepIdx + 1}/${ui.duel.script.length})`, step.generalId);
     ui.duel.stepIdx += 1;
   }
@@ -2284,16 +2286,25 @@ async function main() {
         }
         if (ui.duel.clashTick > 0) {
           ui.duel.clashTick += 1;
-          if (ui.duel.clashTick === 15) {
+          if (ui.duel.clashTick === 8 || ui.duel.clashTick === 46) audio.sfxStep?.();
+          if (ui.duel.clashTick === 20 || ui.duel.clashTick === 34) {
             audio.sfxDuelSlash();
-            if (ui.duel.pendingDefeatRight) ui.duel.rightDefeated = true;
+            ui.duel.flashFrames = 10;
+            if (ui.duel.clashTick === 34 && ui.duel.pendingDefeatRight) ui.duel.rightDefeated = true;
           }
-          if (ui.duel.clashTick >= (ui.duel.clashMax || 38)) {
+          if (ui.duel.clashTick >= (ui.duel.clashMax || 76)) {
             ui.duel.clashTick = 0;
           }
         }
         if (ui.duel.flashFrames > 0) ui.duel.flashFrames -= 1;
         if (ui.duel.rightDefeated) ui.duel.defeatTick = (ui.duel.defeatTick || 0) + 1;
+        // Authentic 1995 continuous automatic duel pacing (still click-to-advance immediately anytime!)
+        if ((ui.duel.introTick || 0) >= 46 && ui.duel.clashTick === 0) {
+          ui.duel.autoAdvanceTick = (ui.duel.autoAdvanceTick || 0) + 1;
+          if (ui.duel.autoAdvanceTick >= 115) {
+            advanceDuelStep();
+          }
+        }
       }
       if ((ui.critFlashFrames || 0) > 0) ui.critFlashFrames -= 1;
       if (ui.retreatGhosts && ui.retreatGhosts.length > 0) {

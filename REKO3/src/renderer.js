@@ -1043,9 +1043,9 @@ export class Reko3Renderer {
     const introTick = duelState.introTick ?? 46;
     const introP = Math.min(1, introTick / 46);
     const clashTick = duelState.clashTick || 0;
-    const inClashImpact = clashTick >= 14 && clashTick <= 25;
+    const inClashImpact = (clashTick >= 18 && clashTick <= 28) || (clashTick >= 31 && clashTick <= 41);
     // Authentic 1995 REKO3 horizontal scrolling backdrop during gallop-in & high-speed charge!
-    const duelScroll = Math.round(introP * 320 + (clashTick > 0 && clashTick < 15 ? clashTick * 7 : 0));
+    const duelScroll = Math.round(introP * 320 + (clashTick > 0 && clashTick < 18 ? clashTick * 8 : clashTick >= 42 && clashTick <= 58 ? (clashTick - 42) * 6 : 0));
 
     ctx.save();
     ctx.beginPath();
@@ -1130,12 +1130,12 @@ export class Reko3Renderer {
       const ds = combatAssets.duelists;
       // Authentic 1995 HEXICHR.R3 78-frame layout (15 cols x 6 rows):
       // Row 0: 綠甲長槍將 (趙雲/劉備/馬超/正派名將)
-      // Row 1: 銀甲藍袍長槍將 (一般敵將)
+      // Row 1: 銀甲藍袍敵將 (華雄/麴義/一般與多數敵將)
       // Row 2: 關羽 (青龍偃月刀)
       // Row 3: 張飛 (丈八蛇矛)
-      // Row 4: 呂布／紅袍方天畫戟將 (呂布/華雄/顏良/文醜/夏侯惇/張遼/許褚/典韋/龐德/徐晃/張郃等猛將)
+      // Row 4: 呂布／方天畫戟將 (僅呂布與少數畫戟名將)
       // Row 5: 騎射武將 (3 frames)
-      const HALBERD_BOSSES = new Set(['呂布', '華雄', '顏良', '文醜', '張遼', '夏侯惇', '夏侯淵', '許褚', '典韋', '龐德', '紀靈', '高覽', '徐晃', '曹彰', '張郃']);
+      const HALBERD_BOSSES = new Set(['呂布', '紀靈', '張遼', '高覽']);
       const pickDuelistRow = (name, isRight) => {
         if (name === '關羽') return 2;
         if (name === '張飛') return 3;
@@ -1164,48 +1164,66 @@ export class Reko3Renderer {
         leftFr = lp < 1 ? (1 + (Math.floor(tick / 4) % 3)) : 0;
         rightFr = rp < 1 ? (1 + (Math.floor(tick / 4) % 3)) : 0;
       } else if (clashTick > 0) {
-        if (clashTick < 14) {
-          const ct = Math.pow(clashTick / 14, 1.4);
+        // Authentic 1995 multi-pass horseback duel (76 frames): Charge -> Multi-Strike Clash -> Cross-Over Pass -> Wheel Back / Unhorse!
+        if (clashTick < 18) {
+          const ct = Math.pow(clashTick / 18, 1.35);
           leftX = standLeftX + ct * (clashLeftX - standLeftX);
           rightX = standRightX - ct * (standRightX - clashRightX);
           leftFr = 1 + (Math.floor(tick / 3) % 3);
           rightFr = 1 + (Math.floor(tick / 3) % 3);
-        } else if (clashTick <= 25) {
-          const pt = (clashTick - 14) / 11;
-          const atkStep = Math.min(6, Math.floor((clashTick - 14) * 7 / 12));
+        } else if (clashTick <= 42) {
+          const pt = (clashTick - 18) / 24;
+          const atkStep = Math.floor(((clashTick - 18) / 24) * 12) % 7;
           if (duelState.rightDefeated) {
-            // Authentic 1995 REKO3 decisive finish: thrust right in front of enemy's horse!
-            leftX = clashLeftX + pt * 36;
+            // Decisive finishing strike: victor surges through enemy while enemy reels!
+            leftX = clashLeftX + pt * 46;
             rightX = clashRightX;
-            leftFr = 4 + atkStep;
-            rightFr = pt < 0.55 ? 0 : 11;
+            leftFr = 4 + Math.min(6, Math.floor(pt * 7));
+            rightFr = pt < 0.45 ? 4 + (atkStep % 4) : 11 + Math.min(1, Math.floor((pt - 0.45) * 3));
           } else {
-            leftX = clashLeftX;
-            rightX = clashRightX;
+            // Two-beat locked horseback clash with subtle recoil sway
+            const sway = Math.round(Math.sin(pt * Math.PI * 2) * 8);
+            leftX = clashLeftX + sway;
+            rightX = clashRightX - sway;
             leftFr = 4 + atkStep;
-            rightFr = 4 + ((atkStep + 2) % 7);
+            rightFr = 4 + ((atkStep + 3) % 7);
+          }
+        } else if (clashTick <= 58) {
+          const xt = (clashTick - 42) / 16;
+          if (duelState.rightDefeated) {
+            leftX = clashLeftX + 46 + xt * 18;
+            rightX = clashRightX;
+            leftFr = xt < 0.5 ? 10 : 0;
+            const fallStep = Math.max(0, (duelState.defeatTick || 0) - 2);
+            rightFr = 11 + Math.min(3, Math.floor(fallStep / 5));
+          } else {
+            // Cross-over pass: both horses gallop past center before wheeling back!
+            leftX = clashLeftX + xt * 44;
+            rightX = clashRightX - xt * 44;
+            leftFr = 1 + (Math.floor(tick / 3) % 3);
+            rightFr = 1 + (Math.floor(tick / 3) % 3);
           }
         } else {
-          const rt = (clashTick - 25) / 13;
+          const rt = (clashTick - 58) / 18;
           if (duelState.rightDefeated) {
-            leftX = clashLeftX + 36 + rt * 12;
+            leftX = clashLeftX + 64;
             rightX = clashRightX;
-            leftFr = rt < 0.45 ? 10 : 0;
-            const fallStep = Math.max(0, (duelState.defeatTick || 0) - 4);
-            rightFr = 11 + Math.min(3, Math.floor(fallStep / 4));
+            leftFr = 0;
+            const fallStep = Math.max(0, (duelState.defeatTick || 0) - 2);
+            rightFr = 11 + Math.min(3, Math.floor(fallStep / 5));
           } else {
-            leftX = clashLeftX - rt * (clashLeftX - standLeftX);
-            rightX = clashRightX + rt * (standRightX - clashRightX);
+            leftX = (clashLeftX + 44) - rt * ((clashLeftX + 44) - standLeftX);
+            rightX = (clashRightX - 44) + rt * (standRightX - (clashRightX - 44));
             leftFr = 1 + (Math.floor(tick / 4) % 3);
             rightFr = 1 + (Math.floor(tick / 4) % 3);
           }
         }
       } else if (duelState.rightDefeated) {
-        leftX = clashLeftX + 48;
+        leftX = clashLeftX + 64;
         rightX = clashRightX;
         leftFr = 0;
-        const fallStep = Math.max(0, (duelState.defeatTick || 0) - 4);
-        rightFr = 11 + Math.min(3, Math.floor(fallStep / 4));
+        const fallStep = Math.max(0, (duelState.defeatTick || 0) - 2);
+        rightFr = 11 + Math.min(3, Math.floor(fallStep / 5));
       }
 
       // Grounded warhorse shadows & heroic 68x68 duelists planted firmly on the lower ground plane!
