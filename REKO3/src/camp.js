@@ -28,24 +28,24 @@ const CHAPTER_INTROS = {
     cgKey: 'cg_06',
     title: '第二章　官渡之戰',
     lines: [
-      '劉備屯兵新野，三顧茅廬請出臥龍諸葛亮與鳳雛龐統。',
-      '面對曹操南下大軍，劉備軍以奇謀迎戰博望坡與長坂坡！',
+      '劉備從曹操那裡逃到了冀州的鄴城．治理冀州的袁紹，擁有比曹操更強大的兵力，',
+      '倚仗著這個兵力，他決心和曹操進行決戰．曹操雖然實力不如袁紹，但也不屈服，兩人在官渡展開了一場大戰．',
     ],
   },
   3: {
     cgKey: 'cg_08',
     title: '第三章　荊州南部征服戰',
     lines: [
-      '赤壁戰後，劉備收服荊南四郡，老將黃忠、猛將魏延相繼歸降。',
-      '大軍西進益州、進取漢中，與曹操分庭抗禮！',
+      '赤壁之戰後，曹操敗退返回許昌，命曹仁死守江陵，夏侯惇鎮守襄陽．',
+      '周瑜與劉備軍各自整軍備戰，爭奪荊州南部四郡的戰火隨即展開！',
     ],
   },
   4: {
     cgKey: 'cg_10',
     title: '第四章　奪回荊州',
     lines: [
-      '漢中既定，劉備親率蜀漢精銳北伐許昌、洛陽、鄴城。',
-      '歷經數十載征戰，復興漢室的最終決戰即將展開！',
+      '劉備為消滅魏國曹丕，已與東吳結為同盟．一心想復興漢室的蜀國，與妄想擴張領土的吳國，',
+      '各懷鬼胎的兩國終於聯手．蜀國重臣集中到成都會議廳，共謀打敗曹魏的大計．',
     ],
   },
 };
@@ -4031,10 +4031,6 @@ export class CampController {
   // Authentic 1995 "全體圖" China World Map overview (Bottom-Left icon)
   renderWorldOverview(renderer, mv, worldMapImg) {
     const { ctx } = renderer;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(mv.x + 1, mv.y + 1, 512, 320);
-    ctx.clip();
     const ch = this.getCurrentChapter();
     const cityPos = [
       { x: 624, y: 880, name: '陳留' },
@@ -4043,25 +4039,60 @@ export class CampController {
       { x: 496, y: 1040, name: '益州' },
       { x: 584, y: 1216, name: '許昌' },
     ][ch] || { x: 624, y: 880, name: '陳留' };
+
+    // Authentic 1995 DOSBox 全體圖 (final_step_3221.png):
+    // Top-left 「全體圖」 badge + centered square KOEI frame with full China minimap & blinking white dot
+    // + bottom-right scrollable city name list box!
     if (worldMapImg) {
-      // Show full China map scaled cleanly into 512x320
-      ctx.drawImage(worldMapImg, 0, 0, worldMapImg.width, worldMapImg.height, mv.x + 1, mv.y + 1, 512, 320);
-      const px = mv.x + 1 + Math.round((cityPos.x / worldMapImg.width) * 512);
-      const py = mv.y + 1 + Math.round((cityPos.y / worldMapImg.height) * 320);
-      const blink = Math.floor(this.tick / 14) % 2 === 0;
-      ctx.fillStyle = blink ? '#ff3322' : '#ffee44';
+      ctx.save();
       ctx.beginPath();
-      ctx.arc(px, py, 6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      renderer.drawText(`★ ${this.getLocationName()}`, Math.min(mv.x + 410, px + 10), Math.max(mv.y + 52, py - 8), '#ffee44', 12);
+      ctx.rect(mv.x + 1, mv.y + 1, 512, 320);
+      ctx.clip();
+      const camX = Math.max(0, Math.min(worldMapImg.width - 512, cityPos.x - 256));
+      const camY = Math.max(0, Math.min(worldMapImg.height - 320, cityPos.y - 160));
+      ctx.drawImage(worldMapImg, camX, camY, 512, 320, mv.x + 1, mv.y + 1, 512, 320);
+      ctx.restore();
     }
-    ctx.restore();
     this.drawCornerBadge(renderer, mv, '全體圖');
-    renderer.drawKoeiPopup(mv.x + 116, mv.y + 280, 280, 30);
-    renderer.drawText(`現在地：${this.getLocationName()}（點擊任意處返回）`, mv.x + 132, mv.y + 288, '#ffffff', 12);
+
+    // Centered square overview frame
+    const fx = mv.x + 98;
+    const fy = mv.y + 18;
+    const fw = 284;
+    const fh = 284;
+    renderer.drawKoeiPopup(fx, fy, fw, fh);
+    const mx = fx + 42;
+    const my = fy + 42;
+    const mw = 200;
+    const mh = 200;
+    if (worldMapImg) {
+      ctx.drawImage(worldMapImg, 0, 0, worldMapImg.width, worldMapImg.height, mx, my, mw, mh);
+      const px = mx + Math.round((cityPos.x / worldMapImg.width) * mw);
+      const py = my + Math.round((cityPos.y / worldMapImg.height) * mh);
+      const blink = Math.floor(this.tick / 14) % 2 === 0;
+      ctx.fillStyle = blink ? '#ffffff' : '#ffee66';
+      ctx.fillRect(px - 3, py - 3, 7, 7);
+    }
+
+    // Bottom-right independent scrollable city list frame (平原 / 許昌 / 淮南 / 夏丘 / 下邳 / 信都...)
+    const lx = mv.x + 392;
+    const ly = mv.y + 164;
+    const lw = 112;
+    const lh = 138;
+    renderer.drawKoeiPopup(lx, ly, lw, lh);
+    const curLoc = this.getLocationName();
+    const overviewCities = [curLoc, '平原', '許昌', '淮南', '夏丘', '下邳', '信都', '陳留', '洛陽', '新野', '成都']
+      .filter((v, i, arr) => v && arr.indexOf(v) === i)
+      .slice(0, 6);
+    overviewCities.forEach((cname, i) => {
+      const col = i === 0 ? '#ffee66' : '#ffffff';
+      renderer.drawCenteredText(cname, lx + 44, ly + 10 + i * 20, col, 13);
+    });
+    // Classic vertical scrollbar track on the right edge of the city list
+    ctx.fillStyle = '#182850';
+    ctx.fillRect(lx + lw - 18, ly + 8, 10, lh - 16);
+    ctx.fillStyle = '#88a8d8';
+    ctx.fillRect(lx + lw - 17, ly + 10, 8, 22);
   }
 
   // Authentic 1995 DOS "交換道具" (100% match to DOSBox Screenshot #5: Top Liu Bei box + Symmetric Portraits + <=> Arrow!)
@@ -4565,6 +4596,10 @@ export class CampController {
         const f = npc.id === 'liubei' && this.indoorLiubeiWalk ? walkFrame : idleFrame;
         const col = (isBack ? 2 : 0) + f;
         ctx.save();
+        // Authentic 1995 DOSBox indoor NPC hover highlight (solid white silhouette matching final_step_3036.png!)
+        if (this.hoverNpcId === npc.id && npc.id !== 'liubei') {
+          ctx.filter = 'brightness(4.5) contrast(1.4)';
+        }
         if (flipX) {
           ctx.translate(r.x + 32, r.y);
           ctx.scale(-1, 1);
