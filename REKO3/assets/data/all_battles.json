@@ -441,11 +441,7 @@
     "maxTurns": 30,
     "boss": "淳于瓊",
     "objective": "一、淳于瓊敗退．\n二、劉備到達城門．",
-    "introLines": [
-      "第一章界橋之戰",
-      "兩軍在清河和巨鹿對峙，互相窺視對方的動態，兩軍隔著邊境對峙的狀態持續了好幾個月．",
-      "前面就是袁紹主力所在的界橋！"
-    ],
+    "introLines": [],
     "unitCount": 10,
     "playerSpawns": [
       {
@@ -700,11 +696,7 @@
     "maxTurns": 30,
     "boss": "麴義",
     "objective": "一、殲滅麴義．",
-    "introLines": [
-      "第一章界橋之戰",
-      "為討伐董卓而聚集的群雄，隨著聯軍解散，各自回到了自己的領地．聯軍主帥袁紹，用計奪取了韓馥的冀州，形成了以鄴城為據點的一大勢力．",
-      "關羽殺了麴義，\n　劉備軍突破了清河．"
-    ],
+    "introLines": [],
     "unitCount": 10,
     "playerSpawns": [
       {
@@ -962,12 +954,7 @@
     "maxTurns": 30,
     "boss": "張郃",
     "objective": "一、張郃敗退．\n二、劉備到達西面鹿砦．",
-    "introLines": [
-      "第一章界橋之戰",
-      "為討伐董卓而聚集的群雄，隨著聯軍解散，各自回到了自己的領地．聯軍主帥袁紹，用計奪取了韓馥的冀州，形成了以鄴城為據點的一大勢力．",
-      "逢紀敗退了，劉備軍打敗了袁紹軍．",
-      "走信都城吧，列隊！"
-    ],
+    "introLines": [],
     "unitCount": 14,
     "playerSpawns": [
       {
@@ -1297,9 +1284,7 @@
     "boss": "袁紹",
     "objective": "一、袁紹撤退．\n二、劉備奪取兵糧庫．",
     "introLines": [
-      "第一章界橋之戰",
-      "請聽使者講話．",
-      "還不近，從這裡去界橋有兩條路，一條經過清河，另一條經過巨鹿．"
+      "蠢貨！作為大將光靠武力不行．智勇雙全的人才是真正的大將，是吧．兄長．"
     ],
     "unitCount": 19,
     "playerSpawns": [
@@ -1700,10 +1685,7 @@
     "maxTurns": 30,
     "boss": "管亥",
     "objective": "一、管亥的潰敗．",
-    "introLines": [
-      "第一章支援北海•徐州",
-      "趙雲殺了管亥，劉備軍打敗了草寇．"
-    ],
+    "introLines": [],
     "unitCount": 13,
     "playerSpawns": [
       {
@@ -2012,9 +1994,7 @@
     "maxTurns": 30,
     "boss": "于禁",
     "objective": "一、全數殲滅敵人．\n二、劉備進入徐州城．",
-    "introLines": [
-      "第一章支援北海•徐州"
-    ],
+    "introLines": [],
     "unitCount": 17,
     "playerSpawns": [
       {
@@ -2356,10 +2336,7 @@
     "maxTurns": 30,
     "boss": "曹操",
     "objective": "一、曹操退兵",
-    "introLines": [
-      "第一章支援北海•徐州",
-      "什麼！陳留遭呂布偷襲！壞了，忘了呂布的事．噯，沒辦法．全軍撤退！陶謙、劉備暫且留著你們的命！"
-    ],
+    "introLines": [],
     "unitCount": 22,
     "playerSpawns": [
       {
@@ -2774,11 +2751,7 @@
     "maxTurns": 40,
     "boss": "李明",
     "objective": "一、全數殲滅敵人．\n二、敵軍投降．",
-    "introLines": [
-      "第一章　餓虎呂布來訪",
-      "怎麼要和劉備打仗？這將釀成我的終身錯事，還是投降吧．",
-      "劉備軍掃平泰山草寇．"
-    ],
+    "introLines": [],
     "unitCount": 12,
     "playerSpawns": [
       {
@@ -3045,11 +3018,7 @@
     "maxTurns": 30,
     "boss": "趙何",
     "objective": "一、全數殲滅敵人．\n二、敵軍投降．",
-    "introLines": [
-      "第一章　餓虎呂布來訪",
-      "主公，我先走了．",
-      "明白了，去彭城．"
-    ],
+    "introLines": [],
     "unitCount": 12,
     "playerSpawns": [
       {
@@ -3305,10 +3274,7 @@
     "maxTurns": 30,
     "boss": "董梁",
     "objective": "一、全數殲滅敵人．\n二、敵軍投降．",
-    "introLines": [
-      "第一章　餓虎呂布來訪",
-      "劉備部隊掃平夏丘草寇．"
-    ],
+    "introLines": [],
     "unitCount": 12,
     "playerSpawns": [
       {
@@ -3564,12 +3530,7 @@
     "maxTurns": 30,
     "boss": "紀靈",
     "objective": "一、全數殲滅敵人．",
-    "introLines": [
-      "第一章　餓虎呂布來訪",
-      "掃平山賊．",
-      "他活該，這是對他以前在漢都花天酒地的報應．",
-      "劉備打破紀靈率領的袁術軍．"
-    ],
+    "introLines": [],
     "unitCount": 22,
     "playerSpawns": [
       {
@@ -3988,11 +3949,7 @@
     "maxTurns": 30,
     "boss": "張遼",
     "objective": "一、張遼撤退．",
-    "introLines": [
-      "第一章　討伐呂布之戰",
-      "徐州議事廳",
-      "張遼撤退，劉備和曹操聯軍打敗了呂布軍．"
-    ],
+    "introLines": [],
     "unitCount": 13,
     "playerSpawns": [
       {
@@ -4284,11 +4241,7 @@
     "maxTurns": 30,
     "boss": "高順",
     "objective": "一、高順撤退．",
-    "introLines": [
-      "第一章　討伐呂布之戰",
-      "徐州議事廳",
-      "呂布馬上就完了，這樣也好安寧些．"
-    ],
+    "introLines": [],
     "unitCount": 14,
     "playerSpawns": [
       {
@@ -4607,11 +4560,7 @@
     "maxTurns": 30,
     "boss": "呂布",
     "objective": "一、放吊橋．",
-    "introLines": [
-      "第一章　討伐呂布之戰",
-      "徐州議事廳",
-      "呂布馬上就完了，這樣也好安寧些．"
-    ],
+    "introLines": [],
     "unitCount": 23,
     "playerSpawns": [
       {
@@ -5139,12 +5088,7 @@
     "maxTurns": 30,
     "boss": "袁術",
     "objective": "一、袁術的潰敗．",
-    "introLines": [
-      "第一章　徐州攻防戰",
-      "不行，我還沒睡醒呢，大哥，什麼都別聽．",
-      "嗯，劉備，怎麼樣啊？這條玉帶可否給我？",
-      "許昌劉備官邸"
-    ],
+    "introLines": [],
     "unitCount": 12,
     "playerSpawns": [
       {
@@ -5435,12 +5379,7 @@
     "maxTurns": 30,
     "boss": "車冑",
     "objective": "一、車冑的毀滅．",
-    "introLines": [
-      "第一章　徐州攻防戰",
-      "是啊…………不過，現在袁紹的實力大增，以你手裡的兵力不能取勝，因此不能讓你出征．最近我要和袁紹有個了斷，劉備，到那時你再出力吧",
-      "今天很高興，什麼時候我二人再喝個通宵．",
-      "晉見聖上是頭一次吧，要注意禮節．"
-    ],
+    "introLines": [],
     "unitCount": 28,
     "playerSpawns": [
       {
@@ -5875,10 +5814,7 @@
     "maxTurns": 30,
     "boss": "郭圖",
     "objective": "一、郭圖的敗退．\n二、劉備到達西南的鹿砦．",
-    "introLines": [
-      "第二章　官渡之戰",
-      "去白馬城見袁紹．"
-    ],
+    "introLines": [],
     "unitCount": 25,
     "playerSpawns": [
       {
@@ -6362,9 +6298,7 @@
     "maxTurns": 40,
     "boss": "？？？",
     "objective": "一、交戰？？？．",
-    "introLines": [
-      "第二章　官渡之戰"
-    ],
+    "introLines": [],
     "unitCount": 13,
     "playerSpawns": [
       {
@@ -6622,10 +6556,7 @@
     "maxTurns": 30,
     "boss": "蔡陽",
     "objective": "一、殲滅蔡陽．",
-    "introLines": [
-      "第二章　官渡之戰",
-      "關羽殺了蔡陽，劉備軍勝利了．"
-    ],
+    "introLines": [],
     "unitCount": 14,
     "playerSpawns": [
       {
@@ -6947,12 +6878,7 @@
     "maxTurns": 30,
     "boss": "曹仁",
     "objective": "一、曹仁敗退．",
-    "introLines": [
-      "第二章　官渡之戰",
-      "劉備，怎麼啦？",
-      "雖然有點不通，但也就算了吧．",
-      "孫乾出現！"
-    ],
+    "introLines": [],
     "unitCount": 22,
     "playerSpawns": [
       {
@@ -7396,11 +7322,7 @@
     "maxTurns": 30,
     "boss": "張武",
     "objective": "一、殲滅張武．",
-    "introLines": [
-      "第二章　隱伏新野",
-      "與關羽等談論今後之事．",
-      "對，江夏城在荊州的最東面，由於最近出現了毛賊，搞得兵荒馬亂．"
-    ],
+    "introLines": [],
     "unitCount": 20,
     "playerSpawns": [
       {
@@ -7862,11 +7784,7 @@
     "maxTurns": 30,
     "boss": "曹仁",
     "objective": "一、曹仁敗退",
-    "introLines": [
-      "第二章　隱伏新野",
-      "在這裡，事件數據的構造上不能使用ＨＥＸ勝利．還有，一般遊戲玩到這裡時應該是出錯了．",
-      "拜見劉表．"
-    ],
+    "introLines": [],
     "unitCount": 22,
     "playerSpawns": [
       {
@@ -8331,12 +8249,7 @@
     "maxTurns": 30,
     "boss": "夏侯惇",
     "objective": "一、夏侯惇敗退．",
-    "introLines": [
-      "第二章　曹操南征",
-      "什麼，火計被識破了！？唉，再早一點誘敵過來就好了……．",
-      "陛下，你說什麼？劉備是叛亂的逆賊，你反對討伐他？",
-      "第二章　曹操南征"
-    ],
+    "introLines": [],
     "unitCount": 20,
     "playerSpawns": [
       {
@@ -8740,11 +8653,7 @@
     "maxTurns": 30,
     "boss": "夏侯惇",
     "objective": "一、夏侯惇敗退．\n二、諸葛亮奪取糧倉．",
-    "introLines": [
-      "第二章　曹操南征",
-      "好吧．哼，我先走了．",
-      "奪得黃金９００！"
-    ],
+    "introLines": [],
     "unitCount": 25,
     "playerSpawns": [
       {
@@ -9217,10 +9126,7 @@
     "maxTurns": 30,
     "boss": "蔡瑁",
     "objective": "一、蔡瑁被殺．",
-    "introLines": [
-      "第二章　曹操南征",
-      "是啊，沒辦法，只好服他了．"
-    ],
+    "introLines": [],
     "unitCount": 12,
     "playerSpawns": [
       {
@@ -9573,10 +9479,7 @@
     "maxTurns": 30,
     "boss": "曹操",
     "objective": "一、曹操的退兵．\n二、民眾逃至東南村．",
-    "introLines": [
-      "第二章　曹操南征",
-      "我滾！我滾！"
-    ],
+    "introLines": [],
     "unitCount": 28,
     "playerSpawns": [
       {
@@ -10075,12 +9978,7 @@
     "maxTurns": 30,
     "boss": "陳矯",
     "objective": "一、陳矯的失敗",
-    "introLines": [
-      "第三章　荊州南部征服戰",
-      "遵命！一定完成任務．",
-      "哼！長沙有黃忠在！只要有黃忠，就沒有必要害怕劉備軍．",
-      "周瑜出現！"
-    ],
+    "introLines": [],
     "unitCount": 22,
     "playerSpawns": [
       {
@@ -10444,11 +10342,7 @@
     "maxTurns": 35,
     "boss": "劉度",
     "objective": "一、劉度的毀滅．\n二、敵軍投降．",
-    "introLines": [
-      "第三章　荊州南部征服戰",
-      "可惡！撤退……",
-      "劉備軍佔領了零陵．"
-    ],
+    "introLines": [],
     "unitCount": 15,
     "playerSpawns": [
       {
@@ -10799,13 +10693,7 @@
     "maxTurns": 35,
     "boss": "金旋",
     "objective": "一、金旋的毀滅．\n二、敵軍投降．",
-    "introLines": [
-      "第三章　荊州南部征服戰",
-      "但是，曹操這種人不吃點苦不知天高地厚，給他點顏色，他就老實了．",
-      "主公，說什麼！",
-      "周倉殺死了金旋．\n　劉備軍佔領了武陵．",
-      "劉備軍佔領了武陵．"
-    ],
+    "introLines": [],
     "unitCount": 15,
     "playerSpawns": [
       {
@@ -11151,10 +11039,7 @@
     "maxTurns": 35,
     "boss": "趙範",
     "objective": "一、趙範的毀滅．\n二、敵軍投降．",
-    "introLines": [
-      "第三章　荊州南部征服戰",
-      "劉備軍佔領了桂陽．"
-    ],
+    "introLines": [],
     "unitCount": 16,
     "playerSpawns": [
       {
@@ -11522,12 +11407,7 @@
     "maxTurns": 30,
     "boss": "韓玄",
     "objective": "一、韓玄的毀滅．\n二、敵軍投降．",
-    "introLines": [
-      "第三章　荊州南部征服戰",
-      "周倉等級提高了！",
-      "曹操為了重振軍隊返回許昌．已經成為曹操領地的荊州，由曹仁，夏侯惇鎮守．\n　曹操離開後的荊州，成為劉備和孫權爭奪的目標．",
-      "劉備軍佔領了長沙．"
-    ],
+    "introLines": [],
     "unitCount": 19,
     "playerSpawns": [
       {
@@ -11999,13 +11879,7 @@
     "maxTurns": 30,
     "boss": "周瑜",
     "objective": "一、周瑜撤退．\n二、佔領四個鹿砦．",
-    "introLines": [
-      "第三章　荊州所有權的糾紛",
-      "沒問題．主公哭一會，到了不可收拾的時候，我有良策．",
-      "劉備軍占領了西北鹿砦！",
-      "劉備占領了東北鹿砦！",
-      "劉備占領了西南鹿砦！"
-    ],
+    "introLines": [],
     "unitCount": 26,
     "playerSpawns": [
       {
@@ -12543,10 +12417,7 @@
     "maxTurns": 30,
     "boss": "劉貴",
     "objective": "一、劉貴的退卻",
-    "introLines": [
-      "第三章　益州攻略戰",
-      "好的．我馬上動身．"
-    ],
+    "introLines": [],
     "unitCount": 21,
     "playerSpawns": [
       {
@@ -12909,12 +12780,7 @@
     "maxTurns": 30,
     "boss": "劉貴",
     "objective": "一、劉貴的毀滅",
-    "introLines": [
-      "第三章　益州攻略戰",
-      "第三章　益州攻略戰",
-      "我……我要死在這裡了嗎？……事業未成……我死不瞑目……",
-      "什麼？是張飛？如果我能打敗張飛，會大大提高我軍士氣．好吧，張飛．我張任來與你交手．"
-    ],
+    "introLines": [],
     "unitCount": 23,
     "playerSpawns": [
       {
@@ -13315,12 +13181,7 @@
     "maxTurns": 30,
     "boss": "張魯",
     "objective": "一、張魯撤退",
-    "introLines": [
-      "第三章　益州攻略戰",
-      "劉備大人，雖然我的部下七嘴八舌，然而我還是相信你的．",
-      "第三章　益州攻略戰",
-      "我……我要死在這裡了嗎？……事業未成……我死不瞑目……"
-    ],
+    "introLines": [],
     "unitCount": 20,
     "playerSpawns": [
       {
@@ -13716,8 +13577,7 @@
     "boss": "劉璋",
     "objective": "一、劉璋投降．",
     "introLines": [
-      "第三章　益州攻略戰",
-      "黃忠和嚴顏真可謂老當益壯．"
+      "知道了．"
     ],
     "unitCount": 22,
     "playerSpawns": [
@@ -14283,11 +14143,7 @@
     "maxTurns": 30,
     "boss": "張郃",
     "objective": "一、張郃的敗退",
-    "introLines": [
-      "第三章　漢中攻防戰",
-      "我殺死了敵將夏侯淵．",
-      "主公，我還是很有用的，到時候看我的吧．"
-    ],
+    "introLines": [],
     "unitCount": 15,
     "playerSpawns": [
       {
@@ -14641,12 +14497,7 @@
     "maxTurns": 35,
     "boss": "夏侯德",
     "objective": "一、夏侯德的潰滅",
-    "introLines": [
-      "第三章　漢中攻防戰",
-      "夏侯德將軍，曹洪有令，命你立即進攻葭萌關．",
-      "嚴顏殺死了夏侯德，曹操軍敗退了．",
-      "劉備軍打敗了夏侯德率領的曹操軍．"
-    ],
+    "introLines": [],
     "unitCount": 25,
     "playerSpawns": [
       {
@@ -15122,12 +14973,7 @@
     "maxTurns": 35,
     "boss": "夏侯淵",
     "objective": "一、夏侯淵的潰滅",
-    "introLines": [
-      "第三章　漢中攻防戰",
-      "主公，我還是很有用的，到時候看我的吧．",
-      "黃忠殺死了夏侯淵，\n　劉備軍佔領了定軍山．",
-      "劉備軍佔領了定軍山．"
-    ],
+    "introLines": [],
     "unitCount": 25,
     "playerSpawns": [
       {
@@ -15654,11 +15500,7 @@
     "maxTurns": 40,
     "boss": "夏侯德",
     "objective": "一、殲滅夏侯德",
-    "introLines": [
-      "第三章　漢中攻防戰",
-      "嚴顏殺了夏侯德，曹操軍敗退了．",
-      "劉備軍打敗了夏侯德率領的曹操軍．"
-    ],
+    "introLines": [],
     "unitCount": 16,
     "playerSpawns": [
       {
@@ -16007,13 +15849,7 @@
     "maxTurns": 40,
     "boss": "徐晃",
     "objective": "一、徐晃敗退",
-    "introLines": [
-      "第三章　漢中攻防戰",
-      "是！遵命！",
-      "皇叔……對不起……",
-      "準備好了嗎？",
-      "主公，我還是很有用的，到時候看我的吧．"
-    ],
+    "introLines": [],
     "unitCount": 25,
     "playerSpawns": [
       {
@@ -16522,12 +16358,7 @@
     "maxTurns": 40,
     "boss": "曹洪",
     "objective": "一、曹洪的敗退．",
-    "introLines": [
-      "第三章　漢中攻防戰",
-      "第三章　漢中攻防戰",
-      "主公，我還是很有用的，到時候看我的吧．",
-      "得到了黃金１０００！"
-    ],
+    "introLines": [],
     "unitCount": 28,
     "playerSpawns": [
       {
@@ -17046,9 +16877,7 @@
     "maxTurns": 30,
     "boss": "曹操",
     "objective": "一、曹操的敗退",
-    "introLines": [
-      "第三章　漢中攻防戰"
-    ],
+    "introLines": [],
     "unitCount": 28,
     "playerSpawns": [
       {
@@ -17581,13 +17410,7 @@
     "maxTurns": 30,
     "boss": "呂蒙",
     "objective": "一、全殲敵人．\n二、我軍到達西面村莊．",
-    "introLines": [
-      "第三章　蜀漢建國",
-      "第三章　蜀漢建國",
-      "曹操在聽說劉備自立為漢中王後，馬上派使者拜見吳主孫權，想與東吳共同出兵奪取關羽守衛的荊州．\n　孫權接受了曹操的建議．這就是魏吳同盟．",
-      "曹操的動向很快被孔明知道了．根據孔明的策畫，關羽去攻打曹仁把守的樊城．\n　然而就在關羽即將拿下樊城時，東吳的呂蒙和陸遜趁虛佔領了荊州和江陵．",
-      "關羽想奪回江陵，但在遭到呂蒙和曹仁的兩面夾擊後，連襄陽也被曹仁奪走了．\n　無立身之地的關羽在襄陽附近的麥城處於極端危險的境地．"
-    ],
+    "introLines": [],
     "unitCount": 16,
     "playerSpawns": [
       {
@@ -17910,11 +17733,7 @@
     "maxTurns": 30,
     "boss": "孫桓",
     "objective": "一、孫桓敗退．",
-    "introLines": [
-      "第三章　蜀漢建國",
-      "關羽、張飛，你們都離我而去了．可是……，關羽、張飛，我不會失敗，一定會為你們報仇．",
-      "第三章　蜀漢建國"
-    ],
+    "introLines": [],
     "unitCount": 20,
     "playerSpawns": [
       {
@@ -18355,10 +18174,7 @@
     "maxTurns": 30,
     "boss": "陸遜",
     "objective": "一、陸遜敗退．",
-    "introLines": [
-      "第三章　蜀漢建國",
-      "曹操在聽說劉備自立為漢中王後，馬上派使者拜見吳主孫權，想與東吳共同出兵奪取關羽守衛的荊州．\n　孫權接受了曹操的建議．這就是魏吳同盟．"
-    ],
+    "introLines": [],
     "unitCount": 30,
     "playerSpawns": [
       {
@@ -18913,13 +18729,7 @@
     "maxTurns": 30,
     "boss": "曹仁",
     "objective": "一、曹仁的結局",
-    "introLines": [
-      "第四章　奪回荊州",
-      "不，不是！沒那麼想……好吧，我先退下了……真煩人……",
-      "哦，快讓進來．",
-      "這裡是劉備軍的營帳，劉備軍為進攻宛城，陳兵於新野，謀劃今後的對策．",
-      "曹仁，久違了．"
-    ],
+    "introLines": [],
     "unitCount": 28,
     "playerSpawns": [
       {
@@ -19407,10 +19217,7 @@
     "maxTurns": 30,
     "boss": "于禁",
     "objective": "一、于禁的撤退．\n二、自軍部隊奪取糧倉．",
-    "introLines": [
-      "第四章　奪回荊州",
-      "哦，快讓進來．"
-    ],
+    "introLines": [],
     "unitCount": 22,
     "playerSpawns": [
       {
@@ -19852,12 +19659,7 @@
     "maxTurns": 30,
     "boss": "徐晃",
     "objective": "一、徐晃的撤退．\n二、佔領兩個鹿砦．",
-    "introLines": [
-      "第四章　奪回荊州",
-      "哦，快讓進來．",
-      "這裡是劉備軍的營帳，劉備軍為進攻宛城，陳兵於新野，謀劃今後的對策．",
-      "佔領北面城堡！"
-    ],
+    "introLines": [],
     "unitCount": 20,
     "playerSpawns": [
       {
@@ -20307,13 +20109,7 @@
     "maxTurns": 30,
     "boss": "張遼",
     "objective": "一、張遼的撤退",
-    "introLines": [
-      "第四章　奪回荊州",
-      "想請您進攻東吳北面的合淝．",
-      "主公，遭到攻擊．合淝的張遼軍急襲至此．",
-      "哦，快讓進來．",
-      "這裡是劉備軍的營帳，劉備軍為進攻宛城，陳兵於新野，謀劃今後的對策．"
-    ],
+    "introLines": [],
     "unitCount": 23,
     "playerSpawns": [
       {
@@ -20775,12 +20571,7 @@
     "maxTurns": 30,
     "boss": "夏侯惇",
     "objective": "一、夏侯惇的撤退",
-    "introLines": [
-      "第四章　奪回荊州",
-      "哦，快讓進來．",
-      "這裡是劉備軍的營帳，劉備軍為進攻宛城，陳兵於新野，謀劃今後的對策．",
-      "劉備軍擊斃夏侯惇，佔領宛城．\n　洛陽就在眼前，劉備兄弟的夢想，漢室再興也……"
-    ],
+    "introLines": [],
     "unitCount": 25,
     "playerSpawns": [
       {
@@ -21271,11 +21062,7 @@
     "maxTurns": 30,
     "boss": "郝昭",
     "objective": "一、郝昭的結局",
-    "introLines": [
-      "第四章　中原決死戰",
-      "奇襲隊早點到達才好．",
-      "劉備軍奇襲隊擊斃郝昭，\n　佔領陳倉．"
-    ],
+    "introLines": [],
     "unitCount": 25,
     "playerSpawns": [
       {
@@ -21886,9 +21673,7 @@
     "maxTurns": 30,
     "boss": "曹真",
     "objective": "一、曹真的結局",
-    "introLines": [
-      "第四章　中原決死戰"
-    ],
+    "introLines": [],
     "unitCount": 25,
     "playerSpawns": [
       {
@@ -22372,9 +22157,7 @@
     "maxTurns": 40,
     "boss": "曹真",
     "objective": "一、曹真的結局",
-    "introLines": [
-      "第四章　中原決死戰"
-    ],
+    "introLines": [],
     "unitCount": 26,
     "playerSpawns": [
       {
@@ -22842,9 +22625,7 @@
     "maxTurns": 30,
     "boss": "司馬懿",
     "objective": "一、司馬懿的撤退",
-    "introLines": [
-      "第四章　中原決死戰"
-    ],
+    "introLines": [],
     "unitCount": 22,
     "playerSpawns": [
       {
@@ -23275,13 +23056,7 @@
     "maxTurns": 40,
     "boss": "司馬懿",
     "objective": "一、我軍部隊到達內城城門．",
-    "introLines": [
-      "第四章　中原決死戰",
-      "我們不打算與馬超將軍作對，現在我們羌族加入您那一方．",
-      "曹丕皇上危險！在洛陽頂住劉備軍！",
-      "此作戰勝利是測試遊戲用的．如果遊戲進行到此，是遊戲的錯誤．",
-      "司馬懿撤退了，劉備軍佔領許昌．"
-    ],
+    "introLines": [],
     "unitCount": 28,
     "playerSpawns": [
       {
@@ -23758,9 +23533,7 @@
     "maxTurns": 30,
     "boss": "曹丕",
     "objective": "一、曹丕的結局",
-    "introLines": [
-      "第四章　蜀魏最後決戰"
-    ],
+    "introLines": [],
     "unitCount": 30,
     "playerSpawns": [
       {
@@ -24387,12 +24160,7 @@
     "maxTurns": 30,
     "boss": "司馬懿",
     "objective": "一、司馬懿的結局",
-    "introLines": [
-      "第四章　蜀魏最後決戰",
-      "主公，就在此一戰了．",
-      "究竟怎麼回事？",
-      "不知道．能說的就是，大戰還沒結束．進攻城內吧！"
-    ],
+    "introLines": [],
     "unitCount": 30,
     "playerSpawns": [
       {
@@ -24929,10 +24697,7 @@
     "maxTurns": 30,
     "boss": "曹操",
     "objective": "一、曹操的滅亡",
-    "introLines": [
-      "第四章　蜀魏最後決戰",
-      "究竟怎麼回事？"
-    ],
+    "introLines": [],
     "unitCount": 30,
     "playerSpawns": [
       {
@@ -25612,13 +25377,7 @@
     "maxTurns": 25,
     "boss": "逢紀",
     "objective": "一、逢紀的潰敗．",
-    "introLines": [
-      "那是？兄長，像是袁紹軍．",
-      "什麼，袁紹軍！袁紹軍正與公孫瓚軍打仗呢，為什麼出現在這裡？",
-      "什麼，有軍隊？誰的軍隊？噢，原來是平原的劉備軍，是去支援公孫瓚的．本來是在這裡布陣，打公孫瓚的背後．也好就打劉備．將士們，迎擊劉備軍．",
-      "大哥，袁紹軍打過來了．",
-      "既然打過來了，就教訓教訓他．"
-    ],
+    "introLines": [],
     "unitCount": 9,
     "playerSpawns": [
       {

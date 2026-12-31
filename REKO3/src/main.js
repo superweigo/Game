@@ -214,8 +214,8 @@ async function main() {
       .catch(() => {});
     return null;
   }
-  // Preload key prologue & town indoor maps immediately so cutscenes never flash fallback rooms!
-  [2, 5, 9, 11, 15].forEach((id) => getPmapImage(id));
+  // Preload ALL 23 unpacked PMAP indoor maps (pmap_0..22) at startup so NO cutscene ever flashes a fallback room!
+  for (let id = 0; id <= 22; id++) getPmapImage(id);
 
   const faceCache = new Map();
   function getFace(faceId) {
@@ -2333,7 +2333,7 @@ async function main() {
 
   function render() {
     if (scene === 'TITLE') {
-      titleEnding.render(renderer, campFrame, storyCgs, indoorMaps, campNpcs, ui, worldMapImg, unitSprites, getPmapImage);
+      titleEnding.render(renderer, campFrame, storyCgs, indoorMaps, campNpcs, ui, worldMapImg, unitSprites, getPmapImage, getStoryCg);
       renderer.applyPostFilter(ui.visualMode);
       return;
     }

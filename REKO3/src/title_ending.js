@@ -1211,7 +1211,7 @@ export class TitleEndingController {
     }
   }
 
-  render(renderer, campFrameImg, storyCgs = {}, indoorMaps = {}, campNpcsImg = null, uiSettings = null, worldMapImg = null, unitSpritesImg = null, getPmapImage = null) {
+  render(renderer, campFrameImg, storyCgs = {}, indoorMaps = {}, campNpcsImg = null, uiSettings = null, worldMapImg = null, unitSpritesImg = null, getPmapImage = null, getStoryCg = null) {
     const { ctx } = renderer;
     renderer.clear();
 
@@ -1284,7 +1284,7 @@ export class TitleEndingController {
         renderer.drawKoeiPopup(bx, by, bw, bh);
         renderer.drawCenteredText(titleText, bx + bw / 2, by + 18, UI_COLORS.TEXT_WHITE, 16);
       } else if (step.type === 'cg') {
-        const cgImg = storyCgs[step.cgKey];
+        const cgImg = storyCgs[step.cgKey] || (getStoryCg ? getStoryCg(step.cgKey) : null);
         if (cgImg) {
           const dw = 264;
           const dh = 152;
@@ -1303,11 +1303,11 @@ export class TitleEndingController {
         renderer.drawKoeiPopup(bx, by, bw, bh);
         renderer.drawWrappedText(step.lines.join('\n'), bx + 16, by + 16, bw - 32, 22, UI_COLORS.TEXT_WHITE, 13, 4);
       } else if (step.type === 'indoor') {
-        // Real unpacked PMAP.R3 indoor map (prefers 32-bit HD when available, else exact unpacked pmap_0..22!)
+        // Real unpacked PMAP.R3 indoor map (never flash wrong fallback chenliu_tent while a specific pmapId loads!)
         const mapImg =
-          (step.pmapId !== undefined && getPmapImage ? getPmapImage(step.pmapId) : null) ||
-          indoorMaps[step.mapKey] ||
-          indoorMaps.chenliu_tent;
+          step.pmapId !== undefined && getPmapImage
+            ? getPmapImage(step.pmapId)
+            : (indoorMaps[step.mapKey] || indoorMaps.chenliu_tent);
         if (mapImg) {
           ctx.drawImage(mapImg, 0, 0, mapImg.width, mapImg.height, mv.x + 1, mv.y + 1, 512, 320);
         }
