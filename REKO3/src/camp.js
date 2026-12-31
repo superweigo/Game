@@ -3271,7 +3271,7 @@ export class CampController {
     renderer.drawCenteredText(String(this.roster[0].level), 600, 162, UI_COLORS.TEXT_WHITE, 11);
     renderer.drawCenteredText(this.getLocationName(), 592, 201, '#ffffff', 12);
 
-    // Exact 1995 DOSBox bottom-left box: verbatim SNR0M..4M.R3 Chapter Titles!
+    // Exact 1995 DOSBox bottom-left box: verbatim SNR0M..4M.R3 18 Sub-Chapter Titles!
     const chTitles = [
       '序章　群雄起兵討伐董卓',
       '第一章界橋之戰',
@@ -3279,7 +3279,8 @@ export class CampController {
       '第三章　荊州南部征服戰',
       '第四章　奪回荊州',
     ];
-    const chTitle = chTitles[this.getCurrentChapter()] || chTitles[0];
+    const curBattle = this.allBattles?.[this.stageIndex];
+    const chTitle = curBattle?.subChapterTitle || chTitles[this.getCurrentChapter()] || chTitles[0];
     renderer.drawText(chTitle, 24, 360, UI_COLORS.TEXT_WHITE, 12);
     const midHint = this.hoverLabel || (this.subView !== 'MAP' ? this.statusMsg.slice(0, 8) : '');
     if (midHint) {

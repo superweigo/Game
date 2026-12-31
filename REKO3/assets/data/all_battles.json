@@ -207,7 +207,8 @@
       }
     ],
     "turnEvents": [],
-    "retreatLines": {}
+    "retreatLines": {},
+    "subChapterTitle": "序章　群雄起兵討伐董卓"
   },
   {
     "battleIndex": 1,
@@ -215,9 +216,9 @@
     "section": 0,
     "scene": 7,
     "mapId": 1,
-    "maxTurns": 15,
+    "maxTurns": 30,
     "boss": "呂布",
-    "objective": "一、呂布敗退。",
+    "objective": "一、呂布敗退．",
     "introLines": [
       "序章　群雄起兵討伐董卓"
     ],
@@ -428,7 +429,8 @@
     ],
     "turnEvents": [],
     "retreatLines": {},
-    "victoryGold": 100
+    "victoryGold": 100,
+    "subChapterTitle": "序章　群雄起兵討伐董卓"
   },
   {
     "battleIndex": 2,
@@ -686,7 +688,8 @@
     },
     "objectiveActorId": 0,
     "victoryByTile": true,
-    "victoryGold": 200
+    "victoryGold": 200,
+    "subChapterTitle": "第一章界橋之戰"
   },
   {
     "battleIndex": 3,
@@ -947,7 +950,8 @@
     ],
     "turnEvents": [],
     "retreatLines": {},
-    "victoryGold": 200
+    "victoryGold": 200,
+    "subChapterTitle": "第一章界橋之戰"
   },
   {
     "battleIndex": 4,
@@ -1280,7 +1284,8 @@
       "hy": 10
     },
     "objectiveActorId": 0,
-    "victoryByTile": true
+    "victoryByTile": true,
+    "subChapterTitle": "第一章界橋之戰"
   },
   {
     "battleIndex": 5,
@@ -1290,7 +1295,7 @@
     "mapId": 6,
     "maxTurns": 40,
     "boss": "袁紹",
-    "objective": "一、袁紹撤退．\n二、劉備奪取兵糧．",
+    "objective": "一、袁紹撤退．\n二、劉備奪取兵糧庫．",
     "introLines": [
       "第一章界橋之戰",
       "請聽使者講話．",
@@ -1683,7 +1688,8 @@
       "hy": 1
     },
     "objectiveActorId": 0,
-    "victoryByTile": true
+    "victoryByTile": true,
+    "subChapterTitle": "第一章界橋之戰"
   },
   {
     "battleIndex": 6,
@@ -1693,7 +1699,7 @@
     "mapId": 7,
     "maxTurns": 30,
     "boss": "管亥",
-    "objective": "一、全數殲滅敵人．\n二、劉備進入城門．",
+    "objective": "一、管亥的潰敗．",
     "introLines": [
       "第一章支援北海•徐州",
       "趙雲殺了管亥，劉備軍打敗了草寇．"
@@ -1994,7 +2000,8 @@
       "hy": 2
     },
     "objectiveActorId": 0,
-    "victoryByTile": true
+    "victoryByTile": true,
+    "subChapterTitle": "第一章支援北海•徐州"
   },
   {
     "battleIndex": 7,
@@ -2004,7 +2011,7 @@
     "mapId": 6,
     "maxTurns": 30,
     "boss": "于禁",
-    "objective": "一、擊破于禁．",
+    "objective": "一、全數殲滅敵人．\n二、劉備進入徐州城．",
     "introLines": [
       "第一章支援北海•徐州"
     ],
@@ -2337,7 +2344,8 @@
     "turnEvents": [],
     "retreatLines": {
       "0": "得到黃金３００！"
-    }
+    },
+    "subChapterTitle": "第一章支援北海•徐州"
   },
   {
     "battleIndex": 8,
@@ -2347,7 +2355,7 @@
     "mapId": 7,
     "maxTurns": 30,
     "boss": "曹操",
-    "objective": "一、曹操撤退．\n二、劉備進入徐州城．",
+    "objective": "一、曹操退兵",
     "introLines": [
       "第一章支援北海•徐州",
       "什麼！陳留遭呂布偷襲！壞了，忘了呂布的事．噯，沒辦法．全軍撤退！陶謙、劉備暫且留著你們的命！"
@@ -2754,7 +2762,8 @@
       "hy": 2
     },
     "objectiveActorId": 0,
-    "victoryByTile": true
+    "victoryByTile": true,
+    "subChapterTitle": "第一章支援北海•徐州"
   },
   {
     "battleIndex": 9,
@@ -2764,7 +2773,7 @@
     "mapId": 10,
     "maxTurns": 40,
     "boss": "李明",
-    "objective": "一、全數殲滅敵人．\n二、劉備到達西北鹿砦．",
+    "objective": "一、全數殲滅敵人．\n二、敵軍投降．",
     "introLines": [
       "第一章　餓虎呂布來訪",
       "怎麼要和劉備打仗？這將釀成我的終身錯事，還是投降吧．",
@@ -3024,7 +3033,8 @@
       "hy": 2
     },
     "objectiveActorId": 0,
-    "victoryByTile": true
+    "victoryByTile": true,
+    "subChapterTitle": "第一章　餓虎呂布來訪"
   },
   {
     "battleIndex": 10,
@@ -3283,7 +3293,8 @@
     "turnEvents": [],
     "retreatLines": {},
     "victoryGold": 400,
-    "surrenderObjective": true
+    "surrenderObjective": true,
+    "subChapterTitle": "第一章　餓虎呂布來訪"
   },
   {
     "battleIndex": 11,
@@ -3541,7 +3552,8 @@
     "turnEvents": [],
     "retreatLines": {},
     "victoryGold": 400,
-    "surrenderObjective": true
+    "surrenderObjective": true,
+    "subChapterTitle": "第一章　餓虎呂布來訪"
   },
   {
     "battleIndex": 12,
@@ -3551,7 +3563,7 @@
     "mapId": 13,
     "maxTurns": 30,
     "boss": "紀靈",
-    "objective": "一、擊破紀靈．",
+    "objective": "一、全數殲滅敵人．",
     "introLines": [
       "第一章　餓虎呂布來訪",
       "掃平山賊．",
@@ -3964,7 +3976,8 @@
     "turnEvents": [],
     "retreatLines": {
       "0": "劉備打破紀靈率領的袁術軍．"
-    }
+    },
+    "subChapterTitle": "第一章　餓虎呂布來訪"
   },
   {
     "battleIndex": 13,
@@ -3974,7 +3987,7 @@
     "mapId": 11,
     "maxTurns": 30,
     "boss": "張遼",
-    "objective": "一、全數殲滅敵人．\n二、敵軍投降．",
+    "objective": "一、張遼撤退．",
     "introLines": [
       "第一章　討伐呂布之戰",
       "徐州議事廳",
@@ -4259,7 +4272,8 @@
     "turnEvents": [],
     "retreatLines": {},
     "victoryGold": 500,
-    "surrenderObjective": true
+    "surrenderObjective": true,
+    "subChapterTitle": "第一章　討伐呂布之戰"
   },
   {
     "battleIndex": 14,
@@ -4269,7 +4283,7 @@
     "mapId": 11,
     "maxTurns": 30,
     "boss": "高順",
-    "objective": "一、全數殲滅敵人．\n二、敵軍投降．",
+    "objective": "一、高順撤退．",
     "introLines": [
       "第一章　討伐呂布之戰",
       "徐州議事廳",
@@ -4581,7 +4595,8 @@
     "turnEvents": [],
     "retreatLines": {},
     "victoryGold": 500,
-    "surrenderObjective": true
+    "surrenderObjective": true,
+    "subChapterTitle": "第一章　討伐呂布之戰"
   },
   {
     "battleIndex": 15,
@@ -4591,7 +4606,7 @@
     "mapId": 14,
     "maxTurns": 30,
     "boss": "呂布",
-    "objective": "一、呂布敗退。",
+    "objective": "一、放吊橋．",
     "introLines": [
       "第一章　討伐呂布之戰",
       "徐州議事廳",
@@ -5112,7 +5127,8 @@
       }
     ],
     "turnEvents": [],
-    "retreatLines": {}
+    "retreatLines": {},
+    "subChapterTitle": "第一章　討伐呂布之戰"
   },
   {
     "battleIndex": 16,
@@ -5122,7 +5138,7 @@
     "mapId": 15,
     "maxTurns": 30,
     "boss": "袁術",
-    "objective": "一、擊破袁術．",
+    "objective": "一、袁術的潰敗．",
     "introLines": [
       "第一章　徐州攻防戰",
       "不行，我還沒睡醒呢，大哥，什麼都別聽．",
@@ -5407,7 +5423,8 @@
     "turnEvents": [],
     "retreatLines": {
       "0": "繳獲黃金６００．"
-    }
+    },
+    "subChapterTitle": "第一章　徐州攻防戰"
   },
   {
     "battleIndex": 17,
@@ -5417,7 +5434,7 @@
     "mapId": 8,
     "maxTurns": 30,
     "boss": "車冑",
-    "objective": "一、車冑撤退．\n二、劉備到達西南村．",
+    "objective": "一、車冑的毀滅．",
     "introLines": [
       "第一章　徐州攻防戰",
       "是啊…………不過，現在袁紹的實力大增，以你手裡的兵力不能取勝，因此不能讓你出征．最近我要和袁紹有個了斷，劉備，到那時你再出力吧",
@@ -5846,7 +5863,8 @@
       "hy": 16
     },
     "objectiveActorId": 0,
-    "victoryByTile": true
+    "victoryByTile": true,
+    "subChapterTitle": "第一章　徐州攻防戰"
   },
   {
     "battleIndex": 18,
@@ -6332,7 +6350,8 @@
       "hy": 19
     },
     "objectiveActorId": 0,
-    "victoryByTile": true
+    "victoryByTile": true,
+    "subChapterTitle": "第二章　官渡之戰"
   },
   {
     "battleIndex": 19,
@@ -6342,7 +6361,7 @@
     "mapId": 17,
     "maxTurns": 40,
     "boss": "？？？",
-    "objective": "一、擊破？？？．\n二、劉備奪取糧倉．",
+    "objective": "一、交戰？？？．",
     "introLines": [
       "第二章　官渡之戰"
     ],
@@ -6591,7 +6610,8 @@
       "hy": 23
     },
     "objectiveActorId": 0,
-    "victoryByTile": true
+    "victoryByTile": true,
+    "subChapterTitle": "第二章　官渡之戰"
   },
   {
     "battleIndex": 20,
@@ -6601,7 +6621,7 @@
     "mapId": 18,
     "maxTurns": 30,
     "boss": "蔡陽",
-    "objective": "一、擊破蔡陽．",
+    "objective": "一、殲滅蔡陽．",
     "introLines": [
       "第二章　官渡之戰",
       "關羽殺了蔡陽，劉備軍勝利了．"
@@ -6915,7 +6935,8 @@
     ],
     "turnEvents": [],
     "retreatLines": {},
-    "victoryGold": 700
+    "victoryGold": 700,
+    "subChapterTitle": "第二章　官渡之戰"
   },
   {
     "battleIndex": 21,
@@ -6925,7 +6946,7 @@
     "mapId": 19,
     "maxTurns": 30,
     "boss": "曹仁",
-    "objective": "一、曹仁敗退．\n二、劉備到達西南鹿砦．",
+    "objective": "一、曹仁敗退．",
     "introLines": [
       "第二章　官渡之戰",
       "劉備，怎麼啦？",
@@ -7363,7 +7384,8 @@
       "hy": 16
     },
     "objectiveActorId": 0,
-    "victoryByTile": true
+    "victoryByTile": true,
+    "subChapterTitle": "第二章　官渡之戰"
   },
   {
     "battleIndex": 22,
@@ -7373,7 +7395,7 @@
     "mapId": 20,
     "maxTurns": 30,
     "boss": "張武",
-    "objective": "一、擊破張武．",
+    "objective": "一、殲滅張武．",
     "introLines": [
       "第二章　隱伏新野",
       "與關羽等談論今後之事．",
@@ -7828,7 +7850,8 @@
       }
     ],
     "retreatLines": {},
-    "victoryGold": 800
+    "victoryGold": 800,
+    "subChapterTitle": "第二章　隱伏新野"
   },
   {
     "battleIndex": 23,
@@ -7838,7 +7861,7 @@
     "mapId": 21,
     "maxTurns": 30,
     "boss": "曹仁",
-    "objective": "一、擊破曹仁．",
+    "objective": "一、曹仁敗退",
     "introLines": [
       "第二章　隱伏新野",
       "在這裡，事件數據的構造上不能使用ＨＥＸ勝利．還有，一般遊戲玩到這裡時應該是出錯了．",
@@ -8296,7 +8319,8 @@
     "turnEvents": [],
     "retreatLines": {
       "0": "在這裡，事件數據的構造上不能使用ＨＥＸ勝利．還有，一般遊戲玩到這裡時應該是出錯了．"
-    }
+    },
+    "subChapterTitle": "第二章　隱伏新野"
   },
   {
     "battleIndex": 24,
@@ -8306,7 +8330,7 @@
     "mapId": 38,
     "maxTurns": 30,
     "boss": "夏侯惇",
-    "objective": "一、夏侯惇敗退．\n二、諸葛亮奪取糧倉．",
+    "objective": "一、夏侯惇敗退．",
     "introLines": [
       "第二章　曹操南征",
       "什麼，火計被識破了！？唉，再早一點誘敵過來就好了……．",
@@ -8704,7 +8728,8 @@
       "hy": 5
     },
     "objectiveActorId": 125,
-    "victoryByTile": true
+    "victoryByTile": true,
+    "subChapterTitle": "第二章　曹操南征"
   },
   {
     "battleIndex": 25,
@@ -8714,7 +8739,7 @@
     "mapId": 23,
     "maxTurns": 30,
     "boss": "夏侯惇",
-    "objective": "一、擊破夏侯惇．",
+    "objective": "一、夏侯惇敗退．\n二、諸葛亮奪取糧倉．",
     "introLines": [
       "第二章　曹操南征",
       "好吧．哼，我先走了．",
@@ -9180,7 +9205,8 @@
     ],
     "turnEvents": [],
     "retreatLines": {},
-    "victoryGold": 900
+    "victoryGold": 900,
+    "subChapterTitle": "第二章　曹操南征"
   },
   {
     "battleIndex": 26,
@@ -9190,7 +9216,7 @@
     "mapId": 45,
     "maxTurns": 30,
     "boss": "蔡瑁",
-    "objective": "一、蔡瑁敗退．\n二、劉備到達西北鹿砦．",
+    "objective": "一、蔡瑁被殺．",
     "introLines": [
       "第二章　曹操南征",
       "是啊，沒辦法，只好服他了．"
@@ -9535,7 +9561,8 @@
       "hy": 3
     },
     "objectiveActorId": 0,
-    "victoryByTile": true
+    "victoryByTile": true,
+    "subChapterTitle": "第二章　曹操南征"
   },
   {
     "battleIndex": 27,
@@ -9545,7 +9572,7 @@
     "mapId": 26,
     "maxTurns": 30,
     "boss": "曹操",
-    "objective": "一、曹操退兵．\n二、劉備逃至東南村或西北橋上．",
+    "objective": "一、曹操的退兵．\n二、民眾逃至東南村．",
     "introLines": [
       "第二章　曹操南征",
       "我滾！我滾！"
@@ -10036,7 +10063,8 @@
       }
     ],
     "objectiveActorId": 0,
-    "victoryByTile": true
+    "victoryByTile": true,
+    "subChapterTitle": "第二章　曹操南征"
   },
   {
     "battleIndex": 28,
@@ -10046,7 +10074,7 @@
     "mapId": 27,
     "maxTurns": 30,
     "boss": "陳矯",
-    "objective": "一、擊破陳矯．",
+    "objective": "一、陳矯的失敗",
     "introLines": [
       "第三章　荊州南部征服戰",
       "遵命！一定完成任務．",
@@ -10404,7 +10432,8 @@
       }
     ],
     "turnEvents": [],
-    "retreatLines": {}
+    "retreatLines": {},
+    "subChapterTitle": "第三章　荊州南部征服戰"
   },
   {
     "battleIndex": 29,
@@ -10414,7 +10443,7 @@
     "mapId": 31,
     "maxTurns": 35,
     "boss": "劉度",
-    "objective": "一、劉度敗退．\n二、敵軍投降．",
+    "objective": "一、劉度的毀滅．\n二、敵軍投降．",
     "introLines": [
       "第三章　荊州南部征服戰",
       "可惡！撤退……",
@@ -10758,7 +10787,8 @@
       "0": "劉備軍佔領了零陵．"
     },
     "victoryGold": 1000,
-    "surrenderObjective": true
+    "surrenderObjective": true,
+    "subChapterTitle": "第三章　荊州南部征服戰"
   },
   {
     "battleIndex": 30,
@@ -10768,7 +10798,7 @@
     "mapId": 30,
     "maxTurns": 35,
     "boss": "金旋",
-    "objective": "一、金旋敗退．\n二、敵軍投降．",
+    "objective": "一、金旋的毀滅．\n二、敵軍投降．",
     "introLines": [
       "第三章　荊州南部征服戰",
       "但是，曹操這種人不吃點苦不知天高地厚，給他點顏色，他就老實了．",
@@ -11109,7 +11139,8 @@
       "0": "劉備軍佔領了武陵．"
     },
     "victoryGold": 1000,
-    "surrenderObjective": true
+    "surrenderObjective": true,
+    "subChapterTitle": "第三章　荊州南部征服戰"
   },
   {
     "battleIndex": 31,
@@ -11119,7 +11150,7 @@
     "mapId": 29,
     "maxTurns": 35,
     "boss": "趙範",
-    "objective": "一、趙範敗退．\n二、敵軍投降．",
+    "objective": "一、趙範的毀滅．\n二、敵軍投降．",
     "introLines": [
       "第三章　荊州南部征服戰",
       "劉備軍佔領了桂陽．"
@@ -11479,7 +11510,8 @@
       "0": "劉備軍佔領了桂陽．"
     },
     "victoryGold": 1000,
-    "surrenderObjective": true
+    "surrenderObjective": true,
+    "subChapterTitle": "第三章　荊州南部征服戰"
   },
   {
     "battleIndex": 32,
@@ -11489,7 +11521,7 @@
     "mapId": 32,
     "maxTurns": 30,
     "boss": "韓玄",
-    "objective": "一、韓玄敗退．\n二、敵軍投降．",
+    "objective": "一、韓玄的毀滅．\n二、敵軍投降．",
     "introLines": [
       "第三章　荊州南部征服戰",
       "周倉等級提高了！",
@@ -11955,7 +11987,8 @@
       "0": "劉備軍佔領了長沙．"
     },
     "victoryGold": 1000,
-    "surrenderObjective": true
+    "surrenderObjective": true,
+    "subChapterTitle": "第三章　荊州南部征服戰"
   },
   {
     "battleIndex": 33,
@@ -12498,7 +12531,8 @@
         "hy": 21
       }
     ],
-    "victoryByTile": true
+    "victoryByTile": true,
+    "subChapterTitle": "第三章　荊州所有權的糾紛"
   },
   {
     "battleIndex": 34,
@@ -12508,7 +12542,7 @@
     "mapId": 33,
     "maxTurns": 30,
     "boss": "劉貴",
-    "objective": "一、擊破劉貴．",
+    "objective": "一、劉貴的退卻",
     "introLines": [
       "第三章　益州攻略戰",
       "好的．我馬上動身．"
@@ -12863,7 +12897,8 @@
     "turnEvents": [],
     "retreatLines": {
       "0": "獲得黃金１２００！"
-    }
+    },
+    "subChapterTitle": "第三章　益州攻略戰"
   },
   {
     "battleIndex": 35,
@@ -12873,7 +12908,7 @@
     "mapId": 33,
     "maxTurns": 30,
     "boss": "劉貴",
-    "objective": "一、擊破劉貴．",
+    "objective": "一、劉貴的毀滅",
     "introLines": [
       "第三章　益州攻略戰",
       "第三章　益州攻略戰",
@@ -13268,7 +13303,8 @@
       }
     ],
     "turnEvents": [],
-    "retreatLines": {}
+    "retreatLines": {},
+    "subChapterTitle": "第三章　益州攻略戰"
   },
   {
     "battleIndex": 36,
@@ -13278,7 +13314,7 @@
     "mapId": 37,
     "maxTurns": 30,
     "boss": "張魯",
-    "objective": "一、擊破張魯．",
+    "objective": "一、張魯撤退",
     "introLines": [
       "第三章　益州攻略戰",
       "劉備大人，雖然我的部下七嘴八舌，然而我還是相信你的．",
@@ -13667,7 +13703,8 @@
         "text": "我……我要死在這裡了嗎？……事業未成……我死不瞑目……"
       }
     ],
-    "retreatLines": {}
+    "retreatLines": {},
+    "subChapterTitle": "第三章　益州攻略戰"
   },
   {
     "battleIndex": 37,
@@ -13677,7 +13714,7 @@
     "mapId": 34,
     "maxTurns": 30,
     "boss": "劉璋",
-    "objective": "一、擊破劉璋．",
+    "objective": "一、劉璋投降．",
     "introLines": [
       "第三章　益州攻略戰",
       "黃忠和嚴顏真可謂老當益壯．"
@@ -14234,7 +14271,8 @@
     ],
     "turnEvents": [],
     "retreatLines": {},
-    "victoryGold": 1200
+    "victoryGold": 1200,
+    "subChapterTitle": "第三章　益州攻略戰"
   },
   {
     "battleIndex": 38,
@@ -14244,7 +14282,7 @@
     "mapId": 38,
     "maxTurns": 30,
     "boss": "張郃",
-    "objective": "一、擊破張郃．",
+    "objective": "一、張郃的敗退",
     "introLines": [
       "第三章　漢中攻防戰",
       "我殺死了敵將夏侯淵．",
@@ -14591,7 +14629,8 @@
       }
     ],
     "turnEvents": [],
-    "retreatLines": {}
+    "retreatLines": {},
+    "subChapterTitle": "第三章　漢中攻防戰"
   },
   {
     "battleIndex": 39,
@@ -14601,7 +14640,7 @@
     "mapId": 38,
     "maxTurns": 35,
     "boss": "夏侯德",
-    "objective": "一、擊破夏侯德．",
+    "objective": "一、夏侯德的潰滅",
     "introLines": [
       "第三章　漢中攻防戰",
       "夏侯德將軍，曹洪有令，命你立即進攻葭萌關．",
@@ -15071,7 +15110,8 @@
     "retreatLines": {
       "0": "劉備軍打敗了夏侯德率領的曹操軍．"
     },
-    "victoryGold": 1300
+    "victoryGold": 1300,
+    "subChapterTitle": "第三章　漢中攻防戰"
   },
   {
     "battleIndex": 40,
@@ -15081,7 +15121,7 @@
     "mapId": 39,
     "maxTurns": 35,
     "boss": "夏侯淵",
-    "objective": "一、擊破夏侯淵．",
+    "objective": "一、夏侯淵的潰滅",
     "introLines": [
       "第三章　漢中攻防戰",
       "主公，我還是很有用的，到時候看我的吧．",
@@ -15602,7 +15642,8 @@
     "retreatLines": {
       "0": "劉備軍佔領了定軍山．"
     },
-    "victoryGold": 1300
+    "victoryGold": 1300,
+    "subChapterTitle": "第三章　漢中攻防戰"
   },
   {
     "battleIndex": 41,
@@ -15612,7 +15653,7 @@
     "mapId": 40,
     "maxTurns": 40,
     "boss": "夏侯德",
-    "objective": "一、擊破夏侯德．",
+    "objective": "一、殲滅夏侯德",
     "introLines": [
       "第三章　漢中攻防戰",
       "嚴顏殺了夏侯德，曹操軍敗退了．",
@@ -15954,7 +15995,8 @@
     "turnEvents": [],
     "retreatLines": {
       "0": "劉備軍打敗了夏侯德率領的曹操軍．"
-    }
+    },
+    "subChapterTitle": "第三章　漢中攻防戰"
   },
   {
     "battleIndex": 42,
@@ -15964,7 +16006,7 @@
     "mapId": 40,
     "maxTurns": 40,
     "boss": "徐晃",
-    "objective": "一、擊破徐晃．",
+    "objective": "一、徐晃敗退",
     "introLines": [
       "第三章　漢中攻防戰",
       "是！遵命！",
@@ -16468,7 +16510,8 @@
     "turnEvents": [],
     "retreatLines": {
       "0": "劉備軍佔領了天蕩山．"
-    }
+    },
+    "subChapterTitle": "第三章　漢中攻防戰"
   },
   {
     "battleIndex": 43,
@@ -16478,7 +16521,7 @@
     "mapId": 41,
     "maxTurns": 40,
     "boss": "曹洪",
-    "objective": "一、擊破曹洪．",
+    "objective": "一、曹洪的敗退．",
     "introLines": [
       "第三章　漢中攻防戰",
       "第三章　漢中攻防戰",
@@ -16991,7 +17034,8 @@
       }
     ],
     "turnEvents": [],
-    "retreatLines": {}
+    "retreatLines": {},
+    "subChapterTitle": "第三章　漢中攻防戰"
   },
   {
     "battleIndex": 44,
@@ -17001,7 +17045,7 @@
     "mapId": 42,
     "maxTurns": 30,
     "boss": "曹操",
-    "objective": "一、擊破曹操．",
+    "objective": "一、曹操的敗退",
     "introLines": [
       "第三章　漢中攻防戰"
     ],
@@ -17525,7 +17569,8 @@
     ],
     "turnEvents": [],
     "retreatLines": {},
-    "victoryGold": 1300
+    "victoryGold": 1300,
+    "subChapterTitle": "第三章　漢中攻防戰"
   },
   {
     "battleIndex": 45,
@@ -17533,7 +17578,7 @@
     "section": 4,
     "scene": 0,
     "mapId": 41,
-    "maxTurns": 38,
+    "maxTurns": 30,
     "boss": "呂蒙",
     "objective": "一、全殲敵人．\n二、我軍到達西面村莊．",
     "introLines": [
@@ -17853,7 +17898,8 @@
       "hy": 9
     },
     "objectiveActorId": null,
-    "victoryByTile": true
+    "victoryByTile": true,
+    "subChapterTitle": "第三章　蜀漢建國"
   },
   {
     "battleIndex": 46,
@@ -17863,7 +17909,7 @@
     "mapId": 45,
     "maxTurns": 30,
     "boss": "孫桓",
-    "objective": "一、擊破孫桓．",
+    "objective": "一、孫桓敗退．",
     "introLines": [
       "第三章　蜀漢建國",
       "關羽、張飛，你們都離我而去了．可是……，關羽、張飛，我不會失敗，一定會為你們報仇．",
@@ -18297,7 +18343,8 @@
     ],
     "turnEvents": [],
     "retreatLines": {},
-    "victoryGold": 1400
+    "victoryGold": 1400,
+    "subChapterTitle": "第三章　蜀漢建國"
   },
   {
     "battleIndex": 47,
@@ -18307,7 +18354,7 @@
     "mapId": 45,
     "maxTurns": 30,
     "boss": "陸遜",
-    "objective": "一、擊破陸遜．",
+    "objective": "一、陸遜敗退．",
     "introLines": [
       "第三章　蜀漢建國",
       "曹操在聽說劉備自立為漢中王後，馬上派使者拜見吳主孫權，想與東吳共同出兵奪取關羽守衛的荊州．\n　孫權接受了曹操的建議．這就是魏吳同盟．"
@@ -18854,7 +18901,8 @@
     ],
     "retreatLines": {
       "0": "繳獲了黃金１４００！"
-    }
+    },
+    "subChapterTitle": "第三章　蜀漢建國"
   },
   {
     "battleIndex": 48,
@@ -18864,7 +18912,7 @@
     "mapId": 24,
     "maxTurns": 30,
     "boss": "曹仁",
-    "objective": "一、擊破曹仁．",
+    "objective": "一、曹仁的結局",
     "introLines": [
       "第四章　奪回荊州",
       "不，不是！沒那麼想……好吧，我先退下了……真煩人……",
@@ -19347,7 +19395,8 @@
       }
     ],
     "turnEvents": [],
-    "retreatLines": {}
+    "retreatLines": {},
+    "subChapterTitle": "第四章　奪回荊州"
   },
   {
     "battleIndex": 49,
@@ -19357,7 +19406,7 @@
     "mapId": 47,
     "maxTurns": 30,
     "boss": "于禁",
-    "objective": "一、于禁撤退．\n二、自軍部隊奪取糧倉．",
+    "objective": "一、于禁的撤退．\n二、自軍部隊奪取糧倉．",
     "introLines": [
       "第四章　奪回荊州",
       "哦，快讓進來．"
@@ -19791,7 +19840,8 @@
       "hy": 14
     },
     "objectiveActorId": null,
-    "victoryByTile": true
+    "victoryByTile": true,
+    "subChapterTitle": "第四章　奪回荊州"
   },
   {
     "battleIndex": 50,
@@ -19801,7 +19851,7 @@
     "mapId": 46,
     "maxTurns": 30,
     "boss": "徐晃",
-    "objective": "一、徐晃撤退．\n二、佔領兩個鹿砦．",
+    "objective": "一、徐晃的撤退．\n二、佔領兩個鹿砦．",
     "introLines": [
       "第四章　奪回荊州",
       "哦，快讓進來．",
@@ -20245,7 +20295,8 @@
         "hy": 17
       }
     ],
-    "victoryByTile": true
+    "victoryByTile": true,
+    "subChapterTitle": "第四章　奪回荊州"
   },
   {
     "battleIndex": 51,
@@ -20255,7 +20306,7 @@
     "mapId": 48,
     "maxTurns": 30,
     "boss": "張遼",
-    "objective": "一、擊破張遼．",
+    "objective": "一、張遼的撤退",
     "introLines": [
       "第四章　奪回荊州",
       "想請您進攻東吳北面的合淝．",
@@ -20712,7 +20763,8 @@
     ],
     "turnEvents": [],
     "retreatLines": {},
-    "victoryGold": 1500
+    "victoryGold": 1500,
+    "subChapterTitle": "第四章　奪回荊州"
   },
   {
     "battleIndex": 52,
@@ -20722,7 +20774,7 @@
     "mapId": 49,
     "maxTurns": 30,
     "boss": "夏侯惇",
-    "objective": "一、擊破夏侯惇．",
+    "objective": "一、夏侯惇的撤退",
     "introLines": [
       "第四章　奪回荊州",
       "哦，快讓進來．",
@@ -21207,7 +21259,8 @@
     ],
     "turnEvents": [],
     "retreatLines": {},
-    "victoryGold": 1500
+    "victoryGold": 1500,
+    "subChapterTitle": "第四章　奪回荊州"
   },
   {
     "battleIndex": 53,
@@ -21217,7 +21270,7 @@
     "mapId": 54,
     "maxTurns": 30,
     "boss": "郝昭",
-    "objective": "一、擊破郝昭．",
+    "objective": "一、郝昭的結局",
     "introLines": [
       "第四章　中原決死戰",
       "奇襲隊早點到達才好．",
@@ -21821,7 +21874,8 @@
       }
     ],
     "retreatLines": {},
-    "victoryGold": 1600
+    "victoryGold": 1600,
+    "subChapterTitle": "第四章　中原決死戰"
   },
   {
     "battleIndex": 54,
@@ -21831,7 +21885,7 @@
     "mapId": 53,
     "maxTurns": 30,
     "boss": "曹真",
-    "objective": "一、擊破曹真．",
+    "objective": "一、曹真的結局",
     "introLines": [
       "第四章　中原決死戰"
     ],
@@ -22306,7 +22360,8 @@
     "turnEvents": [],
     "retreatLines": {
       "0": "得到黃金１６００！"
-    }
+    },
+    "subChapterTitle": "第四章　中原決死戰"
   },
   {
     "battleIndex": 55,
@@ -22314,9 +22369,9 @@
     "section": 1,
     "scene": 5,
     "mapId": 55,
-    "maxTurns": 30,
+    "maxTurns": 40,
     "boss": "曹真",
-    "objective": "一、擊破曹真．",
+    "objective": "一、曹真的結局",
     "introLines": [
       "第四章　中原決死戰"
     ],
@@ -22775,7 +22830,8 @@
     "turnEvents": [],
     "retreatLines": {
       "0": "得到黃金１６００！"
-    }
+    },
+    "subChapterTitle": "第四章　中原決死戰"
   },
   {
     "battleIndex": 56,
@@ -22785,7 +22841,7 @@
     "mapId": 50,
     "maxTurns": 30,
     "boss": "司馬懿",
-    "objective": "一、擊破司馬懿．",
+    "objective": "一、司馬懿的撤退",
     "introLines": [
       "第四章　中原決死戰"
     ],
@@ -23207,7 +23263,8 @@
     ],
     "turnEvents": [],
     "retreatLines": {},
-    "victoryGold": 1600
+    "victoryGold": 1600,
+    "subChapterTitle": "第四章　中原決死戰"
   },
   {
     "battleIndex": 57,
@@ -23217,7 +23274,7 @@
     "mapId": 51,
     "maxTurns": 40,
     "boss": "司馬懿",
-    "objective": "一、擊破司馬懿．",
+    "objective": "一、我軍部隊到達內城城門．",
     "introLines": [
       "第四章　中原決死戰",
       "我們不打算與馬超將軍作對，現在我們羌族加入您那一方．",
@@ -23689,7 +23746,8 @@
       }
     ],
     "turnEvents": [],
-    "retreatLines": {}
+    "retreatLines": {},
+    "subChapterTitle": "第四章　中原決死戰"
   },
   {
     "battleIndex": 58,
@@ -23699,7 +23757,7 @@
     "mapId": 55,
     "maxTurns": 30,
     "boss": "曹丕",
-    "objective": "一、擊破曹丕．",
+    "objective": "一、曹丕的結局",
     "introLines": [
       "第四章　蜀魏最後決戰"
     ],
@@ -24317,7 +24375,8 @@
       }
     ],
     "turnEvents": [],
-    "retreatLines": {}
+    "retreatLines": {},
+    "subChapterTitle": "第四章　蜀魏最後決戰"
   },
   {
     "battleIndex": 59,
@@ -24327,7 +24386,7 @@
     "mapId": 56,
     "maxTurns": 30,
     "boss": "司馬懿",
-    "objective": "一、擊破司馬懿．",
+    "objective": "一、司馬懿的結局",
     "introLines": [
       "第四章　蜀魏最後決戰",
       "主公，就在此一戰了．",
@@ -24858,7 +24917,8 @@
     ],
     "retreatLines": {
       "0": "不知道．能說的就是，大戰還沒結束．進攻城內吧！"
-    }
+    },
+    "subChapterTitle": "第四章　蜀魏最後決戰"
   },
   {
     "battleIndex": 60,
@@ -24868,7 +24928,7 @@
     "mapId": 57,
     "maxTurns": 30,
     "boss": "曹操",
-    "objective": "一、擊破曹操．",
+    "objective": "一、曹操的滅亡",
     "introLines": [
       "第四章　蜀魏最後決戰",
       "究竟怎麼回事？"
@@ -25540,7 +25600,8 @@
         "text": "究竟怎麼回事？"
       }
     ],
-    "retreatLines": {}
+    "retreatLines": {},
+    "subChapterTitle": "第四章　蜀魏最後決戰"
   },
   {
     "battleIndex": 61,
@@ -25768,6 +25829,7 @@
         "level": 2
       }
     ],
-    "victoryGold": 200
+    "victoryGold": 200,
+    "subChapterTitle": "第一章界橋之戰"
   }
 ]
